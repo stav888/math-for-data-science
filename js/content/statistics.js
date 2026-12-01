@@ -3,7 +3,7 @@ const R = String.raw;
 COURSE.modules.push({
   id: "statistics",
   title: "Statistics",
-  icon: "📊",
+  icon: "bars",
   desc: "Describe data, estimate from samples, and test whether an effect is real.",
   lessons: [
 {

@@ -8,17 +8,17 @@ An interactive learning site covering the math behind data science and machine l
 
 | Module | Lessons |
 |---|---|
-| 📐 Linear Algebra | Vectors, linear combinations & span, dot product, matrices, linear transformations, linear systems & least squares, eigenvalues/eigenvectors (PCA), SVD, norms & regularization, distance measures |
-| 🎲 Probability | Sample space, types of events, probability rules, conditional probability, Bayes' theorem, distributions |
-| 📊 Statistics | Descriptive statistics, inference & CLT, confidence intervals, skewness & kurtosis, hypothesis testing, z/t/F/chi-square tests, correlation, sampling, non-parametric tests |
-| ∫ Calculus | Derivatives, partial derivatives, gradient, gradient descent, chain rule & backprop, Jacobian & Hessian, integrals & ROC AUC |
+| Linear Algebra | Vectors, linear combinations & span, dot product, matrices, linear transformations, linear systems & least squares, eigenvalues/eigenvectors (PCA), SVD, norms & regularization, distance measures |
+| Probability | Sample space, types of events, probability rules, conditional probability, Bayes' theorem, distributions |
+| Statistics | Descriptive statistics, inference & CLT, confidence intervals, skewness & kurtosis, hypothesis testing, z/t/F/chi-square tests, correlation, sampling, non-parametric tests |
+| Calculus | Derivatives, partial derivatives, gradient, gradient descent, chain rule & backprop, Jacobian & Hessian, integrals & ROC AUC |
 
 Every lesson has two modes:
 
-- **🧭 Guided lesson** — short, intuition-first steps. Each step poses a small problem (multiple choice or a typed number such as `0.25`, `1/4` or `25%`), with instant feedback, a hint after the first miss, and a "show answer" option after the second. Some steps embed interactive demos.
-- **📘 Full notes & quiz** — the complete write-up with formulas (KaTeX), worked examples, Python code and a quiz.
+- **Guided lesson** — short, intuition-first steps. Each step poses a small problem (multiple choice or a typed number such as `0.25`, `1/4` or `25%`), with instant feedback, a hint after the first miss, and a "show answer" option after the second. Some steps embed interactive demos.
+- **Full notes & quiz** — the complete write-up with formulas (KaTeX), worked examples, Python code and a quiz.
 
-Progress, the position inside guided lessons, and a daily 🔥 streak are stored in the browser (localStorage).
+Progress, the position inside guided lessons, and a daily learning streak are stored in the browser (localStorage).
 
 ## Run locally
 

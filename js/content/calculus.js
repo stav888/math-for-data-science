@@ -3,7 +3,7 @@ const R = String.raw;
 COURSE.modules.push({
   id: "calculus",
   title: "Calculus",
-  icon: "∫",
+  icon: "slope",
   desc: "Derivatives, gradients and optimization — how machine-learning models learn.",
   lessons: [
 {

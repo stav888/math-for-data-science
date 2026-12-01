@@ -3,7 +3,7 @@ const R = String.raw;
 COURSE.modules.push({
   id: "probability",
   title: "Probability",
-  icon: "🎲",
+  icon: "curve",
   desc: "The language of uncertainty: events, conditional probability, Bayes and distributions.",
   lessons: [
 {

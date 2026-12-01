@@ -3,7 +3,7 @@ const R = String.raw;
 COURSE.modules.push({
   id: "linear-algebra",
   title: "Linear Algebra",
-  icon: "📐",
+  icon: "grid",
   desc: "Vectors, matrices and the decompositions behind PCA, recommender systems and neural networks.",
   lessons: [
 {

@@ -19,6 +19,15 @@
 
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+  // One thin, consistent icon set. No emoji.
+  const ICONS = {
+    grid: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+    curve: '<path d="M3 19h18M4 16c4 0 5-10 9-10s5 10 8 10"/>',
+    bars: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    slope: '<path d="M3 19h18M4 16L20 5"/><circle cx="9" cy="12" r="1.5"/>'
+  };
+  const icon = name => `<svg class="mi" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.grid}</svg>`;
+
   // ---------- math rendering ----------
   function typeset(el) {
     if (window.renderMathInElement) {
@@ -36,7 +45,7 @@
   // ---------- sidebar ----------
   function renderSidebar(activeId) {
     sidebar.innerHTML = modules.map(m => `
-      <h4><a href="#/m/${m.id}" style="padding:0;color:inherit">${m.icon} ${esc(m.title)}</a><span>${pct(m.lessons)}%</span></h4>
+      <h4><a href="#/m/${m.id}" style="padding:0;color:inherit">${icon(m.icon)} ${esc(m.title)}</a><span>${pct(m.lessons)}%</span></h4>
       ${m.lessons.map(l => `
         <a href="#/l/${l.id}" data-title="${esc(l.title.toLowerCase())}" class="${l.id === activeId ? "active" : ""}">
           <span class="chk ${isDone(l.id) ? "done" : ""}">${isDone(l.id) ? "&#10003;" : ""}</span>${esc(l.title)}
@@ -114,7 +123,7 @@
   function moduleView(m) {
     main.innerHTML = `
       <div class="crumbs"><a href="#/">Home</a> / ${esc(m.title)}</div>
-      <h1>${m.icon} ${esc(m.title)}</h1>
+      <h1>${icon(m.icon)} ${esc(m.title)}</h1>
       <p class="lead">${esc(m.desc)}</p>
       <div class="bar" style="width:100%;max-width:400px"><div style="width:${pct(m.lessons)}%"></div></div>
       <ul class="lesson-list" style="margin-top:22px">

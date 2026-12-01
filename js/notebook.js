@@ -234,5 +234,94 @@
     };
   }
 
-  window.NOTEBOOK = { render, loadPython };
+  // ---------- runnable code blocks inside lessons ----------
+  // Run one piece of code in a namespace; returns { text, ok }.
+  async function execute(py, code, ns) {
+    const buf = [];
+    py.setStdout({ batched: s => buf.push(s) });
+    py.setStderr({ batched: s => buf.push(s) });
+    try {
+      await py.loadPackagesFromImports(code, { messageCallback: () => {}, errorCallback: m => buf.push(m) });
+      const r = await py.runPythonAsync(code, { globals: ns });
+      if (r !== undefined && r !== null) {
+        if (typeof r === "object" && r.toString) { buf.push(py.globals.get("repr")(r)); if (r.destroy) r.destroy(); }
+        else buf.push(typeof r === "boolean" ? (r ? "True" : "False") : String(r));
+      }
+      return { text: buf.join("\n"), ok: true };
+    } catch (e) {
+      buf.push(cleanTraceback(e.message));
+      return { text: buf.join("\n"), ok: false };
+    }
+  }
+
+  // Libraries that cannot run in the browser.
+  const NOT_IN_BROWSER = { torch: "PyTorch" };
+
+  // Turn every <pre><code> inside root into an editable cell with a Run button.
+  function enhanceCodeBlocks(root, opts) {
+    if (!root) return;
+    const blocks = [...root.querySelectorAll("pre > code")].filter(c => !c.closest(".nb-code"));
+    if (!blocks.length) return;
+    let ns = null;
+    blocks.forEach(codeEl => {
+      const pre = codeEl.parentElement;
+      const original = codeEl.textContent.replace(/\n+$/, "");
+      const el = document.createElement("div");
+      el.className = "nb-code lesson-cell";
+      el.innerHTML = `
+        <div class="nb-gutter"><button class="nb-run" title="Run (Shift+Enter)" aria-label="Run this code"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg></button><span class="nb-count">[ ]</span></div>
+        <div class="nb-body">
+          <textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python code you can edit and run"></textarea>
+          <div class="cell-tools"><button class="inline-link" data-run>Run</button><button class="inline-link" data-reset hidden>Reset code</button>${opts && opts.notebook ? `<a href="${opts.notebook}">More practice in the notebook</a>` : ""}</div>
+          <pre class="nb-out" hidden></pre>
+        </div>`;
+      pre.replaceWith(el);
+      const ta = el.querySelector("textarea"), out = el.querySelector(".nb-out"), count = el.querySelector(".nb-count");
+      const resetBtn = el.querySelector("[data-reset]");
+      const fit = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; };
+      ta.value = original;
+      requestAnimationFrame(fit);
+      ta.addEventListener("input", () => { fit(); resetBtn.hidden = ta.value === original; });
+      resetBtn.onclick = () => { ta.value = original; fit(); resetBtn.hidden = true; };
+      const run = () => {
+        const code = ta.value;
+        count.textContent = "[*]";
+        el.classList.add("running");
+        out.hidden = false; out.className = "nb-out"; out.textContent = pyPromise ? "Running..." : "Loading Python in your browser (first time only, a few seconds)...";
+        return enqueue(async () => {
+          const missing = Object.keys(NOT_IN_BROWSER).find(m => new RegExp(`^\\s*(import|from)\\s+${m}\\b`, "m").test(code));
+          if (missing) {
+            el.classList.remove("running"); count.textContent = "[ ]";
+            out.className = "nb-out note";
+            out.textContent = `${NOT_IN_BROWSER[missing]} cannot run inside a browser. Copy this code into Google Colab or Jupyter, where it is installed.`;
+            return;
+          }
+          let py;
+          try { py = await loadPython(); } catch (e) {
+            el.classList.remove("running"); count.textContent = "[ ]";
+            out.className = "nb-out err"; out.textContent = e.message; return;
+          }
+          if (!ns) ns = py.globals.get("dict")();
+          if (!document.body.contains(el)) return;
+          const r = await execute(py, code, ns);
+          el.classList.remove("running");
+          count.textContent = r.ok ? "[✓]" : "[!]";
+          out.className = "nb-out" + (r.ok ? "" : " err");
+          out.textContent = r.text || "(The code ran and printed nothing.)";
+        });
+      };
+      el.querySelector(".nb-run").onclick = run;
+      el.querySelector("[data-run]").onclick = run;
+      ta.addEventListener("keydown", e => {
+        if (e.key === "Enter" && (e.shiftKey || e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
+        else if (e.key === "Tab" && !e.shiftKey) {
+          e.preventDefault();
+          ta.setRangeText("    ", ta.selectionStart, ta.selectionEnd, "end");
+          ta.dispatchEvent(new Event("input"));
+        }
+      });
+    });
+  }
+
+  window.NOTEBOOK = { render, loadPython, enhanceCodeBlocks };
 })();

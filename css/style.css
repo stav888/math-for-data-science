@@ -387,3 +387,23 @@ a.btn.ghost { color: var(--ink); }
   .nb-gutter { flex-direction: row; padding: 0; }
   .nb-sol { margin-left: 0; }
 }
+
+/* Runnable code in lessons */
+.py-bar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin: 14px 0 6px; padding: 10px 14px;
+  border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 3px;
+  font-size: .9rem; color: var(--ink-soft);
+}
+.py-bar svg { color: var(--accent); flex: none; }
+.py-bar span { flex: 1 1 320px; }
+.py-bar .inline-link { font-size: inherit; }
+.content .lesson-cell { margin: 14px 0 18px; }
+.cell-tools { display: flex; gap: 16px; align-items: center; margin: 6px 0 0; font-size: .85rem; }
+.cell-tools a { font-size: .85rem; }
+.lesson-cell .cell-tools + .nb-out { margin-top: 6px; border-top: 1px solid var(--rule); border-radius: 4px; }
+.nb-out.note { color: var(--ink-soft); background: var(--accent-tint); border-color: var(--accent-tint); }
+.sidebar a.nb-side { color: var(--ink-soft); font-size: .86rem; }
+.sidebar a.nb-side .chk { font: 600 .6rem var(--mono); border-style: dashed; }
+
+main:focus { outline: none; }

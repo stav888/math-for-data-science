@@ -56,6 +56,7 @@
         <a href="#/l/${l.id}" data-title="${esc(l.title.toLowerCase())}" class="${l.id === activeId ? "active" : ""}">
           <span class="chk ${isDone(l.id) ? "done" : ""}">${isDone(l.id) ? "&#10003;" : ""}</span>${esc(l.title)}
         </a>`).join("")}
+      ${NOTEBOOKS[m.id] ? `<a href="#/nb/${m.id}" class="nb-side${location.hash === "#/nb/" + m.id ? " active" : ""}"><span class="chk">&gt;_</span>Python notebook</a>` : ""}
     `).join("");
     const p = pct(all);
     document.getElementById("overallBar").style.width = p + "%";
@@ -320,7 +321,10 @@
       <div class="crumbs"><a href="#/">Home</a> / <a href="#/m/${l.module.id}">${esc(l.module.title)}</a> / Lesson ${l.index + 1}</div>
       <h1>${esc(l.title)}</h1>
       <p class="lead">${l.summary}</p>
-      ${hasGuided ? `<div class="tabs"><button data-mode="guided" class="${mode === "guided" ? "on" : ""}">Guided lesson</button><button data-mode="notes" class="${mode === "notes" ? "on" : ""}">Full notes &amp; quiz</button></div>` : ""}
+      ${hasGuided ? `<div class="tabs"><button data-mode="guided" class="${mode === "guided" ? "on" : ""}">Guided lesson</button><button data-mode="notes" class="${mode === "notes" ? "on" : ""}">Full notes, code &amp; quiz</button></div>` : ""}
+      ${NOTEBOOKS[l.module.id] ? `<p class="py-bar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg>
+        <span>Practice in Python: ${mode === "guided" && hasGuided ? `the code in the <button class="inline-link" data-goto-notes>full notes</button> runs right on the page, and` : "press ▶ on any code below to run it here, or"} the ${esc(l.module.title)} notebook has exercises with answer checks.</span>
+        <a class="btn ghost small" href="#/nb/${l.module.id}">Open the notebook</a></p>` : ""}
       ${mode === "guided" ? `<section class="guided"></section>` : `
       <article class="content">${l.body}</article>
       ${quiz.length ? `<section class="quiz"><h2>Check yourself</h2>
@@ -373,7 +377,7 @@
         box.innerHTML = `<div class="g-card g-finish enter">
           <div class="g-seal" aria-hidden="true"><svg viewBox="0 0 48 48" width="64" height="64"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2.5"/><path class="g-tick" d="M15 25 l6 6 12-14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
           <h2>Lesson complete</h2>
-          <p>You finished <b>${esc(l.title)}</b>. The formulas and Python are in the full notes.</p>
+          <p>You finished <b>${esc(l.title)}</b>. The formulas and runnable Python code are in the full notes.</p>
           <div class="g-nav" style="justify-content:center">
             <button class="btn ghost" data-notes>Full notes &amp; quiz</button>
             <button class="btn ghost" data-again>↺ Restart</button>
@@ -385,7 +389,10 @@
     } else {
       runDemos(main);
       typeset(main);
+      if (window.NOTEBOOK) window.NOTEBOOK.enhanceCodeBlocks(main.querySelector(".content"), { notebook: NOTEBOOKS[l.module.id] ? `#/nb/${l.module.id}` : null });
     }
+    const goNotes = main.querySelector("[data-goto-notes]");
+    if (goNotes) goNotes.onclick = () => { localStorage.setItem("m4ds-mode", "notes"); lessonView(l, "notes"); };
     renderSidebar(l.id);
     document.title = l.title + " · Math for Data Science";
   }

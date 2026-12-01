@@ -234,7 +234,22 @@ y = torch.tensor(1.0)
 y_hat = torch.sigmoid(w @ x + b)
 loss = -(y*torch.log(y_hat) + (1-y)*torch.log(1-y_hat))
 loss.backward()                       # automatic chain rule
-print(w.grad, (y_hat - y).detach() * x)   # identical</code></pre>`,
+print(w.grad, (y_hat - y).detach() * x)   # identical</code></pre>
+
+<p>The same calculation by hand with NumPy, one chain-rule link at a time. This version also runs in the browser:</p>
+
+<pre><code>import numpy as np
+x = np.array([1.0, 2.0])
+w = np.array([0.5, -0.3])
+b, y = 0.1, 1.0
+
+z = w @ x + b                     # forward: linear step
+y_hat = 1 / (1 + np.exp(-z))      # forward: sigmoid
+dloss_dyhat = -(y / y_hat) + (1 - y) / (1 - y_hat)
+dyhat_dz = y_hat * (1 - y_hat)    # sigmoid'(z)
+dz_dw = x
+grad_w = dloss_dyhat * dyhat_dz * dz_dw   # chain rule: multiply the links
+print(grad_w, (y_hat - y) * x)            # identical</code></pre>`,
   quiz: [
     { q: R`What is the derivative of $(2x^2 + 1)^3$?`, options: ["3(2x²+1)²", "12x(2x²+1)²", "6x(2x²+1)²", "(4x)³"], answer: 1, explain: R`$3(2x^2+1)^2 \cdot 4x = 12x(2x^2+1)^2$.` },
     { q: "Backpropagation is essentially…", options: ["random search over weights", "the chain rule applied backwards through the network", "solving the normal equations", "a type of regularization"], answer: 1, explain: "It computes all gradients efficiently by reusing chain-rule products from the output back to the input." }

@@ -1,0 +1,343 @@
+(function () {
+const R = String.raw;
+COURSE.modules.push({
+  id: "calculus",
+  title: "Calculus",
+  icon: "∫",
+  desc: "Derivatives, gradients and optimization — how machine-learning models learn.",
+  lessons: [
+{
+  id: "derivatives",
+  title: "Differentiation",
+  summary: "The derivative measures how fast a function changes — the slope at a point.",
+  tags: ["derivative", "slope", "limit", "power rule", "minimum", "maximum"],
+  body: R`
+<p>The <b>derivative</b> of $f$ at $x$ is the slope of the tangent line there:</p>
+$$f'(x) = \frac{df}{dx} = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}$$
+<p>It answers: "if I nudge the input a little, how much does the output change?" In machine learning, $f$ is the loss and $x$ is a model weight.</p>
+<div data-demo="derivative"></div>
+
+<h2>Rules you need</h2>
+<table>
+<tr><th>Function</th><th>Derivative</th></tr>
+<tr><td>$c$ (constant)</td><td>$0$</td></tr>
+<tr><td>$x^n$</td><td>$n\,x^{n-1}$</td></tr>
+<tr><td>$e^x$</td><td>$e^x$</td></tr>
+<tr><td>$\ln x$</td><td>$1/x$</td></tr>
+<tr><td>$c\,f(x)$</td><td>$c\,f'(x)$</td></tr>
+<tr><td>$f + g$</td><td>$f' + g'$</td></tr>
+<tr><td>$f\,g$ (product)</td><td>$f'g + fg'$</td></tr>
+<tr><td>$f/g$ (quotient)</td><td>$(f'g - fg')/g^2$</td></tr>
+</table>
+<p><b>Example:</b> $f(x) = 3x^4 - 2x^2 + 7x - 5 \;\Rightarrow\; f'(x) = 12x^3 - 4x + 7$.</p>
+
+<h2>Finding minima and maxima</h2>
+<p>At a smooth minimum or maximum the slope is zero: solve $f'(x) = 0$. The <b>second derivative</b> tells you which one it is:</p>
+<ul>
+  <li>$f''(x) > 0$ → curving up (convex) → minimum.</li>
+  <li>$f''(x) \lt 0$ → curving down → maximum.</li>
+</ul>
+<p><b>Example:</b> mean squared error for a constant prediction $c$: $L(c) = \frac{1}{n}\sum (y_i - c)^2$. Then $L'(c) = -\frac{2}{n}\sum (y_i - c) = 0 \Rightarrow c = \bar{y}$. The mean is the best constant prediction under squared error!</p>
+
+<h2>Derivatives in code</h2>
+<pre><code>import sympy as sp
+x = sp.symbols("x")
+f = 3*x**4 - 2*x**2 + 7*x - 5
+print(sp.diff(f, x))          # 12*x**3 - 4*x + 7
+
+# numerical derivative (central difference)
+g = lambda x: x**3 - 3*x
+h = 1e-5
+print((g(2 + h) - g(2 - h)) / (2*h))   # ≈ 9 = 3*2**2 - 3</code></pre>`,
+  quiz: [
+    { q: R`What is the derivative of $f(x) = 5x^3 - 4x + 1$?`, options: ["15x² − 4", "5x² − 4", "15x³ − 4x", "15x² + 1"], answer: 0, explain: R`Power rule: $5 \cdot 3x^2 - 4$.` },
+    { q: R`$f'(2) = 0$ and $f''(2) = 6$. At $x = 2$, $f$ has…`, options: ["a maximum", "a minimum", "an inflection point", "no special point"], answer: 1, explain: "Zero slope and positive curvature → local minimum." }
+  ]
+},
+{
+  id: "partial-derivatives",
+  title: "Partial Derivatives",
+  summary: "Derivatives of functions with many inputs — one variable at a time.",
+  tags: ["partial derivative", "multivariable"],
+  body: R`
+<p>A model's loss depends on many weights at once, $L(w_1, w_2, \dots, w_n)$. A <b>partial derivative</b> measures the change when only one input moves and all others stay fixed:</p>
+$$\frac{\partial f}{\partial x} = \lim_{h \to 0}\frac{f(x + h, y) - f(x, y)}{h}$$
+
+<h2>How to compute</h2>
+<p>Treat every other variable as a constant and differentiate as usual.</p>
+<p><b>Example:</b> $f(x, y) = x^2y + 3xy^3 - 2y$</p>
+$$\frac{\partial f}{\partial x} = 2xy + 3y^3, \qquad \frac{\partial f}{\partial y} = x^2 + 9xy^2 - 2$$
+<p>At the point $(1, 2)$: $\partial f/\partial x = 4 + 24 = 28$ and $\partial f/\partial y = 1 + 36 - 2 = 35$.</p>
+
+<h2>Example: linear regression with one feature</h2>
+<p>Loss: $L(w, b) = \frac{1}{n}\sum_{i=1}^{n}(w x_i + b - y_i)^2$.</p>
+$$\frac{\partial L}{\partial w} = \frac{2}{n}\sum (w x_i + b - y_i)\,x_i, \qquad \frac{\partial L}{\partial b} = \frac{2}{n}\sum (w x_i + b - y_i)$$
+<p>Each partial says how the error changes if we adjust just that one parameter. Setting both to zero gives the least-squares solution.</p>
+
+<h2>Higher-order partials</h2>
+<p>You can differentiate again: $\frac{\partial^2 f}{\partial x^2}$, $\frac{\partial^2 f}{\partial x\,\partial y}$, … For smooth functions the order of mixed partials does not matter: $f_{xy} = f_{yx}$. These second derivatives make up the Hessian matrix (later lesson).</p>
+
+<pre><code>import sympy as sp
+x, y = sp.symbols("x y")
+f = x**2*y + 3*x*y**3 - 2*y
+fx, fy = sp.diff(f, x), sp.diff(f, y)
+print(fx, "|", fy)
+print(fx.subs({x: 1, y: 2}), fy.subs({x: 1, y: 2}))   # 28 35</code></pre>`,
+  quiz: [
+    { q: R`For $f(x, y) = 4x^2 y^3$, what is $\partial f/\partial y$?`, options: ["8xy³", "12x²y²", "12x²y³", "4x²"], answer: 1, explain: R`Treat $4x^2$ as a constant: $4x^2 \cdot 3y^2$.` },
+    { q: "When computing ∂f/∂x, the other variables are treated as…", options: ["zero", "constants", "equal to x", "removed from f"], answer: 1, explain: "That is the definition of a partial derivative." }
+  ]
+},
+{
+  id: "gradient",
+  title: "The Gradient",
+  summary: "All partial derivatives in one vector — it points uphill.",
+  tags: ["gradient", "nabla", "steepest ascent", "directional derivative"],
+  body: R`
+<p>The <b>gradient</b> of $f(x_1, \dots, x_n)$ collects every partial derivative into a vector:</p>
+$$\nabla f = \begin{bmatrix} \dfrac{\partial f}{\partial x_1} \\ \vdots \\ \dfrac{\partial f}{\partial x_n} \end{bmatrix}$$
+
+<h2>Key properties</h2>
+<ul>
+  <li>$\nabla f$ points in the direction of <b>steepest increase</b> of $f$.</li>
+  <li>$-\nabla f$ points in the direction of steepest decrease — the direction an optimizer moves.</li>
+  <li>$\|\nabla f\|$ is how steep it is.</li>
+  <li>At a minimum, maximum or saddle point, $\nabla f = \mathbf{0}$.</li>
+  <li>The gradient is perpendicular to the contour lines (level curves) of $f$.</li>
+</ul>
+
+<h2>Example</h2>
+<p>$f(x, y) = x^2 + 3y^2$ (a bowl). $\;\nabla f = [2x,\; 6y]$.</p>
+<p>At $(2, 1)$: $\nabla f = [4, 6]$. Moving in direction $[-4, -6]$ reduces $f$ fastest. At $(0, 0)$ the gradient is zero — the bottom of the bowl.</p>
+
+<h2>Directional derivative</h2>
+<p>The rate of change in a unit direction $\mathbf{u}$ is a dot product:</p>
+$$D_\mathbf{u}f = \nabla f \cdot \mathbf{u} = \|\nabla f\|\cos\theta$$
+<p>It is largest when $\mathbf{u}$ points along $\nabla f$ ($\theta = 0$) — which is why the gradient is the steepest direction.</p>
+
+<h2>Gradient of a vector expression</h2>
+<p>For linear regression in matrix form, $L(\mathbf{w}) = \frac{1}{n}\|X\mathbf{w} - \mathbf{y}\|^2$, the gradient is</p>
+$$\nabla_\mathbf{w} L = \frac{2}{n}X^T(X\mathbf{w} - \mathbf{y})$$
+<p>Setting it to zero recovers the normal equations from the linear-systems lesson.</p>
+
+<pre><code>import numpy as np
+def f(v): return v[0]**2 + 3*v[1]**2
+def grad(v): return np.array([2*v[0], 6*v[1]])
+
+def numerical_grad(f, v, h=1e-6):
+    g = np.zeros_like(v, dtype=float)
+    for i in range(len(v)):
+        e = np.zeros_like(v, dtype=float); e[i] = h
+        g[i] = (f(v + e) - f(v - e)) / (2*h)
+    return g
+
+v = np.array([2.0, 1.0])
+print(grad(v), numerical_grad(f, v))   # [4. 6.] both — "gradient checking"</code></pre>`,
+  quiz: [
+    { q: R`What is $\nabla f$ for $f(x,y) = x^2 y + y$ at $(1, 3)$?`, options: ["[6, 2]", "[2, 6]", "[6, 1]", "[3, 2]"], answer: 0, explain: R`$\partial_x = 2xy = 6$, $\partial_y = x^2 + 1 = 2$.` },
+    { q: "To decrease a loss function as fast as possible, step in the direction of…", options: ["the gradient", "the negative gradient", "any axis", "the Hessian"], answer: 1, explain: "The gradient points uphill; its negative points downhill." }
+  ]
+},
+{
+  id: "gradient-descent",
+  title: "Gradient Descent",
+  summary: "The algorithm that trains almost every machine-learning model.",
+  tags: ["gradient descent", "learning rate", "sgd", "mini-batch", "optimization", "adam", "momentum", "convex"],
+  body: R`
+<p>Most models are trained by minimizing a loss $L(\boldsymbol{\theta})$. When there is no closed-form solution, we walk downhill step by step:</p>
+$$\boldsymbol{\theta}_{t+1} = \boldsymbol{\theta}_t - \eta\,\nabla L(\boldsymbol{\theta}_t)$$
+<p>$\eta$ is the <b>learning rate</b> (step size).</p>
+<div data-demo="gradient"></div>
+
+<h2>Choosing the learning rate</h2>
+<ul>
+  <li><b>Too small</b>: very slow progress.</li>
+  <li><b>Too large</b>: overshoots the minimum, oscillates, or diverges. (Try values near 1 in the demo above.)</li>
+  <li>In practice: try a range on a log scale (0.1, 0.01, 0.001…), or use a schedule that decays the rate over time.</li>
+</ul>
+
+<h2>Batch, stochastic and mini-batch</h2>
+<table>
+<tr><th>Variant</th><th>Gradient computed on</th><th>Trade-off</th></tr>
+<tr><td>Batch GD</td><td>the whole dataset</td><td>accurate but slow per step</td></tr>
+<tr><td>Stochastic GD (SGD)</td><td>one random sample</td><td>fast, noisy steps</td></tr>
+<tr><td>Mini-batch GD</td><td>a batch of e.g. 32–512 samples</td><td>the standard choice; uses GPUs well</td></tr>
+</table>
+
+<h2>Improvements</h2>
+<ul>
+  <li><b>Momentum</b>: keep a running average of past gradients to roll through small bumps and dampen zig-zagging.</li>
+  <li><b>Adaptive methods</b> (AdaGrad, RMSProp, <b>Adam</b>): a separate, automatically scaled learning rate per parameter. Adam is the common default in deep learning.</li>
+  <li><b>Feature scaling</b>: standardized features make the loss surface rounder, so GD converges much faster.</li>
+</ul>
+
+<h2>Convexity</h2>
+<p>For a <b>convex</b> loss (bowl-shaped, like linear or logistic regression), any local minimum is the global minimum, so gradient descent with a suitable step size finds it. Neural-network losses are non-convex, with many local minima and saddle points — yet in high dimensions SGD usually finds good solutions.</p>
+
+<h2>From scratch: linear regression</h2>
+<pre><code>import numpy as np
+rng = np.random.default_rng(0)
+X = rng.normal(size=(200, 2))
+y = X @ np.array([3.0, -2.0]) + 1.0 + rng.normal(0, 0.3, 200)
+
+w, b, lr = np.zeros(2), 0.0, 0.1
+for epoch in range(200):
+    err = X @ w + b - y                 # predictions minus targets
+    grad_w = 2 * X.T @ err / len(y)     # ∂L/∂w
+    grad_b = 2 * err.mean()             # ∂L/∂b
+    w -= lr * grad_w
+    b -= lr * grad_b
+print(w, b)     # close to [3, -2] and 1</code></pre>`,
+  quiz: [
+    { q: "During training, the loss jumps around and grows larger each epoch. The most likely fix is to…", options: ["increase the learning rate", "decrease the learning rate", "add more features", "remove the bias"], answer: 1, explain: "Growing, oscillating loss is the classic sign of a too-large step size." },
+    { q: R`With $\theta = 4$, $\nabla L(\theta) = 2$ and $\eta = 0.5$, what is the next $\theta$?`, options: ["3", "5", "4.5", "2"], answer: 0, explain: R`$4 - 0.5 \times 2 = 3$.` }
+  ]
+},
+{
+  id: "chain-rule",
+  title: "The Chain Rule & Backpropagation",
+  summary: "Differentiating functions inside functions — the engine of neural-network training.",
+  tags: ["chain rule", "backpropagation", "sigmoid", "neural network", "composition"],
+  body: R`
+<p>If $y = f(g(x))$, the derivative is the product of the derivatives along the chain:</p>
+$$\frac{dy}{dx} = f'(g(x))\cdot g'(x) \qquad\text{or}\qquad \frac{dy}{dx} = \frac{dy}{du}\cdot\frac{du}{dx}\;\;\text{with } u = g(x)$$
+
+<h2>Examples</h2>
+<ul>
+  <li>$y = (3x + 1)^5$: $\;u = 3x + 1$, so $y' = 5u^4 \cdot 3 = 15(3x+1)^4$.</li>
+  <li>$y = e^{-x^2}$: $\;y' = e^{-x^2}\cdot(-2x)$.</li>
+  <li>$y = \ln(1 + e^{x})$ (softplus): $\;y' = \dfrac{e^x}{1 + e^x} = \sigma(x)$.</li>
+</ul>
+
+<h2>The sigmoid</h2>
+$$\sigma(z) = \frac{1}{1 + e^{-z}}, \qquad \sigma'(z) = \sigma(z)\,(1 - \sigma(z))$$
+<p>This neat derivative is one reason the sigmoid is used in logistic regression.</p>
+
+<h2>Multivariable chain rule</h2>
+<p>If $z$ depends on $x$ through several paths, add the contributions of each path:</p>
+$$\frac{\partial z}{\partial x} = \sum_k \frac{\partial z}{\partial u_k}\frac{\partial u_k}{\partial x}$$
+
+<h2>Backpropagation</h2>
+<p>A neural network is a long chain: input → linear → activation → linear → … → loss. To get the gradient of the loss with respect to every weight, apply the chain rule from the loss <b>backwards</b>, reusing intermediate results. For one neuron with logistic loss:</p>
+$$z = \mathbf{w}\cdot\mathbf{x} + b,\quad \hat{y} = \sigma(z),\quad L = -[y\ln\hat{y} + (1-y)\ln(1-\hat{y})]$$
+$$\frac{\partial L}{\partial \mathbf{w}} = \frac{\partial L}{\partial \hat{y}}\cdot\frac{\partial \hat{y}}{\partial z}\cdot\frac{\partial z}{\partial \mathbf{w}} = (\hat{y} - y)\,\mathbf{x}$$
+<p>Everything cancels into a remarkably simple formula: (prediction − truth) × input.</p>
+
+<div class="box"><p><b>Vanishing gradients:</b> $\sigma'(z) \le 0.25$. Multiplying many such small factors through deep layers makes gradients tiny, so early layers barely learn. This is why ReLU ($\max(0, z)$, derivative 1 for $z > 0$) became the default activation.</p></div>
+
+<pre><code>import torch
+x = torch.tensor([1.0, 2.0])
+w = torch.tensor([0.5, -0.3], requires_grad=True)
+b = torch.tensor(0.1, requires_grad=True)
+y = torch.tensor(1.0)
+
+y_hat = torch.sigmoid(w @ x + b)
+loss = -(y*torch.log(y_hat) + (1-y)*torch.log(1-y_hat))
+loss.backward()                       # automatic chain rule
+print(w.grad, (y_hat - y).detach() * x)   # identical</code></pre>`,
+  quiz: [
+    { q: R`What is the derivative of $(2x^2 + 1)^3$?`, options: ["3(2x²+1)²", "12x(2x²+1)²", "6x(2x²+1)²", "(4x)³"], answer: 1, explain: R`$3(2x^2+1)^2 \cdot 4x = 12x(2x^2+1)^2$.` },
+    { q: "Backpropagation is essentially…", options: ["random search over weights", "the chain rule applied backwards through the network", "solving the normal equations", "a type of regularization"], answer: 1, explain: "It computes all gradients efficiently by reusing chain-rule products from the output back to the input." }
+  ]
+},
+{
+  id: "jacobian-hessian",
+  title: "Jacobian & Hessian Matrices",
+  summary: "First derivatives of vector functions, and second derivatives that describe curvature.",
+  tags: ["jacobian", "hessian", "curvature", "newton", "saddle point", "convex"],
+  body: R`
+<h2>The Jacobian</h2>
+<p>For a function with several outputs, $\mathbf{f}: \mathbb{R}^n \to \mathbb{R}^m$, the <b>Jacobian</b> is the $m \times n$ matrix of all first partial derivatives:</p>
+$$J = \begin{bmatrix} \dfrac{\partial f_1}{\partial x_1} & \cdots & \dfrac{\partial f_1}{\partial x_n} \\ \vdots & \ddots & \vdots \\ \dfrac{\partial f_m}{\partial x_1} & \cdots & \dfrac{\partial f_m}{\partial x_n} \end{bmatrix}$$
+<p>Row $i$ is the gradient of output $i$. The Jacobian is the best linear approximation of $\mathbf{f}$ near a point: $\mathbf{f}(\mathbf{x} + \boldsymbol{\delta}) \approx \mathbf{f}(\mathbf{x}) + J\boldsymbol{\delta}$.</p>
+<p><b>Example:</b> $\mathbf{f}(x, y) = [x^2y,\; 5x + \sin y]$</p>
+$$J = \begin{bmatrix} 2xy & x^2 \\ 5 & \cos y \end{bmatrix}$$
+<p>In backpropagation, each layer passes gradients backward by multiplying with its Jacobian; for a linear layer $\mathbf{z} = W\mathbf{x}$, the Jacobian is simply $W$.</p>
+
+<h2>The Hessian</h2>
+<p>For a scalar function $f: \mathbb{R}^n \to \mathbb{R}$, the <b>Hessian</b> is the $n\times n$ matrix of second partial derivatives:</p>
+$$H = \begin{bmatrix} \dfrac{\partial^2 f}{\partial x_1^2} & \cdots & \dfrac{\partial^2 f}{\partial x_1\partial x_n} \\ \vdots & \ddots & \vdots \\ \dfrac{\partial^2 f}{\partial x_n\partial x_1} & \cdots & \dfrac{\partial^2 f}{\partial x_n^2} \end{bmatrix}$$
+<p>It is symmetric and describes the <b>curvature</b> of $f$.</p>
+<p><b>Example:</b> $f(x, y) = x^2 + xy + 3y^2$</p>
+$$\nabla f = \begin{bmatrix} 2x + y \\ x + 6y \end{bmatrix}, \qquad H = \begin{bmatrix} 2 & 1 \\ 1 & 6 \end{bmatrix}$$
+
+<h2>Classifying critical points</h2>
+<p>Where $\nabla f = \mathbf{0}$, look at the eigenvalues of $H$:</p>
+<ul>
+  <li>All positive (positive definite) → <b>local minimum</b>.</li>
+  <li>All negative → <b>local maximum</b>.</li>
+  <li>Mixed signs → <b>saddle point</b> (very common in neural-network losses).</li>
+</ul>
+<p>A function whose Hessian is positive semi-definite everywhere is <b>convex</b>.</p>
+
+<h2>Newton's method</h2>
+<p>Uses curvature to take smarter steps than gradient descent:</p>
+$$\boldsymbol{\theta}_{t+1} = \boldsymbol{\theta}_t - H^{-1}\nabla f(\boldsymbol{\theta}_t)$$
+<p>It converges in very few steps near the minimum, but forming and inverting an $n\times n$ Hessian is too expensive for models with millions of parameters. Quasi-Newton methods such as L-BFGS approximate it, and are used e.g. by scikit-learn's logistic regression.</p>
+
+<pre><code>import sympy as sp
+import numpy as np
+x, y = sp.symbols("x y")
+f = x**2 + x*y + 3*y**2
+H = sp.hessian(f, (x, y))
+print(H)                                         # Matrix([[2, 1], [1, 6]])
+print(np.linalg.eigvalsh(np.array(H, dtype=float)))  # both positive → minimum
+
+F = sp.Matrix([x**2*y, 5*x + sp.sin(y)])
+print(F.jacobian([x, y]))</code></pre>`,
+  quiz: [
+    { q: R`A function $\mathbf{f}: \mathbb{R}^3 \to \mathbb{R}^2$ has a Jacobian of shape…`, options: ["3×2", "2×3", "3×3", "2×2"], answer: 1, explain: "Rows = outputs (2), columns = inputs (3)." },
+    { q: "At a critical point, the Hessian has eigenvalues 4 and −1. The point is…", options: ["a minimum", "a maximum", "a saddle point", "not a critical point"], answer: 2, explain: "Mixed signs: curving up in one direction and down in another." }
+  ]
+},
+{
+  id: "integrals-auc",
+  title: "Integrals & Area Under the Curve",
+  summary: "Accumulating quantities: probabilities, expectations and the ROC AUC.",
+  tags: ["integral", "area under curve", "auc", "roc", "riemann", "expectation"],
+  body: R`
+<p>The <b>definite integral</b> $\int_a^b f(x)\,dx$ is the (signed) area between $f$ and the x-axis from $a$ to $b$. It is the limit of sums of thin rectangles:</p>
+$$\int_a^b f(x)\,dx = \lim_{n\to\infty}\sum_{i=1}^{n} f(x_i)\,\Delta x$$
+<div data-demo="integral"></div>
+
+<h2>The Fundamental Theorem of Calculus</h2>
+<p>Integration undoes differentiation. If $F'(x) = f(x)$, then</p>
+$$\int_a^b f(x)\,dx = F(b) - F(a)$$
+<p>Example: $\int_0^2 x^2\,dx = \left[\frac{x^3}{3}\right]_0^2 = \frac{8}{3}$. Basic antiderivatives: $\int x^n dx = \frac{x^{n+1}}{n+1} + C$ (for $n \ne -1$), $\int e^x dx = e^x + C$, $\int \frac{1}{x}dx = \ln|x| + C$.</p>
+
+<h2>Integrals in probability</h2>
+<ul>
+  <li>A density must integrate to 1: $\int_{-\infty}^{\infty} f(x)\,dx = 1$.</li>
+  <li>Probabilities are areas: $P(a \le X \le b) = \int_a^b f(x)\,dx$.</li>
+  <li>The CDF is the integral of the PDF: $F(x) = \int_{-\infty}^{x} f(t)\,dt$.</li>
+  <li>Expectation: $E[X] = \int x\,f(x)\,dx$.</li>
+</ul>
+<p>Example: for the exponential density $f(x) = \lambda e^{-\lambda x}$, $P(X \le t) = \int_0^t \lambda e^{-\lambda x}dx = 1 - e^{-\lambda t}$.</p>
+
+<h2>ROC curve and AUC</h2>
+<p>For a binary classifier, the <b>ROC curve</b> plots the true-positive rate against the false-positive rate as the decision threshold moves from high to low. The <b>AUC</b> is the area under that curve:</p>
+<ul>
+  <li>AUC = 1.0: perfect ranking. AUC = 0.5: random guessing.</li>
+  <li>Interpretation: the probability that a randomly chosen positive example gets a higher score than a randomly chosen negative one.</li>
+  <li>Computed numerically with the <b>trapezoidal rule</b> — adding up trapezoids between consecutive ROC points.</li>
+</ul>
+
+<pre><code>import numpy as np
+from scipy import integrate
+from sklearn.metrics import roc_auc_score, roc_curve, auc
+
+print(integrate.quad(lambda x: x**2, 0, 2))      # (2.6667, error)
+
+y_true  = np.array([0, 0, 1, 1, 0, 1, 1, 0])
+y_score = np.array([.1, .4, .35, .8, .2, .9, .6, .5])
+fpr, tpr, _ = roc_curve(y_true, y_score)
+print(auc(fpr, tpr), roc_auc_score(y_true, y_score))   # same value
+print(np.trapezoid(tpr, fpr))                           # trapezoidal rule by hand</code></pre>`,
+  quiz: [
+    { q: R`Compute $\int_0^3 2x\,dx$.`, options: ["6", "9", "3", "18"], answer: 1, explain: R`$[x^2]_0^3 = 9$.` },
+    { q: "A classifier has ROC AUC = 0.5. This means…", options: ["it is 50% accurate", "it ranks no better than random", "it is perfect", "half the data is positive"], answer: 1, explain: "AUC 0.5 = a random positive is ranked above a random negative only half the time." }
+  ]
+}
+  ]
+});
+})();

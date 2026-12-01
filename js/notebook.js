@@ -42,6 +42,35 @@
     return (i >= 0 ? ["Traceback (most recent call last):"].concat(lines.slice(i)) : lines).join("\n").trim();
   }
 
+  // ---------- Python syntax colors for the editable cells ----------
+  // A colored <pre> sits under a transparent <textarea>, so typing still works normally.
+  const TOKENS = /(#[^\n]*)|((?:[rRfFbB]{1,2})?(?:"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'))|(\b\d+(?:\.\d+)?(?:e-?\d+)?\b)|(\b(?:import|from|as|def|return|if|elif|else|for|while|in|not|is|and|or|lambda|try|except|with|pass|break|continue|class|yield|None|True|False)\b)|(\b[A-Za-z_]\w*(?=\())/g;
+  function highlight(code) {
+    let html = "", last = 0;
+    code.replace(TOKENS, (m, com, str, num, kw, fn, at) => {
+      html += esc(code.slice(last, at));
+      const cls = com ? (/^#\s*(Given|Your turn|Answer|Check)\b/.test(com) ? "hl-head" : "hl-com")
+        : str ? "hl-str" : num ? "hl-num" : kw ? "hl-kw" : "hl-fn";
+      html += `<span class="${cls}">${esc(m)}</span>`;
+      last = at + m.length;
+      return m;
+    });
+    return html + esc(code.slice(last)) + "\n";
+  }
+  function attachHighlight(ta) {
+    const wrap = document.createElement("div");
+    wrap.className = "code-wrap";
+    const pre = document.createElement("pre");
+    pre.className = "hl";
+    pre.setAttribute("aria-hidden", "true");
+    ta.parentNode.insertBefore(wrap, ta);
+    wrap.append(pre, ta);
+    ta._hl = () => { pre.innerHTML = highlight(ta.value); };
+    ta.addEventListener("input", ta._hl);
+    ta.addEventListener("scroll", () => { pre.scrollLeft = ta.scrollLeft; });
+    ta._hl();
+  }
+
   // ---------- tiny Markdown renderer (the notebooks use a small subset) ----------
   function inline(s) {
     return esc(s)
@@ -129,7 +158,7 @@
         const out = el.querySelector(".nb-out");
         const count = el.querySelector(".nb-count");
         const original = src;
-        const fit = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; };
+        const fit = () => { if (ta._hl) ta._hl(); ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; };
         const c = {
           el, ta, out,
           set(v) { ta.value = v; fit(); if (v === original) delete edits[cell.id]; else edits[cell.id] = v; saveEdits(); },
@@ -138,6 +167,7 @@
         };
         c.count = count;
         ta.value = edits[cell.id] != null ? edits[cell.id] : src;
+        attachHighlight(ta);
         ta.addEventListener("input", () => { fit(); if (ta.value === original) delete edits[cell.id]; else edits[cell.id] = ta.value; saveEdits(); });
         ta.addEventListener("keydown", e => {
           if (e.key === "Enter" && (e.shiftKey || e.ctrlKey || e.metaKey)) {
@@ -278,8 +308,9 @@
       pre.replaceWith(el);
       const ta = el.querySelector("textarea"), out = el.querySelector(".nb-out"), count = el.querySelector(".nb-count");
       const resetBtn = el.querySelector("[data-reset]");
-      const fit = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; };
+      const fit = () => { if (ta._hl) ta._hl(); ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; };
       ta.value = original;
+      attachHighlight(ta);
       requestAnimationFrame(fit);
       ta.addEventListener("input", () => { fit(); resetBtn.hidden = ta.value === original; });
       resetBtn.onclick = () => { ta.value = original; fit(); resetBtn.hidden = true; };

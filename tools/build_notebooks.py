@@ -200,12 +200,12 @@ NOTEBOOKS = {
          'p = np.array([1.0, 2.0])\ngrad = 2 * p\ncheck("gradient", grad, [2, 4])'),
         ("ex", "4. Gradient descent",
          "Minimize f(x) = x², starting at x = 4. Each step moves against the slope: `x = x - learning_rate * slope`, where the slope is `2 * x`. Fix the update line.",
-         'x = 4.0\nlearning_rate = 0.1\nfor _ in range(50):\n    x = x - learning_rate * 0   # replace 0 with the slope\ncheck("x after 50 steps", x, 0.0)',
-         'x = 4.0\nlearning_rate = 0.1\nfor _ in range(50):\n    x = x - learning_rate * (2 * x)\ncheck("x after 50 steps", x, 0.0)'),
+         '# Given\nx = 4.0\nlearning_rate = 0.1\n\n# Your turn: replace 0 with the slope\nfor _ in range(50):\n    x = x - learning_rate * 0\n\n# Check\ncheck("x after 50 steps", x, 0.0)',
+         '# Given\nx = 4.0\nlearning_rate = 0.1\n\n# Answer\nfor _ in range(50):\n    x = x - learning_rate * (2 * x)\n\n# Check\ncheck("x after 50 steps", x, 0.0)'),
         ("ex", "5. Chain rule",
          "The derivative of sin(x²) is cos(x²) · 2x. Compute it exactly at x = 1 and compare with the numerical estimate.",
-         'h = 1e-6\nf = lambda x: math.sin(x ** 2)\nnumeric = (f(1 + h) - f(1 - h)) / (2 * h)\nexact = None\nprint("numeric:", round(numeric, 4))\ncheck("exact", exact, numeric)',
-         'h = 1e-6\nf = lambda x: math.sin(x ** 2)\nnumeric = (f(1 + h) - f(1 - h)) / (2 * h)\nexact = math.cos(1 ** 2) * 2 * 1\nprint("numeric:", round(numeric, 4))\ncheck("exact", exact, numeric)'),
+         'h = 1e-6\nf = lambda x: math.sin(x ** 2)\nnumeric = (f(1 + h) - f(1 - h)) / (2 * h)\nexact = None\ncheck("exact", exact, numeric)\nprint("numeric estimate:", round(numeric, 4))',
+         'h = 1e-6\nf = lambda x: math.sin(x ** 2)\nnumeric = (f(1 + h) - f(1 - h)) / (2 * h)\nexact = math.cos(1 ** 2) * 2 * 1\ncheck("exact", exact, numeric)\nprint("numeric estimate:", round(numeric, 4))'),
         ("ex", "6. Hessian",
          "For f(x, y) = x² + y², the second derivatives are ∂²f/∂x² = 2, ∂²f/∂y² = 2, and the mixed ones are 0. Write the Hessian as a 2×2 array.",
          'H = None\ncheck("Hessian", H, [[2, 0], [0, 2]])\nif H is not None:\n    print("eigenvalues:", np.linalg.eigvalsh(H), "(all positive, so this is a minimum)")',
@@ -235,20 +235,66 @@ def code(text, **meta):
             "outputs": [], "source": lines(text)}
 
 
+import re
+
+ANSWER_VARS = re.compile(r"^([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)\s*=\s*None\b")
+
+
+def layout(src, starter, is_solution):
+    """Split exercise code into three blocks with a blank line and a short
+    comment before each: the given data, your answer, and the check."""
+    if "\n\n" in src:            # already laid out by hand
+        return src
+    names = set()
+    for line in starter.split("\n"):
+        m = ANSWER_VARS.match(line)
+        if m:
+            names.update(n.strip() for n in m.group(1).split(","))
+    rows = src.split("\n")
+    def assigns(line):
+        m = re.match(r"^([\w\s,*]+?)\s*=(?!=)", line)
+        return bool(m) and bool(names & {n.strip(" *") for n in m.group(1).split(",")})
+    first_answer = next((i for i, l in enumerate(rows) if assigns(l)), None)
+    first_check = next((i for i, l in enumerate(rows) if l.startswith("check(")), len(rows))
+    out = []
+    given = rows[:first_answer if first_answer is not None else first_check]
+    if given:
+        out += ["# Given"] + given + [""]
+    if first_answer is not None:
+        out += ["# Answer" if is_solution else "# Your turn: replace each None"] + rows[first_answer:first_check] + [""]
+    out += ["# Check"] + rows[first_check:]
+    return "\n".join(out)
+
+
+def layout_demo(src):
+    """Put a blank line before the closing print lines of a worked example."""
+    if "\n\n" in src:
+        return src
+    rows = src.split("\n")
+    i = len(rows)
+    while i > 0 and rows[i - 1].startswith("print("):
+        i -= 1
+    if 0 < i < len(rows):
+        rows = rows[:i] + [""] + rows[i:]
+    return "\n".join(rows)
+
+
 def build(slug, use_solutions=False):
     title, items = NOTEBOOKS[slug]
     cells = [md(intro(title, slug)), code(SETUP)]
     for item in items:
         if item[0] == "ex":
             _, head, prompt, starter, solution = item
+            starter_l = layout(starter, starter, False)
+            solution_l = layout(solution, starter, True)
             cells.append(md(f"## {head}\n\n{prompt}"))
-            cells.append(code(solution if use_solutions else starter, exercise=True))
-            cells.append(md("<details>\n<summary>Solution</summary>\n\n```python\n" + solution + "\n```\n\n</details>",
+            cells.append(code(solution_l if use_solutions else starter_l, exercise=True))
+            cells.append(md("<details>\n<summary>Solution</summary>\n\n```python\n" + solution_l + "\n```\n\n</details>",
                             solution=True))
         else:
             _, head, prompt, src = item
             cells.append(md(f"### {head}\n\n{prompt}"))
-            cells.append(code(src))
+            cells.append(code(layout_demo(src)))
     for i, c in enumerate(cells):
         c["id"] = f"{slug[:4]}-{i:02d}"
     return {

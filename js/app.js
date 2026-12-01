@@ -60,29 +60,53 @@
   }
 
   // ---------- views ----------
+  function resumeTarget() {
+    return all.find(l => !isDone(l.id) && (gpos[l.id] || 0) > 0)
+      || all.find(l => !isDone(l.id))
+      || null;
+  }
+
   function home() {
+    const l = resumeTarget();
+    const steps = l && window.GUIDED && window.GUIDED[l.id];
+    const at = l ? Math.min(gpos[l.id] || 0, steps ? steps.length - 1 : 0) : 0;
+    const resumed = !!(l && (gpos[l.id] || 0) > 0);
+    const resume = l ? `
+      <section class="resume">
+        <div>
+          <h2>${resumed ? "Pick up where you left off" : "Start here"}</h2>
+          <p>${esc(l.module.title)} · ${esc(l.title)}${steps ? ` · step ${at + 1} of ${steps.length}` : ""}</p>
+        </div>
+        <a class="btn" href="#/l/${l.id}">${resumed ? "Continue" : "Start lesson"}</a>
+      </section>` : `
+      <section class="resume">
+        <div>
+          <h2>Course complete</h2>
+          <p>Every lesson is marked done in this browser.</p>
+        </div>
+        <a class="btn ghost" href="#/l/${all[0].id}">Review from the start</a>
+      </section>`;
     main.innerHTML = `
       <h1>Math for Data Science</h1>
-      <p class="lead">The math you actually need for data science and machine learning — explained from scratch, with worked examples, Python code, interactive demos and quick quizzes.</p>
-      <div class="box tip"><p><b>How to use this site:</b> every lesson starts as a <b>🧭 guided lesson</b> — short steps that build intuition first, with a small problem to solve at each step (you can retry, get a hint, or reveal the answer). Switch to <b>📘 Full notes &amp; quiz</b> for the complete write-up, formulas and Python code. Finishing either marks the lesson complete. Progress and your 🔥 daily streak are saved in this browser.</p></div>
-      <div class="cards">
-        ${modules.map(m => `
-          <a class="card" href="#/m/${m.id}">
-            <div class="icon">${m.icon}</div>
-            <h3>${esc(m.title)}</h3>
-            <p>${esc(m.desc)}</p>
-            <div class="bar"><div style="width:${pct(m.lessons)}%"></div></div>
-            <small>${m.lessons.filter(l => isDone(l.id)).length} / ${m.lessons.length} lessons</small>
-          </a>`).join("")}
-      </div>
-      <h2>Suggested path</h2>
-      <ol>
-        <li><b>Linear algebra</b> — data is stored as vectors and matrices; most models are matrix operations.</li>
-        <li><b>Probability</b> — the language of uncertainty, used by every predictive model.</li>
-        <li><b>Statistics</b> — summarize data, estimate, and test whether effects are real.</li>
-        <li><b>Calculus</b> — how models learn: derivatives, gradients and gradient descent.</li>
+      <p class="lead">The math you actually need for data science and machine learning, from scratch: a question at each step, then the formulas and Python.</p>
+      ${resume}
+      <h2>The course</h2>
+      <ol class="path">
+        ${modules.map((m, idx) => {
+          const done = m.lessons.filter(x => isDone(x.id)).length;
+          const p = pct(m.lessons);
+          return `<li class="path-stop${p === 100 ? " done" : ""}">
+            <div class="path-rail"><span class="path-num">${p === 100 ? "&#10003;" : idx + 1}</span>${idx < modules.length - 1 ? `<span class="path-line"></span>` : ""}</div>
+            <a class="path-body" href="#/m/${m.id}">
+              <div class="path-head"><h3>${esc(m.title)}</h3><span>${done} / ${m.lessons.length}</span></div>
+              <p>${esc(m.desc)}</p>
+              <div class="meter" style="--p:${p / 100}"><span></span></div>
+            </a>
+          </li>`;
+        }).join("")}
       </ol>
-      <p class="footer-note">Original lessons. Topic outline inspired by common data-science math curricula. Built with plain HTML/CSS/JS and KaTeX.</p>`;
+      <p class="footer-note">Original lessons. Topic outline inspired by common data-science math curricula. Progress stays in this browser.</p>`;
+    requestAnimationFrame(() => main.querySelectorAll(".meter").forEach(el => el.classList.add("on")));
     renderSidebar(null);
     document.title = "Math for Data Science";
   }
@@ -94,7 +118,10 @@
       <p class="lead">${esc(m.desc)}</p>
       <div class="bar" style="width:100%;max-width:400px"><div style="width:${pct(m.lessons)}%"></div></div>
       <ul class="lesson-list" style="margin-top:22px">
-        ${m.lessons.map(l => `<li class="${isDone(l.id) ? "done" : ""}"><a href="#/l/${l.id}"><div><b>${esc(l.title)}</b><span>${esc(l.summary)}</span></div></a></li>`).join("")}
+        ${m.lessons.map(l => {
+          const up = !isDone(l.id) && l.id === (m.lessons.find(x => !isDone(x.id)) || {}).id;
+          return `<li class="${isDone(l.id) ? "done" : ""}${up ? " up-next" : ""}"><a href="#/l/${l.id}"><div><b>${esc(l.title)}</b><span>${esc(l.summary)}</span></div></a></li>`;
+        }).join("")}
       </ul>`;
     renderSidebar(null);
     document.title = m.title + " · Math for Data Science";
@@ -121,7 +148,8 @@
     if (!set.has(today())) t.setDate(t.getDate() - 1);
     while (set.has(t.toISOString().slice(0, 10))) { n++; t.setDate(t.getDate() - 1); }
     const el = document.getElementById("streak");
-    el.textContent = "🔥 " + n; el.title = n + "-day learning streak";
+    el.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12.2 2.2c.4 2.8-.6 4.6-1.8 6.1-1.5 1.8-3.2 3.5-3.2 6.3 0 3.4 2.7 6.2 6.3 6.2s6.2-2.6 6.2-6.4c0-2.4-1.1-4.1-2.2-5.5-.3 1.8-1.2 2.9-2.1 3.5.7-2.6-.2-4.8-1.4-6.6-.9-1.4-1.7-2.6-1.8-3.6z"/></svg><span>${n}</span>`;
+    el.title = n + "-day learning streak";
   }
 
   // ---------- guided mode ----------
@@ -139,20 +167,28 @@
   function guidedView(l, box, onFinish) {
     const steps = window.GUIDED[l.id];
     let i = Math.min(gpos[l.id] || 0, steps.length - 1);
+    let dir = 0;
+    const api = {};
+    function onKey(e) {
+      if (!box.isConnected) { window.removeEventListener("keydown", onKey); return; }
+      if (api.onKey) api.onKey(e);
+    }
+    window.addEventListener("keydown", onKey);
 
     function render() {
       const s = steps[i], a = s.ask;
+      const motion = dir > 0 ? "slide-next" : dir < 0 ? "slide-prev" : "enter";
       gpos[l.id] = i; localStorage.setItem(GKEY, JSON.stringify(gpos));
       box.innerHTML = `
-        <div class="g-progress">${steps.map((_, k) => `<span class="${k < i ? "done" : k === i ? "cur" : ""}"></span>`).join("")}</div>
-        <div class="g-card">
+        <div class="g-track" role="progressbar" aria-valuemin="1" aria-valuemax="${steps.length}" aria-valuenow="${i + 1}" aria-label="Lesson progress"><span style="transform:scaleX(${(i + 1) / steps.length})"></span></div>
+        <div class="g-card ${motion}">
           <div class="g-step">Step ${i + 1} of ${steps.length}</div>
           <div class="g-text">${s.t}</div>
           ${s.demo ? `<div data-demo="${s.demo}"></div>` : ""}
           ${a ? `<div class="g-ask"><p class="g-q">${a.q}</p>${a.type === "choice"
-            ? `<div class="g-opts">${a.options.map((o, k) => `<button class="g-opt" data-o="${k}">${o}</button>`).join("")}</div>`
+            ? `<div class="g-opts">${a.options.map((o, k) => `<button class="g-opt" data-o="${k}"><span class="g-key">${k + 1}</span><span>${o}</span></button>`).join("")}</div>`
             : `<input class="g-input" type="text" inputmode="decimal" placeholder="Your answer (e.g. 0.25, 1/4, 25%)" autocomplete="off">`}</div>` : ""}
-          <div class="g-feedback"></div>
+          <div class="g-feedback" aria-live="polite"></div>
           <div class="g-nav">
             <button class="btn ghost" data-back ${i === 0 ? "disabled" : ""}>&larr; Back</button>
             <span class="spacer"></span>
@@ -202,11 +238,22 @@
           succeed("Answer: " + (a.type === "choice" ? a.options[a.answer] : a.answer) + ".");
         });
       }
-      $("[data-back]").addEventListener("click", () => { i--; render(); });
+      $("[data-back]").addEventListener("click", () => { dir = -1; i--; render(); });
       next.addEventListener("click", () => {
-        if (i < steps.length - 1) { i++; render(); box.scrollIntoView({ block: "start", behavior: "smooth" }); }
+        if (i < steps.length - 1) { dir = 1; i++; render(); box.scrollIntoView({ block: "start", behavior: "smooth" }); }
         else { gpos[l.id] = 0; localStorage.setItem(GKEY, JSON.stringify(gpos)); onFinish(); }
       });
+      api.onKey = e => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const typing = e.target.matches("input, textarea");
+        if (!typing && a && a.type === "choice" && !solved && /^[1-9]$/.test(e.key)) {
+          const b = box.querySelector(`.g-opt[data-o="${+e.key - 1}"]`);
+          if (b) { b.click(); e.preventDefault(); }
+        } else if (e.key === "Enter" && !typing) {
+          if (a && check && !check.hidden && !check.disabled && !solved) { check.click(); e.preventDefault(); }
+          else if (next && !next.hidden) { next.click(); e.preventDefault(); }
+        }
+      };
       runDemos(box);
       typeset(box);
     }
@@ -223,7 +270,7 @@
       <div class="crumbs"><a href="#/">Home</a> / <a href="#/m/${l.module.id}">${esc(l.module.title)}</a> / Lesson ${l.index + 1}</div>
       <h1>${esc(l.title)}</h1>
       <p class="lead">${l.summary}</p>
-      ${hasGuided ? `<div class="tabs"><button data-mode="guided" class="${mode === "guided" ? "on" : ""}">🧭 Guided lesson</button><button data-mode="notes" class="${mode === "notes" ? "on" : ""}">📘 Full notes &amp; quiz</button></div>` : ""}
+      ${hasGuided ? `<div class="tabs"><button data-mode="guided" class="${mode === "guided" ? "on" : ""}">Guided lesson</button><button data-mode="notes" class="${mode === "notes" ? "on" : ""}">Full notes &amp; quiz</button></div>` : ""}
       ${mode === "guided" ? `<section class="guided"></section>` : `
       <article class="content">${l.body}</article>
       ${quiz.length ? `<section class="quiz"><h2>Check yourself</h2>
@@ -273,11 +320,12 @@
       const box = main.querySelector(".guided");
       guidedView(l, box, () => {
         setDone(l, true); logActivity();
-        box.innerHTML = `<div class="g-card g-finish">
-          <div class="big">🎉</div><h2>Lesson complete!</h2>
-          <p>You finished <b>${esc(l.title)}</b>. Want the formulas and code in one place? Open the full notes.</p>
+        box.innerHTML = `<div class="g-card g-finish enter">
+          <div class="g-seal" aria-hidden="true"><svg viewBox="0 0 48 48" width="64" height="64"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2.5"/><path class="g-tick" d="M15 25 l6 6 12-14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <h2>Lesson complete</h2>
+          <p>You finished <b>${esc(l.title)}</b>. The formulas and Python are in the full notes.</p>
           <div class="g-nav" style="justify-content:center">
-            <button class="btn ghost" data-notes>📘 Full notes &amp; quiz</button>
+            <button class="btn ghost" data-notes>Full notes &amp; quiz</button>
             <button class="btn ghost" data-again>↺ Restart</button>
             ${next ? `<a class="btn" href="#/l/${next.id}">Next: ${esc(next.title)} &rarr;</a>` : `<a class="btn" href="#/">Back to home</a>`}
           </div></div>`;

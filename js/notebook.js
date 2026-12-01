@@ -57,7 +57,74 @@
     });
     return html + esc(code.slice(last)) + "\n";
   }
+  // ---------- editor helpers: auto-close brackets and quotes, auto-indent ----------
+  const PAIRS = { "(": ")", "[": "]", "{": "}", '"': '"', "'": "'" };
+  const CLOSERS = new Set([")", "]", "}", '"', "'"]);
+  // Insert text through the browser so Ctrl+Z still works; fall back to setRangeText.
+  function insert(ta, text) {
+    ta.focus();
+    if (!document.execCommand || !document.execCommand("insertText", false, text)) {
+      ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, "end");
+      ta.dispatchEvent(new Event("input"));
+    }
+  }
+  function attachEditing(ta) {
+    ta.addEventListener("keydown", e => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+      const v = ta.value, a = ta.selectionStart, b = ta.selectionEnd;
+      const before = v[a - 1] || "", after = v[a] || "";
+      const k = e.key;
+      // Typing a closer that is already there: step over it.
+      if (CLOSERS.has(k) && a === b && after === k) {
+        e.preventDefault();
+        ta.setSelectionRange(a + 1, a + 1);
+        return;
+      }
+      if (PAIRS[k]) {
+        const isQuote = k === '"' || k === "'";
+        if (a !== b) {                       // wrap the selection
+          e.preventDefault();
+          const sel = v.slice(a, b);
+          insert(ta, k + sel + PAIRS[k]);
+          ta.setSelectionRange(a + 1, a + 1 + sel.length);
+          return;
+        }
+        // Do not pair a quote right after a letter or digit (e.g. don't) or before one.
+        if (isQuote && (/\w/.test(before) || /\w/.test(after))) return;
+        // Pair only before whitespace, end of line, or a closer.
+        if (after && !/[\s)\]},:]/.test(after)) return;
+        e.preventDefault();
+        insert(ta, k + PAIRS[k]);
+        ta.setSelectionRange(a + 1, a + 1);
+        return;
+      }
+      // Backspace inside an empty pair deletes both halves.
+      if (k === "Backspace" && a === b && PAIRS[before] && PAIRS[before] === after) {
+        e.preventDefault();
+        ta.setSelectionRange(a - 1, a + 1);
+        insert(ta, "");
+        return;
+      }
+      // Enter keeps the indentation; after ':' or an opening bracket it indents one more level.
+      if (k === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        const lineStart = v.lastIndexOf("\n", a - 1) + 1;
+        const indent = v.slice(lineStart, a).match(/^[ \t]*/)[0];
+        const opens = /[:(\[{]\s*$/.test(v.slice(lineStart, a));
+        const inner = indent + (opens ? "    " : "");
+        if (a === b && "([{".includes(before) && after === PAIRS[before]) {
+          insert(ta, "\n" + inner + "\n" + indent);   // split the pair onto its own lines
+          const pos = a + 1 + inner.length;
+          ta.setSelectionRange(pos, pos);
+        } else {
+          insert(ta, "\n" + inner);
+        }
+      }
+    });
+  }
+
   function attachHighlight(ta) {
+    attachEditing(ta);
     const wrap = document.createElement("div");
     wrap.className = "code-wrap";
     const pre = document.createElement("pre");

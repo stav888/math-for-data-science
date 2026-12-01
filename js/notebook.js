@@ -88,9 +88,9 @@
     const status = $("[data-status]");
     const setStatus = (t, cls) => { status.textContent = t; status.className = "nb-status" + (cls ? " " + cls : ""); };
 
-    let nb;
-    try {
-      const r = await fetch(`notebooks/${slug}.ipynb?v=9`, { cache: "no-cache" });
+    let nb = window.NOTEBOOK_DATA && window.NOTEBOOK_DATA[slug];
+    if (!nb) try {
+      const r = await fetch(`notebooks/${slug}.ipynb?v=10`, { cache: "no-cache" });
       if (!r.ok) throw new Error("HTTP " + r.status);
       nb = await r.json();
     } catch (e) {

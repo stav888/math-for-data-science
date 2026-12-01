@@ -4,6 +4,12 @@
   const KEY = "m4ds-progress-v1";
   const main = document.getElementById("main");
   const sidebar = document.getElementById("sidebar");
+  const NOTEBOOKS = {
+    "linear-algebra": "linear-algebra.ipynb",
+    "probability": "probability.ipynb",
+    "statistics": "statistics.ipynb",
+    "calculus": "calculus.ipynb"
+  };
 
   // ---------- data helpers ----------
   const all = [];
@@ -125,6 +131,7 @@
       <div class="crumbs"><a href="#/">Home</a> / ${esc(m.title)}</div>
       <h1>${icon(m.icon)} ${esc(m.title)}</h1>
       <p class="lead">${esc(m.desc)}</p>
+      ${NOTEBOOKS[m.id] ? `<p class="notebook-link"><a class="btn ghost" href="notebooks/${NOTEBOOKS[m.id]}" download>Download Python notebook</a> <span>Exercises in Jupyter format — open in Jupyter or Google Colab.</span></p>` : ""}
       <div class="bar" style="width:100%;max-width:400px"><div style="width:${pct(m.lessons)}%"></div></div>
       <ul class="lesson-list" style="margin-top:22px">
         ${m.lessons.map(l => {

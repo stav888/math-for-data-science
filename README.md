@@ -22,6 +22,8 @@ Progress, the position inside guided lessons, and a daily learning streak are st
 
 ## Run locally
 
+Each module page has a **Download Python notebook** link. The `.ipynb` files live in `notebooks/` and contain short Python exercises with `...` placeholders and worked examples. Open them in Jupyter, VS Code or Google Colab; NumPy is required and SciPy is used optionally in the statistics notebook.
+
 No build step. Serve the folder with any static server:
 
 ```bash
@@ -40,6 +42,7 @@ js/guided/*.js          # guided step-by-step versions, keyed by lesson id
 js/demos.js             # interactive canvas demos
 js/explanations.js      # solve paths and worked examples for every guided question
 js/app.js               # router, rendering, quizzes, progress
+notebooks/*.ipynb       # Jupyter exercise notebooks, one per module
 ```
 
 ### Adding a lesson

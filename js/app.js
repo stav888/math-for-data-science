@@ -198,16 +198,46 @@
             ? `<div class="g-opts">${a.options.map((o, k) => `<button class="g-opt" data-o="${k}"><span class="g-key">${k + 1}</span><span>${o}</span></button>`).join("")}</div>`
             : `<input class="g-input" type="text" inputmode="decimal" placeholder="Your answer (e.g. 0.25, 1/4, 25%)" autocomplete="off">`}</div>` : ""}
           <div class="g-feedback" aria-live="polite"></div>
+          ${a && a.route ? `<div class="g-route" hidden><div class="g-route-title">The way to the answer</div><ol>${a.route.map(r => `<li>${r}</li>`).join("")}</ol></div>` : ""}
+          ${a && a.example ? `<div class="g-example" hidden><div class="g-route-title">Worked example</div>${a.example}</div>` : ""}
           <div class="g-nav">
             <button class="btn ghost" data-back ${i === 0 ? "disabled" : ""}>&larr; Back</button>
             <span class="spacer"></span>
+            ${a && a.example ? `<button class="btn ghost" data-example>Worked example</button>` : ""}
+            ${a && a.route ? `<button class="btn ghost" data-route>Show the way</button>` : ""}
             ${a ? `<button class="btn ghost" data-reveal hidden>Show answer</button><button class="btn" data-check disabled>Check</button>` : ""}
             <button class="btn" data-next ${a ? "hidden" : ""}>${i === steps.length - 1 ? "Finish lesson" : "Continue &rarr;"}</button>
           </div>
         </div>`;
       const $ = sel => box.querySelector(sel);
       const fb = $(".g-feedback"), check = $("[data-check]"), next = $("[data-next]"), reveal = $("[data-reveal]");
+      const routePanel = $("[data-route]") ? $(".g-route") : null;
+      const examplePanel = $("[data-example]") ? $(".g-example") : null;
       let chosen = null, tries = 0, solved = false;
+
+      function showRoute() {
+        if (!routePanel) return;
+        routePanel.hidden = false;
+        typeset(routePanel);
+        $("[data-route]").textContent = "Hide the way";
+        $("[data-route]").onclick = hideRoute;
+      }
+      function hideRoute() {
+        if (!routePanel) return;
+        routePanel.hidden = true;
+        $("[data-route]").textContent = "Show the way";
+        $("[data-route]").onclick = showRoute;
+      }
+      if (routePanel) {
+        $("[data-route]").onclick = () => routePanel.hidden ? showRoute() : hideRoute();
+      }
+      if (examplePanel) {
+        $("[data-example]").onclick = () => {
+          examplePanel.hidden = !examplePanel.hidden;
+          $("[data-example]").textContent = examplePanel.hidden ? "Worked example" : "Hide example";
+          if (!examplePanel.hidden) { typeset(examplePanel); examplePanel.scrollIntoView({ block: "nearest" }); }
+        };
+      }
 
       function succeed(msg) {
         solved = true;
@@ -216,7 +246,9 @@
         check.hidden = true; reveal.hidden = true; next.hidden = false;
         box.querySelectorAll(".g-opt").forEach(b => { b.disabled = true; if (+b.dataset.o === a.answer) b.classList.add("right"); });
         const inp = $(".g-input"); if (inp) inp.disabled = true;
-        typeset(fb); next.focus(); logActivity();
+        typeset(fb);
+        if (routePanel) showRoute();
+        next.focus(); logActivity();
       }
       if (a) {
         if (a.type === "choice") {
@@ -238,9 +270,11 @@
           tries++;
           if (a.type === "choice") box.querySelector(`.g-opt[data-o="${chosen}"]`).classList.add("wrong");
           fb.className = "g-feedback bad";
-          fb.innerHTML = `<b>Not quite — try again.</b> ${a.hint && tries === 1 ? "Hint: " + a.hint : ""}`;
+          fb.innerHTML = `<b>Not quite — try again.</b> ${a.hint && tries === 1 ? "Hint: " + a.hint : ""}${routePanel ? ` <button class="inline-link" data-help-route>See the way to solve it</button>` : ""}`;
           if (tries >= 2) reveal.hidden = false;
           typeset(fb);
+          const help = $("[data-help-route]");
+          if (help) help.addEventListener("click", showRoute);
         });
         reveal.addEventListener("click", () => {
           if (a.type === "number") $(".g-input").value = a.answer;

@@ -15,7 +15,7 @@ An interactive learning site covering the math behind data science and machine l
 
 Every lesson has two modes:
 
-- **Guided lesson** — short, intuition-first steps. Each step poses a small problem (multiple choice or a typed number such as `0.25`, `1/4` or `25%`), with instant feedback, a hint after the first miss, and a "show answer" option after the second. Some steps embed interactive demos.
+- **Guided lesson** — short, intuition-first steps. Each step poses a small problem (multiple choice or a typed number such as `0.25`, `1/4` or `25%`), with instant feedback, a hint after the first miss, and a "show answer" option after the second. Every question also has **Show the way** (a plain-language solve path) and **Worked example** (a second problem) — both available before answering, and the solve path appears automatically after a correct answer or after a mistake. Some steps embed interactive demos.
 - **Full notes & quiz** — the complete write-up with formulas (KaTeX), worked examples, Python code and a quiz.
 
 Progress, the position inside guided lessons, and a daily learning streak are stored in the browser (localStorage).
@@ -38,6 +38,7 @@ js/course.js            # global COURSE container
 js/content/*.js         # one file per module (lessons + quizzes)
 js/guided/*.js          # guided step-by-step versions, keyed by lesson id
 js/demos.js             # interactive canvas demos
+js/explanations.js      # solve paths and worked examples for every guided question
 js/app.js               # router, rendering, quizzes, progress
 ```
 

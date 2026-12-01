@@ -1,0 +1,238 @@
+/* In-browser notebook runner.
+   Loads a .ipynb from notebooks/, shows its cells, and runs the Python code
+   in the browser with Pyodide (CPython compiled to WebAssembly). Nothing is
+   sent to a server; edits are kept in this browser. */
+(function () {
+  "use strict";
+  const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
+  const REPO = "stav888/math-for-data-science";
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // ---------- Python runtime (shared by every notebook page) ----------
+  let pyPromise = null;
+  function loadPython() {
+    if (!pyPromise) {
+      pyPromise = new Promise((resolve, reject) => {
+        const start = async () => {
+          try {
+            const py = await window.loadPyodide({ indexURL: PYODIDE });
+            await py.loadPackage("numpy", { messageCallback: () => {} });
+            resolve(py);
+          } catch (e) { reject(e); }
+        };
+        if (window.loadPyodide) return start();
+        const s = document.createElement("script");
+        s.src = PYODIDE + "pyodide.js";
+        s.onload = start;
+        s.onerror = () => reject(new Error("Could not download the Python runtime. Check the internet connection and try again."));
+        document.head.appendChild(s);
+      });
+      pyPromise.catch(() => { pyPromise = null; });
+    }
+    return pyPromise;
+  }
+
+  // Only one cell runs at a time, across the whole page.
+  let queue = Promise.resolve();
+  const enqueue = job => (queue = queue.then(job, job));
+
+  function cleanTraceback(msg) {
+    const lines = String(msg).split("\n");
+    const i = lines.findIndex(l => l.includes('File "<exec>"'));
+    return (i >= 0 ? ["Traceback (most recent call last):"].concat(lines.slice(i)) : lines).join("\n").trim();
+  }
+
+  // ---------- tiny Markdown renderer (the notebooks use a small subset) ----------
+  function inline(s) {
+    return esc(s)
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+      .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  }
+  function markdown(src) {
+    return src.trim().split(/\n\s*\n/).map(block => {
+      const lines = block.split("\n");
+      const h = block.match(/^(#{1,4})\s+(.*)$/);
+      if (h && lines.length === 1) {
+        const lvl = Math.min(h[1].length + 1, 4);
+        return `<h${lvl}>${inline(h[2])}</h${lvl}>`;
+      }
+      if (lines.every(l => /^\d+\.\s/.test(l))) return `<ol>${lines.map(l => `<li>${inline(l.replace(/^\d+\.\s/, ""))}</li>`).join("")}</ol>`;
+      return `<p>${inline(lines.join(" "))}</p>`;
+    }).join("");
+  }
+  const solutionCode = src => { const m = src.match(/```python\n([\s\S]*?)\n```/); return m ? m[1] : ""; };
+
+  // ---------- page ----------
+  async function render(main, opts) {
+    const { slug, title, moduleId } = opts;
+    const STORE = "m4ds-nb-" + slug;
+    let edits = {};
+    try { edits = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { edits = {}; }
+    const saveEdits = () => localStorage.setItem(STORE, JSON.stringify(edits));
+
+    const colab = `https://colab.research.google.com/github/${REPO}/blob/main/notebooks/${slug}.ipynb`;
+    main.innerHTML = `
+      <div class="crumbs"><a href="#/">Home</a> / <a href="#/m/${moduleId}">${esc(title)}</a> / Python notebook</div>
+      <h1>${esc(title)}: Python notebook</h1>
+      <div class="nb-bar">
+        <button class="btn" data-run-all>Run all cells</button>
+        <button class="btn ghost" data-restart>Restart</button>
+        <button class="btn ghost" data-reset>Reset my code</button>
+        <a class="btn ghost" href="notebooks/${slug}.ipynb" download>Download .ipynb</a>
+        <a class="btn ghost" href="${colab}" target="_blank" rel="noopener">Open in Colab</a>
+      </div>
+      <p class="nb-status" data-status>Python runs in your browser. The first run downloads it once (about 10 MB, a few seconds).</p>
+      <div class="nb" data-cells><p class="nb-status">Loading the notebook...</p></div>`;
+    const $ = s => main.querySelector(s);
+    const status = $("[data-status]");
+    const setStatus = (t, cls) => { status.textContent = t; status.className = "nb-status" + (cls ? " " + cls : ""); };
+
+    let nb;
+    try {
+      const r = await fetch(`notebooks/${slug}.ipynb?v=9`, { cache: "no-cache" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      nb = await r.json();
+    } catch (e) {
+      $("[data-cells]").innerHTML = `<p class="nb-status bad">Could not load the notebook (${esc(e.message)}). Reload the page to try again.</p>`;
+      return;
+    }
+
+    let ns = null;          // Python globals for this notebook
+    let counter = 0;
+    const codeCells = [];
+    const box = $("[data-cells]");
+    box.innerHTML = "";
+    let lastCode = null;
+
+    nb.cells.forEach(cell => {
+      const src = Array.isArray(cell.source) ? cell.source.join("") : cell.source;
+      const el = document.createElement("div");
+      if (cell.cell_type === "markdown" && cell.metadata && cell.metadata.solution) {
+        const target = lastCode;
+        el.className = "nb-sol";
+        el.innerHTML = `<details><summary>Solution</summary><pre><code>${esc(solutionCode(src))}</code></pre>
+          <button class="btn ghost small" data-use>Put this in the cell above</button></details>`;
+        el.querySelector("[data-use]").onclick = () => { if (target) { target.set(solutionCode(src)); target.ta.focus(); } };
+      } else if (cell.cell_type === "markdown") {
+        el.className = "nb-md";
+        el.innerHTML = markdown(src);
+      } else if (cell.cell_type === "code") {
+        el.className = "nb-code" + (cell.metadata && cell.metadata.exercise ? " exercise" : "");
+        el.innerHTML = `
+          <div class="nb-gutter"><button class="nb-run" title="Run (Shift+Enter)" aria-label="Run cell"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg></button><span class="nb-count">[ ]</span></div>
+          <div class="nb-body">
+            <textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python code"></textarea>
+            <pre class="nb-out" hidden></pre>
+          </div>`;
+        const ta = el.querySelector("textarea");
+        const out = el.querySelector(".nb-out");
+        const count = el.querySelector(".nb-count");
+        const original = src;
+        const fit = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; };
+        const c = {
+          el, ta, out,
+          set(v) { ta.value = v; fit(); if (v === original) delete edits[cell.id]; else edits[cell.id] = v; saveEdits(); },
+          reset() { ta.value = original; out.hidden = true; out.innerHTML = ""; count.textContent = "[ ]"; fit(); },
+          run: () => runCell(c)
+        };
+        c.count = count;
+        ta.value = edits[cell.id] != null ? edits[cell.id] : src;
+        ta.addEventListener("input", () => { fit(); if (ta.value === original) delete edits[cell.id]; else edits[cell.id] = ta.value; saveEdits(); });
+        ta.addEventListener("keydown", e => {
+          if (e.key === "Enter" && (e.shiftKey || e.ctrlKey || e.metaKey)) {
+            e.preventDefault();
+            c.run();
+            if (e.shiftKey) { const next = codeCells[codeCells.indexOf(c) + 1]; if (next) next.ta.focus(); }
+          } else if (e.key === "Tab" && !e.shiftKey) {
+            e.preventDefault();
+            const { selectionStart: a, selectionEnd: b } = ta;
+            ta.setRangeText("    ", a, b, "end");
+            ta.dispatchEvent(new Event("input"));
+          }
+        });
+        el.querySelector(".nb-run").onclick = () => c.run();
+        codeCells.push(c);
+        lastCode = c;
+        requestAnimationFrame(fit);
+      } else return;
+      box.appendChild(el);
+    });
+
+    function showOutput(c, text, isError) {
+      c.out.hidden = !text;
+      c.out.className = "nb-out" + (isError ? " err" : "");
+      c.out.innerHTML = text.split("\n").map(l => {
+        const cls = l.startsWith("[OK]") ? "ok" : l.startsWith("[X") ? "no" : l.startsWith("[ ]") ? "todo" : "";
+        return cls ? `<span class="${cls}">${esc(l)}</span>` : esc(l);
+      }).join("\n");
+    }
+
+    function runCell(c) {
+      c.count.textContent = "[*]";
+      c.el.classList.add("running");
+      return enqueue(async () => {
+        if (!main.contains(c.el)) return false;   // the user left the page
+        let py;
+        try {
+          if (!pyPromise) setStatus("Loading Python...", "busy");
+          py = await loadPython();
+        } catch (e) {
+          setStatus(e.message, "bad");
+          c.count.textContent = "[ ]";
+          c.el.classList.remove("running");
+          return false;
+        }
+        if (!ns) ns = py.globals.get("dict")();
+        const code = c.ta.value;
+        const buf = [];
+        py.setStdout({ batched: s => buf.push(s) });
+        py.setStderr({ batched: s => buf.push(s) });
+        let ok = true;
+        try {
+          setStatus("Running...", "busy");
+          await py.loadPackagesFromImports(code, { messageCallback: () => {}, errorCallback: m => buf.push(m) });
+          const r = await py.runPythonAsync(code, { globals: ns });
+          if (r !== undefined && r !== null) {
+            if (typeof r === "object" && r.toString) { buf.push(py.globals.get("repr")(r)); if (r.destroy) r.destroy(); }
+            else buf.push(typeof r === "boolean" ? (r ? "True" : "False") : String(r));
+          }
+          setStatus("Python ready. Shift+Enter runs a cell and moves to the next one.", "ready");
+        } catch (e) {
+          ok = false;
+          buf.push(cleanTraceback(e.message));
+          setStatus("The cell stopped with an error. Read the last line of the red output.", "bad");
+        }
+        counter += 1;
+        c.count.textContent = `[${counter}]`;
+        c.el.classList.remove("running");
+        showOutput(c, buf.join("\n"), !ok);
+        return ok;
+      });
+    }
+
+    $("[data-run-all]").onclick = async () => {
+      for (const c of codeCells) {
+        if (!main.contains(c.el)) return;
+        const ok = await c.run();
+        if (!ok) { c.el.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
+      }
+    };
+    $("[data-restart]").onclick = () => {
+      if (ns && ns.destroy) ns.destroy();
+      ns = null; counter = 0;
+      codeCells.forEach(c => { c.out.hidden = true; c.count.textContent = "[ ]"; });
+      setStatus("Restarted. All variables were cleared; your code is kept.", pyPromise ? "ready" : "");
+    };
+    $("[data-reset]").onclick = () => {
+      if (!confirm("Put every cell back to its original code? Your changes in this notebook will be lost.")) return;
+      edits = {}; saveEdits();
+      if (ns && ns.destroy) ns.destroy();
+      ns = null; counter = 0;
+      codeCells.forEach(c => c.reset());
+      setStatus("Every cell is back to its original code.", pyPromise ? "ready" : "");
+    };
+  }
+
+  window.NOTEBOOK = { render, loadPython };
+})();

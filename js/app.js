@@ -131,7 +131,7 @@
       <div class="crumbs"><a href="#/">Home</a> / ${esc(m.title)}</div>
       <h1>${icon(m.icon)} ${esc(m.title)}</h1>
       <p class="lead">${esc(m.desc)}</p>
-      ${NOTEBOOKS[m.id] ? `<p class="notebook-link"><a class="btn ghost" href="notebooks/${NOTEBOOKS[m.id]}" download>Download Python notebook</a> <span>Exercises in Jupyter format — open in Jupyter or Google Colab.</span></p>` : ""}
+      ${NOTEBOOKS[m.id] ? `<p class="notebook-link"><a class="btn" href="#/nb/${m.id}">Python exercises</a> <a class="btn ghost" href="notebooks/${NOTEBOOKS[m.id]}" download>Download .ipynb</a> <span>Run the code here in the browser, or open the notebook in Jupyter or Colab.</span></p>` : ""}
       <div class="bar" style="width:100%;max-width:400px"><div style="width:${pct(m.lessons)}%"></div></div>
       <ul class="lesson-list" style="margin-top:22px">
         ${m.lessons.map(l => {
@@ -415,6 +415,12 @@
     sidebar.classList.remove("open");
     if (kind === "l" && byId(id)) lessonView(byId(id));
     else if (kind === "m" && modById(id)) moduleView(modById(id));
+    else if (kind === "nb" && NOTEBOOKS[id] && window.NOTEBOOK) {
+      const m = modById(id);
+      renderSidebar(null);
+      document.title = m.title + " notebook · Math for Data Science";
+      window.NOTEBOOK.render(main, { slug: NOTEBOOKS[id].replace(/\.ipynb$/, ""), title: m.title, moduleId: m.id });
+    }
     else home();
     window.scrollTo(0, 0);
     main.focus({ preventScroll: true });

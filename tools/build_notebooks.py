@@ -1,0 +1,300 @@
+"""Build the exercise notebooks in notebooks/.
+
+Every exercise has starter code that runs without errors (answers start as
+None), a check() call that says whether the answer is right, and a hidden
+solution cell. Run:  python tools/build_notebooks.py
+Test:                python tools/build_notebooks.py --test
+"""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "notebooks"
+REPO = "stav888/math-for-data-science"
+
+SETUP = '''import numpy as np
+import math
+
+def check(name, value, expected, tol=1e-2):
+    """Print whether your answer matches. It never stops the notebook."""
+    if value is None:
+        print(f"[ ] {name}: not answered yet - replace None with your code")
+        return
+    if np.iscomplexobj(value) and np.allclose(np.imag(value), 0):
+        value = np.real(value)   # newer NumPy returns eigenvalues as complex numbers
+    try:
+        a = np.asarray(value, dtype=float)
+        b = np.asarray(expected, dtype=float)
+        ok = a.shape == b.shape and bool(np.allclose(a, b, atol=tol))
+    except (TypeError, ValueError):
+        ok = value == expected
+        ok = ok if isinstance(ok, bool) else False
+    shown = np.round(value, 4) if isinstance(value, (float, np.ndarray)) else value
+    print(f"[{'OK' if ok else 'X '}] {name} = {shown}" + ("" if ok else f"   (expected {expected})"))
+
+print("Ready. NumPy", np.__version__)'''
+
+
+def intro(title, slug):
+    return f"""# {title} - Python exercises
+
+**How to use this notebook**
+
+1. Run the first code cell. It loads NumPy and a small `check()` helper.
+2. In each exercise, replace `None` with your code, then run the cell.
+3. The cell prints `[OK]` when your answer is right, `[X ]` when it is not, and `[ ]` while it is still `None`.
+4. Stuck? Open **Solution** under the exercise.
+
+Cells marked **Worked example** are already complete: run them and read the output.
+
+Run it in the browser on the course site, in Jupyter, VS Code, or
+[Google Colab](https://colab.research.google.com/github/{REPO}/blob/main/notebooks/{slug}.ipynb)."""
+
+
+# Each item: ("ex", heading, prompt, starter, solution) or ("demo", heading, prompt, code)
+NOTEBOOKS = {
+    "linear-algebra": ("Linear Algebra", [
+        ("ex", "1. Vectors",
+         "An apartment is stored as `[rooms, m², age]`. Make a NumPy vector for 2 rooms, 55 m² and 30 years.",
+         'apartment = None   # np.array([...])\ncheck("apartment", apartment, [2, 55, 30])',
+         'apartment = np.array([2, 55, 30])\ncheck("apartment", apartment, [2, 55, 30])'),
+        ("demo", "Worked example: adding vectors",
+         "Vectors add entry by entry. Two apartments together:",
+         'first = np.array([3, 80, 12])\nsecond = np.array([2, 55, 30])\nprint(first + second)   # [ 5 135  42]'),
+        ("ex", "2. Linear combinations",
+         "Let `a = [1, 0]` (one step east) and `b = [0, 1]` (one step north). Compute `3a - 2b`.",
+         'a = np.array([1, 0])\nb = np.array([0, 1])\npoint = None\ncheck("3a - 2b", point, [3, -2])',
+         'a = np.array([1, 0])\nb = np.array([0, 1])\npoint = 3 * a - 2 * b\ncheck("3a - 2b", point, [3, -2])'),
+        ("ex", "3. Dot product",
+         "Compute the dot product of `x = [3, 4]` and `y = [1, 2]` twice: with `np.dot`, and by hand (multiply matching entries, then add).",
+         'x = np.array([3, 4])\ny = np.array([1, 2])\nd1 = None   # with np.dot\nd2 = None   # by hand\ncheck("np.dot", d1, 11)\ncheck("by hand", d2, 11)',
+         'x = np.array([3, 4])\ny = np.array([1, 2])\nd1 = np.dot(x, y)\nd2 = x[0] * y[0] + x[1] * y[1]\ncheck("np.dot", d1, 11)\ncheck("by hand", d2, 11)'),
+        ("demo", "Worked example: cosine similarity",
+         "`cos = (x·y) / (‖x‖ ‖y‖)`. A value near 1 means the vectors point the same way.",
+         'x = np.array([3, 4])\ny = np.array([1, 2])\ncos = np.dot(x, y) / (np.linalg.norm(x) * np.linalg.norm(y))\nprint(round(cos, 4))   # 0.9839'),
+        ("ex", "4. Matrix times vector",
+         "Multiply `A = [[1, 2], [3, 4]]` by `v = [5, 6]`. Use the `@` operator.",
+         'A = np.array([[1, 2], [3, 4]])\nv = np.array([5, 6])\nresult = None\ncheck("A @ v", result, [17, 39])',
+         'A = np.array([[1, 2], [3, 4]])\nv = np.array([5, 6])\nresult = A @ v\ncheck("A @ v", result, [17, 39])'),
+        ("ex", "5. Determinant",
+         "Compute the determinant of `A` with `np.linalg.det`. A determinant of 0 would mean the matrix squashes the plane flat.",
+         'A = np.array([[1, 2], [3, 4]])\ndet = None\ncheck("det(A)", det, -2)',
+         'A = np.array([[1, 2], [3, 4]])\ndet = np.linalg.det(A)\ncheck("det(A)", det, -2)'),
+        ("ex", "6. Solving a linear system",
+         "Solve `A x = b` with `np.linalg.solve`, where `A = [[2, 1], [1, -1]]` and `b = [4, 1]`.",
+         'A2 = np.array([[2, 1], [1, -1]], dtype=float)\nb = np.array([4, 1], dtype=float)\nx = None\ncheck("x", x, [5/3, 2/3])\nif x is not None:\n    print("A2 @ x =", A2 @ x, "(should equal b)")',
+         'A2 = np.array([[2, 1], [1, -1]], dtype=float)\nb = np.array([4, 1], dtype=float)\nx = np.linalg.solve(A2, b)\ncheck("x", x, [5/3, 2/3])\nif x is not None:\n    print("A2 @ x =", A2 @ x, "(should equal b)")'),
+        ("demo", "Worked example: least squares",
+         "Fit a line through three points. The column of ones in `X` gives the intercept.",
+         'X = np.array([[1, 1], [1, 2], [1, 3]], dtype=float)\ny = np.array([2, 4, 5], dtype=float)\ncoef, *_ = np.linalg.lstsq(X, y, rcond=None)\nprint("intercept, slope =", np.round(coef, 3))   # [0.667 1.5]'),
+        ("ex", "7. Eigenvalues",
+         "Find the eigenvalues of `M = [[2, 0], [0, 3]]` with `np.linalg.eig`. It returns two things: the values and the vectors.",
+         'M = np.array([[2, 0], [0, 3]], dtype=float)\nvalues, vectors = None, None\ncheck("eigenvalues", None if values is None else np.sort(values), [2, 3])',
+         'M = np.array([[2, 0], [0, 3]], dtype=float)\nvalues, vectors = np.linalg.eig(M)\ncheck("eigenvalues", None if values is None else np.sort(values), [2, 3])\nprint(vectors)'),
+        ("ex", "8. SVD",
+         "Compute the singular values of `A = [[1, 2], [3, 4]]` with `np.linalg.svd`. It returns `U, s, Vt`; you need `s`.",
+         'A = np.array([[1, 2], [3, 4]], dtype=float)\ns = None\ncheck("singular values", s, [5.465, 0.366])',
+         'A = np.array([[1, 2], [3, 4]], dtype=float)\nU, s, Vt = np.linalg.svd(A)\ncheck("singular values", s, [5.465, 0.366])'),
+        ("ex", "9. Norms",
+         "For `v = [3, -4]`: the L1 norm adds absolute values, the L2 norm is the length `sqrt(3² + 4²)`.",
+         'v = np.array([3, -4])\nl1 = None\nl2 = None\ncheck("L1", l1, 7)\ncheck("L2", l2, 5)',
+         'v = np.array([3, -4])\nl1 = np.sum(np.abs(v))          # or np.linalg.norm(v, 1)\nl2 = np.sqrt(np.sum(v ** 2))     # or np.linalg.norm(v)\ncheck("L1", l1, 7)\ncheck("L2", l2, 5)'),
+        ("ex", "10. Distances",
+         "Distance from `p = [0, 0]` to `q = [3, 4]`: Euclidean (straight line) and Manhattan (along the grid).",
+         'p = np.array([0, 0])\nq = np.array([3, 4])\neuclid = None\nmanhattan = None\ncheck("Euclidean", euclid, 5)\ncheck("Manhattan", manhattan, 7)',
+         'p = np.array([0, 0])\nq = np.array([3, 4])\neuclid = np.linalg.norm(q - p)\nmanhattan = np.sum(np.abs(q - p))\ncheck("Euclidean", euclid, 5)\ncheck("Manhattan", manhattan, 7)'),
+    ]),
+    "probability": ("Probability", [
+        ("ex", "1. Sample space",
+         "List every outcome of flipping a coin 3 times, like `('H', 'T', 'H')`. Hint: `itertools.product('HT', repeat=3)`.",
+         'import itertools\noutcomes = None\ncheck("number of outcomes", None if outcomes is None else len(outcomes), 8)',
+         'import itertools\noutcomes = list(itertools.product("HT", repeat=3))\ncheck("number of outcomes", None if outcomes is None else len(outcomes), 8)\nprint(outcomes)'),
+        ("ex", "2. Events",
+         "Draw one card from 52. There are 13 hearts and 13 spades. Compute P(heart), P(spade), and P(heart or spade).",
+         'p_heart = None\np_spade = None\np_union = None\ncheck("P(heart)", p_heart, 0.25)\ncheck("P(spade)", p_spade, 0.25)\ncheck("P(heart or spade)", p_union, 0.5)',
+         'p_heart = 13 / 52\np_spade = 13 / 52\np_union = p_heart + p_spade   # they cannot both happen\ncheck("P(heart)", p_heart, 0.25)\ncheck("P(spade)", p_spade, 0.25)\ncheck("P(heart or spade)", p_union, 0.5)'),
+        ("demo", "Worked example: simulate it",
+         "Draw 100,000 cards at random. The share of hearts should be close to 0.25.",
+         'import random\ncards = ["H", "S", "D", "C"] * 13\ndraws = [random.choice(cards) for _ in range(100_000)]\nprint(sum(c == "H" for c in draws) / len(draws))'),
+        ("ex", "3. The addition rule",
+         "P(A) = 0.6, P(B) = 0.4, P(A and B) = 0.25. Compute P(A or B) = P(A) + P(B) - P(A and B).",
+         'union = None\ncheck("P(A or B)", union, 0.75)',
+         'union = 0.6 + 0.4 - 0.25\ncheck("P(A or B)", union, 0.75)'),
+        ("ex", "4. Conditional probability",
+         "300 visitors saw an ad and 60 of them bought. Compute P(buy | saw ad).",
+         'p = None\ncheck("P(buy | ad)", p, 0.2)',
+         'p = 60 / 300\ncheck("P(buy | ad)", p, 0.2)'),
+        ("ex", "5. Bayes' theorem",
+         "1,000 people. 1% are sick. The test catches 90% of sick people and wrongly flags 9% of healthy people. Count true positives and false positives, then compute P(sick | positive).",
+         'prev, sens, fpr, N = 0.01, 0.9, 0.09, 1000\ntp = None          # sick people who test positive\nfp = None          # healthy people who test positive\nposterior = None   # tp / (tp + fp)\ncheck("true positives", tp, 9)\ncheck("false positives", fp, 89.1)\ncheck("P(sick | positive)", posterior, 0.0918)',
+         'prev, sens, fpr, N = 0.01, 0.9, 0.09, 1000\ntp = prev * sens * N\nfp = (1 - prev) * fpr * N\nposterior = tp / (tp + fp)\ncheck("true positives", tp, 9)\ncheck("false positives", fp, 89.1)\ncheck("P(sick | positive)", posterior, 0.0918)'),
+        ("demo", "Worked example: a more common disease",
+         "Raise the prevalence to 30%. The same test is now much more convincing.",
+         'prev, sens, fpr, N = 0.30, 0.9, 0.09, 1000\ntp = prev * sens * N\nfp = (1 - prev) * fpr * N\nprint(round(tp / (tp + fp), 4))   # 0.8108'),
+        ("ex", "6. Binomial distribution",
+         "Flip a fair coin 3 times. P(exactly two heads) = (ways to choose 2 of 3) × 0.5³. Use `math.comb(3, 2)`.",
+         'p = None\ncheck("P(exactly 2 heads)", p, 0.375)',
+         'p = math.comb(3, 2) * 0.5 ** 3\ncheck("P(exactly 2 heads)", p, 0.375)'),
+        ("demo", "Worked example: expected value",
+         "A ticket pays $10 with probability 0.2, otherwise $0. The average payout is the sum of value × probability.",
+         'print(10 * 0.2 + 0 * 0.8)   # 2.0'),
+    ]),
+    "statistics": ("Statistics", [
+        ("ex", "1. Mean and median",
+         "For `data = [1, 2, 9]`, compute the mean with `data.mean()` and the median with `np.median(data)`. Notice how the 9 pulls the mean up but not the median.",
+         'data = np.array([1, 2, 9])\nmean = None\nmedian = None\ncheck("mean", mean, 4.0)\ncheck("median", median, 2.0)',
+         'data = np.array([1, 2, 9])\nmean = data.mean()\nmedian = np.median(data)\ncheck("mean", mean, 4.0)\ncheck("median", median, 2.0)'),
+        ("demo", "Worked example: standard deviation",
+         "How far values sit from the mean, on average.",
+         'data = np.array([1, 2, 9])\nprint(round(data.std(ddof=0), 4))   # 3.559'),
+        ("demo", "Worked example: the central limit theorem",
+         "Take 1,000 samples of 30 values from a skewed distribution and average each one. The averages cluster tightly around the true mean (1).",
+         'rng = np.random.default_rng(0)\nsample_means = rng.exponential(size=(1000, 30)).mean(axis=1)\nprint("mean of means:", round(sample_means.mean(), 3))\nprint("spread of means:", round(sample_means.std(), 3))'),
+        ("ex", "2. Standard error",
+         "The spread of the sample means above should be close to σ / √n. Here σ = 1 and n = 30.",
+         'se = None\ncheck("standard error", se, 0.1826)',
+         'se = 1 / math.sqrt(30)\ncheck("standard error", se, 0.1826)'),
+        ("ex", "3. Confidence interval",
+         "Mean 50, σ = 10, n = 100. The standard error is σ / √n. A 95% interval is mean ± 1.96 × standard error.",
+         'mean, sigma, n = 50, 10, 100\nse = None\nlo = None\nhi = None\ncheck("standard error", se, 1.0)\ncheck("lower bound", lo, 48.04)\ncheck("upper bound", hi, 51.96)',
+         'mean, sigma, n = 50, 10, 100\nse = sigma / math.sqrt(n)\nlo = mean - 1.96 * se\nhi = mean + 1.96 * se\ncheck("standard error", se, 1.0)\ncheck("lower bound", lo, 48.04)\ncheck("upper bound", hi, 51.96)'),
+        ("demo", "Worked example: skewness and kurtosis",
+         "SciPy measures shape. Positive skew means a long tail to the right.",
+         'from scipy import stats\nprint("skew:", round(stats.skew([1, 2, 9]), 4))\nprint("kurtosis:", round(stats.kurtosis([1, 2, 9]), 4))'),
+        ("ex", "4. One-sample t statistic",
+         "Sample `[52, 55, 48, 51, 50]`, claimed mean 50. Compute t = (sample mean - 50) / (s / √n), where s is the sample standard deviation `x.std(ddof=1)`.",
+         'x = np.array([52, 55, 48, 51, 50])\nt = None\ncheck("t", t, 1.0366)',
+         'x = np.array([52, 55, 48, 51, 50])\nt = (x.mean() - 50) / (x.std(ddof=1) / math.sqrt(len(x)))\ncheck("t", t, 1.0366)'),
+        ("demo", "Worked example: the same test in SciPy",
+         "SciPy gives the same t, plus a p-value. A large p-value means the data fit the claim of 50.",
+         'from scipy import stats\nres = stats.ttest_1samp([52, 55, 48, 51, 50], 50)\nprint("t =", round(res.statistic, 4), " p =", round(res.pvalue, 4))'),
+        ("ex", "5. Chi-square statistic",
+         "Observed counts `[30, 20]`; with a fair split we expect `[25, 25]`. Compute chi² = Σ (observed - expected)² / expected.",
+         'observed = np.array([30, 20])\nexpected = np.array([25, 25])\nchi2 = None\ncheck("chi-square", chi2, 2.0)',
+         'observed = np.array([30, 20])\nexpected = np.array([25, 25])\nchi2 = np.sum((observed - expected) ** 2 / expected)\ncheck("chi-square", chi2, 2.0)'),
+        ("ex", "6. Correlation",
+         "For `x = [1, 2, 3, 4]` and `y = [2, 4, 6, 8]`, compute the Pearson correlation with `np.corrcoef(x, y)[0, 1]`.",
+         'x = np.array([1, 2, 3, 4])\ny = np.array([2, 4, 6, 8])\nr = None\ncheck("Pearson r", r, 1.0)',
+         'x = np.array([1, 2, 3, 4])\ny = np.array([2, 4, 6, 8])\nr = np.corrcoef(x, y)[0, 1]\ncheck("Pearson r", r, 1.0)'),
+        ("ex", "7. Stratified sampling",
+         "Two groups of 100 people. Take 5 at random from each group with `rng.choice(group, 5, replace=False)` and join them.",
+         'rng = np.random.default_rng(1)\ng1 = np.arange(100)\ng2 = np.arange(100, 200)\nsample = None\ncheck("sample size", None if sample is None else len(sample), 10)\ncheck("from group 2", None if sample is None else int(np.sum(np.asarray(sample) >= 100)), 5)',
+         'rng = np.random.default_rng(1)\ng1 = np.arange(100)\ng2 = np.arange(100, 200)\nsample = np.concatenate([rng.choice(g1, 5, replace=False), rng.choice(g2, 5, replace=False)])\ncheck("sample size", None if sample is None else len(sample), 10)\ncheck("from group 2", None if sample is None else int(np.sum(np.asarray(sample) >= 100)), 5)\nprint(sample)'),
+        ("demo", "Worked example: Mann-Whitney U test",
+         "A test that compares two groups by rank, with no normal-distribution assumption.",
+         'from scipy import stats\nres = stats.mannwhitneyu([1, 2, 3], [4, 5, 6])\nprint("U =", res.statistic, " p =", round(res.pvalue, 4))'),
+    ]),
+    "calculus": ("Calculus", [
+        ("ex", "1. Derivative",
+         "Estimate the slope of f(x) = x² at x = 3: `(f(x + h) - f(x - h)) / (2h)` with a tiny `h`.",
+         'h = 1e-6\nf = lambda x: x ** 2\nd = None\ncheck("f\'(3)", d, 6.0)',
+         'h = 1e-6\nf = lambda x: x ** 2\nd = (f(3 + h) - f(3 - h)) / (2 * h)\ncheck("f\'(3)", d, 6.0)'),
+        ("ex", "2. Partial derivative",
+         "For f(x, y) = x²y, estimate ∂f/∂x at (2, 3). Nudge only x and keep y fixed.",
+         'h = 1e-6\nf = lambda x, y: x ** 2 * y\ndx = None\ncheck("df/dx at (2, 3)", dx, 12.0)',
+         'h = 1e-6\nf = lambda x, y: x ** 2 * y\ndx = (f(2 + h, 3) - f(2 - h, 3)) / (2 * h)\ncheck("df/dx at (2, 3)", dx, 12.0)'),
+        ("ex", "3. Gradient",
+         "For f(x, y) = x² + y², the gradient is `[2x, 2y]`. Compute it at p = (1, 2).",
+         'p = np.array([1.0, 2.0])\ngrad = None\ncheck("gradient", grad, [2, 4])',
+         'p = np.array([1.0, 2.0])\ngrad = 2 * p\ncheck("gradient", grad, [2, 4])'),
+        ("ex", "4. Gradient descent",
+         "Minimize f(x) = x², starting at x = 4. Each step moves against the slope: `x = x - learning_rate * slope`, where the slope is `2 * x`. Fix the update line.",
+         'x = 4.0\nlearning_rate = 0.1\nfor _ in range(50):\n    x = x - learning_rate * 0   # replace 0 with the slope\ncheck("x after 50 steps", x, 0.0)',
+         'x = 4.0\nlearning_rate = 0.1\nfor _ in range(50):\n    x = x - learning_rate * (2 * x)\ncheck("x after 50 steps", x, 0.0)'),
+        ("ex", "5. Chain rule",
+         "The derivative of sin(x²) is cos(x²) · 2x. Compute it exactly at x = 1 and compare with the numerical estimate.",
+         'h = 1e-6\nf = lambda x: math.sin(x ** 2)\nnumeric = (f(1 + h) - f(1 - h)) / (2 * h)\nexact = None\nprint("numeric:", round(numeric, 4))\ncheck("exact", exact, numeric)',
+         'h = 1e-6\nf = lambda x: math.sin(x ** 2)\nnumeric = (f(1 + h) - f(1 - h)) / (2 * h)\nexact = math.cos(1 ** 2) * 2 * 1\nprint("numeric:", round(numeric, 4))\ncheck("exact", exact, numeric)'),
+        ("ex", "6. Hessian",
+         "For f(x, y) = x² + y², the second derivatives are ∂²f/∂x² = 2, ∂²f/∂y² = 2, and the mixed ones are 0. Write the Hessian as a 2×2 array.",
+         'H = None\ncheck("Hessian", H, [[2, 0], [0, 2]])\nif H is not None:\n    print("eigenvalues:", np.linalg.eigvalsh(H), "(all positive, so this is a minimum)")',
+         'H = np.array([[2, 0], [0, 2]])\ncheck("Hessian", H, [[2, 0], [0, 2]])\nif H is not None:\n    print("eigenvalues:", np.linalg.eigvalsh(H), "(all positive, so this is a minimum)")'),
+        ("ex", "7. Integral as a sum",
+         "Approximate the area under 2x from 0 to 1 with thin rectangles: the sum of `2 * x * dx` over many x values.",
+         'n = 100_000\ndx = 1 / n\nxs = np.arange(n) * dx\ntotal = None\ncheck("area", total, 1.0)',
+         'n = 100_000\ndx = 1 / n\nxs = np.arange(n) * dx\ntotal = np.sum(2 * xs * dx)\ncheck("area", total, 1.0)'),
+        ("demo", "Worked example: AUC from scores",
+         "AUC is the share of (positive, negative) pairs where the positive gets the higher score.",
+         'scores = np.array([0.9, 0.8, 0.4, 0.2])\nlabels = np.array([1, 1, 0, 0])\npos = scores[labels == 1]\nneg = scores[labels == 0]\nprint(sum(p > n for p in pos for n in neg) / (len(pos) * len(neg)))   # 1.0'),
+    ]),
+}
+
+
+def lines(text):
+    parts = text.split("\n")
+    return [p + "\n" for p in parts[:-1]] + [parts[-1]]
+
+
+def md(text, **meta):
+    return {"cell_type": "markdown", "id": None, "metadata": meta, "source": lines(text)}
+
+
+def code(text, **meta):
+    return {"cell_type": "code", "id": None, "metadata": meta, "execution_count": None,
+            "outputs": [], "source": lines(text)}
+
+
+def build(slug, use_solutions=False):
+    title, items = NOTEBOOKS[slug]
+    cells = [md(intro(title, slug)), code(SETUP)]
+    for item in items:
+        if item[0] == "ex":
+            _, head, prompt, starter, solution = item
+            cells.append(md(f"## {head}\n\n{prompt}"))
+            cells.append(code(solution if use_solutions else starter, exercise=True))
+            cells.append(md("<details>\n<summary>Solution</summary>\n\n```python\n" + solution + "\n```\n\n</details>",
+                            solution=True))
+        else:
+            _, head, prompt, src = item
+            cells.append(md(f"### {head}\n\n{prompt}"))
+            cells.append(code(src))
+    for i, c in enumerate(cells):
+        c["id"] = f"{slug[:4]}-{i:02d}"
+    return {
+        "cells": cells,
+        "metadata": {
+            "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+            "language_info": {"name": "python"},
+            "colab": {"provenance": []},
+        },
+        "nbformat": 4,
+        "nbformat_minor": 5,
+    }
+
+
+def run_cells(nb):
+    """Run the notebook's code cells in one namespace; return the printed text."""
+    import contextlib
+    import io
+    ns, buf = {}, io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        for c in nb["cells"]:
+            if c["cell_type"] == "code":
+                exec("".join(c["source"]), ns)
+    return buf.getvalue()
+
+
+def main():
+    OUT.mkdir(exist_ok=True)
+    test = "--test" in sys.argv
+    failed = False
+    for slug in NOTEBOOKS:
+        nb = build(slug)
+        (OUT / f"{slug}.ipynb").write_text(json.dumps(nb, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        if test:
+            starter_out = run_cells(nb)
+            solved_out = run_cells(build(slug, use_solutions=True))
+            bad = [l for l in solved_out.splitlines() if l.startswith(("[X", "[ ]"))]
+            wrong_start = [l for l in starter_out.splitlines() if l.startswith("[OK]")]
+            print(f"{slug}: starter ran, {starter_out.count('[ ]')} unanswered, "
+                  f"{starter_out.count('[X')} not right yet; solved: {solved_out.count('[OK]')} OK, {len(bad)} failing")
+            for l in bad + wrong_start:
+                print("   problem:", l)
+                failed = True
+    if failed:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

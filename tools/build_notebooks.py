@@ -296,7 +296,7 @@ def intro_beginner(title, slug):
 Small exercises, one idea each. No experience needed.
 
 1. On the course site the tools load by themselves. In Jupyter or Colab, run the first code cell once.
-2. In each exercise, find the line that says `None` and replace `None` with the answer. The comment on that line gives a hint.
+2. In each exercise, find the line that says `None` and replace `None` with the answer. The comment just above it gives a hint.
 3. Run the cell. `[OK]` means right, `[X ]` means try again, `[ ]` means not answered yet.
 4. Stuck? Open **Solution** under the exercise.
 

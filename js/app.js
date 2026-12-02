@@ -19,6 +19,32 @@
   const byId = id => all.find(l => l.id === id);
   const modById = id => modules.find(m => m.id === id);
 
+  // ---------- categories (tracks): each has its own home, sidebar and progress ----------
+  const TRACKS = {
+    math: { title: "Math for Data Science", logo: "M", home: "#/",
+      lead: "The math you actually need for data science and machine learning, from scratch: a question at each step, then the formulas and Python." },
+    python: { title: "Python for Data Science", logo: "P", home: "#/python",
+      lead: "Learn to code in Python from zero: one small idea per lesson, code that runs right on the page, and exercises that check your answers." }
+  };
+  modules.forEach(m => { m.track = m.track || "math"; });
+  let track = localStorage.getItem("m4ds-track") === "python" ? "python" : "math";
+  const tModules = () => modules.filter(m => m.track === track);
+  const tAll = () => all.filter(l => l.module.track === track);
+  function setTrack(t) {
+    track = TRACKS[t] ? t : "math";
+    localStorage.setItem("m4ds-track", track);
+    const T = TRACKS[track];
+    document.getElementById("logo").textContent = T.logo;
+    document.getElementById("brand").href = T.home;
+    document.querySelectorAll("#tracks [data-track]").forEach(a => {
+      const on = a.dataset.track === track;
+      a.classList.toggle("on", on);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    document.getElementById("search").placeholder = track === "python" ? "Search Python lessons..." : "Search math lessons...";
+  }
+  const siteTitle = () => TRACKS[track].title;
+
   let progress = {};
   try { progress = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { progress = {}; }
   const save = () => localStorage.setItem(KEY, JSON.stringify(progress));
@@ -54,7 +80,7 @@
 
   // ---------- sidebar ----------
   function renderSidebar(activeId) {
-    sidebar.innerHTML = modules.map(m => `
+    sidebar.innerHTML = tModules().map(m => `
       <h4><a href="#/m/${m.id}" style="padding:0;color:inherit">${icon(m.icon)} ${esc(m.title)}</a><span>${pct(m.lessons)}%</span></h4>
       ${m.lessons.map(l => `
         <a href="#/l/${l.id}" data-title="${esc(l.title.toLowerCase())}" class="${l.id === activeId ? "active" : ""}">
@@ -62,7 +88,7 @@
         </a>`).join("")}
       ${NOTEBOOKS[m.id] ? `<a href="#/nb/${m.id}" class="nb-side${location.hash === "#/nb/" + m.id ? " active" : ""}"><span class="chk">&gt;_</span>Python notebook</a>` : ""}
     `).join("");
-    const p = pct(all);
+    const p = pct(tAll());
     document.getElementById("overallBar").style.width = p + "%";
     document.getElementById("overallTxt").textContent = p + "%";
     applySearch();
@@ -81,8 +107,8 @@
 
   // ---------- views ----------
   function resumeTarget() {
-    return all.find(l => !isDone(l.id) && (gpos[l.id] || 0) > 0)
-      || all.find(l => !isDone(l.id))
+    return tAll().find(l => !isDone(l.id) && (gpos[l.id] || 0) > 0)
+      || tAll().find(l => !isDone(l.id))
       || null;
   }
 
@@ -104,19 +130,19 @@
           <h2>Course complete</h2>
           <p>Every lesson is marked done in this browser.</p>
         </div>
-        <a class="btn ghost" href="#/l/${all[0].id}">Review from the start</a>
+        <a class="btn ghost" href="#/l/${tAll()[0].id}">Review from the start</a>
       </section>`;
     main.innerHTML = `
-      <h1>Math for Data Science</h1>
-      <p class="lead">The math you actually need for data science and machine learning, from scratch: a question at each step, then the formulas and Python.</p>
+      <h1>${esc(siteTitle())}</h1>
+      <p class="lead">${TRACKS[track].lead}</p>
       ${resume}
-      <h2>The course</h2>
+      ${tModules().length === 1 ? singleModule(tModules()[0]) : `<h2>The course</h2>
       <ol class="path">
-        ${modules.map((m, idx) => {
+        ${tModules().map((m, idx) => {
           const done = m.lessons.filter(x => isDone(x.id)).length;
           const p = pct(m.lessons);
           return `<li class="path-stop${p === 100 ? " done" : ""}">
-            <div class="path-rail"><span class="path-num">${p === 100 ? "&#10003;" : idx + 1}</span>${idx < modules.length - 1 ? `<span class="path-line"></span>` : ""}</div>
+            <div class="path-rail"><span class="path-num">${p === 100 ? "&#10003;" : idx + 1}</span>${idx < tModules().length - 1 ? `<span class="path-line"></span>` : ""}</div>
             <a class="path-body" href="#/m/${m.id}">
               <div class="path-head"><h3>${esc(m.title)}</h3><span>${done} / ${m.lessons.length}</span></div>
               <p>${esc(m.desc)}</p>
@@ -124,16 +150,26 @@
             </a>
           </li>`;
         }).join("")}
-      </ol>
-      <p class="footer-note">Original lessons. Topic outline inspired by common data-science math curricula. Progress stays in this browser.</p>`;
+      </ol>`}
+      <p class="footer-note">Original lessons. ${track === "math" ? "Topic outline inspired by common data-science math curricula. " : ""}Progress stays in this browser.</p>`;
     requestAnimationFrame(() => main.querySelectorAll(".meter").forEach(el => el.classList.add("on")));
     renderSidebar(null);
-    document.title = "Math for Data Science";
+    document.title = siteTitle();
+  }
+
+  // A category with one module (Python) lists its lessons right on the home page.
+  function singleModule(m) {
+    const next = m.lessons.find(x => !isDone(x.id));
+    return `<div class="path-head home-head"><h2>The lessons</h2><span>${m.lessons.filter(x => isDone(x.id)).length} / ${m.lessons.length} done</span></div>
+      ${NOTEBOOKS[m.id] ? `<p class="notebook-link"><a class="btn ghost" href="#/nb/${m.id}">Practice notebook</a> <span>Exercises that check your answers, at Beginner or Full level.</span></p>` : ""}
+      <ol class="lesson-list numbered">
+        ${m.lessons.map(l => `<li class="${isDone(l.id) ? "done" : ""}${next && l.id === next.id ? " up-next" : ""}"><a href="#/l/${l.id}"><div><b>${esc(l.title)}</b><span>${esc(l.summary)}</span></div></a></li>`).join("")}
+      </ol>`;
   }
 
   function moduleView(m) {
     main.innerHTML = `
-      <div class="crumbs"><a href="#/">Home</a> / ${esc(m.title)}</div>
+      <div class="crumbs"><a href="${TRACKS[track].home}">Home</a> / ${esc(m.title)}</div>
       <h1>${icon(m.icon)} ${esc(m.title)}</h1>
       <p class="lead">${esc(m.desc)}</p>
       ${NOTEBOOKS[m.id] ? `<p class="notebook-link"><a class="btn" href="#/nb/${m.id}">Python exercises</a> <a class="btn ghost" href="notebooks/${NOTEBOOKS[m.id]}" download>Download .ipynb</a> <span>Run the code here in the browser, or open the notebook in Jupyter or Colab.</span></p>` : ""}
@@ -145,7 +181,7 @@
         }).join("")}
       </ul>`;
     renderSidebar(null);
-    document.title = m.title + " · Math for Data Science";
+    document.title = m.title + " · " + siteTitle();
   }
 
   function runDemos(el) {
@@ -334,13 +370,13 @@
   }
 
   function lessonView(l, forceMode) {
-    const i = all.indexOf(l);
-    const prev = all[i - 1], next = all[i + 1];
+    const list = tAll(), i = list.indexOf(l);
+    const prev = list[i - 1], next = list[i + 1];
     const quiz = l.quiz || [];
     const hasGuided = !!(window.GUIDED && window.GUIDED[l.id]);
     const mode = hasGuided ? (forceMode || localStorage.getItem("m4ds-mode") || "guided") : "notes";
     main.innerHTML = `
-      <div class="crumbs"><a href="#/">Home</a> / <a href="#/m/${l.module.id}">${esc(l.module.title)}</a> / Lesson ${l.index + 1}</div>
+      <div class="crumbs"><a href="${TRACKS[track].home}">Home</a> / <a href="#/m/${l.module.id}">${esc(l.module.title)}</a> / Lesson ${l.index + 1}</div>
       <h1>${esc(l.title)}</h1>
       <p class="lead">${l.summary}</p>
       ${level() === "beginner" && window.PLAIN && window.PLAIN[l.id] ? (() => {
@@ -366,7 +402,7 @@
       <div class="complete-row">${completeBtn(l)}</div>
       <nav class="pager">
         ${prev ? `<a href="#/l/${prev.id}"><small>&larr; Previous</small>${esc(prev.title)}</a>` : "<span></span>"}
-        ${next ? `<a class="next" href="#/l/${next.id}"><small>Next &rarr;</small>${esc(next.title)}</a>` : `<a class="next" href="#/"><small>Finished!</small>Back to home</a>`}
+        ${next ? `<a class="next" href="#/l/${next.id}"><small>Next &rarr;</small>${esc(next.title)}</a>` : `<a class="next" href="${TRACKS[track].home}"><small>Finished!</small>Back to home</a>`}
       </nav>`;
 
     // quiz logic
@@ -409,7 +445,7 @@
           <div class="g-nav" style="justify-content:center">
             <button class="btn ghost" data-notes>Full notes &amp; quiz</button>
             <button class="btn ghost" data-again>↺ Restart</button>
-            ${next ? `<a class="btn" href="#/l/${next.id}">Next: ${esc(next.title)} &rarr;</a>` : `<a class="btn" href="#/">Back to home</a>`}
+            ${next ? `<a class="btn" href="#/l/${next.id}">Next: ${esc(next.title)} &rarr;</a>` : `<a class="btn" href="${TRACKS[track].home}">Back to home</a>`}
           </div></div>`;
         box.querySelector("[data-notes]").onclick = () => { localStorage.setItem("m4ds-mode", "notes"); lessonView(l, "notes"); };
         box.querySelector("[data-again]").onclick = () => lessonView(l, "guided");
@@ -422,7 +458,7 @@
     const goNotes = main.querySelector("[data-goto-notes]");
     if (goNotes) goNotes.onclick = () => { localStorage.setItem("m4ds-mode", "notes"); lessonView(l, "notes"); };
     renderSidebar(l.id);
-    document.title = l.title + " · Math for Data Science";
+    document.title = l.title + " · " + siteTitle();
   }
 
   function completeBtn(l) {
@@ -448,14 +484,17 @@
     const h = location.hash.replace(/^#\/?/, "");
     const [kind, id] = h.split("/");
     sidebar.classList.remove("open");
+    // The page decides the category: a lesson or module belongs to one; "#/python" is the Python home.
+    const pageModule = kind === "l" && byId(id) ? byId(id).module : (kind === "m" || kind === "nb") && modById(id) ? modById(id) : null;
+    setTrack(pageModule ? pageModule.track : kind === "python" ? "python" : "math");
     if (kind === "l" && byId(id)) lessonView(byId(id));
     else if (kind === "m" && modById(id)) moduleView(modById(id));
     else if (kind === "nb" && NOTEBOOKS[id] && window.NOTEBOOK) {
       const m = modById(id);
       renderSidebar(null);
-      document.title = m.title + " notebook · Math for Data Science";
+      document.title = m.title + " notebook · " + siteTitle();
       const base = NOTEBOOKS[id].replace(/\.ipynb$/, "");
-      window.NOTEBOOK.render(main, { slug: level() === "beginner" ? base + "-beginner" : base, title: m.title, moduleId: m.id, onLevel: () => { drawLevel(); route(); } });
+      window.NOTEBOOK.render(main, { slug: level() === "beginner" ? base + "-beginner" : base, title: m.title, moduleId: m.id, home: TRACKS[track].home, onLevel: () => { drawLevel(); route(); } });
     }
     else home();
     window.scrollTo(0, 0);

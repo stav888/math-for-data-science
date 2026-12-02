@@ -182,7 +182,7 @@
     const colab = `https://colab.research.google.com/github/${REPO}/blob/main/notebooks/${slug}.ipynb`;
     const beginner = slug.endsWith("-beginner");
     main.innerHTML = `
-      <div class="crumbs"><a href="#/">Home</a> / <a href="#/m/${moduleId}">${esc(title)}</a> / Python notebook</div>
+      <div class="crumbs"><a href="${opts.home || "#/"}">Home</a> / <a href="#/m/${moduleId}">${esc(title)}</a> / Python notebook</div>
       <h1>${esc(title)}: Python ${beginner ? "for beginners" : "exercises"}</h1>
       <div class="tabs level-tabs" role="group" aria-label="Exercise level">
         <button data-lv="beginner" class="${beginner ? "on" : ""}">Beginner</button>

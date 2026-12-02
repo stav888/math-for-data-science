@@ -4,7 +4,7 @@ COURSE.modules.push({
   id: "foundations",
   title: "Start Here: The Basics",
   icon: "start",
-  desc: "Zero experience needed. Arithmetic, fractions, powers, equations, graphs, functions, averages and your first lines of Python.",
+  desc: "Zero experience needed. Arithmetic, fractions, powers, equations, graphs, functions and averages.",
   lessons: [
 {
   id: "arithmetic",
@@ -219,81 +219,6 @@ print(total / len(scores))   # 6.0, the average</code></pre>`,
   quiz: [
     { q: "What is the average of 2, 4 and 9?", options: ["5", "15", "4", "3"], answer: 0, explain: "2 + 4 + 9 = 15, and 15 ÷ 3 = 5." },
     { q: "$\\sum_{i=1}^{3} i$ means…", options: ["1 × 2 × 3", "1 + 2 + 3", "3", "i + i + i"], answer: 1, explain: "Add i for i = 1, 2, 3: 1 + 2 + 3 = 6." }
-  ]
-},
-{
-  id: "python-basics",
-  title: "Python First Steps",
-  summary: "print, arithmetic and variables: Python as a calculator.",
-  tags: ["python", "print", "variables", "basics"],
-  body: R`
-<p>Python is the language most data scientists use. You can start by using it as a calculator. Every code box on this site runs right here: press ▶.</p>
-
-<h2>print shows a result</h2>
-<pre><code>print(7 + 3)
-print("Hello")</code></pre>
-
-<h2>Arithmetic</h2>
-<ul>
-  <li><code>+ - * /</code> work as usual. <code>/</code> always gives a decimal: <code>7 / 2</code> is <code>3.5</code>.</li>
-  <li><code>**</code> is a power: <code>2 ** 3</code> is <code>8</code>.</li>
-  <li><code>//</code> divides and drops the remainder: <code>7 // 2</code> is <code>3</code>.</li>
-  <li><code>%</code> gives the remainder: <code>7 % 2</code> is <code>1</code>.</li>
-</ul>
-<pre><code>print(7 / 2)    # 3.5
-print(7 // 2)   # 3
-print(7 % 2)    # 1
-print(2 ** 3)   # 8</code></pre>
-
-<h2>Variables keep a value</h2>
-<p><code>=</code> stores a value under a name. It does not mean "equals" like in math: it means "put this value in this box".</p>
-<pre><code>price = 20
-quantity = 3
-total = price * quantity
-print(total)    # 60
-
-count = 5
-count = count + 1   # take the old value, add 1, store it again
-print(count)        # 6</code></pre>
-<p>Lines starting with <code>#</code> are comments. Python ignores them; they are notes for people.</p>`,
-  quiz: [
-    { q: "What does <code>print(9 // 4)</code> show?", options: ["2.25", "2", "1", "36"], answer: 1, explain: "// divides and drops the remainder: 9 ÷ 4 = 2.25 → 2." },
-    { q: "After <code>x = 3</code> then <code>x = x * 2</code>, what is x?", options: ["3", "5", "6", "x * 2"], answer: 2, explain: "Take the old 3, multiply by 2, store 6." }
-  ]
-},
-{
-  id: "python-lists",
-  title: "Python Lists & Loops",
-  summary: "Store many values together, and repeat an action for each one.",
-  tags: ["python", "list", "loop", "for", "basics"],
-  body: R`
-<p>A <b>list</b> holds many values in order, inside square brackets.</p>
-<pre><code>scores = [4, 8, 6]
-print(len(scores))   # 3 values
-print(sum(scores))   # 18
-print(scores[0])     # 4, the first value (counting starts at 0)</code></pre>
-
-<h2>Counting starts at 0</h2>
-<p><code>scores[0]</code> is the first item, <code>scores[1]</code> the second, <code>scores[2]</code> the third. <code>scores[-1]</code> is the last one.</p>
-
-<h2>A loop repeats</h2>
-<p><code>for</code> runs the indented lines once for each item:</p>
-<pre><code>scores = [4, 8, 6]
-for s in scores:
-    print(s * 10)    # 40, then 80, then 60</code></pre>
-<p>The four spaces of indentation matter: they show which lines belong to the loop.</p>
-
-<h2>Adding up with a loop</h2>
-<pre><code>scores = [4, 8, 6]
-total = 0
-for s in scores:
-    total = total + s
-print(total)                 # 18
-print(total / len(scores))   # 6.0, the average</code></pre>
-<p>This is exactly the Σ from the averages lesson, written as code.</p>`,
-  quiz: [
-    { q: "For <code>a = [5, 7, 9]</code>, what is <code>a[1]</code>?", options: ["5", "7", "9", "1"], answer: 1, explain: "Counting starts at 0, so a[1] is the second item: 7." },
-    { q: "How many times does <code>for s in [1, 2, 3, 4]:</code> run?", options: ["3", "4", "1", "10"], answer: 1, explain: "Once for each of the 4 items." }
   ]
 }
   ]

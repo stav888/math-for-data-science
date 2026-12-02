@@ -485,3 +485,17 @@ pre code { line-height: 1.75; }
 .plain h2 { margin: 0 0 6px; font-size: 1rem; font-family: var(--sans); color: var(--good); text-transform: uppercase; letter-spacing: .06em; font-weight: 650; border: 0; padding: 0; }
 .plain p { margin: 6px 0; max-width: 68ch; }
 .plain-eg, .plain-pre { font-size: .93rem; color: var(--ink-soft); }
+
+/* Category tabs in the top bar: Math for Data Science / Python for Data Science */
+.tracks { display: flex; align-self: stretch; gap: 4px; margin-right: auto; }
+.tracks a {
+  display: flex; align-items: center; padding: 0 12px;
+  font-weight: 600; font-size: .95rem; color: var(--ink-soft); text-decoration: none;
+  border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+}
+.tracks a:hover { color: var(--ink); text-decoration: none; background: var(--accent-tint); }
+.tracks a.on { color: var(--ink); border-bottom-color: var(--accent); }
+.home-head { margin-top: 28px; }
+.home-head h2 { margin: 0; }
+@media (max-width: 1100px) { .tracks a { font-size: .85rem; padding: 0 8px; } }
+@media (max-width: 860px) { .tracks a { font-size: .78rem; padding: 0 6px; white-space: normal; line-height: 1.2; max-width: 9em; } }

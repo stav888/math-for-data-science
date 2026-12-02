@@ -6,6 +6,7 @@
   const sidebar = document.getElementById("sidebar");
   const NOTEBOOKS = {
     "foundations": "foundations.ipynb",
+    "python": "python.ipynb",
     "linear-algebra": "linear-algebra.ipynb",
     "probability": "probability.ipynb",
     "statistics": "statistics.ipynb",
@@ -31,6 +32,7 @@
     grid: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
     curve: '<path d="M3 19h18M4 16c4 0 5-10 9-10s5 10 8 10"/>',
     bars: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    code: '<path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/>',
     start: '<path d="M4 20h4v-4h4v-4h4V8h4V4"/>',
     slope: '<path d="M3 19h18M4 16L20 5"/><circle cx="9" cy="12" r="1.5"/>'
   };

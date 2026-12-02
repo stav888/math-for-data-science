@@ -486,8 +486,8 @@ BEGINNER["foundations"] = ("The Basics", [
      'scores = [4, 8, 6]\naverage = sum(scores) / len(scores)\ncheck("average", average, 6)'),
 ])
 
-# The Python category: 10 exercises per module and level, in tools/py_notebooks.py.
-from py_notebooks import PY_FULL, PY_BEGINNER  # noqa: E402
+# The Python category: one notebook per topic, at least 10 exercises per level (tools/py_topics.py).
+from py_topics import PY_FULL, PY_BEGINNER  # noqa: E402
 NOTEBOOKS.update(PY_FULL)
 BEGINNER.update(PY_BEGINNER)
 
@@ -530,11 +530,16 @@ def run_cells(nb):
     """Run the notebook's code cells in one namespace; return the printed text."""
     import contextlib
     import io
+    import os
+    import tempfile
     ns, buf = {}, io.StringIO()
+    here = os.getcwd()
+    os.chdir(tempfile.mkdtemp())      # exercises that write files do it in a scratch folder
     with contextlib.redirect_stdout(buf):
         for c in nb["cells"]:
             if c["cell_type"] == "code":
                 exec("".join(c["source"]), ns)
+    os.chdir(here)
     return buf.getvalue()
 
 

@@ -7,9 +7,13 @@
   const NOTEBOOKS = {
     "foundations": "foundations.ipynb",
     "python": "python.ipynb",
-    "py-core": "py-core.ipynb",
-    "py-more": "py-more.ipynb",
-    "py-data": "py-data.ipynb",
+    "py-text": "py-text.ipynb",
+    "py-collections": "py-collections.ipynb",
+    "py-funcs": "py-funcs.ipynb",
+    "py-oop": "py-oop.ipynb",
+    "py-io": "py-io.ipynb",
+    "numpy": "numpy.ipynb",
+    "pandas": "pandas.ipynb",
     "py-algo": "py-algo.ipynb",
     "linear-algebra": "linear-algebra.ipynb",
     "probability": "probability.ipynb",
@@ -64,6 +68,9 @@
     bars: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     code: '<path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/>',
     start: '<path d="M4 20h4v-4h4v-4h4V8h4V4"/>',
+    text: '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
+    fn: '<path d="M15 4c-3 0-3 2-3.5 6S10 20 7 20M8 11h7"/>',
+    obj: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
     box: '<path d="M7 4H5v16h2M17 4h2v16h-2"/><circle cx="12" cy="12" r="1.2"/>',
     file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
     table: '<rect x="3" y="4" width="18" height="16"/><path d="M3 9h18M3 14h18M9 4v16"/>',
@@ -397,6 +404,14 @@
       ${NOTEBOOKS[l.module.id] ? `<p class="py-bar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg>
         <span>Practice in Python: ${mode === "guided" && hasGuided ? `the code in the <button class="inline-link" data-goto-notes>full notes</button> runs right on the page, and` : "press ▶ on any code below to run it here, or"} the ${esc(l.module.title)} notebook has exercises with answer checks.</span>
         <a class="btn ghost small" href="#/nb/${l.module.id}">Open the notebook</a></p>` : ""}
+      ${mode === "guided" && window.PY_EXPLAIN && window.PY_EXPLAIN[l.id] ? (() => {
+        const x = window.PY_EXPLAIN[l.id];
+        return `<details class="topic-box" open><summary>About this topic</summary>
+          <p>${x.what}</p>
+          ${x.code ? `<pre><code>${x.code}</code></pre>` : ""}
+          ${x.points ? `<ul>${x.points.map(p => `<li>${p}</li>`).join("")}</ul>` : ""}
+          <p class="topic-why"><b>Why it matters:</b> ${x.why}</p></details>`;
+      })() : ""}
       ${mode === "guided" ? `<section class="guided"></section>` : `
       <article class="content">${l.body}</article>
       ${quiz.length ? `<section class="quiz"><h2>Check yourself</h2>

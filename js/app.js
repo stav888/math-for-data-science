@@ -44,6 +44,7 @@
     const T = TRACKS[track];
     document.getElementById("logo").textContent = T.logo;
     document.getElementById("brand").href = T.home;
+    const sl = document.getElementById("statsLink"); if (sl) sl.href = "#/stats/" + track;
     document.querySelectorAll("#tracks [data-track]").forEach(a => {
       const on = a.dataset.track === track;
       a.classList.toggle("on", on);
@@ -151,6 +152,7 @@
       <h1>${esc(siteTitle())}</h1>
       <p class="lead">${TRACKS[track].lead}</p>
       ${resume}
+      <p class="stats-home"><a class="btn ghost" href="#/stats/${track}">My analysis: strengths and what to practise</a></p>
       ${tModules().length === 1 ? singleModule(tModules()[0]) : `<h2>The course</h2>
       <ol class="path">
         ${tModules().map((m, idx) => {
@@ -286,6 +288,10 @@
       const routePanel = $("[data-route]") ? $(".g-route") : null;
       const examplePanel = $("[data-example]") ? $(".g-example") : null;
       let chosen = null, tries = 0, solved = false;
+      // Learning analysis: one record per visit to this question (wrong tries, then the result).
+      const attempt = Date.now() + "-" + i;
+      const qtype = /<pre>/.test(s.t) ? "code" : a && a.type === "number" ? "number" : "concept";
+      const rec = score => { if (a && window.STATS) window.STATS.record({ key: "g:" + l.id + ":" + i, module: l.module.id, lesson: l.id, src: "g", type: qtype, score, attempt }); };
 
       function showRoute() {
         if (!routePanel) return;
@@ -340,8 +346,9 @@
           let ok;
           if (a.type === "choice") ok = chosen === a.answer;
           else { const v = parseNum($(".g-input").value); const tol = a.tol != null ? a.tol : Math.max(1e-9, Math.abs(a.answer) * 0.01); ok = Math.abs(v - a.answer) <= tol; }
-          if (ok) return succeed(tries === 0 ? "Correct!" : "Got it!");
+          if (ok) { rec(tries === 0 ? 1 : tries === 1 ? 0.5 : 0.25); return succeed(tries === 0 ? "Correct!" : "Got it!"); }
           tries++;
+          if (tries === 1) rec(0);
           if (a.type === "choice") box.querySelector(`.g-opt[data-o="${chosen}"]`).classList.add("wrong");
           fb.className = "g-feedback bad";
           const tipShown = level() === "beginner";
@@ -352,6 +359,7 @@
           if (help) help.addEventListener("click", showRoute);
         });
         reveal.addEventListener("click", () => {
+          rec(0);
           if (a.type === "number") $(".g-input").value = a.answer;
           succeed("Answer: " + (a.type === "choice" ? a.options[a.answer] : a.answer) + ".");
         });
@@ -439,6 +447,7 @@
         box.querySelectorAll(".opt").forEach(b => { b.disabled = true; });
         box.querySelector(`[data-o="${q.answer}"]`).classList.add("right");
         if (o === q.answer) { correct++; } else { btn.classList.add("wrong"); }
+        if (window.STATS) window.STATS.record({ key: "q:" + l.id + ":" + box.dataset.q, module: l.module.id, lesson: l.id, src: "q", type: /<pre>/.test(q.q) ? "code" : "concept", score: o === q.answer ? 1 : 0 });
         const answered = main.querySelectorAll(".q.answered").length;
         if (o === q.answer) logActivity();
         if (answered === quiz.length && correct === quiz.length) setDone(l, true);
@@ -505,12 +514,22 @@
   // ---------- router ----------
   function route() {
     const h = location.hash.replace(/^#\/?/, "");
-    const [kind, id] = h.split("/");
+    const [kind, id, extra] = h.split("/");
     sidebar.classList.remove("open");
     // The page decides the category: a lesson or module belongs to one; "#/python" is the Python home.
     const pageModule = kind === "l" && byId(id) ? byId(id).module : (kind === "m" || kind === "nb") && modById(id) ? modById(id) : null;
-    setTrack(pageModule ? pageModule.track : kind === "python" ? "python" : "math");
-    if (kind === "l" && byId(id)) lessonView(byId(id));
+    setTrack(pageModule ? pageModule.track : kind === "python" || (kind === "stats" && id === "python") ? "python" : "math");
+    if (kind === "l" && byId(id) && extra != null) {
+      // From "My analysis": open a lesson at a given guided question, or at the quiz.
+      if (extra === "notes") { localStorage.setItem("m4ds-mode", "notes"); lessonView(byId(id), "notes"); }
+      else { gpos[id] = +extra || 0; localStorage.setItem(GKEY, JSON.stringify(gpos)); localStorage.setItem("m4ds-mode", "guided"); lessonView(byId(id), "guided"); }
+    }
+    else if (kind === "stats" && window.STATS) {
+      renderSidebar(null);
+      document.title = "My analysis · " + siteTitle();
+      window.STATS.render(main, { modules: tModules(), title: siteTitle(), home: TRACKS[track].home, esc, notebooks: NOTEBOOKS });
+    }
+    else if (kind === "l" && byId(id)) lessonView(byId(id));
     else if (kind === "m" && modById(id)) moduleView(modById(id));
     else if (kind === "nb" && NOTEBOOKS[id] && window.NOTEBOOK) {
       const m = modById(id);

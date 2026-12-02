@@ -1,0 +1,174 @@
+// Learning analysis: records every answer (guided questions, quizzes, notebook
+// exercises), scores each topic, and draws the "My analysis" page: a circular
+// chart with one slice per module, strengths, weaknesses, patterns, and what to
+// practise again. Everything stays in this browser (localStorage).
+(function () {
+  "use strict";
+  const KEY = "m4ds-stats-v1";
+  let db = {};
+  try { db = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { db = {}; }
+  db.q = db.q || {};
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { } };
+
+  // key: unique question id. score: 1 right first time, 0.5 right on the 2nd try,
+  // 0.25 later, 0 wrong or answer shown. attempt: answers with the same attempt id
+  // replace each other (a wrong try followed by the right one is one answer).
+  function record({ key, module, lesson, src, type, score, attempt }) {
+    const q = db.q[key] || (db.q[key] = { h: [] });
+    Object.assign(q, { m: module, l: lesson || null, s: src, t: type || "" });
+    const last = q.h[q.h.length - 1];
+    if (attempt && last && last[2] === attempt) { last[0] = Date.now(); last[1] = score; }
+    else q.h.push([Date.now(), score, attempt || 0]);
+    if (q.h.length > 8) q.h = q.h.slice(-8);
+    save();
+  }
+  // Recent answers count more: weights 1, 2, 3 ... from oldest to newest.
+  function mastery(q) {
+    let w = 0, s = 0;
+    q.h.forEach((e, i) => { w += i + 1; s += (i + 1) * e[1]; });
+    return w ? s / w : 0;
+  }
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  const pct = x => x == null ? null : Math.round(x * 100);
+
+  function analyze(modules) {
+    const all = Object.entries(db.q).map(([key, q]) => ({ key, ...q, mastery: mastery(q), first: q.h[0] ? q.h[0][1] : 0, last: q.h.length ? q.h[q.h.length - 1][1] : 0 }));
+    const mods = modules.map(m => {
+      const items = all.filter(x => x.m === m.id);
+      const lessons = m.lessons.map(l => {
+        const li = items.filter(x => x.l === l.id);
+        return { l, n: li.length, score: pct(avg(li.map(x => x.mastery))), missed: li.filter(x => x.last < 1) };
+      });
+      const nb = items.filter(x => x.s === "nb");
+      return { m, items, n: items.length, score: pct(avg(items.map(x => x.mastery))), lessons, nbMissed: nb.filter(x => x.last < 1).length };
+    });
+    const mine = all.filter(x => modules.some(m => m.id === x.m));
+    const by = f => { const g = mine.filter(f); return { n: g.length, score: pct(avg(g.map(x => x.mastery))) }; };
+    return {
+      mods, total: mine.length,
+      score: pct(avg(mine.map(x => x.mastery))),
+      firstTry: mine.filter(x => x.first === 1).length,
+      slips: mine.filter(x => x.h.some(e => e[1] === 0.5)).length,
+      missed: mine.filter(x => x.first === 0).length,
+      improved: mine.filter(x => x.h.length > 1 && x.last > x.first).length,
+      src: { g: by(x => x.s === "g"), q: by(x => x.s === "q"), nb: by(x => x.s === "nb") },
+      type: { code: by(x => x.t === "code"), concept: by(x => x.t === "concept" || x.t === "number") }
+    };
+  }
+
+  const SHORT = {
+    "Lists, Tuples, Sets & Dictionaries": "Collections", "Algorithms & Data Structures": "Algorithms",
+    "Files, CSV & JSON": "Files & JSON", "Start Here: The Basics": "Basics", "Classes & Errors": "Classes & Errors"
+  };
+  const short = t => SHORT[t] || (t.length > 16 ? t.split(/[,:&]/)[0].trim() : t);
+  const level = s => s == null ? "none" : s >= 80 ? "strong" : s >= 60 ? "ok" : "weak";
+  const COLORS = { strong: "var(--good)", ok: "#d9a400", weak: "#e5534b", none: "var(--ink-soft)" };
+
+  // A round chart like a clock face: one spoke per module, starting at 12 o'clock.
+  function radar(mods) {
+    const W = 560, H = 440, cx = W / 2, cy = H / 2, R = 150, N = mods.length;
+    const ang = i => -Math.PI / 2 + 2 * Math.PI * i / N;
+    const pt = (i, r) => [cx + r * Math.cos(ang(i)), cy + r * Math.sin(ang(i))];
+    let s = `<svg class="radar" viewBox="0 0 ${W} ${H}" role="img" aria-label="Strength of each topic, from 0 to 100">`;
+    [25, 50, 75, 100].forEach(v => {
+      s += `<circle cx="${cx}" cy="${cy}" r="${R * v / 100}" class="radar-ring"/>`;
+      s += `<text x="${cx + 4}" y="${cy - R * v / 100 + 12}" class="radar-tick">${v}</text>`;
+    });
+    // coloured slices behind the polygon, like the sectors of a clock
+    mods.forEach((x, i) => {
+      const a0 = ang(i - 0.5), a1 = ang(i + 0.5), r = R * (x.score || 0) / 100;
+      if (!r) return;
+      const p0 = [cx + r * Math.cos(a0), cy + r * Math.sin(a0)], p1 = [cx + r * Math.cos(a1), cy + r * Math.sin(a1)];
+      s += `<path d="M${cx},${cy} L${p0[0].toFixed(1)},${p0[1].toFixed(1)} A${r.toFixed(1)},${r.toFixed(1)} 0 0 1 ${p1[0].toFixed(1)},${p1[1].toFixed(1)} Z" fill="${COLORS[level(x.score)]}" class="radar-slice"/>`;
+    });
+    mods.forEach((x, i) => { const [x2, y2] = pt(i, R); s += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="radar-axis"/>`; });
+    const poly = mods.map((x, i) => pt(i, R * (x.score || 0) / 100).map(v => v.toFixed(1)).join(",")).join(" ");
+    s += `<polygon points="${poly}" class="radar-poly"/>`;
+    mods.forEach((x, i) => {
+      const [px, py] = pt(i, R * (x.score || 0) / 100);
+      s += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="${COLORS[level(x.score)]}" class="radar-dot"/>`;
+      const [lx, ly] = pt(i, R + 26), c = Math.cos(ang(i));
+      const anchor = Math.abs(c) < 0.2 ? "middle" : c > 0 ? "start" : "end";
+      s += `<a href="#/m/${x.m.id}"><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" class="radar-label">${short(x.m.title)}</text>
+        <text x="${lx.toFixed(1)}" y="${(ly + 15).toFixed(1)}" text-anchor="${anchor}" class="radar-val" fill="${COLORS[level(x.score)]}">${x.score == null ? "no data" : x.score + "%"}</text></a>`;
+    });
+    return s + `</svg>`;
+  }
+
+  function insights(a) {
+    const out = [];
+    if (!a.total) return out;
+    if (a.slips >= 3 && a.slips / a.total >= 0.15)
+      out.push(`<b>Second-try answers.</b> ${a.slips} answers were right only on the second try. That often means a misclick or reading too fast: read the whole question, and look at your choice once more before pressing Check.`);
+    const { code, concept } = a.type;
+    if (code.n >= 5 && concept.n >= 5 && Math.abs(code.score - concept.score) >= 15)
+      out.push(code.score < concept.score
+        ? `<b>Reading code is harder than the ideas</b> (${code.score}% vs ${concept.score}%). When a question shows code, follow it line by line and write each variable's value down, like a small table.`
+        : `<b>Code is easier for you than the ideas</b> (${code.score}% vs ${concept.score}%). Read the "About this topic" boxes and the full notes before the questions.`);
+    const { g, q, nb } = a.src;
+    if (g.n >= 5 && q.n >= 5 && g.score - q.score >= 15)
+      out.push(`<b>Better with guidance than alone</b> (guided ${g.score}%, quiz ${q.score}%). The quiz has no hints: take it right after each guided lesson, while the steps are fresh.`);
+    if (nb.n >= 3 && (g.n + q.n) >= 5 && avg([g.score, q.score].filter(x => x != null)) - nb.score >= 15)
+      out.push(`<b>Writing code is weaker than recognising it</b> (notebook ${nb.score}%). Start with the Beginner notebooks: one small step per exercise, with a hint above each answer line.`);
+    if (a.improved >= 2)
+      out.push(`<b>Repetition works for you.</b> You improved on ${a.improved} questions you missed before.`);
+    if (a.missed >= 3 && a.missed / a.total >= 0.3)
+      out.push(`<b>Many first answers miss.</b> Use "Show the way" before answering when a topic is new; it shows the steps without giving the answer away.`);
+    return out;
+  }
+
+  function render(main, opts) {
+    const { modules, title, esc, notebooks } = opts;
+    const a = analyze(modules);
+    const tried = a.mods.filter(x => x.n >= 3);
+    const strong = tried.filter(x => x.score >= 80).sort((x, y) => y.score - x.score);
+    const weak = a.mods.filter(x => x.n > 0 && x.score < 80).sort((x, y) => x.score - y.score);
+    const untouched = a.mods.filter(x => !x.n);
+    const ins = insights(a);
+    // Practice suggestions: weakest modules first, their weakest lessons, and the missed questions.
+    const recs = weak.slice(0, 4).map(x => {
+      const ls = x.lessons.filter(y => y.n && y.score < 80).sort((p, q) => p.score - q.score).slice(0, 3);
+      return { x, ls };
+    });
+    main.innerHTML = `
+      <div class="crumbs"><a href="${opts.home}">Home</a> / My analysis</div>
+      <h1>My analysis</h1>
+      <p class="lead">${esc(title)}: how strong you are in each topic, based on every answer you give in guided lessons, quizzes and notebooks. Recent answers count more, so practising a topic again raises its score.</p>
+      ${!a.total ? `<section class="stats-empty"><p>No answers yet. Answer some questions in a lesson or a notebook, and your strengths and weak spots will appear here.</p><a class="btn" href="${opts.home}">Start learning</a></section>` : `
+      <div class="stats-sum">
+        <div><b>${a.total}</b><span>questions answered</span></div>
+        <div><b>${a.score}%</b><span>overall strength</span></div>
+        <div><b>${a.firstTry}</b><span>right on the first try</span></div>
+        <div><b>${a.slips}</b><span>right on the second try</span></div>
+      </div>
+      <div class="stats-chart">${radar(a.mods)}
+        <p class="stats-legend"><span style="--c:var(--good)">80%+ strong</span><span style="--c:#d9a400">60-79% fair</span><span style="--c:#e5534b">under 60% needs work</span></p></div>
+      <div class="stats-cols">
+        <section><h2>Strengths</h2>${strong.length ? `<ul class="stats-list">${strong.map(x => `<li><a href="#/m/${x.m.id}">${esc(x.m.title)}</a><b class="strong">${x.score}%</b></li>`).join("")}</ul>` : `<p class="muted">Keep going: a topic shows here at 80% or more, after at least 3 answers.</p>`}</section>
+        <section><h2>Needs work</h2>${weak.length ? `<ul class="stats-list">${weak.map(x => `<li><a href="#/m/${x.m.id}">${esc(x.m.title)}</a><b class="${level(x.score)}">${x.score}%</b></li>`).join("")}</ul>` : `<p class="muted">Nothing below 80% right now.</p>`}</section>
+      </div>
+      ${ins.length ? `<section class="stats-ins"><h2>What your answers show</h2><ul>${ins.map(t => `<li>${t}</li>`).join("")}</ul></section>` : ""}
+      <section class="stats-recs"><h2>Practise again</h2>
+        ${recs.length ? `<p class="muted">Choose a section to go back to. Each button opens the lesson at the first question you missed.</p>
+        ${recs.map(({ x, ls }) => `<div class="rec">
+          <div class="rec-head"><a href="#/m/${x.m.id}">${esc(x.m.title)}</a><b class="${level(x.score)}">${x.score}%</b></div>
+          ${ls.map(y => {
+            const g = y.missed.find(k => k.s === "g"), q = y.missed.find(k => k.s === "q");
+            const step = g ? +g.key.split(":").pop() : null;
+            return `<div class="rec-row"><span>${esc(y.l.title)} <small>${y.score}% · ${y.missed.length} to review</small></span>
+              <span class="rec-btns">${step != null ? `<a class="btn small" href="#/l/${y.l.id}/${step}">Question ${step + 1}</a>` : ""}${q ? `<a class="btn ghost small" href="#/l/${y.l.id}/notes">Quiz</a>` : ""}${step == null && !q ? `<a class="btn small" href="#/l/${y.l.id}">Open lesson</a>` : ""}</span></div>`;
+          }).join("")}
+          ${notebooks[x.m.id] && x.nbMissed ? `<div class="rec-row"><span>Notebook <small>${x.nbMissed} exercise${x.nbMissed > 1 ? "s" : ""} not solved yet</small></span><span class="rec-btns"><a class="btn ghost small" href="#/nb/${x.m.id}">Open the notebook</a></span></div>` : ""}
+        </div>`).join("")}` : `<p class="muted">Nothing to repeat right now.</p>`}
+        ${untouched.length ? `<p class="muted">Not tried yet: ${untouched.map(x => `<a href="#/m/${x.m.id}">${esc(x.m.title)}</a>`).join(", ")}.</p>` : ""}
+      </section>
+      <p class="footer-note"><button class="inline-link" id="statsReset">Clear my answer history</button> (lessons marked complete stay).</p>`}`;
+    const reset = main.querySelector("#statsReset");
+    if (reset) reset.onclick = () => {
+      if (!confirm("Clear the answer history used for this analysis?")) return;
+      db = { q: {} }; save(); render(main, opts);
+    };
+  }
+
+  window.STATS = { record, analyze, render };
+})();

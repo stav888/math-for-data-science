@@ -224,6 +224,7 @@
     const STAT = "m4ds-nbstat-" + slug, POS = "m4ds-nbpos-" + slug;
     let stat = {};
     try { stat = JSON.parse(localStorage.getItem(STAT)) || {}; } catch (e) { stat = {}; }
+    const visit = Date.now(), failed = new Set();   // for the learning analysis
     const head = document.createElement("div");
     head.className = "nb-head";
     box.appendChild(head);
@@ -361,6 +362,12 @@
       const v = !ok || /^\[X/m.test(text) ? "no" : /^\[OK\]/m.test(text) && !/^\[ \]/m.test(text) ? "ok" : null;
       if (v) stat[n] = v; else delete stat[n];
       localStorage.setItem(STAT, JSON.stringify(stat));
+      // Learning analysis: right at once = 1, right after a failed run on this visit = 0.5, wrong = 0.
+      if (v && window.STATS && opts.moduleId) {
+        if (v === "no") failed.add(n);
+        window.STATS.record({ key: "nb:" + opts.moduleId + ":" + slug + ":" + n, module: opts.moduleId, lesson: null, src: "nb", type: "code",
+          score: v === "ok" ? (failed.has(n) ? 0.5 : 1) : 0, attempt: visit + "-" + n });
+      }
       drawNav();
     }
     if (groups.length) show(current, false);

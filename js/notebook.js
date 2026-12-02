@@ -71,13 +71,16 @@
   function attachEditing(ta) {
     // Double-click selects just the word. Windows browsers also grab the spaces after it,
     // so typing over "None   " would delete the gap before the hint comment.
-    ta.addEventListener("dblclick", () => {
+    const trimSel = () => {
       const v = ta.value;
       let a = ta.selectionStart, b = ta.selectionEnd;
       while (b > a && /\s/.test(v[b - 1])) b--;
       while (a < b && /\s/.test(v[a])) a++;
       if (a !== ta.selectionStart || b !== ta.selectionEnd) ta.setSelectionRange(a, b);
-    });
+    };
+    // Some browsers set the final selection after the dblclick event, so trim again a moment later.
+    ta.addEventListener("dblclick", () => { trimSel(); setTimeout(trimSel, 0); setTimeout(trimSel, 60); });
+    ta.addEventListener("mouseup", e => { if (e.detail === 2) setTimeout(trimSel, 0); });
     ta.addEventListener("keydown", e => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
       const v = ta.value, a = ta.selectionStart, b = ta.selectionEnd;

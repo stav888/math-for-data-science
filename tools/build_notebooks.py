@@ -263,6 +263,17 @@ def layout(src, starter, is_solution):
     if first_answer is not None:
         out += ["# Answer" if is_solution else "# Your turn: replace each None"] + rows[first_answer:first_check] + [""]
     out += ["# Check"] + rows[first_check:]
+    if not is_solution:
+        # Move a comment after "= None" to its own line above it, so nothing follows None.
+        # Otherwise a double-click on None can also select the spaces before the comment.
+        moved = []
+        for line in out:
+            m = re.match(r"^(\s*)(.*=\s*None(?:\s*,\s*None)*)\s+#\s*(.*)$", line)
+            if m:
+                moved += [f"{m.group(1)}# {m.group(3)}", m.group(1) + m.group(2)]
+            else:
+                moved.append(line)
+        out = moved
     return "\n".join(out)
 
 

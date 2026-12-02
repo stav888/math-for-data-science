@@ -7,6 +7,10 @@
   const NOTEBOOKS = {
     "foundations": "foundations.ipynb",
     "python": "python.ipynb",
+    "py-core": "py-core.ipynb",
+    "py-more": "py-more.ipynb",
+    "py-data": "py-data.ipynb",
+    "py-algo": "py-algo.ipynb",
     "linear-algebra": "linear-algebra.ipynb",
     "probability": "probability.ipynb",
     "statistics": "statistics.ipynb",
@@ -60,6 +64,10 @@
     bars: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     code: '<path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/>',
     start: '<path d="M4 20h4v-4h4v-4h4V8h4V4"/>',
+    box: '<path d="M7 4H5v16h2M17 4h2v16h-2"/><circle cx="12" cy="12" r="1.2"/>',
+    file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+    table: '<rect x="3" y="4" width="18" height="16"/><path d="M3 9h18M3 14h18M9 4v16"/>',
+    tree: '<circle cx="12" cy="5" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M11 7l-4 9M13 7l4 9"/>',
     slope: '<path d="M3 19h18M4 16L20 5"/><circle cx="9" cy="12" r="1.5"/>'
   };
   const icon = name => `<svg class="mi" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.grid}</svg>`;

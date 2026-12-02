@@ -1,12 +1,7 @@
 (function () {
 const R = String.raw;
-COURSE.modules.push({
-  id: "python",
-  track: "python",
-  title: "Python, Step by Step",
-  icon: "code",
-  desc: "From your first line of code to NumPy and pandas. Every code box runs right on the page.",
-  lessons: [
+// Lessons go into a pool; js/content/python-modules.js groups them into modules.
+window.PY_POOL = (window.PY_POOL || []).concat([
 {
   id: "python-basics",
   title: "Python First Steps",
@@ -371,6 +366,5 @@ print(df)</code></pre>`,
     { q: "What does <code>df.groupby(\"city\")[\"sales\"].sum()</code> calculate?", options: ["the total of all sales", "total sales for each city", "the number of cities", "the average sale"], answer: 1, explain: "It splits the rows by city and adds up the sales in each group." }
   ]
 }
-  ]
-});
+]);
 })();

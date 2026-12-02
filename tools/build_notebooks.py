@@ -486,70 +486,10 @@ BEGINNER["foundations"] = ("The Basics", [
      'scores = [4, 8, 6]\naverage = sum(scores) / len(scores)\ncheck("average", average, 6)'),
 ])
 
-_SALES = ('df = pd.DataFrame({\n    "city":  ["Haifa", "Eilat", "Haifa", "Eilat"],\n'
-          '    "sales": [120, 80, 150, 90],\n})')
-
-NOTEBOOKS["python"] = ("Python", [
-    ("ex", "1. An f-string",
-     "Build the sentence `3 items cost 60` with an f-string. Put the calculation `qty * price` inside the braces.",
-     'qty, price = 3, 20\nmessage = None\ncheck("message", message, "3 items cost 60")',
-     'qty, price = 3, 20\nmessage = f"{qty} items cost {qty * price}"\ncheck("message", message, "3 items cost 60")'),
-    ("ex", "2. Decisions with if / elif / else",
-     "Finish `grade`: 90 or more gives \"A\", 70 or more gives \"B\", anything else gives \"C\".",
-     '# Your turn: replace each None with "A", "B" or "C"\ndef grade(score):\n    if score >= 90:\n        return None\n    elif score >= 70:\n        return None\n    else:\n        return None\n\n# Check\ncheck("grade(95)", grade(95), "A")\ncheck("grade(75)", grade(75), "B")\ncheck("grade(50)", grade(50), "C")',
-     '# Answer\ndef grade(score):\n    if score >= 90:\n        return "A"\n    elif score >= 70:\n        return "B"\n    else:\n        return "C"\n\n# Check\ncheck("grade(95)", grade(95), "A")\ncheck("grade(75)", grade(75), "B")\ncheck("grade(50)", grade(50), "C")'),
-    ("ex", "3. A list comprehension",
-     "Make the list of squares of 1 to 5 in one line: `[... for i in range(1, 6)]`.",
-     'squares = None\ncheck("squares", squares, [1, 4, 9, 16, 25])',
-     'squares = [i ** 2 for i in range(1, 6)]\ncheck("squares", squares, [1, 4, 9, 16, 25])'),
-    ("ex", "4. Counting with a dictionary",
-     "Count how many times each word appears. Use a loop and `counts.get(w, 0) + 1`.",
-     '# Given\nwords = ["a", "b", "a", "c", "a"]\n\n# Your turn: fill in the loop body (replace pass)\ncounts = {}\nfor w in words:\n    pass\n\n# Check\ncheck("counts", counts, {"a": 3, "b": 1, "c": 1})',
-     '# Given\nwords = ["a", "b", "a", "c", "a"]\n\n# Answer\ncounts = {}\nfor w in words:\n    counts[w] = counts.get(w, 0) + 1\n\n# Check\ncheck("counts", counts, {"a": 3, "b": 1, "c": 1})'),
-    ("ex", "5. Filtering a NumPy array",
-     "Keep only the temperatures above 30, then count them.",
-     'temps = np.array([18, 25, 31, 22, 35])\nhot = None\nn_hot = None\ncheck("hot days", hot, [31, 35])\ncheck("how many", n_hot, 2)',
-     'temps = np.array([18, 25, 31, 22, 35])\nhot = temps[temps > 30]\nn_hot = len(hot)\ncheck("hot days", hot, [31, 35])\ncheck("how many", n_hot, 2)'),
-    ("ex", "6. A pandas column",
-     "Average the `sales` column, and count the rows with sales above 100.",
-     'import pandas as pd\n' + _SALES + '\nmean_sales = None\nn_big = None\ncheck("mean sales", mean_sales, 110)\ncheck("rows above 100", n_big, 2)',
-     'import pandas as pd\n' + _SALES + '\nmean_sales = df["sales"].mean()\nn_big = len(df[df["sales"] > 100])\ncheck("mean sales", mean_sales, 110)\ncheck("rows above 100", n_big, 2)'),
-    ("ex", "7. Grouping in pandas",
-     "Total sales per city with `groupby`, then read the Haifa total.",
-     'import pandas as pd\n' + _SALES + '\ntotals = None\ncheck("Haifa total", None if totals is None else totals["Haifa"], 270)',
-     'import pandas as pd\n' + _SALES + '\ntotals = df.groupby("city")["sales"].sum()\ncheck("Haifa total", None if totals is None else totals["Haifa"], 270)\nprint(totals)'),
-])
-
-BEGINNER["python"] = ("Python", [
-    ("ex", "1. Joining text",
-     "Join \"Hello, \" and the name with `+`.",
-     'name = "Dana"\ngreeting = None   # hint: "Hello, " + name\ncheck("greeting", greeting, "Hello, Dana")',
-     'name = "Dana"\ngreeting = "Hello, " + name\ncheck("greeting", greeting, "Hello, Dana")'),
-    ("ex", "2. Length of a word",
-     "`len` counts the characters in a string.",
-     'length = None   # hint: len("python")\ncheck("length", length, 6)',
-     'length = len("python")\ncheck("length", length, 6)'),
-    ("ex", "3. True or False",
-     "A comparison gives True or False. Is 7 bigger than 5?",
-     'answer = None   # hint: 7 > 5\ncheck("7 > 5", answer, True)',
-     'answer = 7 > 5\ncheck("7 > 5", answer, True)'),
-    ("ex", "4. Counting with range",
-     "`list(range(5))` makes the list of numbers from 0 up to (not including) 5.",
-     'numbers = None   # hint: list(range(5))\ncheck("numbers", numbers, [0, 1, 2, 3, 4])',
-     'numbers = list(range(5))\ncheck("numbers", numbers, [0, 1, 2, 3, 4])'),
-    ("ex", "5. Using a function",
-     "`square` is already written. Call it with 4.",
-     'def square(x):\n    return x * x\nresult = None   # hint: square(4)\ncheck("square(4)", result, 16)',
-     'def square(x):\n    return x * x\nresult = square(4)\ncheck("square(4)", result, 16)'),
-    ("ex", "6. Looking up in a dictionary",
-     "Get the price of a pear from the dictionary.",
-     'prices = {"apple": 3, "pear": 5}\npear_price = None   # hint: prices["pear"]\ncheck("pear price", pear_price, 5)',
-     'prices = {"apple": 3, "pear": 5}\npear_price = prices["pear"]\ncheck("pear price", pear_price, 5)'),
-    ("ex", "7. Math on a NumPy array",
-     "Multiply the whole array by 2 at once.",
-     'a = np.array([1, 2, 3])\ndoubled = None   # hint: a * 2\ncheck("a * 2", doubled, [2, 4, 6])',
-     'a = np.array([1, 2, 3])\ndoubled = a * 2\ncheck("a * 2", doubled, [2, 4, 6])'),
-])
+# The Python category: 10 exercises per module and level, in tools/py_notebooks.py.
+from py_notebooks import PY_FULL, PY_BEGINNER  # noqa: E402
+NOTEBOOKS.update(PY_FULL)
+BEGINNER.update(PY_BEGINNER)
 
 ALL = dict(NOTEBOOKS)
 ALL.update({f"{k}-beginner": v for k, v in BEGINNER.items()})

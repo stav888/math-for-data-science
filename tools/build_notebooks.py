@@ -41,7 +41,7 @@ def intro(title, slug):
 
 **How to use this notebook**
 
-1. Run the first code cell. It loads NumPy and a small `check()` helper.
+1. On the course site the setup runs by itself. In Jupyter or Colab, run the first code cell once: it loads NumPy and a small `check()` helper.
 2. In each exercise, replace `None` with your code, then run the cell.
 3. The cell prints `[OK]` when your answer is right, `[X ]` when it is not, and `[ ]` while it is still `None`.
 4. Stuck? Open **Solution** under the exercise.
@@ -279,9 +279,148 @@ def layout_demo(src):
     return "\n".join(rows)
 
 
+def intro_beginner(title, slug):
+    return f"""# {title} - first steps in Python
+
+Small exercises, one idea each. No experience needed.
+
+1. On the course site the tools load by themselves. In Jupyter or Colab, run the first code cell once.
+2. In each exercise, find the line that says `None` and replace `None` with the answer. The comment on that line gives a hint.
+3. Run the cell. `[OK]` means right, `[X ]` means try again, `[ ]` means not answered yet.
+4. Stuck? Open **Solution** under the exercise.
+
+Open it in [Google Colab](https://colab.research.google.com/github/{REPO}/blob/main/notebooks/{slug}.ipynb), Jupyter, or on the course site."""
+
+
+# Beginner level: one small idea per exercise, a hint on the answer line.
+BEGINNER = {
+    "linear-algebra": ("Linear Algebra", [
+        ("ex", "1. A list of numbers",
+         "A vector is just a list of numbers. Store the prices 10, 20 and 30 in a NumPy array.",
+         'prices = None   # hint: np.array([10, 20, 30])\ncheck("prices", prices, [10, 20, 30])',
+         'prices = np.array([10, 20, 30])\ncheck("prices", prices, [10, 20, 30])'),
+        ("ex", "2. Adding two vectors",
+         "Vectors add place by place: first + first, second + second.",
+         'a = np.array([1, 2])\nb = np.array([3, 4])\ntotal = None   # hint: a + b\ncheck("a + b", total, [4, 6])',
+         'a = np.array([1, 2])\nb = np.array([3, 4])\ntotal = a + b\ncheck("a + b", total, [4, 6])'),
+        ("ex", "3. Multiplying by a number",
+         "Multiplying a vector by 2 doubles every number in it.",
+         'v = np.array([1, 2, 3])\ndoubled = None   # hint: 2 * v\ncheck("2 * v", doubled, [2, 4, 6])',
+         'v = np.array([1, 2, 3])\ndoubled = 2 * v\ncheck("2 * v", doubled, [2, 4, 6])'),
+        ("ex", "4. Adding up a vector",
+         "Add all the numbers in `v` together.",
+         'v = np.array([3, 4, 5])\ntotal = None   # hint: v.sum()\ncheck("sum", total, 12)',
+         'v = np.array([3, 4, 5])\ntotal = v.sum()\ncheck("sum", total, 12)'),
+        ("ex", "5. Dot product, step by step",
+         "First multiply place by place, then add the results. That is the dot product.",
+         'a = np.array([1, 2])\nb = np.array([3, 4])\nproducts = None   # hint: a * b\ndot = None        # hint: products.sum()\ncheck("a * b", products, [3, 8])\ncheck("dot product", dot, 11)',
+         'a = np.array([1, 2])\nb = np.array([3, 4])\nproducts = a * b\ndot = products.sum()\ncheck("a * b", products, [3, 8])\ncheck("dot product", dot, 11)'),
+        ("ex", "6. Length of a vector",
+         "The arrow from (0, 0) to (3, 4) has length √(3² + 4²).",
+         'v = np.array([3, 4])\nlength = None   # hint: np.sqrt(3**2 + 4**2)\ncheck("length", length, 5)',
+         'v = np.array([3, 4])\nlength = np.sqrt(3**2 + 4**2)   # or np.linalg.norm(v)\ncheck("length", length, 5)'),
+        ("ex", "7. Shape of a table",
+         "A matrix is a table. `M.shape` tells you how many rows and columns it has.",
+         'M = np.array([[1, 2, 3],\n              [4, 5, 6]])\nrows, cols = None, None   # hint: M.shape\ncheck("rows", rows, 2)\ncheck("columns", cols, 3)',
+         'M = np.array([[1, 2, 3],\n              [4, 5, 6]])\nrows, cols = M.shape\ncheck("rows", rows, 2)\ncheck("columns", cols, 3)'),
+    ]),
+    "probability": ("Probability", [
+        ("ex", "1. Flipping a coin",
+         "A coin has 2 sides and 1 of them is heads. Probability = good outcomes ÷ all outcomes.",
+         'p_heads = None   # hint: 1 / 2\ncheck("P(heads)", p_heads, 0.5)',
+         'p_heads = 1 / 2\ncheck("P(heads)", p_heads, 0.5)'),
+        ("ex", "2. Rolling a six",
+         "A die has 6 sides. What is the chance of rolling a 6?",
+         'p_six = None   # hint: 1 / 6\ncheck("P(six)", p_six, 0.1667)',
+         'p_six = 1 / 6\ncheck("P(six)", p_six, 0.1667)'),
+        ("ex", "3. Rolling an even number",
+         "The even sides are 2, 4 and 6. Count them and divide by all 6 sides.",
+         'p_even = None   # hint: 3 / 6\ncheck("P(even)", p_even, 0.5)',
+         'p_even = 3 / 6\ncheck("P(even)", p_even, 0.5)'),
+        ("ex", "4. The opposite event",
+         "The chance of rain is 0.3. The chance of no rain is everything else: 1 minus the chance of rain.",
+         'p_rain = 0.3\np_no_rain = None   # hint: 1 - p_rain\ncheck("P(no rain)", p_no_rain, 0.7)',
+         'p_rain = 0.3\np_no_rain = 1 - p_rain\ncheck("P(no rain)", p_no_rain, 0.7)'),
+        ("ex", "5. Two coins",
+         "Two coins land heads together with chance ½ × ½: multiply the chances.",
+         'p_both = None   # hint: 0.5 * 0.5\ncheck("P(two heads)", p_both, 0.25)',
+         'p_both = 0.5 * 0.5\ncheck("P(two heads)", p_both, 0.25)'),
+        ("ex", "6. Counting outcomes",
+         "Two dice: each has 6 sides. How many different pairs can come up?",
+         'pairs = None   # hint: 6 * 6\ncheck("number of pairs", pairs, 36)',
+         'pairs = 6 * 6\ncheck("number of pairs", pairs, 36)'),
+        ("demo", "Worked example: flip a coin 10,000 times",
+         "The share of heads gets close to 0.5.",
+         'import random\nflips = [random.choice(["H", "T"]) for _ in range(10_000)]\nprint(flips.count("H") / len(flips))'),
+    ]),
+    "statistics": ("Statistics", [
+        ("ex", "1. The average",
+         "Add up the scores and divide by how many there are.",
+         'scores = [70, 80, 90]\nmean = None   # hint: sum(scores) / len(scores)\ncheck("mean", mean, 80)',
+         'scores = [70, 80, 90]\nmean = sum(scores) / len(scores)\ncheck("mean", mean, 80)'),
+        ("ex", "2. The middle value",
+         "The median is the middle number after sorting. Here one age is very large; see how the median ignores it.",
+         'ages = np.array([20, 22, 60])\nmedian = None   # hint: np.median(ages)\ncheck("median", median, 22)',
+         'ages = np.array([20, 22, 60])\nmedian = np.median(ages)\ncheck("median", median, 22)'),
+        ("ex", "3. The range",
+         "The range is the biggest value minus the smallest one.",
+         'data = [3, 9, 4]\nspread = None   # hint: max(data) - min(data)\ncheck("range", spread, 6)',
+         'data = [3, 9, 4]\nspread = max(data) - min(data)\ncheck("range", spread, 6)'),
+        ("ex", "4. Counting values above 50",
+         "`data > 50` gives True or False for each value. Adding them counts the True ones.",
+         'data = np.array([30, 60, 80, 40])\ncount = None   # hint: np.sum(data > 50)\ncheck("values above 50", count, 2)',
+         'data = np.array([30, 60, 80, 40])\ncount = np.sum(data > 50)\ncheck("values above 50", count, 2)'),
+        ("ex", "5. Percentages",
+         "15 of 60 students passed. What percent is that?",
+         'percent = None   # hint: 15 / 60 * 100\ncheck("percent", percent, 25)',
+         'percent = 15 / 60 * 100\ncheck("percent", percent, 25)'),
+        ("ex", "6. How spread out?",
+         "The standard deviation says how far values usually are from the average.",
+         'data = np.array([2, 4, 4, 4, 5, 5, 7, 9])\nsd = None   # hint: np.std(data)\ncheck("standard deviation", sd, 2.0)',
+         'data = np.array([2, 4, 4, 4, 5, 5, 7, 9])\nsd = np.std(data)\ncheck("standard deviation", sd, 2.0)'),
+        ("demo", "Worked example: do two things move together?",
+         "Hours studied and test score. A correlation near 1 means they rise together.",
+         'hours = np.array([1, 2, 3, 4, 5])\nscore = np.array([52, 60, 71, 80, 88])\nprint(round(np.corrcoef(hours, score)[0, 1], 3))'),
+    ]),
+    "calculus": ("Calculus", [
+        ("ex", "1. Using a function",
+         "`f` squares a number. What is f(3)?",
+         'f = lambda x: x ** 2\nvalue = None   # hint: f(3)\ncheck("f(3)", value, 9)',
+         'f = lambda x: x ** 2\nvalue = f(3)\ncheck("f(3)", value, 9)'),
+        ("ex", "2. Slope of a line",
+         "The line goes through (1, 2) and (3, 6). Slope = change in y ÷ change in x.",
+         'slope = None   # hint: (6 - 2) / (3 - 1)\ncheck("slope", slope, 2)',
+         'slope = (6 - 2) / (3 - 1)\ncheck("slope", slope, 2)'),
+        ("ex", "3. Slope of a curve",
+         "To find the slope of x² at x = 3, take a tiny step of 0.001 and see how much f changes.",
+         'f = lambda x: x ** 2\nslope = None   # hint: (f(3.001) - f(3)) / 0.001\ncheck("slope at 3", slope, 6)',
+         'f = lambda x: x ** 2\nslope = (f(3.001) - f(3)) / 0.001\ncheck("slope at 3", slope, 6)'),
+        ("ex", "4. The derivative rule",
+         "The slope of x² is always 2x. Use it at x = 5.",
+         'x = 5\nslope = None   # hint: 2 * x\ncheck("slope at 5", slope, 10)',
+         'x = 5\nslope = 2 * x\ncheck("slope at 5", slope, 10)'),
+        ("ex", "5. One step downhill",
+         "Gradient descent moves against the slope: new x = x - learning rate × slope.",
+         'x = 4\nlearning_rate = 0.1\nslope = 2 * x\nnew_x = None   # hint: x - learning_rate * slope\ncheck("new x", new_x, 3.2)',
+         'x = 4\nlearning_rate = 0.1\nslope = 2 * x\nnew_x = x - learning_rate * slope\ncheck("new x", new_x, 3.2)'),
+        ("ex", "6. Area under a flat line",
+         "Under the line y = 2, from x = 0 to x = 3, the area is a rectangle: height × width.",
+         'area = None   # hint: 2 * 3\ncheck("area", area, 6)',
+         'area = 2 * 3\ncheck("area", area, 6)'),
+        ("demo", "Worked example: many steps downhill",
+         "Repeat the step from exercise 5. x walks down to the bottom of x², which is 0.",
+         'x = 4.0\nfor step in range(5):\n    x = x - 0.1 * (2 * x)\n    print("step", step + 1, "x =", round(x, 3))'),
+    ]),
+}
+
+ALL = dict(NOTEBOOKS)
+ALL.update({f"{k}-beginner": v for k, v in BEGINNER.items()})
+
+
 def build(slug, use_solutions=False):
-    title, items = NOTEBOOKS[slug]
-    cells = [md(intro(title, slug)), code(SETUP)]
+    title, items = ALL[slug]
+    head = intro_beginner(title, slug) if slug.endswith("-beginner") else intro(title, slug)
+    cells = [md(head), code(SETUP, setup=True)]
     for item in items:
         if item[0] == "ex":
             _, head, prompt, starter, solution = item
@@ -325,7 +464,7 @@ def main():
     OUT.mkdir(exist_ok=True)
     test = "--test" in sys.argv
     failed = False
-    for slug in NOTEBOOKS:
+    for slug in ALL:
         nb = build(slug)
         (OUT / f"{slug}.ipynb").write_text(json.dumps(nb, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         if test:
@@ -340,7 +479,7 @@ def main():
                 failed = True
     # The same notebooks as a script, so the site's notebook page also works when
     # index.html is opened from disk (browsers block fetch() on file:// pages).
-    data = {slug: build(slug) for slug in NOTEBOOKS}
+    data = {slug: build(slug) for slug in ALL}
     (ROOT / "js" / "notebooks-data.js").write_text(
         "// Generated by tools/build_notebooks.py - do not edit by hand.\n"
         "window.NOTEBOOK_DATA = " + json.dumps(data, ensure_ascii=False) + ";\n", encoding="utf-8")

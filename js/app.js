@@ -91,7 +91,7 @@
       <section class="resume">
         <div>
           <h2>${resumed ? "Pick up where you left off" : "Start here"}</h2>
-          <p>${esc(l.module.title)} · ${esc(l.title)}${steps ? ` · step ${at + 1} of ${steps.length}` : ""}</p>
+          <p>${esc(l.module.title)} · ${esc(l.title)}${steps ? ` · ${(gdone[l.id] || []).length} of ${steps.length} steps done` : ""}</p>
         </div>
         <a class="btn" href="#/l/${l.id}">${resumed ? "Continue" : "Start lesson"}</a>
       </section>` : `
@@ -170,6 +170,12 @@
   }
 
   // ---------- guided mode ----------
+  const level = () => localStorage.getItem("m4ds-level") || "beginner";
+  // Which guided steps are finished, per lesson: { lessonId: [0, 2, ...] }
+  const DKEY = "m4ds-gdone-v1";
+  let gdone = {}; try { gdone = JSON.parse(localStorage.getItem(DKEY)) || {}; } catch (e) { gdone = {}; }
+  const markDone = (id, k) => { const s = new Set(gdone[id] || []); s.add(k); gdone[id] = [...s]; localStorage.setItem(DKEY, JSON.stringify(gdone)); };
+  const isStepDone = (id, k) => (gdone[id] || []).includes(k);
   const GKEY = "m4ds-guided-v1";
   let gpos = {}; try { gpos = JSON.parse(localStorage.getItem(GKEY)) || {}; } catch (e) { gpos = {}; }
 
@@ -197,12 +203,15 @@
       const motion = dir > 0 ? "slide-next" : dir < 0 ? "slide-prev" : "enter";
       gpos[l.id] = i; localStorage.setItem(GKEY, JSON.stringify(gpos));
       box.innerHTML = `
-        <div class="g-track" role="progressbar" aria-valuemin="1" aria-valuemax="${steps.length}" aria-valuenow="${i + 1}" aria-label="Lesson progress"><span style="transform:scaleX(${(i + 1) / steps.length})"></span></div>
+        <nav class="ex-squares g-squares" aria-label="Choose a step">${steps.map((st, k) => {
+          const done = isStepDone(l.id, k);
+          return `<button class="ex-sq${done ? " ok" : ""}${k === i ? " cur" : ""}" data-sq="${k}" ${k === i ? 'aria-current="step"' : ""}
+            title="${st.ask ? "Question" : "Reading"} ${k + 1}${done ? " (done)" : ""}" aria-label="${st.ask ? "Question" : "Reading"} ${k + 1}${done ? ", done" : ""}">${k + 1}</button>`;
+        }).join("")}</nav>
         <div class="g-card ${motion}">
-          <div class="g-step">Step ${i + 1} of ${steps.length}</div>
           <div class="g-text">${s.t}</div>
           ${s.demo ? `<div data-demo="${s.demo}"></div>` : ""}
-          ${a ? `<div class="g-ask"><p class="g-q">${a.q}</p>${a.type === "choice"
+          ${a ? `<div class="g-ask"><p class="g-q">${a.q}</p>${level() === "beginner" && (a.hint || (a.route && a.route.length > 1)) ? `<p class="g-tip"><b>${a.hint ? "Tip" : "Start here"}:</b> ${a.hint || a.route[0]}</p>` : ""}${a.type === "choice"
             ? `<div class="g-opts">${a.options.map((o, k) => `<button class="g-opt" data-o="${k}"><span class="g-key">${k + 1}</span><span>${o}</span></button>`).join("")}</div>`
             : `<input class="g-input" type="text" inputmode="decimal" placeholder="Your answer (e.g. 0.25, 1/4, 25%)" autocomplete="off">`}</div>` : ""}
           <div class="g-feedback" aria-live="polite"></div>
@@ -249,6 +258,8 @@
 
       function succeed(msg) {
         solved = true;
+        markDone(l.id, i);
+        const sq = box.querySelector(`[data-sq="${i}"]`); if (sq) sq.classList.add("ok");
         fb.className = "g-feedback ok";
         fb.innerHTML = `<b>${msg}</b> ${a.explain || ""}`;
         check.hidden = true; reveal.hidden = true; next.hidden = false;
@@ -278,8 +289,9 @@
           tries++;
           if (a.type === "choice") box.querySelector(`.g-opt[data-o="${chosen}"]`).classList.add("wrong");
           fb.className = "g-feedback bad";
-          fb.innerHTML = `<b>Not quite — try again.</b> ${a.hint && tries === 1 ? "Hint: " + a.hint : ""}${routePanel ? ` <button class="inline-link" data-help-route>See the way to solve it</button>` : ""}`;
-          if (tries >= 2) reveal.hidden = false;
+          const tipShown = level() === "beginner";
+          fb.innerHTML = `<b>Not quite — try again.</b> ${a.hint && tries === 1 && !tipShown ? "Hint: " + a.hint : ""}${routePanel ? ` <button class="inline-link" data-help-route>See the way to solve it</button>` : ""}`;
+          if (tries >= (tipShown ? 1 : 2)) reveal.hidden = false;
           typeset(fb);
           const help = $("[data-help-route]");
           if (help) help.addEventListener("click", showRoute);
@@ -290,7 +302,13 @@
         });
       }
       $("[data-back]").addEventListener("click", () => { dir = -1; i--; render(); });
+      box.querySelectorAll("[data-sq]").forEach(b => b.addEventListener("click", () => {
+        const k = +b.dataset.sq;
+        if (k === i) return;
+        dir = k > i ? 1 : -1; i = k; render();
+      }));
       next.addEventListener("click", () => {
+        if (!a) markDone(l.id, i);
         if (i < steps.length - 1) { dir = 1; i++; render(); box.scrollIntoView({ block: "start", behavior: "smooth" }); }
         else { gpos[l.id] = 0; localStorage.setItem(GKEY, JSON.stringify(gpos)); onFinish(); }
       });
@@ -426,12 +444,29 @@
       const m = modById(id);
       renderSidebar(null);
       document.title = m.title + " notebook · Math for Data Science";
-      window.NOTEBOOK.render(main, { slug: NOTEBOOKS[id].replace(/\.ipynb$/, ""), title: m.title, moduleId: m.id });
+      const base = NOTEBOOKS[id].replace(/\.ipynb$/, "");
+      window.NOTEBOOK.render(main, { slug: level() === "beginner" ? base + "-beginner" : base, title: m.title, moduleId: m.id, onLevel: () => { drawLevel(); route(); } });
     }
     else home();
     window.scrollTo(0, 0);
     main.focus({ preventScroll: true });
   }
+
+  // ---------- level switch (Beginner / Full) in the top bar ----------
+  function drawLevel() {
+    document.querySelectorAll("#level [data-level]").forEach(b => {
+      const on = b.dataset.level === level();
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on);
+    });
+  }
+  document.querySelectorAll("#level [data-level]").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.level === level()) return;
+    localStorage.setItem("m4ds-level", b.dataset.level);
+    drawLevel();
+    route();
+  }));
+  drawLevel();
 
   renderStreak();
   document.getElementById("search").addEventListener("input", applySearch);

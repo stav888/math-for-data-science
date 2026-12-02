@@ -168,9 +168,15 @@
     const saveEdits = () => localStorage.setItem(STORE, JSON.stringify(edits));
 
     const colab = `https://colab.research.google.com/github/${REPO}/blob/main/notebooks/${slug}.ipynb`;
+    const beginner = slug.endsWith("-beginner");
     main.innerHTML = `
       <div class="crumbs"><a href="#/">Home</a> / <a href="#/m/${moduleId}">${esc(title)}</a> / Python notebook</div>
-      <h1>${esc(title)}: Python notebook</h1>
+      <h1>${esc(title)}: Python ${beginner ? "for beginners" : "exercises"}</h1>
+      <div class="tabs level-tabs" role="group" aria-label="Exercise level">
+        <button data-lv="beginner" class="${beginner ? "on" : ""}">Beginner</button>
+        <button data-lv="full" class="${beginner ? "" : "on"}">Full exercises</button>
+      </div>
+      <div class="ex-nav" data-exnav></div>
       <div class="nb-bar">
         <button class="btn" data-run-all>Run all cells</button>
         <button class="btn ghost" data-restart>Restart</button>
@@ -200,10 +206,36 @@
     const box = $("[data-cells]");
     box.innerHTML = "";
     let lastCode = null;
+    let setupCell = null, setupDone = false;
 
-    nb.cells.forEach(cell => {
+    // Intro and setup go in a "head" area; every "## " heading starts a new exercise group.
+    const STAT = "m4ds-nbstat-" + slug, POS = "m4ds-nbpos-" + slug;
+    let stat = {};
+    try { stat = JSON.parse(localStorage.getItem(STAT)) || {}; } catch (e) { stat = {}; }
+    const head = document.createElement("div");
+    head.className = "nb-head";
+    box.appendChild(head);
+    const groups = [];
+    let container = head;
+
+    nb.cells.forEach((cell, idx) => {
       const src = Array.isArray(cell.source) ? cell.source.join("") : cell.source;
       const el = document.createElement("div");
+      if (cell.cell_type === "markdown" && /^##\s/.test(src)) {
+        const g = document.createElement("section");
+        g.className = "ex-group";
+        g.dataset.n = groups.length + 1;
+        box.appendChild(g);
+        groups.push({ el: g, title: src.split("\n")[0].replace(/^##\s+(\d+\.\s*)?/, ""), cells: [] });
+        container = g;
+      }
+      if (idx === 0 && cell.cell_type === "markdown") {
+        el.className = "nb-md nb-intro";
+        const body = src.replace(/^#\s.*\n/, "");
+        el.innerHTML = `<details${Object.keys(stat).length ? "" : " open"}><summary>How this works</summary>${markdown(body)}</details>`;
+        container.appendChild(el);
+        return;
+      }
       if (cell.cell_type === "markdown" && cell.metadata && cell.metadata.solution) {
         const target = lastCode;
         el.className = "nb-sol";
@@ -251,9 +283,80 @@
         el.querySelector(".nb-run").onclick = () => c.run();
         codeCells.push(c);
         lastCode = c;
+        c.group = groups.length ? groups.length - 1 : -1;
+        if (c.group >= 0) groups[c.group].cells.push(c);
+        if (cell.metadata && cell.metadata.setup) {
+          // The helper code is not part of any exercise: tuck it away and run it automatically.
+          setupCell = c;
+          c.setup = true;
+          const wrap = document.createElement("details");
+          wrap.className = "nb-setup";
+          wrap.innerHTML = `<summary>Setup code <span>(runs on its own before your first exercise)</span></summary>`;
+          wrap.appendChild(el);
+          container.appendChild(wrap);
+          requestAnimationFrame(fit);
+          wrap.addEventListener("toggle", fit);
+          return;
+        }
         requestAnimationFrame(fit);
       } else return;
-      box.appendChild(el);
+      container.appendChild(el);
+    });
+
+    // ---------- numbered exercise squares ----------
+    const nav = $("[data-exnav]");
+    let current = Math.min(Math.max(+localStorage.getItem(POS) || 1, 1), groups.length);
+    let showAll = false;
+    function drawNav() {
+      const solved = groups.filter((g, k) => stat[k + 1] === "ok").length;
+      nav.innerHTML = `
+        <div class="ex-nav-head"><b>Exercises</b><span>${solved} of ${groups.length} solved</span>
+          <button class="inline-link" data-all>${showAll ? "Show one at a time" : "Show all"}</button></div>
+        <div class="ex-squares">${groups.map((g, k) => {
+          const n = k + 1, s = stat[n];
+          return `<button class="ex-sq${s === "ok" ? " ok" : s === "no" ? " no" : ""}${!showAll && n === current ? " cur" : ""}" data-sq="${n}"
+            title="${esc(g.title)}${s === "ok" ? " (solved)" : s === "no" ? " (not right yet)" : ""}" aria-label="Exercise ${n}: ${esc(g.title)}"${!showAll && n === current ? ' aria-current="step"' : ""}>${n}</button>`;
+        }).join("")}</div>`;
+      nav.querySelectorAll("[data-sq]").forEach(b => b.onclick = () => { showAll = false; show(+b.dataset.sq, true); });
+      nav.querySelector("[data-all]").onclick = () => { showAll = !showAll; show(current, false); };
+    }
+    function show(n, focus) {
+      current = n;
+      localStorage.setItem(POS, n);
+      groups.forEach((g, k) => { g.el.hidden = !showAll && k + 1 !== n; });
+      drawNav();
+      groups.forEach(g => g.cells.forEach(c => requestAnimationFrame(() => c.ta.dispatchEvent(new Event("fit")))));
+      if (focus) {
+        const g = groups[n - 1];
+        g.el.scrollIntoView({ block: "start", behavior: "smooth" });
+        const ex = g.cells.find(c => c.el.classList.contains("exercise"));
+        if (ex) setTimeout(() => ex.ta.focus({ preventScroll: true }), 300);
+      }
+    }
+    // Previous / next buttons at the bottom of each exercise.
+    groups.forEach((g, k) => {
+      const pager = document.createElement("div");
+      pager.className = "ex-pager";
+      pager.innerHTML = `${k > 0 ? `<button class="btn ghost" data-go="${k}">&larr; Exercise ${k}</button>` : "<span></span>"}
+        ${k < groups.length - 1 ? `<button class="btn" data-go="${k + 2}">Exercise ${k + 2} &rarr;</button>` : `<span class="ex-last">Last exercise</span>`}`;
+      pager.querySelectorAll("[data-go]").forEach(b => b.onclick = () => show(+b.dataset.go, true));
+      g.el.appendChild(pager);
+    });
+    codeCells.forEach(c => c.ta.addEventListener("fit", () => { c.ta.style.height = "auto"; c.ta.style.height = c.ta.scrollHeight + 2 + "px"; }));
+    function grade(c, text, ok) {
+      if (c.group < 0 || !c.el.classList.contains("exercise")) return;
+      const n = c.group + 1;
+      const v = !ok || /^\[X/m.test(text) ? "no" : /^\[OK\]/m.test(text) && !/^\[ \]/m.test(text) ? "ok" : null;
+      if (v) stat[n] = v; else delete stat[n];
+      localStorage.setItem(STAT, JSON.stringify(stat));
+      drawNav();
+    }
+    if (groups.length) show(current, false);
+
+    main.querySelectorAll("[data-lv]").forEach(b => b.onclick = () => {
+      if (b.classList.contains("on")) return;
+      localStorage.setItem("m4ds-level", b.dataset.lv);
+      if (opts.onLevel) opts.onLevel();
     });
 
     function showOutput(c, text, isError) {
@@ -281,6 +384,15 @@
           return false;
         }
         if (!ns) ns = py.globals.get("dict")();
+        if (setupCell && !setupDone && c !== setupCell) {
+          // Run the hidden setup code first, so check() exists.
+          const s = await execute(py, setupCell.ta.value, ns);
+          setupDone = s.ok;
+          counter += 1;
+          setupCell.count.textContent = `[${counter}]`;
+          showOutput(setupCell, s.text, !s.ok);
+        }
+        if (c === setupCell) setupDone = true;
         const code = c.ta.value;
         const buf = [];
         py.setStdout({ batched: s => buf.push(s) });
@@ -304,6 +416,7 @@
         c.count.textContent = `[${counter}]`;
         c.el.classList.remove("running");
         showOutput(c, buf.join("\n"), !ok);
+        grade(c, buf.join("\n"), ok);
         return ok;
       });
     }
@@ -317,15 +430,16 @@
     };
     $("[data-restart]").onclick = () => {
       if (ns && ns.destroy) ns.destroy();
-      ns = null; counter = 0;
+      ns = null; counter = 0; setupDone = false;
       codeCells.forEach(c => { c.out.hidden = true; c.count.textContent = "[ ]"; });
       setStatus("Restarted. All variables were cleared; your code is kept.", pyPromise ? "ready" : "");
     };
     $("[data-reset]").onclick = () => {
       if (!confirm("Put every cell back to its original code? Your changes in this notebook will be lost.")) return;
       edits = {}; saveEdits();
+      stat = {}; localStorage.removeItem(STAT); drawNav();
       if (ns && ns.destroy) ns.destroy();
-      ns = null; counter = 0;
+      ns = null; counter = 0; setupDone = false;
       codeCells.forEach(c => c.reset());
       setStatus("Every cell is back to its original code.", pyPromise ? "ready" : "");
     };

@@ -438,3 +438,44 @@ pre code { line-height: 1.75; }
 .hl-num { color: #f4a77a; }
 .hl-kw { color: #c3a6ff; }
 .hl-fn { color: #82c8ff; }
+
+/* Level switch in the top bar */
+.level { display: inline-flex; border: 1px solid var(--rule-strong); border-radius: 3px; overflow: hidden; flex: none; }
+.level button { font: inherit; font-size: .8rem; font-weight: 550; padding: 5px 11px; border: 0; background: transparent; color: var(--ink-soft); cursor: pointer; }
+.level button + button { border-left: 1px solid var(--rule-strong); }
+.level button.on { background: var(--ink); color: var(--paper); }
+.level button:not(.on):hover { background: var(--accent-tint); color: var(--accent); }
+
+/* Numbered squares: guided steps and notebook exercises */
+.ex-squares { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 18px; }
+.ex-sq {
+  width: 42px; height: 42px; display: grid; place-items: center;
+  font: 600 .95rem var(--sans); font-variant-numeric: tabular-nums;
+  border: 1.5px solid var(--rule-strong); border-radius: 4px;
+  background: var(--paper); color: var(--ink-soft); cursor: pointer;
+  transition: border-color .15s, background .15s, color .15s, transform .1s;
+}
+.ex-sq:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-tint); }
+.ex-sq:active { transform: translateY(1px); }
+.ex-sq.ok { background: var(--good-tint); border-color: var(--good); color: var(--good); }
+.ex-sq.no { background: var(--bad-tint); border-color: var(--bad); color: var(--bad); }
+.ex-sq.cur { border-color: var(--accent); background: var(--accent); color: var(--paper); box-shadow: 0 0 0 3px var(--accent-tint); }
+.g-squares { margin: 22px 0 14px; }
+.ex-nav { margin: 18px 0 4px; }
+.ex-nav-head { display: flex; align-items: baseline; gap: 14px; font-size: .9rem; color: var(--ink-soft); }
+.ex-nav-head b { color: var(--ink); font-size: 1rem; }
+.ex-nav-head .inline-link { margin-left: auto; font-size: .85rem; }
+.ex-group { display: flex; flex-direction: column; gap: 14px; padding-top: 6px; }
+.ex-group[hidden] { display: none; }
+.ex-pager { display: flex; justify-content: space-between; align-items: center; margin: 6px 0 24px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.ex-last { font-size: .88rem; color: var(--ink-faint); }
+.level-tabs { margin-top: 14px; }
+.nb-head { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
+.nb-intro details, .nb-setup { border: 1px solid var(--rule); border-radius: 4px; padding: 10px 14px; }
+.nb-intro summary, .nb-setup summary { cursor: pointer; font-weight: 600; font-size: .92rem; }
+.nb-setup summary span { font-weight: 400; color: var(--ink-faint); }
+.nb-setup[open] .nb-code { margin-top: 12px; }
+.g-tip { margin: 6px 0 12px; padding: 8px 12px; background: var(--accent-tint); border-radius: 3px; font-size: .92rem; }
+@media (max-width: 860px) { .level button { padding: 5px 8px; } .ex-sq { width: 38px; height: 38px; } }
+.ex-sq.cur.ok { background: var(--good); border-color: var(--good); color: var(--paper); }
+.ex-sq.cur.no { background: var(--bad); border-color: var(--bad); color: var(--paper); }

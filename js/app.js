@@ -5,6 +5,7 @@
   const main = document.getElementById("main");
   const sidebar = document.getElementById("sidebar");
   const NOTEBOOKS = {
+    "foundations": "foundations.ipynb",
     "linear-algebra": "linear-algebra.ipynb",
     "probability": "probability.ipynb",
     "statistics": "statistics.ipynb",
@@ -30,6 +31,7 @@
     grid: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
     curve: '<path d="M3 19h18M4 16c4 0 5-10 9-10s5 10 8 10"/>',
     bars: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    start: '<path d="M4 20h4v-4h4v-4h4V8h4V4"/>',
     slope: '<path d="M3 19h18M4 16L20 5"/><circle cx="9" cy="12" r="1.5"/>'
   };
   const icon = name => `<svg class="mi" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.grid}</svg>`;
@@ -339,6 +341,12 @@
       <div class="crumbs"><a href="#/">Home</a> / <a href="#/m/${l.module.id}">${esc(l.module.title)}</a> / Lesson ${l.index + 1}</div>
       <h1>${esc(l.title)}</h1>
       <p class="lead">${l.summary}</p>
+      ${level() === "beginner" && window.PLAIN && window.PLAIN[l.id] ? (() => {
+        const p = window.PLAIN[l.id], pre = p.pre && byId(p.pre);
+        return `<aside class="plain"><h2>In plain words</h2><p>${p.idea}</p>
+          <p class="plain-eg"><b>Everyday example:</b> ${p.eg}</p>
+          ${pre && !isDone(pre.id) ? `<p class="plain-pre">New to this? Start with the basics lesson <a href="#/l/${pre.id}">${esc(pre.title)}</a>.</p>` : ""}</aside>`;
+      })() : ""}
       ${hasGuided ? `<div class="tabs"><button data-mode="guided" class="${mode === "guided" ? "on" : ""}">Guided lesson</button><button data-mode="notes" class="${mode === "notes" ? "on" : ""}">Full notes, code &amp; quiz</button></div>` : ""}
       ${NOTEBOOKS[l.module.id] ? `<p class="py-bar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg>
         <span>Practice in Python: ${mode === "guided" && hasGuided ? `the code in the <button class="inline-link" data-goto-notes>full notes</button> runs right on the page, and` : "press ▶ on any code below to run it here, or"} the ${esc(l.module.title)} notebook has exercises with answer checks.</span>

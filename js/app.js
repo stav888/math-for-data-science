@@ -220,6 +220,16 @@
 
   function pythonHome() {
     const filter = pathFilter();
+    const allPaths = window.PY_PATHS || [];
+    const totals = allPaths.reduce((sum, p) => {
+      const s = pathProgress(p);
+      sum.done += s.done;
+      sum.total += s.total;
+      sum.lessons += s.lessons.length;
+      sum.practices += s.tasks.length;
+      return sum;
+    }, { done: 0, total: 0, lessons: 0, practices: 0 });
+    const overallPct = totals.total ? Math.round(100 * totals.done / totals.total) : 0;
     const paths = window.PY_PATHS.filter(p => {
       if (filter !== "progress") return true;
       const s = pathProgress(p);
@@ -234,9 +244,23 @@
         </div>
         <a class="btn" href="#/l/${l.id}">Resume lesson</a>
       </section>` : "";
-    main.innerHTML = `
-      <h1>My learning</h1>
-      <p class="lead">Paths, the way a course list works: open a path, then a topic or a short coding practice. A practice asks you to write one function. Run checks tells you if it is right.</p>
+    main.innerHTML = `<div class="python-home">
+      <section class="py-home-hero" aria-labelledby="pyHomeTitle">
+        <div class="py-home-copy"><p class="py-eyebrow">PYTHON FOR DATA SCIENCE</p>
+          <h1 id="pyHomeTitle">My learning</h1>
+          <p>Choose a path, learn one topic at a time, and practise by writing code.</p>
+        </div>
+        <div class="py-home-progress">
+          <div class="py-home-progress-head"><span>Your progress</span><strong>${totals.done} / ${totals.total}</strong></div>
+          <div class="meter on" role="progressbar" aria-label="Python learning progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${overallPct}" style="--p:${overallPct / 100}"><span></span></div>
+          <span class="py-home-pct">${overallPct}% complete</span>
+        </div>
+      </section>
+      <div class="py-home-facts" aria-label="Python course contents">
+        <div><strong>${allPaths.length}</strong><span>learning paths</span></div>
+        <div><strong>${totals.lessons}</strong><span>lessons</span></div>
+        <div><strong>${totals.practices}</strong><span>coding practices</span></div>
+      </div>
       ${resume}
       <div class="path-filters" role="tablist" aria-label="Which paths">
         <button data-pfilter="progress" class="${filter === "progress" ? "on" : ""}" aria-pressed="${filter === "progress"}">In progress</button>
@@ -253,16 +277,17 @@
           if (practices) bits.push(`${practices} practice${practices === 1 ? "" : "s"}`);
           if (notebooks) bits.push(`${notebooks} notebook${notebooks === 1 ? "" : "s"}`);
           return `<li class="path-card${s.pct === 100 ? " done" : ""}">
-            <div class="path-card-top"><span class="lvl">${esc(p.level)}</span><span>${s.done} / ${s.total}</span></div>
+            <div class="path-card-top"><span class="lvl">${esc(p.level)}</span><span class="path-card-count">${s.pct === 100 ? "Complete" : `${s.done} / ${s.total} done`}</span></div>
             <h2><a href="#/path/${p.id}">${esc(p.title)}</a></h2>
             <p>${esc(p.blurb)}</p>
-            <p class="path-meta">${bits.join(" · ")}</p>
-            <div class="meter" style="--p:${s.pct / 100}"><span></span></div>
-            <p class="path-actions"><a class="btn" href="#/path/${p.id}">${s.done ? "Resume path" : "Start path"}</a></p>
+            <p class="path-meta">${bits.map(x => `<span>${esc(x)}</span>`).join("")}</p>
+            <div class="meter" role="progressbar" aria-label="${esc(p.title)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${s.pct}" style="--p:${s.pct / 100}"><span></span></div>
+            <p class="path-actions"><a class="btn" href="#/path/${p.id}">${s.done ? "Continue learning" : "Explore path"}<span aria-hidden="true"> →</span></a></p>
           </li>`;
         }).join("")}
       </ol>
-      <p class="footer-note">Original practices. The path list follows the Python and data topics on your CodeSignal learning tab, not their text. Progress stays in this browser.</p>`;
+      <p class="footer-note">Original practices. The path list follows the Python and data topics on your CodeSignal learning tab, not their text. Progress stays in this browser.</p>
+    </div>`;
     main.querySelectorAll("[data-pfilter]").forEach(b => b.onclick = () => {
       localStorage.setItem("m4ds-path-filter", b.dataset.pfilter);
       pythonHome();

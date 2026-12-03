@@ -60,6 +60,33 @@
   const isDone = id => !!progress[id];
   const pct = list => list.length ? Math.round(100 * list.filter(l => isDone(l.id)).length / list.length) : 0;
 
+  // Coding practices (CodeSignal-style tasks). Separate from lesson checkmarks.
+  const PRKEY = "m4ds-practice-v1";
+  const PRCODE = "m4ds-prcode-v1";
+  let practice = {};
+  try { practice = JSON.parse(localStorage.getItem(PRKEY)) || {}; } catch (e) { practice = {}; }
+  let prcode = {};
+  try { prcode = JSON.parse(localStorage.getItem(PRCODE)) || {}; } catch (e) { prcode = {}; }
+  const practiceDone = id => !!practice[id];
+  const savePractice = id => { practice[id] = Date.now(); localStorage.setItem(PRKEY, JSON.stringify(practice)); };
+  const savePrCode = (id, code) => { prcode[id] = code; localStorage.setItem(PRCODE, JSON.stringify(prcode)); };
+  const pathById = id => (window.PY_PATHS || []).find(p => p.id === id);
+  const findTask = id => {
+    for (const p of window.PY_PATHS || []) for (const c of p.courses || []) {
+      const i = c.tasks.findIndex(t => t.id === id);
+      if (i >= 0) return { path: p, course: c, task: c.tasks[i], index: i };
+    }
+    return null;
+  };
+  const pathLessons = p => (p.modules || []).flatMap(id => (modById(id) || { lessons: [] }).lessons);
+  const pathTasks = p => (p.courses || []).flatMap(c => c.tasks);
+  function pathProgress(p) {
+    const lessons = pathLessons(p), tasks = pathTasks(p);
+    const total = lessons.length + tasks.length;
+    const done = lessons.filter(l => isDone(l.id)).length + tasks.filter(t => practiceDone(t.id)).length;
+    return { lessons, tasks, total, done, pct: total ? Math.round(100 * done / total) : 0 };
+  }
+
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   // One thin, consistent icon set. No emoji.
@@ -108,7 +135,7 @@
   window.addEventListener("m4ds-stats", renderMiniStats);
 
   function renderSidebar(activeId) {
-    sidebar.innerHTML = `<div class="side-mini"></div>` + tModules().map(m => `
+    sidebar.innerHTML = (track === "python" ? `<a href="#/python" class="${location.hash === "#/python" ? "active" : ""}">All paths</a>` : "") + `<div class="side-mini"></div>` + tModules().map(m => `
       <h4><a href="#/m/${m.id}" style="padding:0;color:inherit">${icon(m.icon)} ${esc(m.title)}</a><span>${pct(m.lessons)}%</span></h4>
       ${m.lessons.map(l => `
         <a href="#/l/${l.id}" data-title="${esc(l.title.toLowerCase())}" class="${l.id === activeId ? "active" : ""}">
@@ -143,6 +170,7 @@
   }
 
   function home() {
+    if (track === "python" && window.PY_PATHS) { pythonHome(); return; }
     const l = resumeTarget();
     const steps = l && window.GUIDED && window.GUIDED[l.id];
     const at = l ? Math.min(gpos[l.id] || 0, steps ? steps.length - 1 : 0) : 0;
@@ -188,7 +216,177 @@
     document.title = siteTitle();
   }
 
-  // A category with one module (Python) lists its lessons right on the home page.
+  function pathFilter() { return localStorage.getItem("m4ds-path-filter") || "all"; }
+
+  function pythonHome() {
+    const filter = pathFilter();
+    const paths = window.PY_PATHS.filter(p => {
+      if (filter !== "progress") return true;
+      const s = pathProgress(p);
+      return s.done > 0 && s.pct < 100;
+    });
+    const l = resumeTarget();
+    const resume = l ? `
+      <section class="resume">
+        <div>
+          <h2>${(gpos[l.id] || 0) > 0 ? "Pick up where you left off" : "Continue"}</h2>
+          <p>${esc(l.module.title)} · ${esc(l.title)}</p>
+        </div>
+        <a class="btn" href="#/l/${l.id}">Resume lesson</a>
+      </section>` : "";
+    main.innerHTML = `
+      <h1>My learning</h1>
+      <p class="lead">Paths, the way a course list works: open a path, then a topic or a short coding practice. A practice asks you to write one function. Run checks tells you if it is right.</p>
+      ${resume}
+      <div class="path-filters" role="tablist" aria-label="Which paths">
+        <button data-pfilter="progress" class="${filter === "progress" ? "on" : ""}" aria-pressed="${filter === "progress"}">In progress</button>
+        <button data-pfilter="all" class="${filter === "all" ? "on" : ""}" aria-pressed="${filter === "all"}">All paths</button>
+      </div>
+      ${paths.length ? "" : `<p class="lead">Nothing is in progress yet. Switch to All paths and start one.</p>`}
+      <ol class="path-cards">
+        ${paths.map(p => {
+          const s = pathProgress(p);
+          const practices = s.tasks.length;
+          const notebooks = (p.modules || []).filter(id => NOTEBOOKS[id]).length;
+          const bits = [];
+          if (p.modules.length) bits.push(`${p.modules.length} topic${p.modules.length === 1 ? "" : "s"} · ${s.lessons.length} lessons`);
+          if (practices) bits.push(`${practices} practice${practices === 1 ? "" : "s"}`);
+          if (notebooks) bits.push(`${notebooks} notebook${notebooks === 1 ? "" : "s"}`);
+          return `<li class="path-card${s.pct === 100 ? " done" : ""}">
+            <div class="path-card-top"><span class="lvl">${esc(p.level)}</span><span>${s.done} / ${s.total}</span></div>
+            <h2><a href="#/path/${p.id}">${esc(p.title)}</a></h2>
+            <p>${esc(p.blurb)}</p>
+            <p class="path-meta">${bits.join(" · ")}</p>
+            <div class="meter" style="--p:${s.pct / 100}"><span></span></div>
+            <p class="path-actions"><a class="btn" href="#/path/${p.id}">${s.done ? "Resume path" : "Start path"}</a></p>
+          </li>`;
+        }).join("")}
+      </ol>
+      <p class="footer-note">Original practices. The path list follows the Python and data topics on your CodeSignal learning tab, not their text. Progress stays in this browser.</p>`;
+    main.querySelectorAll("[data-pfilter]").forEach(b => b.onclick = () => {
+      localStorage.setItem("m4ds-path-filter", b.dataset.pfilter);
+      pythonHome();
+    });
+    requestAnimationFrame(() => main.querySelectorAll(".meter").forEach(el => el.classList.add("on")));
+    renderSidebar(null);
+    document.title = "My learning · " + siteTitle();
+  }
+
+  function pathView(p) {
+    const s = pathProgress(p);
+    const lessons = pathLessons(p);
+    main.innerHTML = `
+      <div class="crumbs"><a href="#/python">My learning</a> / ${esc(p.title)}</div>
+      <p class="lvl">${esc(p.level)}</p>
+      <h1>${esc(p.title)}</h1>
+      <p class="lead">${esc(p.blurb)}</p>
+      <p class="path-meta">${s.done} of ${s.total} done</p>
+      <div class="meter on" style="--p:${s.pct / 100}"><span></span></div>
+      ${(p.related || []).length ? `<p class="path-meta">Uses the ideas in ${p.related.map(id => { const m = modById(id); return m ? `<a href="#/m/${m.id}">${esc(m.title)}</a>` : ""; }).join(", ")}.</p>` : ""}
+      ${(p.modules || []).length ? `<h2>Topics</h2>
+      <ul class="lesson-list">
+        ${(p.modules || []).map(id => {
+          const m = modById(id);
+          if (!m) return "";
+          const done = m.lessons.filter(l => isDone(l.id)).length;
+          return `<li class="${done === m.lessons.length ? "done" : ""}"><a href="#/m/${m.id}"><div><b>${esc(m.title)}</b><span>${done} / ${m.lessons.length} lessons${NOTEBOOKS[m.id] ? " · notebook" : ""}</span></div></a></li>`;
+        }).join("")}
+      </ul>` : ""}
+      ${(p.courses || []).map(c => `
+        <h2>${esc(c.title)}</h2>
+        <p class="path-meta">${c.tasks.filter(t => practiceDone(t.id)).length} of ${c.tasks.length} practices solved</p>
+        <ol class="practice-grid">
+          ${c.tasks.map((t, i) => `<li><a class="psq ${practiceDone(t.id) ? "ok" : ""}" href="#/pr/${t.id}"><b>${i + 1}</b><span>${esc(t.title)}</span></a></li>`).join("")}
+        </ol>`).join("")}
+      ${lessons.length ? "" : ""}`;
+    requestAnimationFrame(() => main.querySelectorAll(".meter").forEach(el => el.classList.add("on")));
+    renderSidebar(null);
+    document.title = p.title + " · " + siteTitle();
+  }
+
+  function practiceView(found) {
+    const { path: p, course: c, task: t, index } = found;
+    const prev = index > 0 ? c.tasks[index - 1] : null;
+    const next = c.tasks[index + 1] || null;
+    const code = prcode[t.id] != null ? prcode[t.id] : t.starter;
+    main.innerHTML = `
+      <div class="crumbs"><a href="#/python">My learning</a> / <a href="#/path/${p.id}">${esc(p.title)}</a> / ${esc(c.title)}</div>
+      <h1>${esc(t.title)}</h1>
+      <p class="lead">${esc(t.prompt)}</p>
+      <p class="path-meta">Practice ${index + 1} of ${c.tasks.length}${practiceDone(t.id) ? " · solved" : ""}</p>
+      <div class="practice">
+        <textarea id="prCode" spellcheck="false" aria-label="Your Python function">${esc(code)}</textarea>
+        <div class="practice-bar">
+          <button class="btn" id="prRun">Run checks</button>
+          <button class="btn ghost" id="prReset">Reset code</button>
+          <span id="prStatus" class="path-meta"></span>
+        </div>
+        <pre id="prOut" class="pr-out" hidden></pre>
+      </div>
+      <p class="path-actions">
+        ${prev ? `<a class="btn ghost" href="#/pr/${prev.id}">Previous</a>` : ""}
+        ${next ? `<a class="btn ghost" href="#/pr/${next.id}">Next</a>` : `<a class="btn ghost" href="#/path/${p.id}">Back to path</a>`}
+      </p>`;
+    const ta = document.getElementById("prCode");
+    const out = document.getElementById("prOut");
+    const status = document.getElementById("prStatus");
+    ta.addEventListener("input", () => savePrCode(t.id, ta.value));
+    document.getElementById("prReset").onclick = () => {
+      ta.value = t.starter;
+      savePrCode(t.id, t.starter);
+      out.hidden = true;
+      status.textContent = "";
+      failed = false;
+      attempt = String(Date.now());
+    };
+    let attempt = String(Date.now());
+    let failed = false;
+    document.getElementById("prRun").onclick = async () => {
+      const btn = document.getElementById("prRun");
+      btn.disabled = true;
+      status.textContent = "Loading Python…";
+      out.hidden = true;
+      try {
+        if (!window.NOTEBOOK) throw new Error("The Python runner is not on this page.");
+        const py = await window.NOTEBOOK.loadPython();
+        const ns = py.globals.get("dict")();
+        const buf = [];
+        py.setStdout({ batched: s => buf.push(s) });
+        py.setStderr({ batched: s => buf.push(s) });
+        const src = ta.value + "\n" + t.check;
+        await py.loadPackagesFromImports(src, { messageCallback: () => {}, errorCallback: m => buf.push(m) });
+        await py.runPythonAsync(src, { globals: ns });
+        if (ns.destroy) ns.destroy();
+        out.hidden = false;
+        out.className = "pr-out ok";
+        out.textContent = "All checks passed.";
+        status.textContent = "Solved";
+        const meta = main.querySelector(".path-meta");
+        if (meta) meta.textContent = `Practice ${index + 1} of ${c.tasks.length} · solved`;
+        const score = failed ? 0.5 : 1;
+        savePractice(t.id);
+        if (window.STATS) window.STATS.record({
+          key: "pr:" + t.id, module: c.module, lesson: null, src: "nb", type: "code", score, attempt
+        });
+      } catch (e) {
+        failed = true;
+        out.hidden = false;
+        out.className = "pr-out err";
+        const msg = String(e && e.message || e);
+        const i = msg.split("\n").findIndex(line => line.includes('File "<exec>"'));
+        out.textContent = (i >= 0 ? msg.split("\n").slice(i).join("\n") : msg).trim();
+        status.textContent = "Not yet";
+        if (window.STATS) window.STATS.record({
+          key: "pr:" + t.id, module: c.module, lesson: null, src: "nb", type: "code", score: 0, attempt
+        });
+      }
+      btn.disabled = false;
+    };
+    renderSidebar(null);
+    document.title = t.title + " · " + siteTitle();
+  }
+
+  // A category with one module lists its lessons right on the home page.
   function singleModule(m) {
     const next = m.lessons.find(x => !isDone(x.id));
     return `<div class="path-head home-head"><h2>The lessons</h2><span>${m.lessons.filter(x => isDone(x.id)).length} / ${m.lessons.length} done</span></div>
@@ -373,7 +571,8 @@
           if (a.type === "choice") box.querySelector(`.g-opt[data-o="${chosen}"]`).classList.add("wrong");
           fb.className = "g-feedback bad";
           const tipShown = level() === "beginner";
-          fb.innerHTML = `<b>Not quite — try again.</b> ${a.hint && tries === 1 && !tipShown ? "Hint: " + a.hint : ""}${routePanel ? ` <button class="inline-link" data-help-route>See the way to solve it</button>` : ""}`;
+          const why = a.explain ? ` <span class="g-why"><b>Why:</b> ${a.explain}</span>` : "";
+          fb.innerHTML = `<b>Not quite — try again.</b> ${a.hint && tries === 1 && !tipShown ? "Hint: " + a.hint : ""}${why}${routePanel ? ` <button class="inline-link" data-help-route>See the way to solve it</button>` : ""}`;
           if (tries >= (tipShown ? 1 : 2)) reveal.hidden = false;
           typeset(fb);
           const help = $("[data-help-route]");
@@ -467,7 +666,13 @@
         box.classList.add("answered");
         box.querySelectorAll(".opt").forEach(b => { b.disabled = true; });
         box.querySelector(`[data-o="${q.answer}"]`).classList.add("right");
-        if (o === q.answer) { correct++; } else { btn.classList.add("wrong"); }
+        if (o === q.answer) { correct++; box.classList.add("ok"); } else { btn.classList.add("wrong"); box.classList.add("bad"); }
+        const ex = box.querySelector(".explain");
+        if (ex) {
+          const why = q.explain || "";
+          ex.innerHTML = (o === q.answer ? "<b>Correct.</b> " : "<b>Not quite.</b> ") + why;
+          ex.style.display = "block";
+        }
         if (window.STATS) window.STATS.record({ key: "q:" + l.id + ":" + box.dataset.q, module: l.module.id, lesson: l.id, src: "q", type: /<pre>/.test(q.q) ? "code" : "concept", score: o === q.answer ? 1 : 0 });
         const answered = main.querySelectorAll(".q.answered").length;
         if (o === q.answer) logActivity();
@@ -539,7 +744,8 @@
     sidebar.classList.remove("open"); document.getElementById("menuBtn").setAttribute("aria-expanded", "false");
     // The page decides the category: a lesson or module belongs to one; "#/python" is the Python home.
     const pageModule = kind === "l" && byId(id) ? byId(id).module : (kind === "m" || kind === "nb") && modById(id) ? modById(id) : null;
-    setTrack(pageModule ? pageModule.track : kind === "python" || (kind === "stats" && id === "python") ? "python" : "math");
+    const pythonPage = kind === "python" || kind === "path" || kind === "pr" || (kind === "stats" && id === "python");
+    setTrack(pageModule ? pageModule.track : pythonPage ? "python" : "math");
     if (kind === "l" && byId(id) && extra != null) {
       // From "My analysis": open a lesson at a given guided question, or at the quiz.
       history.replaceState(null, "", "#/l/" + id);
@@ -557,6 +763,8 @@
       window.STATS.render(main, { modules: tModules(), title: siteTitle(), home: TRACKS[track].home, esc, notebooks: NOTEBOOKS });
     }
     else if (kind === "l" && byId(id)) lessonView(byId(id));
+    else if (kind === "path" && pathById(id)) pathView(pathById(id));
+    else if (kind === "pr" && findTask(id)) practiceView(findTask(id));
     else if (kind === "m" && modById(id)) moduleView(modById(id));
     else if (kind === "nb" && NOTEBOOKS[id] && window.NOTEBOOK) {
       const m = modById(id);

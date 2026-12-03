@@ -176,6 +176,40 @@ p { max-width: 70ch; }
 .meter { height: 3px; margin-top: 12px; background: var(--rule); }
 .meter > span { display: block; height: 100%; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
 .meter.on > span { transform: scaleX(var(--p)); transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+
+/* My learning: one card per path, then numbered practices. */
+.path-filters { display: flex; gap: 8px; margin: 28px 0 8px; }
+.path-filters button {
+  font: inherit; font-size: .9rem; padding: 6px 12px; cursor: pointer;
+  border: 1px solid var(--rule-strong); background: transparent; color: var(--ink-soft); border-radius: 3px;
+}
+.path-filters button.on { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.path-cards { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 14px; }
+.path-card { border: 1px solid var(--rule); border-top: 2px solid var(--accent); padding: 18px 20px 16px; }
+.path-card.done { border-top-color: var(--good); }
+.path-card-top, .path-meta { display: flex; justify-content: space-between; gap: 12px; }
+.lvl { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); }
+.path-card h2 { font-size: 1.45rem; margin: 8px 0 6px; }
+.path-card h2 a { color: inherit; text-decoration: none; }
+.path-card h2 a:hover { color: var(--accent); }
+.path-card p { margin: 0; }
+.path-meta { margin-top: 10px; font-size: .85rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.path-actions { margin-top: 14px; }
+.practice-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; padding: 0; margin: 12px 0 0; }
+.psq { display: flex; gap: 10px; align-items: baseline; padding: 10px 12px; border: 1px solid var(--rule); color: inherit; text-decoration: none; }
+.psq:hover { text-decoration: none; background: var(--accent-tint); }
+.psq b { font-variant-numeric: tabular-nums; color: var(--accent); }
+.psq.ok { border-color: var(--good); }
+.psq.ok b { color: var(--good); }
+.practice textarea {
+  width: 100%; min-height: 180px; margin-top: 16px; padding: 14px 16px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .92rem; line-height: 1.5;
+  border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink); resize: vertical;
+}
+.practice-bar { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+.pr-out { margin-top: 12px; padding: 12px 14px; white-space: pre-wrap; border: 1px solid var(--rule); font-size: .85rem; }
+.pr-out.ok { background: var(--good-tint); }
+.pr-out.err { background: var(--bad-tint); color: var(--bad); }
 .path-stop.done .meter > span { background: var(--good); }
 
 /* Lesson lists */
@@ -313,6 +347,7 @@ a.btn.ghost { color: var(--ink); }
 .g-feedback.shown { background: rgba(127,127,127,.1); border-left: 3px solid var(--warn); }
 .g-feedback.ok { background: var(--good-tint); border-left: 3px solid var(--good); }
 .g-feedback.bad { background: var(--bad-tint); border-left: 3px solid var(--bad); }
+.g-feedback .g-why { display: block; margin-top: 6px; color: var(--ink); }
 .inline-link { font: inherit; font-size: .9rem; padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .g-route, .g-example { margin-top: 14px; padding: 16px 18px; border: 1px solid var(--rule); background: var(--paper); }
 .g-route-title { font: 700 .72rem/1 var(--sans); text-transform: uppercase; letter-spacing: .09em; color: var(--accent); margin-bottom: 10px; }
@@ -522,6 +557,10 @@ pre code { line-height: 1.75; }
 .stats-sum div { border: 1px solid var(--rule); border-radius: 3px; padding: 12px 14px; }
 .stats-sum b { display: block; font-size: 1.6rem; font-family: var(--sans); }
 .stats-sum span { color: var(--ink-soft); font-size: .9rem; }
+.stats-next { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 20px 0; padding: 16px 18px; border: 1px solid var(--accent); border-left: 4px solid var(--accent); border-radius: 3px; background: var(--accent-tint); }
+.stats-next-kicker { margin: 0 0 2px; font-family: var(--sans); font-size: .82rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+.stats-next h2 { margin: 0 0 4px; font-size: 1.25rem; }
+.stats-next p { margin: 0; }
 .stats-chart { border: 1px solid var(--rule); border-radius: 3px; padding: 8px; text-align: center; }
 .radar { width: 100%; max-width: 620px; height: auto; }
 .radar-ring { fill: none; stroke: var(--rule); }
@@ -553,6 +592,7 @@ pre code { line-height: 1.75; }
 .stats-empty { border: 1px dashed var(--rule); border-radius: 3px; padding: 20px; margin-top: 20px; }
 @media (max-width: 760px) {
   .stats-sum { grid-template-columns: 1fr 1fr; }
+  .stats-next { flex-direction: column; align-items: flex-start; }
   .stats-cols { grid-template-columns: 1fr; }
   .stats-link span { display: none; }
   .rec-row { flex-direction: column; align-items: flex-start; }
@@ -567,7 +607,14 @@ pre code { line-height: 1.75; }
     padding: 24px 16px; border-left: 1px solid var(--rule); }
   .side-mini { display: none; }
 }
-@media (max-width: 860px) { .side-mini { display: none; } }
+@media (max-width: 860px) {
+  .side-mini { display: none; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .stats-side { display: block; order: -1; padding: 12px 14px; border-bottom: 1px solid var(--rule); background: var(--paper); }
+  .stats-side .radar-sm { max-width: 320px; margin: 0 auto; }
+  .stats-side .mini-recs { max-width: 320px; margin: 0 auto 6px; }
+  .stats-side .mini-note, .stats-side .mini-more, .stats-side .mini-head { max-width: 320px; margin-left: auto; margin-right: auto; }
+}
 .mini-head { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--sans); font-weight: 650; text-transform: uppercase; letter-spacing: .06em; font-size: .8rem; color: var(--ink-soft); }
 .mini-head b { font-size: 1.1rem; color: var(--ink); letter-spacing: 0; }
 .radar-sm { width: 100%; height: auto; display: block; margin: 2px 0; }

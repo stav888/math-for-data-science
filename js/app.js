@@ -307,7 +307,10 @@
       const attempt = Date.now() + "-" + i;
       const qtype = /<pre>/.test(s.t) ? "code" : a && a.type === "number" ? "number" : "concept";
       const already = isStepDone(l.id, i);
-      const rec = score => { if (a && !already && window.STATS) window.STATS.record({ key: "g:" + l.id + ":" + i, module: l.module.id, lesson: l.id, src: "g", type: qtype, score, attempt }); };
+      // A finished question is recorded again only while it still needs review (last score below 1),
+      // so "Practise again" can raise the score without re-counting questions already mastered.
+      const review = already && window.STATS && window.STATS.last && window.STATS.last("g:" + l.id + ":" + i) < 1;
+      const rec = score => { if (a && (!already || review) && window.STATS)window.STATS.record({ key: "g:" + l.id + ":" + i, module: l.module.id, lesson: l.id, src: "g", type: qtype, score, attempt }); };
 
       function showRoute() {
         if (!routePanel) return;
@@ -333,11 +336,10 @@
         };
       }
 
-      function succeed(msg) {
+      function succeed(msg, shown) {
         solved = true;
-        markDone(l.id, i);
-        const sq = box.querySelector(`[data-sq="${i}"]`); if (sq) sq.classList.add("ok");
-        fb.className = "g-feedback ok";
+        if (!shown) { markDone(l.id, i); const sq = box.querySelector(`[data-sq="${i}"]`); if (sq) sq.classList.add("ok"); }
+        fb.className = "g-feedback " + (shown ? "shown" : "ok");
         fb.innerHTML = `<b>${msg}</b> ${a.explain || ""}`;
         check.hidden = true; reveal.hidden = true; next.hidden = false;
         box.querySelectorAll(".g-opt").forEach(b => { b.disabled = true; if (+b.dataset.o === a.answer) b.classList.add("right"); });
@@ -361,7 +363,10 @@
         check.addEventListener("click", () => {
           let ok;
           if (a.type === "choice") ok = chosen === a.answer;
-          else { const v = parseNum($(".g-input").value); const tol = a.tol != null ? a.tol : Math.max(1e-9, Math.abs(a.answer) * 0.01); ok = Math.abs(v - a.answer) <= tol; }
+          else { const v = parseNum($(".g-input").value); const tol = a.tol != null ? a.tol : Math.max(1e-9, Math.abs(a.answer) * 0.01); ok = Math.abs(v - a.answer) <= tol;
+            // "20%" for an answer of 20: the question wants the plain percent number.
+            const raw = $(".g-input").value.trim();
+            if (!ok && raw.endsWith("%") && Math.abs(a.answer) > 1) ok = Math.abs(parseFloat(raw) - a.answer) <= tol; }
           if (ok) { rec(tries === 0 ? 1 : tries === 1 ? 0.5 : 0.25); return succeed(tries === 0 ? "Correct!" : "Got it!"); }
           tries++;
           if (tries === 1) rec(0);
@@ -377,7 +382,7 @@
         reveal.addEventListener("click", () => {
           rec(0);
           if (a.type === "number") $(".g-input").value = a.answer;
-          succeed("Answer: " + (a.type === "choice" ? a.options[a.answer] : a.answer) + ".");
+          succeed("Shown, not solved yet. Answer: " + (a.type === "choice" ? a.options[a.answer] : a.answer) + ". Come back to it later.", true);
         });
       }
       $("[data-back]").addEventListener("click", () => { dir = -1; i--; render(); });

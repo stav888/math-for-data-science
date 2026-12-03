@@ -309,7 +309,8 @@ a.btn.ghost { color: var(--ink); }
 .g-input { width: 100%; max-width: 320px; padding: 11px 14px; font: inherit; font-size: 1rem; border: 1px solid var(--rule); border-radius: 3px; background: transparent; color: var(--ink); }
 .g-input:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
 .g-feedback { margin-top: 18px; padding: 0 18px; max-height: 0; overflow: hidden; transition: padding .2s, max-height .2s; }
-.g-feedback.ok, .g-feedback.bad { padding: 12px 18px; max-height: 600px; }
+.g-feedback.ok, .g-feedback.bad, .g-feedback.shown { padding: 12px 18px; max-height: 600px; }
+.g-feedback.shown { background: rgba(127,127,127,.1); border-left: 3px solid var(--warn); }
 .g-feedback.ok { background: var(--good-tint); border-left: 3px solid var(--good); }
 .g-feedback.bad { background: var(--bad-tint); border-left: 3px solid var(--bad); }
 .inline-link { font: inherit; font-size: .9rem; padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

@@ -118,7 +118,7 @@
     if (a.improved >= 2)
       out.push(`<b>Repetition works for you.</b> You improved on ${a.improved} questions you missed before.`);
     if (a.missed >= 3 && a.missed / a.total >= 0.3)
-      out.push(`<b>Many first answers miss.</b> Use "Show the way" before answering when a topic is new; it shows the steps without giving the answer away.`);
+      out.push(`<b>Many first answers miss.</b> When a topic is new, read the Tip, and use "Show the way" or "Worked example" when the question has one, before you answer.`);
     return out;
   }
 
@@ -130,6 +130,10 @@
     const weak = a.mods.filter(x => x.n > 0 && x.score < 80).sort((x, y) => x.score - y.score);
     const untouched = a.mods.filter(x => !x.n);
     const ins = insights(a);
+    if (!ins.length && weak.length) {
+      const w = weak[0], wl = w.lessons.filter(y => y.n && y.score < 80).sort((p, q) => p.score - q.score)[0];
+      ins.push(`<b>Next step:</b> your weakest topic so far is ${esc(w.m.title)} (${w.score}%)${wl ? `, mostly in "${esc(wl.l.title)}"` : ""}. Use the buttons under "Practise again" below; a right answer there raises the score.`);
+    }
     // Practice suggestions: weakest modules first, their weakest lessons, and the missed questions.
     const recs = weak.slice(0, 4).map(x => {
       const ls = x.lessons.filter(y => y.n && y.score < 80).sort((p, q) => p.score - q.score).slice(0, 3);
@@ -144,7 +148,7 @@
         <div><b>${a.total}</b><span>questions answered</span></div>
         <div><b>${a.score}%</b><span>overall strength</span></div>
         <div><b>${a.firstTry}</b><span>right on the first try</span></div>
-        <div><b>${a.slips}</b><span>right on the second try</span></div>
+        <div><b>${a.slips}</b><span>needed a second try</span></div>
       </div>
       <div class="stats-chart">${radar(a.mods)}
         <p class="stats-legend"><span style="--c:var(--good)">80%+ strong</span><span style="--c:var(--warn)">60-79% fair</span><span style="--c:var(--weak)">under 60% needs work</span></p></div>
@@ -193,5 +197,11 @@
       <a class="mini-more" href="${statsHref}">Full analysis &rarr;</a>`;
   }
 
-  window.STATS = { record, analyze, render, mini };
+  // Last score of one question (or -1 if never answered).
+  function last(key) {
+    try { db = JSON.parse(localStorage.getItem(KEY)) || db; } catch (e) { }
+    const q = db.q && db.q[key];
+    return q && q.h.length ? q.h[q.h.length - 1][1] : -1;
+  }
+  window.STATS = { record, analyze, render, mini, last };
 })();

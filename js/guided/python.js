@@ -73,10 +73,10 @@ for p in [12, 45, 8, 30]:
     return w * h</code></pre>`,
     ask: Q("What does area(3, 4) return?", 12, "w = 3, h = 4, so 3 × 4 = 12.", "Put 3 in w and 4 in h.",
       ["w gets 3, h gets 4.", "return w * h → 3 * 4 = 12."], R`<code>area(5, 2)</code> returns 10.`) },
-  { t: R`<p>A parameter can have a <b>default value</b>, used when you don't pass one.</p><pre><code>def add_tax(price, tax=0.5):
+  { t: R`<p>A parameter can have a <b>default value</b>, used when you don't pass one.</p><pre><code>def add_tax(price, tax=0.17):
     return price * (1 + tax)</code></pre>`,
-    ask: Q("What does add_tax(100) return?", 150, "tax uses its default 0.5: 100 × 1.5 = 150.", "Which tax is used when you give only the price?",
-      ["Only price is given, so tax = 0.5.", "100 × (1 + 0.5) = 100 × 1.5 = 150."], R`<code>add_tax(100, 0.1)</code> returns 110.`) },
+    ask: Q("What does add_tax(100) return?", 117, "tax uses its default 0.17: 100 × 1.17 = 117.", "Which tax is used when you give only the price?",
+      ["Only price is given, so tax = 0.17.", "100 × (1 + 0.17) = 100 × 1.17 = 117."], R`<code>add_tax(100, 0.1)</code> returns 110.`) },
   { t: R`<p>The value from <code>return</code> can be used in more calculations.</p><pre><code>def double(x):
     return 2 * x
 

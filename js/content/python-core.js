@@ -102,7 +102,7 @@ low, high = min_max([5, 2, 9])
 print(low, high)      # 2 9</code></pre>
 
 <h2>Sets: no duplicates</h2>
-<p>A <b>set</b> keeps each value once, in no particular order. It is the quickest way to remove duplicates or test "is it in there?".</p>
+<p>A <b>set</b> keeps each value once, in no particular order. It is the quickest way to remove duplicates or test "is it in there?". A set forgets the order: to drop duplicates and keep the order, use <code>list(dict.fromkeys(x))</code>.</p>
 <pre><code>cities = ["Haifa", "Eilat", "Haifa", "Acre"]
 unique = set(cities)
 print(len(unique))           # 3
@@ -469,7 +469,7 @@ print(json.dumps(data, indent=2))   # Python back to JSON text</code></pre>
 
 <h2>The building blocks</h2>
 <ul>
-  <li><code>\d</code> a digit, <code>\w</code> a letter, digit or _, <code>\s</code> a space.</li>
+  <li><code>\d</code> a digit, <code>\w</code> a letter, digit or _, <code>\s</code> any whitespace (space, tab or newline).</li>
   <li><code>+</code> one or more, <code>*</code> zero or more, <code>?</code> optional, <code>{3}</code> exactly 3.</li>
   <li><code>[abc]</code> any one of a, b, c. <code>.</code> any character.</li>
   <li><code>^</code> start of the text, <code>$</code> end.</li>

@@ -62,7 +62,7 @@ print(scores[0])     # 4, the first value (counting starts at 0)</code></pre>
 <pre><code>scores = [4, 8, 6]
 for s in scores:
     print(s * 10)    # 40, then 80, then 60</code></pre>
-<p>The four spaces of indentation matter: they show which lines belong to the loop.</p>
+<p>The indentation matters: it shows which lines belong to the loop. Four spaces is the standard, and every line in a block must use the same amount.</p>
 
 <h2>Adding up with a loop</h2>
 <pre><code>scores = [4, 8, 6]

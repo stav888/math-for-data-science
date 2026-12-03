@@ -61,7 +61,7 @@ print(-2 * -3)       # 6</code></pre>`,
 </ul>
 
 <h2>Why it matters</h2>
-<p>Probabilities are fractions between 0 and 1. "12 of 48 users clicked" is $\frac{12}{48} = 0.25 = 25\%$, the click rate.</p>
+<p>Probabilities are numbers from 0 (impossible) to 1 (certain). "12 of 48 users clicked" is $\frac{12}{48} = 0.25 = 25\%$, the click rate.</p>
 
 <h2>Try it in Python</h2>
 <pre><code>print(3 / 5)          # 0.6
@@ -81,15 +81,15 @@ print(12 / 48 * 100)  # 25.0 percent</code></pre>`,
 <p>A <b>power</b> is a short way to write repeated multiplication: $2^3 = 2 \times 2 \times 2 = 8$. The small number says how many times.</p>
 <ul>
   <li>$x^2$ is "x squared": $5^2 = 25$.</li>
-  <li>$10^3 = 1000$. Powers of 10 just add zeros.</li>
-  <li>Anything to the power 0 is 1: $7^0 = 1$.</li>
+  <li>$10^3 = 1000$. Positive powers of 10 just add zeros.</li>
+  <li>Any non-zero number to the power 0 is 1: $7^0 = 1$.</li>
 </ul>
 
 <h2>Square roots undo squares</h2>
 <p>$\sqrt{49} = 7$ because $7^2 = 49$. The square root asks: which number, times itself, gives this?</p>
 
 <h2>Why it matters</h2>
-<p>Distances use both. The distance from $(0, 0)$ to $(3, 4)$ is $\sqrt{3^2 + 4^2} = \sqrt{25} = 5$. Squared errors and standard deviations work the same way.</p>
+<p>Distances use both. The distance from $(0, 0)$ to $(3, 4)$ is $\sqrt{3^2 + 4^2} = \sqrt{25} = 5$. Statistics uses both too: the variance averages squared errors, and the standard deviation is its square root.</p>
 
 <h2>Try it in Python</h2>
 <p>In Python, <code>**</code> means "to the power of".</p>

@@ -17,7 +17,7 @@ Object.assign(GUIDED, {
 print(int(a) * 2)</code></pre>`,
     ask: Q("What is printed?", 24, "int(\"12\") is 12, and 12 × 2 = 24.", "First convert, then multiply.",
       ["int(\"12\") → 12.", "12 * 2 = 24.", "Without int, \"12\" * 2 would be \"1212\"."], R`<code>float("2.5") + 1</code> is 3.5.`) },
-  { t: R`<p><code>bool()</code> of zero, empty text or an empty list is False. Everything else is True.</p>`,
+  { t: R`<p><code>bool()</code> of zero, <code>None</code> and empty things (<code>""</code>, <code>[]</code>, <code>{}</code>, <code>()</code>) is False. Almost everything else is True.</p>`,
     ask: CQ("What is bool(\"\")?", ["True", "False"], 1, "Empty text counts as False.", "Is the text empty?",
       ["\"\" has no characters.", "Empty → False."], R`<code>bool(" ")</code> is True: a space is a character.`) }
 ],
@@ -188,7 +188,7 @@ class Dog(Animal):
 name, qty = line.strip().split()</code></pre>`,
     ask: Q("What is int(qty) * 2?", 10, "qty is \"5\", so int(qty) * 2 = 10.", "Which word goes into qty?",
       ["strip → \"pears 5\".", "split → [\"pears\", \"5\"].", "qty = \"5\", int → 5, × 2 = 10."], R`<code>"a,b,c".split(",")</code> gives ['a', 'b', 'c'].`) },
-  { t: R`<p>Looping over a file gives one line per round.</p><pre><code>text = "3\n4\n5\n"
+  { t: R`<p><code>splitlines()</code> cuts text into lines, just like looping over a file gives one line per round.</p><pre><code>text = "3\n4\n5\n"
 total = sum(int(line) for line in text.splitlines())</code></pre>`,
     ask: Q("What is total?", 12, "3 + 4 + 5 = 12.", "Add the number on each line.",
       ["Lines: \"3\", \"4\", \"5\".", "As numbers: 3 + 4 + 5 = 12."], R`<code>len("a\nb\n".splitlines())</code> is 2.`) }
@@ -285,7 +285,7 @@ print(y.sum())</code></pre>`,
 
 "pd-select": [
   { t: R`<p><code>iloc</code> picks by position: <code>df.iloc[0]</code> is the first row.</p>`,
-    ask: CQ("Which row is df.iloc[2]?", ["the second", "the third", "the row labelled 2 only", "the last"], 1, "Positions count from 0: 0, 1, 2 → the third row.", "Counting starts at 0.",
+    ask: CQ("Which row is df.iloc[2]?", ["the second", "the third", "the first", "the last"], 1, "Positions count from 0: 0, 1, 2 → the third row.", "Counting starts at 0.",
       ["iloc[0] = first row.", "iloc[2] = third row."], R`<code>df.iloc[-1]</code> is the last row.`) },
   { t: R`<p>Combine conditions with <code>&</code> (and) or <code>|</code> (or), each in brackets.</p><pre><code>ages  = [22, 35, 41, 29, 50]
 city  = ["TA", "TA", "Haifa", "TA", "Haifa"]
@@ -340,7 +340,8 @@ sales = [10, 20, 30, 40, 50]
 
 "pd-merge": [
   { t: R`<p>An inner merge keeps only keys found in <b>both</b> tables.</p><pre><code>orders:    cust = [1, 2, 2, 5]
-customers: cust = [1, 2, 3]</code></pre>`,
+customers: cust = [1, 2, 3]
+           name = ["Dana", "Avi", "Noa"]</code></pre>`,
     ask: Q("How many rows does an inner merge on cust give?", 3, "Customer 5 has no match. Orders for 1, 2, 2 stay: 3 rows.", "Which order rows find a customer?",
       ["cust 1: match.", "cust 2 (twice): match.", "cust 5: no match → dropped.", "3 rows."], R`A left merge would keep all 4 orders.`) },
   { t: R`<p>A <b>left</b> merge keeps every row of the left table; missing matches get NaN.</p>`,
@@ -373,7 +374,7 @@ print(d.dt.month[0])</code></pre>`,
   { t: R`<p>Halving each step is O(log n). How many halvings take 1,024 down to 1?</p>`,
     ask: Q("How many?", 10, "2¹⁰ = 1024, so 10 halvings.", "1024 → 512 → 256 → …",
       ["Count: 512, 256, 128, 64, 32, 16, 8, 4, 2, 1.", "10 steps."], R`About 20 halvings handle a million items.`) },
-  { t: R`<p>Lookups in a set or dictionary are about one step, O(1). In a list they scan, O(n).</p>`,
+  { t: R`<p>Lookups in a set or dictionary are about one step on average, O(1). In a list they scan, O(n).</p>`,
     ask: CQ("Which is the fastest way to test if a value is among a million user IDs?", ["x in a list of IDs", "x in a set of IDs", "sort the list each time", "a loop with =="], 1, "A set jumps to the answer by hashing.", "Which structure uses hashing?",
       ["Lists check items one by one.", "Sets use hashing: about one step."], R`Dictionaries look up keys the same fast way.`) }
 ],
@@ -482,7 +483,7 @@ heapq.heapify(h)
 heapq.heappop(h)
 print(heapq.heappop(h))</code></pre>`,
     ask: Q("What is printed?", 4, "The first pop takes 2, the second takes 4.", "Pop the smallest twice.",
-      ["Smallest: 2.", "Next smallest: 4."], R`<code>heapq.nsmallest(2, h)</code> gives [2, 4].`) }
+      ["Smallest: 2.", "Next smallest: 4."], R`On the original list, <code>heapq.nsmallest(2, [7, 2, 9, 4])</code> gives [2, 4].`) }
 ],
 
 "algo-graphs": [

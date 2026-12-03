@@ -119,6 +119,7 @@
     const p = pct(tAll());
     document.getElementById("overallBar").style.width = p + "%";
     document.getElementById("overallTxt").textContent = p + "%";
+    document.getElementById("overall").setAttribute("aria-valuenow", p);
     applySearch();
     renderMiniStats();
     const act = sidebar.querySelector("a.active");
@@ -237,6 +238,7 @@
     const el = document.getElementById("streak");
     el.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12.2 2.2c.4 2.8-.6 4.6-1.8 6.1-1.5 1.8-3.2 3.5-3.2 6.3 0 3.4 2.7 6.2 6.3 6.2s6.2-2.6 6.2-6.4c0-2.4-1.1-4.1-2.2-5.5-.3 1.8-1.2 2.9-2.1 3.5.7-2.6-.2-4.8-1.4-6.6-.9-1.4-1.7-2.6-1.8-3.6z"/></svg><span>${n}</span>`;
     el.title = n + "-day learning streak";
+    el.setAttribute("aria-label", n + "-day learning streak");
   }
 
   // ---------- guided mode ----------
@@ -259,7 +261,7 @@
 
   function guidedView(l, box, onFinish) {
     const steps = window.GUIDED[l.id];
-    let i = Math.min(gpos[l.id] || 0, steps.length - 1);
+    let i = Math.max(0, Math.min(gpos[l.id] | 0, steps.length - 1));
     let dir = 0;
     const api = {};
     function onKey(e) {
@@ -304,7 +306,8 @@
       // Learning analysis: one record per visit to this question (wrong tries, then the result).
       const attempt = Date.now() + "-" + i;
       const qtype = /<pre>/.test(s.t) ? "code" : a && a.type === "number" ? "number" : "concept";
-      const rec = score => { if (a && window.STATS) window.STATS.record({ key: "g:" + l.id + ":" + i, module: l.module.id, lesson: l.id, src: "g", type: qtype, score, attempt }); };
+      const already = isStepDone(l.id, i);
+      const rec = score => { if (a && !already && window.STATS) window.STATS.record({ key: "g:" + l.id + ":" + i, module: l.module.id, lesson: l.id, src: "g", type: qtype, score, attempt }); };
 
       function showRoute() {
         if (!routePanel) return;
@@ -528,14 +531,20 @@
   function route() {
     const h = location.hash.replace(/^#\/?/, "");
     const [kind, id, extra] = h.split("/");
-    sidebar.classList.remove("open");
+    sidebar.classList.remove("open"); document.getElementById("menuBtn").setAttribute("aria-expanded", "false");
     // The page decides the category: a lesson or module belongs to one; "#/python" is the Python home.
     const pageModule = kind === "l" && byId(id) ? byId(id).module : (kind === "m" || kind === "nb") && modById(id) ? modById(id) : null;
     setTrack(pageModule ? pageModule.track : kind === "python" || (kind === "stats" && id === "python") ? "python" : "math");
     if (kind === "l" && byId(id) && extra != null) {
       // From "My analysis": open a lesson at a given guided question, or at the quiz.
-      if (extra === "notes") { localStorage.setItem("m4ds-mode", "notes"); lessonView(byId(id), "notes"); }
-      else { gpos[id] = +extra || 0; localStorage.setItem(GKEY, JSON.stringify(gpos)); localStorage.setItem("m4ds-mode", "guided"); lessonView(byId(id), "guided"); }
+      history.replaceState(null, "", "#/l/" + id);
+      if (extra === "notes") lessonView(byId(id), "notes");
+      else {
+        const n = parseInt(extra, 10), len = (window.GUIDED[id] || []).length;
+        gpos[id] = Number.isInteger(n) && n >= 0 ? Math.min(n, Math.max(len - 1, 0)) : 0;
+        localStorage.setItem(GKEY, JSON.stringify(gpos));
+        lessonView(byId(id), "guided");
+      }
     }
     else if (kind === "stats" && window.STATS) {
       renderSidebar(null);
@@ -574,7 +583,7 @@
 
   renderStreak();
   document.getElementById("search").addEventListener("input", applySearch);
-  document.getElementById("menuBtn").addEventListener("click", () => sidebar.classList.toggle("open"));
+  document.getElementById("menuBtn").addEventListener("click", e => { const open = sidebar.classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", open); });
   window.addEventListener("hashchange", route);
   // KaTeX loads with "defer"; wait for it so the first render is typeset.
   if (window.renderMathInElement) route();

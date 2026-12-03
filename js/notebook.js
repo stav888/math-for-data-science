@@ -272,7 +272,7 @@
         const original = src;
         const fit = () => { if (ta._hl) ta._hl(); ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; };
         const c = {
-          el, ta, out,
+          el, ta, out, original,
           set(v) { ta.value = v; fit(); if (v === original) delete edits[cell.id]; else edits[cell.id] = v; saveEdits(); },
           reset() { ta.value = original; out.hidden = true; out.innerHTML = ""; count.textContent = "[ ]"; fit(); },
           run: () => runCell(c)
@@ -363,7 +363,7 @@
       if (v) stat[n] = v; else delete stat[n];
       localStorage.setItem(STAT, JSON.stringify(stat));
       // Learning analysis: right at once = 1, right after a failed run on this visit = 0.5, wrong = 0.
-      if (v && window.STATS && opts.moduleId) {
+      if (v && window.STATS && opts.moduleId && (v === "ok" || c.ta.value !== c.original)) {
         if (v === "no") failed.add(n);
         window.STATS.record({ key: "nb:" + opts.moduleId + ":" + slug + ":" + n, module: opts.moduleId, lesson: null, src: "nb", type: "code",
           score: v === "ok" ? (failed.has(n) ? 0.5 : 1) : 0, attempt: visit + "-" + n });

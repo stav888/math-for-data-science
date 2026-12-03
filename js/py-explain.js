@@ -63,7 +63,7 @@ print(temps[0], temps[-1], len(temps))   # 21 30 4
 print(sum(temps) / len(temps))           # the average`,
   points: [R`Slices: <code>a[1:3]</code> is the items at positions 1 and 2.`, R`Lists can change; <code>sorted(a)</code> returns a sorted copy.`],
   why: "A column of data is, at heart, a list of values: most analysis starts by looping over one." },
-"py-tuples-sets": { what: R`A <b>tuple</b> <code>(3, 4)</code> is a list that cannot change, used for values that belong together. A <b>set</b> <code>{1, 2, 3}</code> keeps each value once, in no order.`,
+"py-tuples-sets": { what: R`A <b>tuple</b> <code>(3, 4)</code> is a fixed group of values: you can read it but not change it, which also makes it safe to use as a dictionary key. A <b>set</b> <code>{1, 2, 3}</code> keeps each value once and forgets the order.`,
   code: R`x, y = (3, 4)                 # unpacking
 print(set([1, 1, 2]))         # {1, 2}
 print({1, 2, 3} & {2, 3, 4})  # {2, 3}: in both`,
@@ -180,7 +180,7 @@ print(a[a > 15])           # [20 30]`,
 print(m.shape)      # (2, 3)
 print(m[1, 2])      # 6
 print(m[:, 0])      # first column: [1 4]`,
-  points: [R`<code>np.arange</code>, <code>np.linspace</code>, <code>np.zeros</code> make arrays.`, R`A slice is a view of the same data; use <code>.copy()</code> for a separate array.`],
+  points: [R`<code>np.arange</code>, <code>np.linspace</code>, <code>np.zeros</code> make arrays.`, R`A slice like <code>m[0:2]</code> is a view of the same data; a mask like <code>m[m &gt; 10]</code> is a copy. Use <code>.copy()</code> for a separate array.`],
   why: "A dataset is a table: rows are examples, columns are features. Picking rows and columns is how you prepare it for a model." },
 "np-broadcast": { what: R`<code>axis=0</code> summarizes down the rows (one result per column); <code>axis=1</code> across the columns (one per row). <b>Broadcasting</b> lets an array combine with a smaller one, such as a table with a row of values.`,
   code: R`X = np.array([[1, 10], [3, 30]])
@@ -238,7 +238,7 @@ df.groupby(df["date"].dt.month)["sales"].sum()`,
 // ---------- Algorithms ----------
 "algo-bigo": { what: R`<b>Big-O</b> describes how the work grows as the input grows to size n: O(1) constant, O(log n) halving, O(n) one pass, O(n log n) good sorting, O(n²) a loop inside a loop.`,
   code: R`x in a_list    # O(n): checks items one by one
-x in a_set     # O(1): jumps straight there`,
+x in a_set     # O(1) on average: jumps straight there`,
   points: ["Count the loops: one loop over n is O(n); a nested loop is O(n²).", "Halving each step (binary search) is O(log n)."],
   why: "On a million rows, O(n²) is a trillion steps. Picking the right structure is often the biggest speed-up." },
 "algo-hashing": { what: R`Dictionaries and sets use <b>hashing</b>: a key is turned into a number that says where it is stored, so finding it again takes about one step. Many problems become one pass: "store what I've seen".`,

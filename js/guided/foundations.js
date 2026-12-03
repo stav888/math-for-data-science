@@ -131,7 +131,7 @@ Object.assign(GUIDED, {
   { t: R`<p><code>**</code> means "to the power of" in Python.</p><pre><code>print(2 ** 3)</code></pre>`,
     ask: Q("What does print(2 ** 3) show?", 8, "2 ** 3 = 2 × 2 × 2 = 8.", "** is a power.",
       ["2 ** 3 means 2³.", "2 × 2 × 2 = 8."], R`<code>3 ** 2</code> is 9.`) },
-  { t: R`<p><code>//</code> divides and throws away the remainder. <code>%</code> gives only the remainder.</p><p>7 ÷ 2 = 3 with remainder 1.</p>`,
+  { t: R`<p><code>//</code> divides and rounds down to a whole number (for positive numbers, it throws away the remainder). <code>%</code> gives only the remainder.</p><p>7 ÷ 2 = 3 with remainder 1.</p>`,
     ask: CQ("What does print(7 // 2) show?", ["3.5", "3", "1", "14"], 1, "7 // 2 keeps only the whole part: 3.", null,
       ["7 ÷ 2 = 3.5.", "// drops the part after the point.", "Answer: 3."], R`<code>9 // 4</code> is 2 and <code>9 % 4</code> is 1.`) },
   { t: R`<p>A <b>variable</b> is a named box. <code>=</code> puts a value in the box.</p><pre><code>price = 20

@@ -264,7 +264,7 @@ def fib_fast(n):
     return fib_fast(n - 1) + fib_fast(n - 2)
 
 print(fib_fast(100))       # instant: each n is computed once</code></pre>
-<p>Python stops very deep recursion (about 1000 levels) to protect memory. For long chains, a loop is often the safer choice.</p>`,
+<p>Python stops very deep recursion (about 1000 levels) so the call stack doesn't overflow and crash. For long chains, a loop is often the safer choice.</p>`,
   quiz: [
     { q: "What happens if a recursive function has no base case?", options: ["it returns 0", "it calls itself until Python stops it with an error", "it runs once", "it becomes a loop"], answer: 1, explain: "Without a stopping point it recurses until it hits the recursion limit (RecursionError)." },
     { q: "What does <code>@lru_cache</code> do?", options: ["makes the function recursive", "remembers results for inputs already seen", "deletes old variables", "runs the function in parallel"], answer: 1, explain: "It caches return values, so repeated calls with the same input are instant." }
@@ -384,7 +384,7 @@ print(to_list(reverse(head)))    # [3, 2, 1, 0]</code></pre>
 <p>A <b>tree</b> is nodes with links downward. The top node is the <b>root</b>; nodes with no children are <b>leaves</b>. Folders on a disk, an HTML page and a decision tree model are all trees.</p>
 
 <h2>A binary search tree (BST)</h2>
-<p>Each node has up to two children. Everything in the <b>left</b> subtree is smaller, everything in the <b>right</b> is bigger. So searching goes left or right at each node, like binary search.</p>
+<p>Each node has up to two children. Everything in the <b>left</b> subtree is smaller, everything in the <b>right</b> is bigger or equal. So searching goes left or right at each node, like binary search.</p>
 <pre><code>class Tree:
     def __init__(self, value):
         self.value, self.left, self.right = value, None, None

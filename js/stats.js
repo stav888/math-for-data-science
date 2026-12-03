@@ -14,11 +14,14 @@
   // 0.25 later, 0 wrong or answer shown. attempt: answers with the same attempt id
   // replace each other (a wrong try followed by the right one is one answer).
   function record({ key, module, lesson, src, type, score, attempt }) {
+    try { db = JSON.parse(localStorage.getItem(KEY)) || db; } catch (e) { }
+    db.q = db.q || {};
     const q = db.q[key] || (db.q[key] = { h: [] });
     Object.assign(q, { m: module, l: lesson || null, s: src, t: type || "" });
     const last = q.h[q.h.length - 1];
     if (attempt && last && last[2] === attempt) { last[0] = Date.now(); last[1] = score; }
     else q.h.push([Date.now(), score, attempt || 0]);
+    if (q.f == null) q.f = q.h[0][1];
     if (q.h.length > 8) q.h = q.h.slice(-8);
     save();
     window.dispatchEvent(new Event("m4ds-stats"));
@@ -33,7 +36,7 @@
   const pct = x => x == null ? null : Math.round(x * 100);
 
   function analyze(modules) {
-    const all = Object.entries(db.q).map(([key, q]) => ({ key, ...q, mastery: mastery(q), first: q.h[0] ? q.h[0][1] : 0, last: q.h.length ? q.h[q.h.length - 1][1] : 0 }));
+    const all = Object.entries(db.q).map(([key, q]) => ({ key, ...q, mastery: mastery(q), first: q.f != null ? q.f : q.h[0] ? q.h[0][1] : 0, last: q.h.length ? q.h[q.h.length - 1][1] : 0 }));
     const mods = modules.map(m => {
       const items = all.filter(x => x.m === m.id);
       const lessons = m.lessons.map(l => {
@@ -63,7 +66,7 @@
   };
   const short = t => SHORT[t] || (t.length > 16 ? t.split(/[,:&]/)[0].trim() : t);
   const level = s => s == null ? "none" : s >= 80 ? "strong" : s >= 60 ? "ok" : "weak";
-  const COLORS = { strong: "var(--good)", ok: "#d9a400", weak: "#e5534b", none: "var(--ink-soft)" };
+  const COLORS = { strong: "var(--good)", ok: "var(--warn)", weak: "var(--weak)", none: "var(--ink-soft)" };
 
   // A round chart like a clock face: one spoke per module, starting at 12 o'clock.
   function radar(mods, small) {
@@ -71,7 +74,7 @@
     const LP = small ? 14 : 26, VS = small ? 11 : 15;
     const ang = i => -Math.PI / 2 + 2 * Math.PI * i / N;
     const pt = (i, r) => [cx + r * Math.cos(ang(i)), cy + r * Math.sin(ang(i))];
-    let s = `<svg class="radar${small ? " radar-sm" : ""}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Strength of each topic, from 0 to 100">`;
+    let s = `<svg class="radar${small ? " radar-sm" : ""}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Strength by topic: ${mods.map(x => short(x.m.title) + " " + (x.score == null ? "no data" : x.score + "%")).join(", ").replace(/&/g, "and").replace(/"/g, "")}">`;
     [25, 50, 75, 100].forEach(v => {
       s += `<circle cx="${cx}" cy="${cy}" r="${R * v / 100}" class="radar-ring"/>`;
       if (!small) s += `<text x="${cx + 4}" y="${cy - R * v / 100 + 12}" class="radar-tick">${v}</text>`;
@@ -91,7 +94,7 @@
       s += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${small ? 3.5 : 5}" fill="${COLORS[level(x.score)]}" class="radar-dot"/>`;
       const [lx, ly] = pt(i, R + LP), c = Math.cos(ang(i));
       const anchor = Math.abs(c) < 0.2 ? "middle" : c > 0 ? "start" : "end";
-      s += `<a href="#/m/${x.m.id}"><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" class="radar-label">${short(x.m.title)}</text>
+      s += `<a href="#/m/${x.m.id}"><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" class="radar-label">${short(x.m.title).replace(/&/g, "&amp;").replace(/</g, "&lt;")}</text>
         <text x="${lx.toFixed(1)}" y="${(ly + VS).toFixed(1)}" text-anchor="${anchor}" class="radar-val" fill="${COLORS[level(x.score)]}">${x.score == null ? (small ? "–" : "no data") : x.score + "%"}</text></a>`;
     });
     return s + `</svg>`;
@@ -144,7 +147,7 @@
         <div><b>${a.slips}</b><span>right on the second try</span></div>
       </div>
       <div class="stats-chart">${radar(a.mods)}
-        <p class="stats-legend"><span style="--c:var(--good)">80%+ strong</span><span style="--c:#d9a400">60-79% fair</span><span style="--c:#e5534b">under 60% needs work</span></p></div>
+        <p class="stats-legend"><span style="--c:var(--good)">80%+ strong</span><span style="--c:var(--warn)">60-79% fair</span><span style="--c:var(--weak)">under 60% needs work</span></p></div>
       <div class="stats-cols">
         <section><h2>Strengths</h2>${strong.length ? `<ul class="stats-list">${strong.map(x => `<li><a href="#/m/${x.m.id}">${esc(x.m.title)}</a><b class="strong">${x.score}%</b></li>`).join("")}</ul>` : `<p class="muted">Keep going: a topic shows here at 80% or more, after at least 3 answers.</p>`}</section>
         <section><h2>Needs work</h2>${weak.length ? `<ul class="stats-list">${weak.map(x => `<li><a href="#/m/${x.m.id}">${esc(x.m.title)}</a><b class="${level(x.score)}">${x.score}%</b></li>`).join("")}</ul>` : `<p class="muted">Nothing below 80% right now.</p>`}</section>
@@ -168,7 +171,7 @@
     const reset = main.querySelector("#statsReset");
     if (reset) reset.onclick = () => {
       if (!confirm("Clear the answer history used for this analysis?")) return;
-      db = { q: {} }; save(); render(main, opts);
+      db = { q: {} }; save(); window.dispatchEvent(new Event("m4ds-stats")); render(main, opts);
     };
   }
 

@@ -23,6 +23,10 @@ def check(name, value, expected, tol=1e-2):
         return
     if np.iscomplexobj(value) and np.allclose(np.imag(value), 0):
         value = np.real(value)   # newer NumPy returns eigenvalues as complex numbers
+    if isinstance(value, str) != isinstance(expected, str):
+        # "42" (text) is not the number 42, and the other way round
+        print(f"[X ] {name} = {value!r}   (expected {expected!r}: {'text' if isinstance(expected, str) else 'a number, not text'})")
+        return
     try:
         a = np.asarray(value, dtype=float)
         b = np.asarray(expected, dtype=float)

@@ -41,7 +41,7 @@ print(m[:, ::2])     # every second column</code></pre>
 m2 = m.copy()
 m2[m2 > 10] = 0                 # replace values above 10
 print(m2)</code></pre>
-<p>A slice is a <i>view</i> of the same data: changing it changes the original. Use <code>.copy()</code> when you want a separate array.</p>`,
+<p>A NumPy slice like <code>m[0:2]</code> is a <i>view</i> of the same data: changing it changes the original. A mask like <code>m[m &gt; 10]</code> gives a copy (and so does a plain Python list slice). Use <code>.copy()</code> when you want a separate array.</p>`,
   quiz: [
     { q: "What is the shape of <code>np.arange(6).reshape(2, 3)</code>?", options: ["(6,)", "(3, 2)", "(2, 3)", "(2, 3, 6)"], answer: 2, explain: "reshape(2, 3) asks for 2 rows and 3 columns." },
     { q: "For a 2-D array <code>m</code>, what does <code>m[:, 1]</code> give?", options: ["the second row", "the second column", "the first two rows", "one number"], answer: 1, explain: ": takes every row, 1 picks the column at position 1 (the second)." }

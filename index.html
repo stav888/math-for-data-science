@@ -9,52 +9,53 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@400;600&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <link rel="stylesheet" href="css/style.css?v=28">
+  <link rel="stylesheet" href="css/style.css?v=29">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 </head>
 <body>
+  <a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Skip to content</a>
   <header class="topbar">
-    <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">&#9776;</button>
+    <button class="menu-btn" id="menuBtn" aria-label="Lessons menu" aria-expanded="false" aria-controls="sidebar">&#9776;</button>
     <a href="#/" class="brand" id="brand" aria-label="Home"><span class="logo" id="logo">M</span></a>
     <nav class="tracks" id="tracks" aria-label="Category"><a href="#/" data-track="math">Math for Data Science</a><a href="#/python" data-track="python">Python for Data Science</a></nav>
     <input type="search" id="search" placeholder="Search lessons..." aria-label="Search lessons">
     <div class="level" id="level" role="group" aria-label="Level"><button data-level="beginner">Beginner</button><button data-level="full">Full</button></div>
-    <a class="stats-link" id="statsLink" href="#/stats/math" title="My analysis: strengths and weak spots"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4"/></svg><span>Analysis</span></a>
+    <a class="stats-link" id="statsLink" href="#/stats/math" title="My analysis: strengths and weak spots" aria-label="My analysis: strengths and weak spots"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4"/></svg><span>Analysis</span></a>
     <span class="streak" id="streak">0</span>
-    <div class="overall" title="Overall progress"><div class="bar"><div id="overallBar"></div></div><span id="overallTxt">0%</span></div>
+    <div class="overall" title="Overall progress" role="progressbar" aria-label="Overall progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="overall"><div class="bar"><div id="overallBar"></div></div><span id="overallTxt">0%</span></div>
   </header>
   <div class="layout">
     <nav class="sidebar" id="sidebar"></nav>
     <main id="main" tabindex="-1"></main>
   </div>
 
-  <script src="js/course.js?v=28"></script>
-  <script src="js/content/foundations.js?v=28"></script>
-  <script src="js/content/python.js?v=28"></script>
-  <script src="js/content/python-core.js?v=28"></script>
-  <script src="js/content/python-data.js?v=28"></script>
-  <script src="js/content/python-algo.js?v=28"></script>
-  <script src="js/content/python-modules.js?v=28"></script>
-  <script src="js/content/linear-algebra.js?v=28"></script>
-  <script src="js/content/probability.js?v=28"></script>
-  <script src="js/content/statistics.js?v=28"></script>
-  <script src="js/content/calculus.js?v=28"></script>
-  <script src="js/guided/foundations.js?v=28"></script>
-  <script src="js/guided/python.js?v=28"></script>
-  <script src="js/guided/python-more.js?v=28"></script>
-  <script src="js/guided/python-practice.js?v=28"></script>
-  <script src="js/guided/linear-algebra.js?v=28"></script>
-  <script src="js/guided/probability.js?v=28"></script>
-  <script src="js/guided/statistics.js?v=28"></script>
-  <script src="js/guided/calculus.js?v=28"></script>
-  <script src="js/demos.js?v=28"></script>
-  <script src="js/plain.js?v=28"></script>
-  <script src="js/py-explain.js?v=28"></script>
+  <script src="js/course.js?v=29"></script>
+  <script src="js/content/foundations.js?v=29"></script>
+  <script src="js/content/python.js?v=29"></script>
+  <script src="js/content/python-core.js?v=29"></script>
+  <script src="js/content/python-data.js?v=29"></script>
+  <script src="js/content/python-algo.js?v=29"></script>
+  <script src="js/content/python-modules.js?v=29"></script>
+  <script src="js/content/linear-algebra.js?v=29"></script>
+  <script src="js/content/probability.js?v=29"></script>
+  <script src="js/content/statistics.js?v=29"></script>
+  <script src="js/content/calculus.js?v=29"></script>
+  <script src="js/guided/foundations.js?v=29"></script>
+  <script src="js/guided/python.js?v=29"></script>
+  <script src="js/guided/python-more.js?v=29"></script>
+  <script src="js/guided/python-practice.js?v=29"></script>
+  <script src="js/guided/linear-algebra.js?v=29"></script>
+  <script src="js/guided/probability.js?v=29"></script>
+  <script src="js/guided/statistics.js?v=29"></script>
+  <script src="js/guided/calculus.js?v=29"></script>
+  <script src="js/demos.js?v=29"></script>
+  <script src="js/plain.js?v=29"></script>
+  <script src="js/py-explain.js?v=29"></script>
   <script src="js/explanations.js?v=1"></script>
-  <script src="js/notebooks-data.js?v=28"></script>
-  <script src="js/stats.js?v=28"></script>
-  <script src="js/notebook.js?v=28"></script>
-  <script defer src="js/app.js?v=28"></script>
+  <script src="js/notebooks-data.js?v=29"></script>
+  <script src="js/stats.js?v=29"></script>
+  <script src="js/notebook.js?v=29"></script>
+  <script defer src="js/app.js?v=29"></script>
 </body>
 </html>

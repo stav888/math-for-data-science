@@ -551,3 +551,24 @@ pre code { line-height: 1.75; }
   .stats-link span { display: none; }
   .rec-row { flex-direction: column; align-items: flex-start; }
 }
+
+/* ---------- Always-visible strength chart ---------- */
+.stats-side { display: none; }
+.side-mini { margin: 0 0 22px; padding: 10px 10px 12px; border: 1px solid var(--rule); border-radius: 3px; }
+@media (min-width: 1320px) {
+  .layout { grid-template-columns: 272px minmax(0, 1fr) 300px; }
+  .stats-side { display: block; position: sticky; top: 60px; align-self: start; max-height: calc(100vh - 60px); overflow-y: auto;
+    padding: 24px 16px; border-left: 1px solid var(--rule); }
+  .side-mini { display: none; }
+}
+@media (max-width: 860px) { .side-mini { display: none; } }
+.mini-head { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--sans); font-weight: 650; text-transform: uppercase; letter-spacing: .06em; font-size: .8rem; color: var(--ink-soft); }
+.mini-head b { font-size: 1.1rem; color: var(--ink); letter-spacing: 0; }
+.radar-sm { width: 100%; height: auto; display: block; margin: 2px 0; }
+.radar-sm .radar-label { font-size: 9.5px; }
+.radar-sm .radar-val { font-size: 9.5px; }
+.mini-note { font-size: .85rem; color: var(--ink-soft); margin: 4px 0; }
+.mini-recs { list-style: none; padding: 0; margin: 0 0 6px; font-size: .88rem; }
+.mini-recs li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--rule); }
+.mini-recs b.weak { color: #e5534b; } .mini-recs b.ok { color: #d9a400; }
+.mini-more { font-size: .88rem; font-family: var(--sans); }

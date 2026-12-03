@@ -21,6 +21,7 @@
     else q.h.push([Date.now(), score, attempt || 0]);
     if (q.h.length > 8) q.h = q.h.slice(-8);
     save();
+    window.dispatchEvent(new Event("m4ds-stats"));
   }
   // Recent answers count more: weights 1, 2, 3 ... from oldest to newest.
   function mastery(q) {
@@ -65,14 +66,15 @@
   const COLORS = { strong: "var(--good)", ok: "#d9a400", weak: "#e5534b", none: "var(--ink-soft)" };
 
   // A round chart like a clock face: one spoke per module, starting at 12 o'clock.
-  function radar(mods) {
-    const W = 560, H = 440, cx = W / 2, cy = H / 2, R = 150, N = mods.length;
+  function radar(mods, small) {
+    const W = small ? 300 : 560, H = small ? 250 : 440, cx = W / 2, cy = H / 2, R = small ? 72 : 150, N = mods.length;
+    const LP = small ? 14 : 26, VS = small ? 11 : 15;
     const ang = i => -Math.PI / 2 + 2 * Math.PI * i / N;
     const pt = (i, r) => [cx + r * Math.cos(ang(i)), cy + r * Math.sin(ang(i))];
-    let s = `<svg class="radar" viewBox="0 0 ${W} ${H}" role="img" aria-label="Strength of each topic, from 0 to 100">`;
+    let s = `<svg class="radar${small ? " radar-sm" : ""}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Strength of each topic, from 0 to 100">`;
     [25, 50, 75, 100].forEach(v => {
       s += `<circle cx="${cx}" cy="${cy}" r="${R * v / 100}" class="radar-ring"/>`;
-      s += `<text x="${cx + 4}" y="${cy - R * v / 100 + 12}" class="radar-tick">${v}</text>`;
+      if (!small) s += `<text x="${cx + 4}" y="${cy - R * v / 100 + 12}" class="radar-tick">${v}</text>`;
     });
     // coloured slices behind the polygon, like the sectors of a clock
     mods.forEach((x, i) => {
@@ -86,11 +88,11 @@
     s += `<polygon points="${poly}" class="radar-poly"/>`;
     mods.forEach((x, i) => {
       const [px, py] = pt(i, R * (x.score || 0) / 100);
-      s += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="${COLORS[level(x.score)]}" class="radar-dot"/>`;
-      const [lx, ly] = pt(i, R + 26), c = Math.cos(ang(i));
+      s += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${small ? 3.5 : 5}" fill="${COLORS[level(x.score)]}" class="radar-dot"/>`;
+      const [lx, ly] = pt(i, R + LP), c = Math.cos(ang(i));
       const anchor = Math.abs(c) < 0.2 ? "middle" : c > 0 ? "start" : "end";
       s += `<a href="#/m/${x.m.id}"><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" class="radar-label">${short(x.m.title)}</text>
-        <text x="${lx.toFixed(1)}" y="${(ly + 15).toFixed(1)}" text-anchor="${anchor}" class="radar-val" fill="${COLORS[level(x.score)]}">${x.score == null ? "no data" : x.score + "%"}</text></a>`;
+        <text x="${lx.toFixed(1)}" y="${(ly + VS).toFixed(1)}" text-anchor="${anchor}" class="radar-val" fill="${COLORS[level(x.score)]}">${x.score == null ? (small ? "–" : "no data") : x.score + "%"}</text></a>`;
     });
     return s + `</svg>`;
   }
@@ -170,5 +172,23 @@
     };
   }
 
-  window.STATS = { record, analyze, render };
+  // Small always-visible version: chart, the weakest topics, and a link to the full page.
+  function mini(modules, statsHref, esc) {
+    const a = analyze(modules);
+    const weak = a.mods.filter(x => x.n > 0 && x.score < 80).sort((x, y) => x.score - y.score).slice(0, 2);
+    const recs = weak.map(x => {
+      const y = x.lessons.filter(z => z.n && z.score < 80).sort((p, q) => p.score - q.score)[0];
+      const g = y && y.missed.find(k => k.s === "g");
+      const href = y ? (g ? `#/l/${y.l.id}/${g.key.split(":").pop()}` : `#/l/${y.l.id}`) : `#/m/${x.m.id}`;
+      return `<li><a href="${href}">${esc(x.m.title)}</a><b class="${level(x.score)}">${x.score}%</b></li>`;
+    });
+    return `<div class="mini-head"><span>My strengths</span>${a.total ? `<b>${a.score}%</b>` : ""}</div>
+      ${radar(a.mods, true)}
+      ${!a.total ? `<p class="mini-note">Answer questions and your strong and weak topics appear here.</p>`
+        : recs.length ? `<p class="mini-note">Practise again:</p><ul class="mini-recs">${recs.join("")}</ul>`
+        : `<p class="mini-note">No weak topics right now.</p>`}
+      <a class="mini-more" href="${statsHref}">Full analysis &rarr;</a>`;
+  }
+
+  window.STATS = { record, analyze, render, mini };
 })();

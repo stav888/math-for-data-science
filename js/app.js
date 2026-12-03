@@ -95,8 +95,20 @@
   }
 
   // ---------- sidebar ----------
+  // Always-visible strength chart: a right-hand panel on wide screens, the top of the sidebar otherwise.
+  function renderMiniStats() {
+    if (!window.STATS) return;
+    const html = window.STATS.mini(tModules(), "#/stats/" + track, esc);
+    let side = document.getElementById("statsSide");
+    if (!side) { side = document.createElement("aside"); side.id = "statsSide"; side.className = "stats-side"; side.setAttribute("aria-label", "My strengths"); document.querySelector(".layout").appendChild(side); }
+    side.innerHTML = html;
+    const inSide = sidebar.querySelector(".side-mini");
+    if (inSide) inSide.innerHTML = html;
+  }
+  window.addEventListener("m4ds-stats", renderMiniStats);
+
   function renderSidebar(activeId) {
-    sidebar.innerHTML = tModules().map(m => `
+    sidebar.innerHTML = `<div class="side-mini"></div>` + tModules().map(m => `
       <h4><a href="#/m/${m.id}" style="padding:0;color:inherit">${icon(m.icon)} ${esc(m.title)}</a><span>${pct(m.lessons)}%</span></h4>
       ${m.lessons.map(l => `
         <a href="#/l/${l.id}" data-title="${esc(l.title.toLowerCase())}" class="${l.id === activeId ? "active" : ""}">
@@ -108,6 +120,7 @@
     document.getElementById("overallBar").style.width = p + "%";
     document.getElementById("overallTxt").textContent = p + "%";
     applySearch();
+    renderMiniStats();
     const act = sidebar.querySelector("a.active");
     if (act) act.scrollIntoView({ block: "nearest" });
   }

@@ -49,7 +49,15 @@ print(x[(x &lt; q1 - 1.5*iqr) | (x &gt; q3 + 1.5*iqr)])   # 400 is an outlier
 print(x.describe())</code></pre>`,
   quiz: [
     { q: "Which measure of center is least affected by a few extreme values?", options: ["Mean", "Median", "Range", "Variance"], answer: 1, explain: "The median depends only on the middle of the sorted data." },
-    { q: "Q1 = 20 and Q3 = 30. Above which value is a point an outlier by the 1.5×IQR rule?", options: ["35", "40", "45", "60"], answer: 2, explain: "IQR = 10; 30 + 15 = 45." }
+    { q: "Q1 = 20 and Q3 = 30. Above which value is a point an outlier by the 1.5×IQR rule?", options: ["35", "40", "45", "60"], answer: 2, explain: "IQR = 10; 30 + 15 = 45." },
+    { q: "For the dataset [2, 4, 4, 4, 5, 5, 7, 9], what is the mode?", options: ["4", "4.5", "5", "7"], answer: 0, explain: "4 appears three times, more than any other value." },
+    { q: "What is the sample variance of [10, 10, 10, 10]?", options: ["0", "10", "1", "Undefined"], answer: 0, explain: "All values equal the mean, so every squared deviation is 0." },
+    { q: "A dataset has Q1 = 10, Q3 = 18. Which value is an outlier by the 1.5×IQR rule?", options: ["0", "5", "22", "31"], answer: 3, explain: "IQR = 8. The lower fence is 10 − 12 = −2 and the upper fence is 18 + 12 = 30. 31 is above 30." },
+    { q: "If every value in a dataset increases by 5, what happens to the standard deviation?", options: ["It increases by 5", "It increases by 25", "It stays the same", "It becomes 0"], answer: 2, explain: "Adding a constant shifts all values equally, so the spread around the mean does not change." },
+    { q: "Which measure is reported in the same units as the original data?", options: ["Variance", "Standard deviation", "Squared z-score", "Covariance of standardized data"], answer: 1, explain: "Standard deviation is the square root of variance, so it returns to the original units." },
+    { q: "A value has z = -2 in a dataset with mean 50 and standard deviation 5. What is the value?", options: ["40", "48", "52", "60"], answer: 0, explain: "x = mean + z*s = 50 + (-2)*5 = 40." },
+    { q: "Which statistic describes the spread of the middle 50% of the data?", options: ["Range", "IQR", "Variance", "Mean absolute deviation from 0"], answer: 1, explain: "IQR = Q3 − Q1, the distance between the 25th and 75th percentiles." },
+    { q: "In pandas, which default differs from NumPy when computing standard deviation?", options: ["pandas uses ddof=1, NumPy uses ddof=0", "pandas uses ddof=0, NumPy uses ddof=1", "Both use ddof=1", "Both use ddof=0"], answer: 0, explain: "pandas .std() defaults to sample std (ddof=1), while np.std() defaults to population std (ddof=0)." }
   ]
 },
 {
@@ -93,7 +101,15 @@ print("mean:", data.mean(), " bootstrap SE:", np.std(boot))
 print("formula SE:", data.std(ddof=1) / np.sqrt(len(data)))</code></pre>`,
   quiz: [
     { q: "The population std is 20 and the sample size is 100. What is the standard error of the mean?", options: ["0.2", "2", "20", "200"], answer: 1, explain: R`$20/\sqrt{100} = 2$.` },
-    { q: "The Central Limit Theorem says that, for large n…", options: ["the data becomes normal", "the sample mean is approximately normally distributed", "the variance becomes 0", "the median equals the mean"], answer: 1, explain: "It is about the distribution of the average, not the raw data." }
+    { q: "The Central Limit Theorem says that, for large n…", options: ["the data becomes normal", "the sample mean is approximately normally distributed", "the variance becomes 0", "the median equals the mean"], answer: 1, explain: "It is about the distribution of the average, not the raw data." },
+    { q: "A population has mean μ = 100. You take many random samples and compute x̄ each time. What should the average of those x̄ values be close to?", options: ["0", "The sample median", "100", "100/√n"], answer: 2, explain: "The sample mean is an unbiased estimator of the population mean, so its sampling distribution is centered at μ." },
+    { q: "If the sample size increases from 25 to 100, the standard error of the mean becomes…", options: ["4 times larger", "2 times larger", "2 times smaller", "4 times smaller"], answer: 2, explain: "SE is proportional to 1/√n. √100/√25 = 2, so the error is halved." },
+    { q: "Which statement describes the Law of Large Numbers?", options: ["Sample means become normal as n grows", "The sample mean tends to approach the population mean as n grows", "The population becomes normal as n grows", "Standard deviation becomes 0 for any n > 30"], answer: 1, explain: "LLN is about convergence of the sample average to the true mean; normality of the average is the CLT." },
+    { q: "A bootstrap estimate of standard error is computed by…", options: ["sampling without replacement from the population", "resampling with replacement from the observed sample", "increasing the sample size until n ≥ 30", "using only the median of the sample"], answer: 1, explain: "Bootstrap resamples the observed data with replacement many times and measures the statistic's spread." },
+    { q: "The standard error measures…", options: ["the spread of individual data points", "the spread of a sample statistic across repeated samples", "the bias of the population", "the range of the sample"], answer: 1, explain: "SE is the standard deviation of a sampling distribution, such as the distribution of x̄." },
+    { q: "A heavily skewed population distribution is sampled with n = 50. What does the CLT suggest about the sampling distribution of x̄?", options: ["It will be heavily skewed like the population", "It will be approximately normal", "It will be uniform", "It cannot be described"], answer: 1, explain: "The CLT says sample means become approximately normal for sufficiently large n, even when the raw data is skewed." },
+    { q: "Which symbol is a population parameter?", options: ["x̄", "s", "μ", "p̂"], answer: 2, explain: "μ is the population mean; x̄, s, and p̂ are sample statistics." },
+    { q: "You want the standard error of the mean to be 1/3 of its current value. How must n change?", options: ["Multiply n by 3", "Multiply n by 6", "Multiply n by 9", "Multiply n by √3"], answer: 2, explain: "SE ∝ 1/√n, so to divide SE by 3 you need √n to be 3 times larger, meaning n becomes 9 times larger." }
   ]
 },
 {
@@ -133,7 +149,15 @@ ci = stats.t.interval(0.95, df=len(x)-1, loc=x.mean(), scale=stats.sem(x))
 print(ci)</code></pre>`,
   quiz: [
     { q: "What happens to a confidence interval if you quadruple the sample size (all else equal)?", options: ["It becomes 4× narrower", "It becomes 2× narrower", "It stays the same", "It becomes wider"], answer: 1, explain: R`Width is proportional to $1/\sqrt{n}$; $\sqrt{4} = 2$.` },
-    { q: "Which is the correct interpretation of a 95% CI?", options: ["95% of data points are inside it", "μ is inside it with 95% probability", "95% of intervals built this way contain μ", "The sample mean is 95% accurate"], answer: 2, explain: "Confidence refers to the long-run coverage of the method." }
+    { q: "Which is the correct interpretation of a 95% CI?", options: ["95% of data points are inside it", "μ is inside it with 95% probability", "95% of intervals built this way contain μ", "The sample mean is 95% accurate"], answer: 2, explain: "Confidence refers to the long-run coverage of the method." },
+    { q: "A 95% confidence interval for a mean is [10, 14]. What is the sample mean?", options: ["10", "11", "12", "14"], answer: 2, explain: "The CI is centered at the estimate: (10 + 14) / 2 = 12." },
+    { q: "A 95% CI for a mean is [10, 14]. What is the margin of error?", options: ["2", "4", "12", "1.96"], answer: 0, explain: "Margin of error is half the width: (14 − 10) / 2 = 2." },
+    { q: "Keeping everything else the same, a 99% confidence interval compared to a 95% CI is…", options: ["narrower", "the same width", "wider", "centered at a different mean"], answer: 2, explain: "Higher confidence requires a larger critical value, which increases the margin of error." },
+    { q: "Why do we often use the t-distribution instead of the normal distribution for a mean CI?", options: ["Because the data is categorical", "Because the population standard deviation σ is usually unknown", "Because t gives narrower intervals", "Because n must be larger than 1000"], answer: 1, explain: "When σ is unknown and estimated by s, the extra uncertainty is captured by the t-distribution." },
+    { q: "As degrees of freedom increase, the t-distribution…", options: ["becomes more skewed", "becomes closer to the standard normal", "moves its mean away from 0", "has heavier and heavier tails"], answer: 1, explain: "With more data, the estimate of σ improves and the t-distribution approaches N(0,1)." },
+    { q: "A poll reports 60% support with a 95% CI of [56%, 64%]. Which statement is correct?", options: ["60% of people are in the interval", "There is a 95% chance the true support is between 56% and 64%", "The method used would capture the true support in about 95% of repeated samples", "95% of future polls will give 60%"], answer: 2, explain: "Confidence describes the long-run coverage rate of the interval procedure." },
+    { q: "For a proportion CI, the standard error is largest (all else equal) when p̂ is…", options: ["0.1", "0.3", "0.5", "0.9"], answer: 2, explain: "p̂(1−p̂) is maximized at p̂ = 0.5, giving the largest uncertainty." },
+    { q: "You compute a 95% CI from 25 observations. Which change alone would make it narrower?", options: ["Use 99% confidence", "Use a smaller sample", "Use a larger sample", "Increase the sample standard deviation"], answer: 2, explain: "A larger n reduces s/√n, so the interval becomes narrower." }
   ]
 },
 {
@@ -174,7 +198,15 @@ print(stats.skew(income), stats.kurtosis(income))        # strongly positive
 print(stats.skew(np.log(income)), stats.kurtosis(np.log(income)))   # ≈ 0, ≈ 0</code></pre>`,
   quiz: [
     { q: "A distribution has mean 80 and median 60. It is most likely…", options: ["left-skewed", "symmetric", "right-skewed", "uniform"], answer: 2, explain: "A long right tail pulls the mean above the median." },
-    { q: "Excess kurtosis of a normal distribution is…", options: ["0", "1", "3", "−1.2"], answer: 0, explain: "Kurtosis is 3, so excess kurtosis is 3 − 3 = 0." }
+    { q: "Excess kurtosis of a normal distribution is…", options: ["0", "1", "3", "−1.2"], answer: 0, explain: "Kurtosis is 3, so excess kurtosis is 3 − 3 = 0." },
+    { q: "Which dataset is most likely right-skewed?", options: ["Exam scores on a very easy test", "Heights of adult men", "Household incomes in a city", "Die rolls from a fair die"], answer: 2, explain: "Incomes often have a long right tail: most values are moderate, with a few very high values." },
+    { q: "In a left-skewed distribution, the typical relationship is…", options: ["mean > median", "mean = median", "mean < median", "mean = mode only"], answer: 2, explain: "A long left tail pulls the mean down below the median." },
+    { q: "A distribution has excess kurtosis much greater than 0. This means…", options: ["it is symmetric", "it has heavier tails and more extreme values than a normal", "it has lighter tails than a normal", "it has no outliers"], answer: 1, explain: "Positive excess kurtosis (leptokurtic) indicates heavier tails than the normal distribution." },
+    { q: "Which transform is commonly used to reduce strong right skew in positive data?", options: ["Squaring", "Log transform", "Multiplying by -1 only", "Adding a constant"], answer: 1, explain: "A log transform compresses large values more than small ones, often making right-skewed data more symmetric." },
+    { q: "The uniform distribution has excess kurtosis of about -1.2. It is…", options: ["leptokurtic", "mesokurtic", "platykurtic", "right-skewed"], answer: 2, explain: "Negative excess kurtosis means lighter tails than normal, which is called platykurtic." },
+    { q: "Why can heavy tails be a problem for methods that assume normality?", options: ["They make the mean exactly equal to the median", "Extreme values occur more often than the normal model expects", "They remove all variance", "They force skewness to be zero"], answer: 1, explain: "Heavy-tailed distributions produce outliers more frequently, which can distort tests and estimates based on normal assumptions." },
+    { q: "If a distribution is perfectly symmetric, its skewness is typically…", options: ["positive", "negative", "near 0", "equal to its kurtosis"], answer: 2, explain: "Symmetry means left and right deviations balance, giving skewness around zero." },
+    { q: "After applying log to strongly right-skewed positive data, you would usually expect…", options: ["skewness to move closer to 0", "skewness to become more positive", "all values to become negative in magnitude", "the mean to become larger than before"], answer: 0, explain: "Log compresses the right tail and often makes the distribution closer to symmetric." }
   ]
 },
 {
@@ -225,7 +257,15 @@ n = TTestIndPower().solve_power(effect_size=0.3, alpha=0.05, power=0.8)
 print(round(n))   # about 175</code></pre>`,
   quiz: [
     { q: "A test gives p = 0.03 with α = 0.05. What do you conclude?", options: ["H0 is true with probability 3%", "Reject H0", "Accept H0", "The effect is large"], answer: 1, explain: "p ≤ α, so the result is statistically significant — that says nothing about size." },
-    { q: "Concluding that a drug works when it actually doesn't is a…", options: ["Type I error", "Type II error", "Correct decision", "Power"], answer: 0, explain: "Rejecting a true null hypothesis = false positive = Type I." }
+    { q: "Concluding that a drug works when it actually doesn't is a…", options: ["Type I error", "Type II error", "Correct decision", "Power"], answer: 0, explain: "Rejecting a true null hypothesis = false positive = Type I." },
+    { q: "The null hypothesis H0 usually represents…", options: ["the effect you hope to prove", "no effect or no difference", "the sample result", "a Type II error"], answer: 1, explain: "H0 is the default baseline claim, such as no difference or no effect." },
+    { q: "What does α = 0.05 mean?", options: ["There is a 5% chance H0 is true", "You accept a 5% chance of rejecting a true H0", "95% of effects are real", "The p-value must be 0.05"], answer: 1, explain: "α is the chosen Type I error rate, the false-positive threshold." },
+    { q: "A p-value of 0.20 with α = 0.05 means…", options: ["reject H0", "fail to reject H0", "H0 is proven true", "a Type I error occurred"], answer: 1, explain: "Since p > α, the data is not statistically significant at the 5% level." },
+    { q: "Failing to reject H0 means…", options: ["H0 is true", "H1 is false", "the data did not provide enough evidence against H0", "the test was invalid"], answer: 2, explain: "A non-significant result is lack of evidence against H0, not proof that H0 is true." },
+    { q: "A Type II error is…", options: ["rejecting a true H0", "failing to reject a false H0", "choosing α too small", "getting p = 0"], answer: 1, explain: "Type II is a false negative: missing a real effect." },
+    { q: "Statistical power is…", options: ["P(reject H0 | H0 true)", "P(fail to reject H0 | H0 false)", "P(reject H0 | H0 false)", "1 − α"], answer: 2, explain: "Power is the probability of correctly detecting a real effect, equal to 1 − β." },
+    { q: "Which change generally increases power?", options: ["Smaller sample size", "More noise", "Larger true effect size", "Larger β"], answer: 2, explain: "Larger effects are easier to detect; larger samples and less noise also increase power." },
+    { q: "You run 20 independent tests at α = 0.05 when all null hypotheses are true. About how many false positives do you expect?", options: ["0", "1", "5", "20"], answer: 1, explain: "Expected false positives = 20 × 0.05 = 1." }
   ]
 },
 {
@@ -288,7 +328,14 @@ print(proportions_ztest(count=[120, 150], nobs=[2000, 2000]))  # A/B test</code>
   quiz: [
     { q: "You measure 30 patients' blood pressure before and after a drug. Which test?", options: ["Two-sample t-test", "Paired t-test", "Chi-square", "F-test"], answer: 1, explain: "Same subjects measured twice → paired." },
     { q: "Is gender associated with product preference (3 products)? Which test?", options: ["ANOVA", "Paired t-test", "Chi-square test of independence", "z-test for a mean"], answer: 2, explain: "Two categorical variables → chi-square." },
-    { q: "Comparing average delivery time across 4 warehouses uses…", options: ["ANOVA", "Chi-square", "Paired t-test", "Pearson correlation"], answer: 0, explain: "Means of 3+ groups → one-way ANOVA." }
+    { q: "Comparing average delivery time across 4 warehouses uses…", options: ["ANOVA", "Chi-square", "Paired t-test", "Pearson correlation"], answer: 0, explain: "Means of 3+ groups → one-way ANOVA." },
+    { q: "You want to compare a sample mean to a known value, but the population σ is unknown and n is small. Which test fits best?", options: ["One-sample z-test", "One-sample t-test", "Chi-square goodness of fit", "F-test for two variances"], answer: 1, explain: "With unknown σ and small sample, the one-sample t-test is appropriate." },
+    { q: "Which test compares the means of two independent groups when variances may differ?", options: ["Paired t-test", "Welch's t-test", "Chi-square test of independence", "One-sample z-test"], answer: 1, explain: "Welch's t-test is the two-sample t-test variant that does not assume equal variances." },
+    { q: "A one-way ANOVA returns a significant result for 4 groups. What is the next reasonable step?", options: ["Conclude all pairs differ", "Run a post-hoc test like Tukey", "Switch to a chi-square test", "Ignore the result because ANOVA is only for 2 groups"], answer: 1, explain: "ANOVA tells you at least one group differs; post-hoc tests identify which pairs differ." },
+    { q: "In a chi-square test, expected counts in each cell should generally be…", options: ["exactly equal", "at least about 5", "less than observed", "integers only by definition of the data"], answer: 1, explain: "The chi-square approximation works best when expected cell counts are not too small, commonly at least 5." },
+    { q: "For a chi-square test of independence on a 3×2 table, the degrees of freedom are…", options: ["1", "2", "3", "6"], answer: 1, explain: "df = (r−1)(c−1) = (3−1)(2−1) = 2." },
+    { q: "Which test is most natural for comparing conversion rates between version A and version B?", options: ["Two-proportion z-test", "Paired t-test", "F-test for variances", "Kruskal–Wallis"], answer: 0, explain: "Conversion is a binary outcome; comparing two proportions is a standard A/B testing setup." },
+    { q: "The F statistic in one-way ANOVA compares…", options: ["two medians", "between-group variance to within-group variance", "sample size to degrees of freedom", "observed to expected counts"], answer: 1, explain: "ANOVA's F is large when group means differ more than would be expected from within-group noise." }
   ]
 },
 {
@@ -335,7 +382,15 @@ from sklearn.metrics.pairwise import cosine_similarity
 print(cosine_similarity([[1, 2, 3]], [[2, 4, 6.5]]))</code></pre>`,
   quiz: [
     { q: "y always increases with x, but along a curve. Which measure gives exactly 1?", options: ["Pearson", "Spearman", "Covariance", "Neither"], answer: 1, explain: "The ranks are perfectly aligned, so Spearman's ρ = 1." },
-    { q: "r = −0.9 between price and units sold means…", options: ["price causes low sales", "a strong negative linear association", "no relationship", "90% of sales are explained by price changes"], answer: 1, explain: "Strong negative linear association; it does not prove causation (and r² = 0.81, not 0.9)." }
+    { q: "r = −0.9 between price and units sold means…", options: ["price causes low sales", "a strong negative linear association", "no relationship", "90% of sales are explained by price changes"], answer: 1, explain: "Strong negative linear association; it does not prove causation (and r² = 0.81, not 0.9)." },
+    { q: "What is the range of Pearson's correlation coefficient r?", options: ["0 to 1", "-1 to 1", "-∞ to ∞", "-1 to 0"], answer: 1, explain: "Pearson's r ranges from -1 (perfect negative linear) to 1 (perfect positive linear)." },
+    { q: "If covariance is positive, Pearson correlation is…", options: ["positive (assuming nonzero standard deviations)", "negative", "zero", "undefined"], answer: 0, explain: "r = cov(X,Y)/(sX*sY); with positive covariance and positive standard deviations, r is positive." },
+    { q: "Which measure is most appropriate for comparing the direction of two embedding vectors?", options: ["Range", "Cosine similarity", "IQR", "Chi-square statistic"], answer: 1, explain: "Cosine similarity compares angle/direction and is commonly used for embeddings and text vectors." },
+    { q: "Two variables have r = 0. What can you safely conclude?", options: ["They are independent", "There is no relationship of any kind", "There is no linear relationship", "One causes the other not to change"], answer: 2, explain: "r measures linear association only; nonlinear relationships can still exist when r is near 0." },
+    { q: "An outlier can strongly affect which measure?", options: ["Pearson correlation", "Spearman rank correlation much more than Pearson", "The number of observations only", "Neither Pearson nor Spearman"], answer: 0, explain: "Pearson uses raw values and is sensitive to outliers; Spearman uses ranks and is more robust." },
+    { q: "If r = 0.8, then r² = 0.64 means…", options: ["64% of points lie on the line", "64% of variance in Y is explained by a linear fit on X", "the correlation is 64% causal", "80% of X causes Y"], answer: 1, explain: "r² is the proportion of variance in Y linearly explained by X in a simple linear relationship." },
+    { q: "Spearman correlation is computed by…", options: ["using raw values only", "ranking the values and computing Pearson on ranks", "squaring Pearson correlation", "removing all ties and computing covariance"], answer: 1, explain: "Spearman replaces values with ranks, then measures linear association between those ranks." },
+    { q: "Ice cream sales and drowning incidents are positively correlated. The best explanation is likely…", options: ["ice cream causes drowning", "drowning causes ice cream sales", "a confounding variable like hot weather affects both", "correlation proves causation here"], answer: 2, explain: "A third variable can drive both, creating correlation without direct causation." }
   ]
 },
 {
@@ -385,7 +440,15 @@ simple = df.sample(n=100, random_state=0)
 strat  = df.groupby("label", group_keys=False).sample(frac=0.1, random_state=0)</code></pre>`,
   quiz: [
     { q: "Only 5% of your samples are fraud. Which split keeps the 5% ratio in both train and test?", options: ["Systematic", "Stratified", "Cluster", "Convenience"], answer: 1, explain: "Stratifying by the label preserves the class proportions." },
-    { q: "A survey posted on a website, answered by whoever wants to, is…", options: ["simple random sampling", "voluntary response sampling", "stratified sampling", "cluster sampling"], answer: 1, explain: "Self-selected respondents — prone to non-response and selection bias." }
+    { q: "A survey posted on a website, answered by whoever wants to, is…", options: ["simple random sampling", "voluntary response sampling", "stratified sampling", "cluster sampling"], answer: 1, explain: "Self-selected respondents — prone to non-response and selection bias." },
+    { q: "In simple random sampling, every unit in the population…", options: ["is selected", "has an equal chance of being selected", "is selected in groups", "must answer the survey"], answer: 1, explain: "Simple random sampling gives each unit the same selection probability." },
+    { q: "You split a population into age groups and randomly sample within each group. This is…", options: ["Cluster sampling", "Stratified sampling", "Systematic sampling", "Convenience sampling"], answer: 1, explain: "Stratified sampling divides into strata and samples within each stratum." },
+    { q: "A researcher randomly selects 10 schools and surveys every student in those schools. This is…", options: ["Stratified sampling", "Cluster sampling", "Simple random sampling", "Snowball sampling"], answer: 1, explain: "Cluster sampling selects whole groups, then measures units inside selected clusters." },
+    { q: "Choosing every 20th customer after a random start is…", options: ["Systematic sampling", "Stratified sampling", "Cluster sampling", "Voluntary response sampling"], answer: 0, explain: "Systematic sampling picks units at a fixed interval k after a random starting point." },
+    { q: "Studying only successful startups and ignoring failed ones is an example of…", options: ["non-response bias", "survivorship bias", "stratified sampling", "power analysis"], answer: 1, explain: "Survivorship bias occurs when only surviving/selected cases are observed." },
+    { q: "Why can a very large convenience sample still be misleading?", options: ["Large samples always have zero bias", "It may be systematically unrepresentative of the population", "Sample size does not matter", "Convenience samples are always random"], answer: 1, explain: "Size reduces random error but cannot fix systematic selection bias." },
+    { q: "For a time-series forecasting task, the safest split is usually…", options: ["random shuffle split", "train on past, test on future", "test on past, train on future", "split by alphabet"], answer: 1, explain: "Time-based splits avoid leakage from future information into training." },
+    { q: "When handling class imbalance with SMOTE, oversampling should be applied…", options: ["to the whole dataset before splitting", "only to the training set", "only to the test set", "never in machine learning"], answer: 1, explain: "Applying synthetic oversampling before splitting leaks information into evaluation; do it on training only." }
   ]
 },
 {
@@ -441,7 +504,15 @@ for _ in range(10_000):
 print("p =", np.mean(np.abs(diffs) &gt;= abs(obs)))</code></pre>`,
   quiz: [
     { q: "The non-parametric alternative to the two-sample t-test is…", options: ["Wilcoxon signed-rank", "Mann–Whitney U", "Kruskal–Wallis", "Chi-square"], answer: 1, explain: "Mann–Whitney U compares two independent groups using ranks." },
-    { q: "Customer satisfaction ratings (1–5) for 3 store branches. A good test is…", options: ["One-way ANOVA", "Kruskal–Wallis", "Paired t-test", "Pearson correlation"], answer: 1, explain: "Ordinal data across 3+ independent groups → Kruskal–Wallis." }
+    { q: "Customer satisfaction ratings (1–5) for 3 store branches. A good test is…", options: ["One-way ANOVA", "Kruskal–Wallis", "Paired t-test", "Pearson correlation"], answer: 1, explain: "Ordinal data across 3+ independent groups → Kruskal–Wallis." },
+    { q: "Non-parametric tests are especially useful when…", options: ["data is perfectly normal and large", "assumptions of parametric tests are doubtful or data is ordinal", "you want to ignore the data", "sample size is infinite"], answer: 1, explain: "They make fewer distributional assumptions and work well for ordinal or non-normal data." },
+    { q: "Which test is the non-parametric alternative to a paired t-test?", options: ["Mann–Whitney U", "Wilcoxon signed-rank", "Kruskal–Wallis", "Pearson correlation"], answer: 1, explain: "Wilcoxon signed-rank is used for paired or matched samples." },
+    { q: "Which test extends Mann–Whitney U to 3 or more independent groups?", options: ["Friedman", "Kruskal–Wallis", "Wilcoxon signed-rank", "Shapiro–Wilk"], answer: 1, explain: "Kruskal–Wallis is the rank-based alternative to one-way ANOVA." },
+    { q: "Shapiro–Wilk tests which null hypothesis?", options: ["The two groups have equal means", "The data comes from a normal distribution", "The variables are independent", "The median is zero"], answer: 1, explain: "Shapiro–Wilk's H0 is that the sample is drawn from a normal population." },
+    { q: "A disadvantage of non-parametric tests when parametric assumptions hold is…", options: ["they cannot produce p-values", "they often have less statistical power", "they require larger α", "they only work for categorical data"], answer: 1, explain: "When normality assumptions are valid, parametric tests usually detect effects more efficiently." },
+    { q: "In a permutation test, the p-value is estimated by…", options: ["fitting a normal curve", "shuffling labels many times and seeing how extreme the observed statistic is", "using only the largest value", "computing variance only"], answer: 1, explain: "Permutation tests simulate the null by randomly reassigning labels and comparing the observed statistic to that null distribution." },
+    { q: "Mann–Whitney U compares two independent groups based on…", options: ["raw means only", "ranks of the combined data", "variances only", "expected counts"], answer: 1, explain: "It ranks all observations together and tests whether one group tends to have higher ranks." },
+    { q: "Which test is appropriate for 3+ repeated measurements on the same subjects when normality is doubtful?", options: ["One-way ANOVA", "Friedman test", "Mann–Whitney U", "Chi-square goodness of fit"], answer: 1, explain: "Friedman is the non-parametric alternative for repeated measures across multiple conditions." }
   ]
 }
   ]

@@ -373,6 +373,75 @@ print(df[df["date"] >= "2024-02-01"])               # filter by date</code></pre
     { q: "How do you upper-case a whole text column <code>s</code>?", options: ["s.upper()", "s.str.upper()", "upper(s)", "s.dt.upper()"], answer: 1, explain: "String methods on a column go through .str." },
     { q: "After <code>pd.to_datetime</code>, how do you get the month of each date?", options: [".str.month", ".dt.month", ".month()", "date[5:7]"], answer: 1, explain: ".dt gives the parts of real dates: .dt.month, .dt.year, .dt.day_name()." }
   ]
+},
+{
+  id: "pd-read-csv",
+  title: "Reading Data Files",
+  summary: "Load tabular data with read_csv, build small tables inline, and save them back out.",
+  tags: ["python", "pandas", "read_csv", "StringIO", "to_csv", "read_json", "files"],
+  body: R`
+<p>Real data often lives in files. The most common tabular format is <b>CSV</b> (comma-separated values), where each line is a row and commas separate columns.</p>
+
+<h2>The usual pattern: read_csv</h2>
+<pre><code>import pandas as pd
+
+# On your computer, you would read a file like this:
+# df = pd.read_csv("sales.csv")
+# print(df.head())</code></pre>
+<p><code>read_csv</code> reads the file, uses the first row as column names by default, and returns a DataFrame.</p>
+
+<h2>Runnable in the browser: StringIO</h2>
+<p>This site runs in the browser, so there is no local <code>sales.csv</code> file to open. You can simulate a file with <code>io.StringIO</code>, which turns a string into something pandas can read like a file.</p>
+<pre><code>import io
+import pandas as pd
+
+csv_text = """name,city,sales
+Dana,Haifa,120
+Avi,Tel Aviv,90
+Noa,Haifa,150
+"""
+
+df = pd.read_csv(io.StringIO(csv_text))
+print(df)
+print(df["sales"].mean())   # 120.0</code></pre>
+
+<h2>Creating a small DataFrame inline</h2>
+<p>For small examples and tests, you can also build the data directly in code with a dictionary.</p>
+<pre><code>import pandas as pd
+
+df = pd.DataFrame({
+    "name": ["Dana", "Avi", "Noa"],
+    "city": ["Haifa", "Tel Aviv", "Haifa"],
+    "sales": [120, 90, 150]
+})
+print(df)</code></pre>
+
+<h2>Saving and other formats</h2>
+<p><code>to_csv</code> writes a DataFrame to CSV text or a file. <code>read_json</code> reads JSON data in a similar way.</p>
+<pre><code>import io
+import pandas as pd
+
+df = pd.DataFrame({"product": ["tea", "coffee"], "price": [12, 15]})
+
+csv_out = df.to_csv(index=False)
+print(csv_out)
+
+json_text = '[{"product":"tea","price":12},{"product":"coffee","price":15}]'
+df2 = pd.read_json(io.StringIO(json_text))
+print(df2)</code></pre>
+<p>Use <code>index=False</code> when you do not want pandas to save the row numbers as an extra column.</p>`,
+  quiz: [
+    { q: "Which pandas function reads a CSV file?", options: ["pd.load_csv", "pd.read_csv", "pd.open_csv", "pd.csv_read"], answer: 1, explain: "pd.read_csv is the standard function for reading CSV data." },
+    { q: "Why do we use <code>io.StringIO</code> in browser examples?", options: ["To make CSV files faster", "To simulate a file from a string when no local file is available", "To convert DataFrames to images", "To import pandas"], answer: 1, explain: "StringIO wraps text so pandas can read it like a file." },
+    { q: "What does <code>pd.read_csv(...)</code> usually return?", options: ["A list", "A DataFrame", "A string", "A dictionary only"], answer: 1, explain: "read_csv loads tabular data into a pandas DataFrame." },
+    { q: "By default, what does pandas use as column names when reading a simple CSV?", options: ["Column 1, Column 2", "The first row", "The last row", "No column names ever"], answer: 1, explain: "By default, read_csv treats the first row as the header." },
+    { q: "Which code creates a small DataFrame inline?", options: ["pd.DataFrame({\"a\": [1, 2]})", "pd.read_csv({\"a\": [1, 2]})", "pd.DataFrame.csv({\"a\": [1, 2]})", "DataFrame.import({\"a\": [1, 2]})"], answer: 0, explain: "You can build a DataFrame directly from a dictionary of columns." },
+    { q: "What does <code>df.to_csv(index=False)</code> avoid?", options: ["Saving column names", "Saving the pandas row index as an extra column", "Saving data", "Reading JSON"], answer: 1, explain: "index=False omits the row index from the CSV output." },
+    { q: "Which function reads JSON data into pandas?", options: ["pd.read_json", "pd.json_csv", "pd.load_json_file_only", "pd.from_json_string_only"], answer: 0, explain: "pd.read_json reads JSON into a DataFrame." },
+    { q: "In <code>pd.read_csv(io.StringIO(csv_text))</code>, what is <code>csv_text</code>?", options: ["A file path on disk", "A string containing CSV data", "A pandas DataFrame", "A JSON object"], answer: 1, explain: "csv_text holds the CSV content as text; StringIO makes it file-like." },
+    { q: "Which module provides <code>StringIO</code>?", options: ["math", "io", "random", "csv"], answer: 1, explain: "StringIO is in Python's io module." },
+    { q: "What is a practical reason to create DataFrames inline in lessons?", options: ["Browser examples may not have external files", "Pandas cannot read CSV", "Dictionaries are faster than all files", "CSV is not supported by Python"], answer: 0, explain: "Inline data makes examples self-contained and runnable in environments without local files." }
+  ]
 }
 ]);
 })();

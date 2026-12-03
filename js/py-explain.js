@@ -16,6 +16,19 @@ print(price * qty)    # 60`,
 print(int("12") + 1)           # 13`,
   points: [R`<code>/</code> always gives a float; <code>//</code> drops the remainder; <code>%</code> gives the remainder.`, R`Data from files and forms arrives as text: convert it before doing math.`],
   why: "Wrong types are one of the most common bugs in data work: a number read as text adds up as \"1\" + \"2\" = \"12\"." },
+"py-floats": { what: R`Float numbers are stored in binary, so some decimal values cannot be represented exactly. That is why <code>0.1 + 0.2</code> is not exactly <code>0.3</code>. Use <code>round()</code> for display and <code>math.isclose()</code> for safe comparisons.`,
+  code: R`print(0.1 + 0.2)                # 0.30000000000000004
+import math
+print(math.isclose(0.1 + 0.2, 0.3))  # True`,
+  points: [R`<code>round(x, n)</code> rounds for display; it does not make every comparison safe.`, R`<code>math.isclose(a, b)</code> checks whether values are close enough.`, R`For exact decimal math like money, use <code>Decimal</code> from the <code>decimal</code> module.`],
+  why: "Float surprises cause real bugs in comparisons, thresholds and financial calculations." },
+"py-imports": { what: R`A <b>module</b> is reusable Python code. <code>import</code> loads it so you can use its functions and values. You can import a whole module, import specific names, or give a module an alias with <code>as</code>.`,
+  code: R`import math
+from math import sqrt
+import math as m
+print(math.pi, sqrt(16), m.ceil(2.1))`,
+  points: [R`The standard library comes with Python (<code>math</code>, <code>random</code>, <code>json</code>).`, R`Packages like <code>numpy</code> and <code>pandas</code> are installed separately in normal setups; in this site they run in the browser.`, R`Common aliases: <code>import numpy as np</code>, <code>import pandas as pd</code>.`],
+  why: "Imports let you use tested tools instead of rewriting everything yourself." },
 "py-if": { what: R`<code>if</code> runs a block of code only when a condition is True. <code>elif</code> adds more conditions, and <code>else</code> catches everything left. The block is the indented lines under the colon.`,
   code: R`score = 82
 if score >= 90:
@@ -197,6 +210,13 @@ print(df["sales"].mean())        # 100.0
 print(df[df["sales"] > 100])     # the Haifa row`,
   points: [R`<code>df.head()</code>, <code>df.shape</code>, <code>df.describe()</code> give a first look.`, R`<code>df["new"] = ...</code> adds a column.`],
   why: "pandas is where most data analysis in Python actually happens: loading, cleaning, exploring and summarizing." },
+"pd-read-csv": { what: R`CSV files are the most common tabular data format. <code>pd.read_csv</code> loads them into a DataFrame. In browser environments without local files, <code>io.StringIO</code> lets you read CSV text as if it were a file.`,
+  code: R`import io, pandas as pd
+csv_text = "name,sales\nDana,120\nAvi,90\n"
+df = pd.read_csv(io.StringIO(csv_text))
+print(df["sales"].mean())   # 105.0`,
+  points: [R`On a normal computer: <code>pd.read_csv("file.csv")</code>.`, R`<code>df.to_csv(index=False)</code> writes CSV; <code>pd.read_json</code> reads JSON.`, R`Small examples can be built inline with <code>pd.DataFrame({...})</code>.`],
+  why: "Loading data is the first step of almost every analysis, so you need to know how to get it into pandas." },
 "pd-select": { what: R`Pick columns with <code>df["col"]</code> or <code>df[["a", "b"]]</code>. Pick rows by position with <code>iloc</code>, by label or condition with <code>loc</code>, and sort with <code>sort_values</code>.`,
   code: R`df[(df["age"] > 30) & (df["city"] == "Haifa")]
 df.loc[df["age"] > 30, ["name", "age"]]

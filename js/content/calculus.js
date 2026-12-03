@@ -51,7 +51,15 @@ h = 1e-5
 print((g(2 + h) - g(2 - h)) / (2*h))   # ≈ 9 = 3*2**2 - 3</code></pre>`,
   quiz: [
     { q: R`What is the derivative of $f(x) = 5x^3 - 4x + 1$?`, options: ["15x² − 4", "5x² − 4", "15x³ − 4x", "15x² + 1"], answer: 0, explain: R`Power rule: $5 \cdot 3x^2 - 4$.` },
-    { q: R`$f'(2) = 0$ and $f''(2) = 6$. At $x = 2$, $f$ has…`, options: ["a maximum", "a minimum", "an inflection point", "no special point"], answer: 1, explain: "Zero slope and positive curvature → local minimum." }
+    { q: R`$f'(2) = 0$ and $f''(2) = 6$. At $x = 2$, $f$ has…`, options: ["a maximum", "a minimum", "an inflection point", "no special point"], answer: 1, explain: "Zero slope and positive curvature → local minimum." },
+    { q: "What is the derivative of f(x) = 7?", options: ["7", "1", "0", "x"], answer: 2, explain: "The derivative of a constant is 0." },
+    { q: "What is the derivative of f(x) = x^5?", options: ["x^4", "5x^4", "5x^5", "x^6/6"], answer: 1, explain: "Power rule: d/dx x^n = n*x^(n-1), so 5x^4." },
+    { q: "What is the derivative of f(x) = e^x?", options: ["x*e^(x-1)", "e^x", "ln(x)", "1/x"], answer: 1, explain: "The exponential function e^x is its own derivative." },
+    { q: "What is the derivative of f(x) = 3x^2 + 2x?", options: ["6x + 2", "3x + 2", "6x", "x^3 + x^2"], answer: 0, explain: "Differentiate term by term: 3*2x + 2 = 6x + 2." },
+    { q: "If f'(x) > 0 on an interval, the function is…", options: ["decreasing", "constant", "increasing", "concave down"], answer: 2, explain: "A positive derivative means the function's output rises as x increases." },
+    { q: "At a smooth local maximum, which condition is typical?", options: ["f'(x)=0 and f''(x)>0", "f'(x)=0 and f''(x)<0", "f'(x)>0 and f''(x)=0", "f'(x)<0 and f''(x)>0"], answer: 1, explain: "Zero slope with negative curvature indicates the function curves downward, forming a local maximum." },
+    { q: "Using the product rule, the derivative of f(x)*g(x) is…", options: ["f'(x)*g'(x)", "f'(x)*g(x) + f(x)*g'(x)", "f'(x)*g(x) - f(x)*g'(x)", "f(x)*g(x)"], answer: 1, explain: "The product rule is (fg)' = f'g + fg'." },
+    { q: "For f(x) = x^2, the central difference (f(2+h)-f(2-h))/(2h) approximates…", options: ["f(2)", "f'(2)", "f''(2)", "the integral of f"], answer: 1, explain: "The central difference formula is a numerical approximation to the derivative at the point." }
   ]
 },
 {
@@ -85,7 +93,15 @@ print(fx, "|", fy)
 print(fx.subs({x: 1, y: 2}), fy.subs({x: 1, y: 2}))   # 28 35</code></pre>`,
   quiz: [
     { q: R`For $f(x, y) = 4x^2 y^3$, what is $\partial f/\partial y$?`, options: ["8xy³", "12x²y²", "12x²y³", "4x²"], answer: 1, explain: R`Treat $4x^2$ as a constant: $4x^2 \cdot 3y^2$.` },
-    { q: "When computing ∂f/∂x, the other variables are treated as…", options: ["zero", "constants", "equal to x", "removed from f"], answer: 1, explain: "That is the definition of a partial derivative." }
+    { q: "When computing ∂f/∂x, the other variables are treated as…", options: ["zero", "constants", "equal to x", "removed from f"], answer: 1, explain: "That is the definition of a partial derivative." },
+    { q: "For f(x,y) = x^3 + y^2, what is ∂f/∂x?", options: ["3x^2", "2y", "3x^2 + 2y", "x^2"], answer: 0, explain: "Treat y as constant; derivative of x^3 is 3x^2 and y^2 becomes 0." },
+    { q: "For f(x,y) = 5xy, what is ∂f/∂y?", options: ["5y", "5x", "5", "xy"], answer: 1, explain: "Treat x as constant: derivative of 5x*y with respect to y is 5x." },
+    { q: "For f(x,y) = x^2y + 3y, what is ∂f/∂y?", options: ["2xy", "x^2 + 3", "x^2", "3y"], answer: 1, explain: "Differentiate with respect to y: x^2*y gives x^2, and 3y gives 3." },
+    { q: "If f(x,y) = sin(x) + y^4, what is ∂f/∂x?", options: ["cos(x)", "sin(x)", "4y^3", "cos(x) + 4y^3"], answer: 0, explain: "y^4 is constant with respect to x, and derivative of sin(x) is cos(x)." },
+    { q: "How many first-order partial derivatives does f(x,y,z) have?", options: ["1", "2", "3", "9"], answer: 2, explain: "One partial derivative per input variable: ∂f/∂x, ∂f/∂y, ∂f/∂z." },
+    { q: "For smooth functions, the mixed partials f_xy and f_yx are usually…", options: ["opposites", "equal", "zero", "undefined"], answer: 1, explain: "By Clairaut's theorem, mixed partial derivatives are equal when they are continuous." },
+    { q: "In the loss L(w,b), ∂L/∂w tells you…", options: ["the total loss", "how L changes when only w changes", "how b changes when w changes", "the average of w"], answer: 1, explain: "A partial derivative measures sensitivity to one variable while holding others fixed." },
+    { q: "For f(x,y)=x^2+2y^2, what is ∂f/∂y at (3,1)?", options: ["2", "4", "6", "10"], answer: 1, explain: "∂f/∂y = 4y; at y=1 this is 4." }
   ]
 },
 {
@@ -135,7 +151,15 @@ v = np.array([2.0, 1.0])
 print(grad(v), numerical_grad(f, v))   # [4. 6.] both — "gradient checking"</code></pre>`,
   quiz: [
     { q: R`What is $\nabla f$ for $f(x,y) = x^2 y + y$ at $(1, 3)$?`, options: ["[6, 2]", "[2, 6]", "[6, 1]", "[3, 2]"], answer: 0, explain: R`$\partial_x = 2xy = 6$, $\partial_y = x^2 + 1 = 2$.` },
-    { q: "To decrease a loss function as fast as possible, step in the direction of…", options: ["the gradient", "the negative gradient", "any axis", "the Hessian"], answer: 1, explain: "The gradient points uphill; its negative points downhill." }
+    { q: "To decrease a loss function as fast as possible, step in the direction of…", options: ["the gradient", "the negative gradient", "any axis", "the Hessian"], answer: 1, explain: "The gradient points uphill; its negative points downhill." },
+    { q: "The gradient of a scalar function is a…", options: ["scalar", "vector of partial derivatives", "matrix of second derivatives", "single random number"], answer: 1, explain: "The gradient collects all first-order partial derivatives into a vector." },
+    { q: "For f(x,y)=x^2+y^2, what is ∇f?", options: ["[2x, 2y]", "[x, y]", "[2x, y^2]", "[x^2, y^2]"], answer: 0, explain: "∂f/∂x = 2x and ∂f/∂y = 2y, so ∇f = [2x, 2y]." },
+    { q: "At a local minimum of a smooth function, the gradient is…", options: ["pointing up", "pointing down", "the zero vector", "undefined"], answer: 2, explain: "At smooth optima the slope in every direction is zero, so ∇f = 0." },
+    { q: "The directional derivative in unit direction u is computed as…", options: ["∇f × u", "∇f · u", "||u|| / ||∇f||", "∇f + u"], answer: 1, explain: "The directional derivative is the dot product of the gradient with the unit direction vector." },
+    { q: "If ∇f at a point is [3,4], its magnitude is…", options: ["5", "7", "12", "25"], answer: 0, explain: "||∇f|| = sqrt(3^2 + 4^2) = 5." },
+    { q: "The gradient is perpendicular to…", options: ["the x-axis only", "contour/level curves of f", "the direction of steepest ascent", "the negative gradient"], answer: 1, explain: "A key property: ∇f is orthogonal to level curves where f is constant." },
+    { q: "Which direction gives the steepest increase of f?", options: ["-∇f", "∇f", "any unit vector", "a tangent to the contour"], answer: 1, explain: "The directional derivative is maximized when u points in the same direction as ∇f." },
+    { q: "If f(x,y)=3x+2y, the gradient is…", options: ["[3, 2]", "[3x, 2y]", "[2, 3]", "[x, y]"], answer: 0, explain: "Partial derivatives of a linear function are constants: ∂f/∂x=3, ∂f/∂y=2." }
   ]
 },
 {
@@ -190,7 +214,15 @@ for epoch in range(200):
 print(w, b)     # close to [3, -2] and 1</code></pre>`,
   quiz: [
     { q: "During training, the loss jumps around and grows larger each epoch. The most likely fix is to…", options: ["increase the learning rate", "decrease the learning rate", "add more features", "remove the bias"], answer: 1, explain: "Growing, oscillating loss is the classic sign of a too-large step size." },
-    { q: R`With $\theta = 4$, $\nabla L(\theta) = 2$ and $\eta = 0.5$, what is the next $\theta$?`, options: ["3", "5", "4.5", "2"], answer: 0, explain: R`$4 - 0.5 \times 2 = 3$.` }
+    { q: R`With $\theta = 4$, $\nabla L(\theta) = 2$ and $\eta = 0.5$, what is the next $\theta$?`, options: ["3", "5", "4.5", "2"], answer: 0, explain: R`$4 - 0.5 \times 2 = 3$.` },
+    { q: "In gradient descent, the learning rate η controls…", options: ["the number of features", "the step size of each update", "the dataset size", "the number of classes"], answer: 1, explain: "η scales the gradient, determining how far each parameter update moves." },
+    { q: "If η is too small, gradient descent will usually…", options: ["diverge", "converge very slowly", "jump over the minimum immediately", "increase the loss faster"], answer: 1, explain: "Tiny steps make progress but require many iterations to reach the minimum." },
+    { q: "Batch gradient descent computes the gradient using…", options: ["one random sample", "a mini-batch of 32 samples", "the entire dataset", "no data"], answer: 2, explain: "Batch GD uses all training examples for each update, giving an accurate but sometimes expensive gradient." },
+    { q: "Stochastic gradient descent (SGD) updates parameters using…", options: ["the full dataset each step", "one sample (or very few) per step", "only the validation set", "the Hessian inverse"], answer: 1, explain: "SGD uses a single random sample per update, making it fast but noisy." },
+    { q: "Mini-batch gradient descent is popular because it…", options: ["never needs a learning rate", "balances noisy updates and computational efficiency", "guarantees a global minimum for neural networks", "uses no gradients"], answer: 1, explain: "Mini-batches give a practical trade-off: less noise than SGD, faster than full-batch, and GPU-friendly." },
+    { q: "Momentum helps gradient descent by…", options: ["removing the need for gradients", "accumulating past gradient direction to smooth updates", "increasing the loss", "setting η to 0"], answer: 1, explain: "Momentum keeps a velocity term, reducing zig-zagging and helping move through small bumps." },
+    { q: "For a convex loss, gradient descent with a suitable learning rate will…", options: ["always get stuck in a bad local minimum", "find the global minimum", "not move", "require a neural network"], answer: 1, explain: "In convex problems, any local minimum is global, so properly tuned GD converges to it." },
+    { q: "Feature scaling before gradient descent is helpful because it…", options: ["makes features categorical", "can make the loss surface more round and easier to optimize", "removes the need for labels", "increases the number of parameters"], answer: 1, explain: "Standardized features prevent elongated loss contours that cause slow zig-zagging." }
   ]
 },
 {
@@ -252,7 +284,15 @@ grad_w = dloss_dyhat * dyhat_dz * dz_dw   # chain rule: multiply the links
 print(grad_w, (y_hat - y) * x)            # identical</code></pre>`,
   quiz: [
     { q: R`What is the derivative of $(2x^2 + 1)^3$?`, options: ["3(2x²+1)²", "12x(2x²+1)²", "6x(2x²+1)²", "(4x)³"], answer: 1, explain: R`$3(2x^2+1)^2 \cdot 4x = 12x(2x^2+1)^2$.` },
-    { q: "Backpropagation is essentially…", options: ["random search over weights", "the chain rule applied backwards through the network", "solving the normal equations", "a type of regularization"], answer: 1, explain: "It computes all gradients efficiently by reusing chain-rule products from the output back to the input." }
+    { q: "Backpropagation is essentially…", options: ["random search over weights", "the chain rule applied backwards through the network", "solving the normal equations", "a type of regularization"], answer: 1, explain: "It computes all gradients efficiently by reusing chain-rule products from the output back to the input." },
+    { q: "If y = (5x - 2)^4, what is dy/dx?", options: ["4(5x-2)^3", "20(5x-2)^3", "5(5x-2)^4", "(5x-2)^3"], answer: 1, explain: "Chain rule: 4(5x-2)^3 * 5 = 20(5x-2)^3." },
+    { q: "If y = e^(3x), what is dy/dx?", options: ["e^(3x)", "3e^(3x)", "3xe^(3x-1)", "e^3"], answer: 1, explain: "Derivative of e^u is e^u*u', with u=3x and u'=3." },
+    { q: "The chain rule is needed when differentiating…", options: ["a sum of terms only", "a composition of functions", "a constant", "a single variable x"], answer: 1, explain: "Compositions f(g(x)) require multiplying the outer derivative by the inner derivative." },
+    { q: "For σ(z)=1/(1+e^(-z)), the derivative σ'(z) is…", options: ["σ(z)(1-σ(z))", "σ(z)+1", "1-σ(z)^2", "e^(-z)"], answer: 0, explain: "The sigmoid has the compact derivative σ(z)(1-σ(z))." },
+    { q: "In backpropagation, gradients flow from…", options: ["input to output only", "loss backward through layers to parameters", "random weights to data", "output to dataset labels only"], answer: 1, explain: "Backprop computes derivatives by applying the chain rule from the loss back toward earlier parameters." },
+    { q: "Why can deep sigmoid networks suffer from vanishing gradients?", options: ["Sigmoid derivative is always 1", "Sigmoid derivative is at most 0.25, so repeated multiplication shrinks gradients", "Sigmoid outputs are negative", "Chain rule does not apply to sigmoid"], answer: 1, explain: "Multiplying many factors <= 0.25 across layers makes early gradients very small." },
+    { q: "ReLU(z)=max(0,z) has derivative for z>0 equal to…", options: ["0", "1", "z", "0.5"], answer: 1, explain: "For positive z, ReLU is identity, so its derivative is 1." },
+    { q: "If y = ln(3x^2 + 1), dy/dx is…", options: ["1/(3x^2+1)", "6x/(3x^2+1)", "3x/(3x^2+1)", "6x"], answer: 1, explain: "d/dx ln(u)=u'/u. Here u=3x^2+1 and u'=6x." }
   ]
 },
 {
@@ -302,7 +342,15 @@ F = sp.Matrix([x**2*y, 5*x + sp.sin(y)])
 print(F.jacobian([x, y]))</code></pre>`,
   quiz: [
     { q: R`A function $\mathbf{f}: \mathbb{R}^3 \to \mathbb{R}^2$ has a Jacobian of shape…`, options: ["3×2", "2×3", "3×3", "2×2"], answer: 1, explain: "Rows = outputs (2), columns = inputs (3)." },
-    { q: "At a critical point, the Hessian has eigenvalues 4 and −1. The point is…", options: ["a minimum", "a maximum", "a saddle point", "not a critical point"], answer: 2, explain: "Mixed signs: curving up in one direction and down in another." }
+    { q: "At a critical point, the Hessian has eigenvalues 4 and −1. The point is…", options: ["a minimum", "a maximum", "a saddle point", "not a critical point"], answer: 2, explain: "Mixed signs: curving up in one direction and down in another." },
+    { q: "The Jacobian is a matrix of…", options: ["second derivatives of a scalar function", "first partial derivatives of a vector-valued function", "eigenvalues only", "integrals"], answer: 1, explain: "Each entry J_ij is ∂f_i/∂x_j, the first derivative of output i with respect to input j." },
+    { q: "A function f: R^4 -> R^3 has a Jacobian of shape…", options: ["4x3", "3x4", "4x4", "3x3"], answer: 1, explain: "Jacobian shape is outputs × inputs = 3 × 4." },
+    { q: "The Hessian of a scalar function f: R^n -> R is…", options: ["n×1", "1×n", "n×n", "2n×2n"], answer: 2, explain: "It contains second partial derivatives for every pair of the n input variables." },
+    { q: "For a smooth function, the Hessian is usually…", options: ["symmetric", "diagonal only", "always zero", "non-square"], answer: 0, explain: "When mixed second partials are continuous, f_xy=f_yx and the Hessian is symmetric." },
+    { q: "If the Hessian at a critical point has all positive eigenvalues, the point is a…", options: ["local maximum", "saddle point", "local minimum", "point of discontinuity"], answer: 2, explain: "Positive definite curvature in every direction indicates a local minimum." },
+    { q: "If the Hessian at a critical point has all negative eigenvalues, the point is a…", options: ["local minimum", "local maximum", "saddle point", "global minimum always"], answer: 1, explain: "Negative definite curvature means the function curves down in every direction: a local maximum." },
+    { q: "A saddle point has a Hessian with…", options: ["all zero eigenvalues", "eigenvalues of mixed signs", "only positive eigenvalues", "no eigenvalues"], answer: 1, explain: "Mixed signs mean the function curves up in some directions and down in others." },
+    { q: "Newton's method uses H^(-1)∇f. Why is it expensive in deep learning?", options: ["Gradients are unavailable", "The Hessian is huge and costly to invert for many parameters", "It only works for 1D functions", "It needs no derivatives"], answer: 1, explain: "With millions of parameters, forming and inverting an n×n Hessian is computationally impractical." }
   ]
 },
 {
@@ -350,7 +398,15 @@ print(auc(fpr, tpr), roc_auc_score(y_true, y_score))   # same value
 print(np.trapezoid(tpr, fpr))                           # trapezoidal rule by hand</code></pre>`,
   quiz: [
     { q: R`Compute $\int_0^3 2x\,dx$.`, options: ["6", "9", "3", "18"], answer: 1, explain: R`$[x^2]_0^3 = 9$.` },
-    { q: "A classifier has ROC AUC = 0.5. This means…", options: ["it is 50% accurate", "it ranks no better than random", "it is perfect", "half the data is positive"], answer: 1, explain: "AUC 0.5 = a random positive is ranked above a random negative only half the time." }
+    { q: "A classifier has ROC AUC = 0.5. This means…", options: ["it is 50% accurate", "it ranks no better than random", "it is perfect", "half the data is positive"], answer: 1, explain: "AUC 0.5 = a random positive is ranked above a random negative only half the time." },
+    { q: "What is ∫_0^1 3 dx?", options: ["1", "3", "0", "9"], answer: 1, explain: "Integral of constant 3 over length 1 is 3*1 = 3." },
+    { q: "What is the antiderivative of x^3?", options: ["3x^2", "x^4/4 + C", "x^3/3 + C", "4x^4 + C"], answer: 1, explain: "Power rule for integrals: ∫x^n dx = x^(n+1)/(n+1)+C, so x^4/4+C." },
+    { q: "If F'(x)=f(x), then ∫_a^b f(x)dx equals…", options: ["F(a)-F(b)", "F(b)-F(a)", "f(b)-f(a)", "F(b)+F(a)"], answer: 1, explain: "The Fundamental Theorem of Calculus gives the definite integral as F(b)-F(a)." },
+    { q: "A valid probability density function over all real numbers must satisfy…", options: ["f(x) <= 1 everywhere", "∫_{-∞}^{∞} f(x)dx = 1", "f(x) is constant", "∫ f(x)dx = 0"], answer: 1, explain: "Total probability over the whole space must be 1." },
+    { q: "P(a <= X <= b) for a continuous variable with density f is…", options: ["f(b)-f(a)", "∫_a^b f(x)dx", "(a+b)/2", "F(a)+F(b)"], answer: 1, explain: "Probability is the area under the density curve between a and b." },
+    { q: "ROC AUC = 1.0 means…", options: ["random guessing", "perfect ranking of positives above negatives", "50% accuracy", "all predictions are 0"], answer: 1, explain: "AUC 1.0 means the classifier ranks every positive higher than every negative." },
+    { q: "The trapezoidal rule is used to…", options: ["compute exact symbolic derivatives", "approximate an integral/area numerically", "train neural networks", "normalize data"], answer: 1, explain: "It approximates area by summing trapezoids under consecutive points." },
+    { q: "In ROC analysis, as you lower the classification threshold, typically…", options: ["TPR and FPR can increase", "TPR decreases only", "FPR becomes negative", "AUC changes"], answer: 0, explain: "A lower threshold classifies more items as positive, so both true and false positive rates tend to increase." }
   ]
 }
   ]

@@ -37,7 +37,15 @@ print((2 + 3) * 4)   # 20
 print(-2 * -3)       # 6</code></pre>`,
   quiz: [
     { q: "What is $10 - 2 \\times 3$?", options: ["24", "4", "16", "6"], answer: 1, explain: "Multiply first: 2 × 3 = 6. Then 10 − 6 = 4." },
-    { q: "What is $(-4) \\times (-5)$?", options: ["-20", "20", "-9", "9"], answer: 1, explain: "Minus times minus is plus: 20." }
+    { q: "What is $(-4) \\times (-5)$?", options: ["-20", "20", "-9", "9"], answer: 1, explain: "Minus times minus is plus: 20." },
+    { q: "What is $5 + 3 \\times 4$?", options: ["32", "17", "23", "12"], answer: 1, explain: "Multiply first: 3 x 4 = 12. Then 5 + 12 = 17." },
+    { q: "What is $(8 - 2) \\times 3$?", options: ["18", "2", "22", "24"], answer: 0, explain: "Parentheses first: 8 - 2 = 6. Then 6 x 3 = 18." },
+    { q: "What is $-7 + 3$?", options: ["-10", "4", "-4", "10"], answer: 2, explain: "Starting at -7 and moving 3 to the right gives -4." },
+    { q: "What is $(-6) \\div 2$?", options: ["3", "-3", "-12", "12"], answer: 1, explain: "A negative divided by a positive is negative: -6 / 2 = -3." },
+    { q: "What is $20 \\div 5 + 1$?", options: ["3", "4", "5", "6"], answer: 2, explain: "Division first: 20 / 5 = 4. Then 4 + 1 = 5." },
+    { q: "Which operation do you do first in $3 + 4^2$?", options: ["Addition", "The exponent", "Multiply 4 by 2", "Left to right"], answer: 1, explain: "In order of operations, exponents come before addition: 4^2 = 16, then 3 + 16 = 19." },
+    { q: "What is $2 \\times (3 + 5) - 4$?", options: ["12", "10", "14", "16"], answer: 0, explain: "Parentheses: 3 + 5 = 8. Multiply: 2 x 8 = 16. Subtract: 16 - 4 = 12." },
+    { q: "What is $15 - 3 \\times 2 + 1$?", options: ["25", "10", "7", "13"], answer: 1, explain: "Multiply first: 3 x 2 = 6. Then go left to right: 15 - 6 = 9, 9 + 1 = 10." }
   ]
 },
 {
@@ -69,7 +77,15 @@ print(0.2 * 50)       # 10.0
 print(12 / 48 * 100)  # 25.0 percent</code></pre>`,
   quiz: [
     { q: "Which equals $\\frac{1}{2}$?", options: ["0.2", "0.5", "2%", "12%"], answer: 1, explain: "1 ÷ 2 = 0.5, which is 50%." },
-    { q: "What is 10% of 80?", options: ["8", "0.8", "10", "800"], answer: 0, explain: "0.1 × 80 = 8." }
+    { q: "What is 10% of 80?", options: ["8", "0.8", "10", "800"], answer: 0, explain: "0.1 × 80 = 8." },
+    { q: "What is $\\frac{1}{4} + \\frac{1}{4}$?", options: ["$\\frac{2}{8}$", "$\\frac{1}{2}$", "$\\frac{1}{8}$", "$\\frac{2}{4}$ but not simplified"], answer: 1, explain: "Same denominator: 1+1 = 2, so 2/4 = 1/2." },
+    { q: "What is 0.75 as a percentage?", options: ["7.5%", "0.75%", "75%", "750%"], answer: 2, explain: "Multiply by 100: 0.75 x 100 = 75%." },
+    { q: "What is $\\frac{3}{5}$ as a decimal?", options: ["0.35", "0.6", "0.53", "3.5"], answer: 1, explain: "3 divided by 5 is 0.6." },
+    { q: "What is 25% of 200?", options: ["25", "50", "75", "100"], answer: 1, explain: "25% means 0.25, and 0.25 x 200 = 50." },
+    { q: "Which fraction is largest?", options: ["$\\frac{1}{3}$", "$\\frac{1}{4}$", "$\\frac{1}{2}$", "$\\frac{1}{5}$"], answer: 2, explain: "With the same numerator, the smallest denominator gives the largest fraction: 1/2 = 0.5." },
+    { q: "A price of $80 is discounted by 20%. What is the new price?", options: ["$60", "$64", "$16", "$76"], answer: 1, explain: "20% of 80 is 16, so the new price is 80 - 16 = 64." },
+    { q: "What is $\\frac{2}{3} \\times \\frac{3}{4}$?", options: ["$\\frac{6}{12}$", "$\\frac{5}{7}$", "$\\frac{1}{2}$", "$\\frac{2}{4}$"], answer: 2, explain: "Multiply numerators and denominators: (2x3)/(3x4) = 6/12 = 1/2." },
+    { q: "If 30 out of 50 students passed, what percentage passed?", options: ["30%", "50%", "60%", "80%"], answer: 2, explain: "30/50 = 0.6, which is 60%." }
   ]
 },
 {
@@ -98,7 +114,15 @@ print(49 ** 0.5)       # 7.0, a square root
 print((3**2 + 4**2) ** 0.5)   # 5.0</code></pre>`,
   quiz: [
     { q: "What is $3^3$?", options: ["9", "6", "27", "33"], answer: 2, explain: "3 × 3 × 3 = 27." },
-    { q: "What is $\\sqrt{81}$?", options: ["9", "40.5", "8", "18"], answer: 0, explain: "9 × 9 = 81." }
+    { q: "What is $\\sqrt{81}$?", options: ["9", "40.5", "8", "18"], answer: 0, explain: "9 × 9 = 81." },
+    { q: "What is $2^5$?", options: ["10", "25", "32", "64"], answer: 2, explain: "2 x 2 x 2 x 2 x 2 = 32." },
+    { q: "What is $\\sqrt{49}$?", options: ["6", "7", "8", "24.5"], answer: 1, explain: "7 x 7 = 49, so the square root is 7." },
+    { q: "What is $10^0$?", options: ["0", "1", "10", "undefined"], answer: 1, explain: "Any non-zero number to the power 0 is 1." },
+    { q: "What is $5^2 + 2^3$?", options: ["33", "18", "21", "41"], answer: 0, explain: "5^2 = 25 and 2^3 = 8, so 25 + 8 = 33." },
+    { q: "Which is equal to $4^3$?", options: ["$4 \\times 3$", "$4 + 4 + 4$", "$4 \\times 4 \\times 4$", "$3^4$"], answer: 2, explain: "An exponent of 3 means multiply the base by itself 3 times: 4 x 4 x 4 = 64." },
+    { q: "What is $\\sqrt{100} - \\sqrt{36}$?", options: ["4", "8", "64", "2"], answer: 0, explain: "sqrt(100) = 10 and sqrt(36) = 6, so 10 - 6 = 4." },
+    { q: "What is $(-2)^4$?", options: ["-16", "16", "-8", "8"], answer: 1, explain: "Multiply -2 four times: (-2)(-2)(-2)(-2) = 16. An even power makes a negative base positive." },
+    { q: "If $x^2 = 25$, what are the possible values of $x$?", options: ["Only 5", "Only -5", "5 and -5", "12.5"], answer: 2, explain: "Both 5 x 5 = 25 and (-5) x (-5) = 25, so x can be 5 or -5." }
   ]
 },
 {
@@ -127,7 +151,15 @@ price = 3000 * size + 50000
 print(price)   # 290000</code></pre>`,
   quiz: [
     { q: "If $x = 4$, what is $3x - 2$?", options: ["10", "12", "14", "30"], answer: 0, explain: "3 × 4 − 2 = 12 − 2 = 10." },
-    { q: "Solve $x - 6 = 9$.", options: ["3", "15", "-3", "54"], answer: 1, explain: "Add 6 to both sides: x = 15." }
+    { q: "Solve $x - 6 = 9$.", options: ["3", "15", "-3", "54"], answer: 1, explain: "Add 6 to both sides: x = 15." },
+    { q: "If $x = 5$, what is $2x + 3$?", options: ["10", "13", "28", "11"], answer: 1, explain: "2 x 5 + 3 = 10 + 3 = 13." },
+    { q: "Solve $3x = 12$.", options: ["36", "9", "4", "15"], answer: 2, explain: "Divide both sides by 3: x = 12 / 3 = 4." },
+    { q: "Solve $x + 7 = 10$.", options: ["17", "3", "-3", "70"], answer: 1, explain: "Subtract 7 from both sides: x = 10 - 7 = 3." },
+    { q: "If $y = 2$, what is $y^2 + 1$?", options: ["3", "5", "4", "6"], answer: 1, explain: "2^2 + 1 = 4 + 1 = 5." },
+    { q: "Solve $2x + 1 = 9$.", options: ["5", "4", "8", "3"], answer: 1, explain: "Subtract 1: 2x = 8. Divide by 2: x = 4." },
+    { q: "Which equation means 'a number plus 5 equals 12'?", options: ["$5x = 12$", "$x - 5 = 12$", "$x + 5 = 12$", "$x + 12 = 5$"], answer: 2, explain: "A number (x) plus 5 equals 12 is written as x + 5 = 12." },
+    { q: "Solve $x / 4 = 3$.", options: ["7", "1", "12", "0.75"], answer: 2, explain: "Multiply both sides by 4: x = 3 x 4 = 12." },
+    { q: "If $a = 3$ and $b = 2$, what is $a^2 - b$?", options: ["4", "7", "1", "8"], answer: 1, explain: "a^2 - b = 3^2 - 2 = 9 - 2 = 7." }
   ]
 },
 {
@@ -160,7 +192,15 @@ print(slope)          # 2.0
 print(2 * 3 + 1)      # y at x = 3</code></pre>`,
   quiz: [
     { q: "Which point is 4 right and 1 up?", options: ["(1, 4)", "(4, 1)", "(4, 4)", "(-4, 1)"], answer: 1, explain: "x comes first: (4, 1)." },
-    { q: "The line $y = -3x + 2$ goes…", options: ["up to the right", "down to the right", "flat", "straight up"], answer: 1, explain: "The slope is −3, which is negative." }
+    { q: "The line $y = -3x + 2$ goes…", options: ["up to the right", "down to the right", "flat", "straight up"], answer: 1, explain: "The slope is −3, which is negative." },
+    { q: "What are the coordinates of the origin?", options: ["(1, 1)", "(0, 1)", "(0, 0)", "(1, 0)"], answer: 2, explain: "The origin is where the x and y axes cross, at (0, 0)." },
+    { q: "In the point (2, 5), which number is the x-coordinate?", options: ["5", "2", "7", "Both"], answer: 1, explain: "Coordinates are written as (x, y), so x is 2." },
+    { q: "A line with slope 0 is...", options: ["vertical", "going up", "going down", "horizontal"], answer: 3, explain: "Slope 0 means no rise as you move right, so the line is flat/horizontal." },
+    { q: "In $y = 2x + 5$, what is the y-intercept?", options: ["2", "5", "7", "-5"], answer: 1, explain: "In y = mx + b, b is the y-intercept. Here b = 5." },
+    { q: "What is the slope of the line through (0, 0) and (2, 6)?", options: ["2", "6", "3", "1/3"], answer: 2, explain: "Slope = rise/run = (6-0)/(2-0) = 3." },
+    { q: "Which point is on the line $y = x + 1$?", options: ["(2, 2)", "(2, 3)", "(3, 2)", "(0, 0)"], answer: 1, explain: "Plug in x = 2: y = 2 + 1 = 3, so (2, 3) is on the line." },
+    { q: "A positive slope means the line goes...", options: ["down to the right", "up to the right", "straight up", "flat"], answer: 1, explain: "A positive slope means y increases as x increases, so the line rises to the right." },
+    { q: "What is the slope of $y = 4x - 1$?", options: ["-1", "1", "4", "-4"], answer: 2, explain: "In y = mx + b, the slope m is the number multiplying x, here 4." }
   ]
 },
 {
@@ -192,7 +232,15 @@ print(f(2))    # 5
 print(f(10))   # 13</code></pre>`,
   quiz: [
     { q: "If $f(x) = 4x$, what is $f(3)$?", options: ["7", "12", "43", "1"], answer: 1, explain: "4 × 3 = 12." },
-    { q: "If $h(x) = x^2$, what is $h(-4)$?", options: ["-16", "16", "-8", "8"], answer: 1, explain: "(−4) × (−4) = 16." }
+    { q: "If $h(x) = x^2$, what is $h(-4)$?", options: ["-16", "16", "-8", "8"], answer: 1, explain: "(−4) × (−4) = 16." },
+    { q: "If $f(x) = x + 5$, what is $f(2)$?", options: ["3", "7", "10", "52"], answer: 1, explain: "Replace x with 2: f(2) = 2 + 5 = 7." },
+    { q: "If $g(x) = 3x$, what is $g(10)$?", options: ["13", "7", "30", "310"], answer: 2, explain: "3 x 10 = 30." },
+    { q: "If $f(x) = x - 1$, what is $f(0)$?", options: ["1", "0", "-1", "10"], answer: 2, explain: "f(0) = 0 - 1 = -1." },
+    { q: "A function takes an input and gives...", options: ["two outputs", "exactly one output", "no output", "only positive numbers"], answer: 1, explain: "A function assigns exactly one output to each input." },
+    { q: "If $h(x) = 2x + 1$, what is $h(3)$?", options: ["5", "7", "6", "9"], answer: 1, explain: "2 x 3 + 1 = 6 + 1 = 7." },
+    { q: "If $f(x) = x^2$, what is $f(5)$?", options: ["10", "7", "25", "52"], answer: 2, explain: "5^2 = 25." },
+    { q: "If $f(x) = 10 - x$, what is $f(4)$?", options: ["14", "6", "-6", "40"], answer: 1, explain: "10 - 4 = 6." },
+    { q: "In $f(x) = x + 2$, what is the input variable?", options: ["f", "2", "x", "+"], answer: 2, explain: "x is the input variable; the function uses it to compute the output." }
   ]
 },
 {
@@ -218,7 +266,15 @@ print(total)                 # 18
 print(total / len(scores))   # 6.0, the average</code></pre>`,
   quiz: [
     { q: "What is the average of 2, 4 and 9?", options: ["5", "15", "4", "3"], answer: 0, explain: "2 + 4 + 9 = 15, and 15 ÷ 3 = 5." },
-    { q: "$\\sum_{i=1}^{3} i$ means…", options: ["1 × 2 × 3", "1 + 2 + 3", "3", "i + i + i"], answer: 1, explain: "Add i for i = 1, 2, 3: 1 + 2 + 3 = 6." }
+    { q: "$\\sum_{i=1}^{3} i$ means…", options: ["1 × 2 × 3", "1 + 2 + 3", "3", "i + i + i"], answer: 1, explain: "Add i for i = 1, 2, 3: 1 + 2 + 3 = 6." },
+    { q: "What is the average of 10 and 20?", options: ["10", "15", "20", "30"], answer: 1, explain: "(10 + 20) / 2 = 15." },
+    { q: "What is $\\sum_{i=1}^{4} 1$?", options: ["1", "4", "10", "0"], answer: 1, explain: "You add 1 four times: 1 + 1 + 1 + 1 = 4." },
+    { q: "What is the sum of 3, 5, and 7?", options: ["5", "15", "105", "8"], answer: 1, explain: "3 + 5 + 7 = 15." },
+    { q: "The average of 2, 3, 4, 5, 6 is...", options: ["3", "4", "5", "20"], answer: 1, explain: "Sum is 20, count is 5, average is 20 / 5 = 4." },
+    { q: "What does $\\sum$ mean?", options: ["Multiply", "Subtract", "Add up", "Divide"], answer: 2, explain: "Sigma (Σ) is the symbol for summation, meaning add up." },
+    { q: "What is $\\sum_{i=1}^{3} 2i$?", options: ["6", "12", "8", "10"], answer: 1, explain: "Plug in i=1,2,3: 2 + 4 + 6 = 12." },
+    { q: "If the average of 3 numbers is 10, what is their sum?", options: ["10", "13", "30", "3.33"], answer: 2, explain: "Average = sum / count, so sum = average x count = 10 x 3 = 30." },
+    { q: "What is the average of 5, 5, 5, 5?", options: ["4", "5", "20", "0"], answer: 1, explain: "All values are 5, so the average is 5." }
   ]
 }
   ]

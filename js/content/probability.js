@@ -51,7 +51,15 @@ rolls = np.random.randint(1, 7, size=100_000)
 print((rolls % 2 == 0).mean())   # close to 0.5 — long-run frequency</code></pre>`,
   quiz: [
     { q: "Two coins are flipped. How many outcomes are in the sample space?", options: ["2", "3", "4", "8"], answer: 2, explain: "HH, HT, TH, TT." },
-    { q: "What is the probability of rolling a number greater than 4 on a fair die?", options: ["1/6", "1/3", "1/2", "2/3"], answer: 1, explain: "{5, 6} → 2/6 = 1/3." }
+    { q: "What is the probability of rolling a number greater than 4 on a fair die?", options: ["1/6", "1/3", "1/2", "2/3"], answer: 1, explain: "{5, 6} → 2/6 = 1/3." },
+    { q: "What is the sample space of flipping one coin?", options: ["{Heads}", "{Heads, Tails}", "{1,2,3,4,5,6}", "{0,1,2}"], answer: 1, explain: "A coin can land Heads or Tails, so the sample space is {Heads, Tails}." },
+    { q: "What is P(getting a 3) on a fair 6-sided die?", options: ["1/3", "1/6", "3/6", "1/2"], answer: 1, explain: "One favorable outcome out of 6 equally likely outcomes: 1/6." },
+    { q: "An event is...", options: ["always certain", "a subset of the sample space", "the same as the sample space", "impossible"], answer: 1, explain: "An event is any collection (subset) of outcomes from the sample space." },
+    { q: "Rolling an even number on a die corresponds to which event?", options: ["{1,3,5}", "{2,4,6}", "{6}", "{1,2,3,4,5,6}"], answer: 1, explain: "The even outcomes on a standard die are 2, 4, and 6." },
+    { q: "If all outcomes are equally likely, P(event) = ...", options: ["favorable / total", "total / favorable", "favorable * total", "1 - favorable"], answer: 0, explain: "With equally likely outcomes, probability is the number of favorable outcomes divided by total outcomes." },
+    { q: "How many outcomes are in the sample space of rolling two dice?", options: ["12", "36", "6", "18"], answer: 1, explain: "Each die has 6 outcomes, so 6 x 6 = 36 ordered pairs." },
+    { q: "The probability of any event is always...", options: ["between 0 and 1", "greater than 1", "negative", "exactly 0.5"], answer: 0, explain: "Probabilities range from 0 (impossible) to 1 (certain)." },
+    { q: "The complement of 'rolling a 6' on a die is...", options: ["rolling a 6", "rolling 1-5", "rolling an even number", "rolling nothing"], answer: 1, explain: "The complement includes all outcomes not in the event: {1,2,3,4,5}." }
   ]
 },
 {
@@ -89,7 +97,15 @@ $$P(A \cap B) = P(A)\,P(B)$$
 $$1 - (1 - 0.02)^{30} = 1 - 0.98^{30} \approx 0.455$$`,
   quiz: [
     { q: "A and B are mutually exclusive with P(A)=0.3 and P(B)=0.4. What is P(A or B)?", options: ["0.12", "0.58", "0.7", "1"], answer: 2, explain: "No overlap, so just add: 0.3 + 0.4." },
-    { q: "A and B are independent with P(A)=0.5 and P(B)=0.2. What is P(A and B)?", options: ["0.7", "0.1", "0.25", "0"], answer: 1, explain: "Multiply: 0.5 × 0.2 = 0.1." }
+    { q: "A and B are independent with P(A)=0.5 and P(B)=0.2. What is P(A and B)?", options: ["0.7", "0.1", "0.25", "0"], answer: 1, explain: "Multiply: 0.5 × 0.2 = 0.1." },
+    { q: "Two events are mutually exclusive if...", options: ["they always happen together", "they cannot happen at the same time", "one causes the other", "they have equal probability"], answer: 1, explain: "Mutually exclusive events have no outcomes in common; P(A and B) = 0." },
+    { q: "If A and B are independent, P(A and B) = ...", options: ["P(A)+P(B)", "P(A)-P(B)", "P(A)*P(B)", "P(A)/P(B)"], answer: 2, explain: "Independence means the joint probability is the product of the individual probabilities." },
+    { q: "Rolling a 2 and rolling a 5 on the same single die roll are...", options: ["independent", "mutually exclusive", "the same event", "complements only"], answer: 1, explain: "You cannot roll both 2 and 5 on one roll, so they are mutually exclusive." },
+    { q: "Getting heads on coin 1 and heads on coin 2 are...", options: ["mutually exclusive", "dependent", "independent", "impossible"], answer: 2, explain: "The outcome of one coin does not affect the other, so they are independent." },
+    { q: "If P(A)=0.7, what is P(not A)?", options: ["0.7", "0.3", "1.7", "0"], answer: 1, explain: "Complement rule: P(not A) = 1 - P(A) = 0.3." },
+    { q: "If events A and B are mutually exclusive, P(A and B) is...", options: ["P(A)*P(B)", "1", "0", "P(A)+P(B)"], answer: 2, explain: "Mutually exclusive means they cannot occur together, so the joint probability is 0." },
+    { q: "Two events can be independent but not mutually exclusive when...", options: ["both have probability 0", "both have non-zero probability and can co-occur", "never possible", "they are complements"], answer: 1, explain: "Independent events with non-zero probabilities can occur together; mutually exclusive non-zero events cannot be independent." },
+    { q: "The complement of an event A covers...", options: ["only half the sample space", "all outcomes not in A", "only impossible outcomes", "the same outcomes as A"], answer: 1, explain: "The complement A^c is every outcome in the sample space that is not in A." }
   ]
 },
 {
@@ -125,7 +141,15 @@ defect = rng.random(n) &lt; defect_rate
 print(defect.mean())   # about 0.017</code></pre>`,
   quiz: [
     { q: "P(A)=0.5, P(B)=0.4, P(A and B)=0.2. What is P(A or B)?", options: ["0.9", "0.7", "0.2", "0.5"], answer: 1, explain: "0.5 + 0.4 − 0.2 = 0.7." },
-    { q: "Draw 2 balls without replacement from 3 red and 2 blue. P(both red)?", options: ["9/25", "3/10", "6/25", "1/2"], answer: 1, explain: "(3/5)(2/4) = 6/20 = 3/10." }
+    { q: "Draw 2 balls without replacement from 3 red and 2 blue. P(both red)?", options: ["9/25", "3/10", "6/25", "1/2"], answer: 1, explain: "(3/5)(2/4) = 6/20 = 3/10." },
+    { q: "The addition rule is P(A or B) = ...", options: ["P(A)+P(B)+P(A and B)", "P(A)+P(B)-P(A and B)", "P(A)*P(B)", "P(A)-P(B)"], answer: 1, explain: "Add both probabilities and subtract the overlap so it is not counted twice." },
+    { q: "If A and B are mutually exclusive, P(A or B) simplifies to...", options: ["P(A)*P(B)", "P(A)+P(B)", "P(A)-P(B)", "0"], answer: 1, explain: "Mutually exclusive means P(A and B)=0, so addition gives P(A)+P(B)." },
+    { q: "P(A)=0.6. What is P(not A)?", options: ["0.6", "0.4", "-0.6", "1.6"], answer: 1, explain: "1 - 0.6 = 0.4." },
+    { q: "For independent events, P(A and B) = 0.2 and P(A)=0.5. What is P(B)?", options: ["0.1", "0.4", "0.7", "0.3"], answer: 1, explain: "P(B) = P(A and B)/P(A) = 0.2/0.5 = 0.4." },
+    { q: "A die is rolled. P(getting 1 or 2) = ...", options: ["1/6", "2/6", "1/36", "2/36"], answer: 1, explain: "Two favorable outcomes out of 6: 2/6 = 1/3." },
+    { q: "When drawing without replacement, draws are...", options: ["independent", "dependent", "mutually exclusive", "certain"], answer: 1, explain: "Removing an item changes the composition of the remaining pool, so later draws depend on earlier ones." },
+    { q: "P(A)=0.3, P(B)=0.5, A and B mutually exclusive. P(A or B)?", options: ["0.15", "0.8", "0.2", "0.65"], answer: 1, explain: "For mutually exclusive events, P(A or B)=0.3+0.5=0.8." },
+    { q: "The total probability of all outcomes in a sample space is...", options: ["0", "0.5", "1", "depends"], answer: 2, explain: "Something in the sample space must happen, so total probability is 1." }
   ]
 },
 {
@@ -170,7 +194,15 @@ print(df.groupby("source")["bought"].mean())   # P(buy | source)
 print(pd.crosstab(df.source, df.bought, normalize="index"))</code></pre>`,
   quiz: [
     { q: "Using the table, what is P(organic | did not buy)?", options: ["660/700", "660/900", "660/1000", "240/900"], answer: 1, explain: "Restrict to the 900 non-buyers; 660 of them were organic." },
-    { q: "Recall (sensitivity) of a classifier is…", options: ["P(predicted + | actual +)", "P(actual + | predicted +)", "P(actual +)", "P(predicted +)"], answer: 0, explain: "Of the truly positive cases, how many did we catch." }
+    { q: "Recall (sensitivity) of a classifier is…", options: ["P(predicted + | actual +)", "P(actual + | predicted +)", "P(actual +)", "P(predicted +)"], answer: 0, explain: "Of the truly positive cases, how many did we catch." },
+    { q: "The formula for conditional probability is P(A|B) = ...", options: ["P(A and B)/P(B)", "P(A and B)/P(A)", "P(A)/P(B)", "P(A)+P(B)"], answer: 0, explain: "Conditional probability divides the joint probability by the probability of the condition." },
+    { q: "Using the table, P(buy | ad) is...", options: ["60/100", "60/300", "60/1000", "300/1000"], answer: 1, explain: "Among 300 ad visitors, 60 bought: 60/300 = 0.20." },
+    { q: "Using the table, P(ad | buy) is...", options: ["60/300", "60/100", "100/1000", "300/1000"], answer: 1, explain: "Among 100 buyers, 60 came from ad: 60/100 = 0.60." },
+    { q: "If P(A|B) = P(A), then A and B are...", options: ["mutually exclusive", "independent", "complements", "equal"], answer: 1, explain: "Knowing B happened doesn't change A's probability, which is the definition of independence." },
+    { q: "P(A and B)=0.12, P(B)=0.4. What is P(A|B)?", options: ["0.03", "0.3", "0.48", "0.52"], answer: 1, explain: "P(A|B)=0.12/0.4=0.3." },
+    { q: "The 'confusion of the inverse' means mixing up...", options: ["P(A and B) with P(A or B)", "P(A|B) with P(B|A)", "P(A) with P(not A)", "independence with exclusivity"], answer: 1, explain: "It is the common mistake of treating P(A|B) as if it were the same as P(B|A)." },
+    { q: "In classification, precision is...", options: ["P(predicted positive | actual positive)", "P(actual positive | predicted positive)", "P(actual negative)", "P(predicted positive)"], answer: 1, explain: "Precision asks: among predicted positives, how many are actually positive?" },
+    { q: "Using the table, are buying and ad source independent?", options: ["Yes, because 60 bought", "No, because P(buy|ad)=0.2 != P(buy)=0.1", "Yes, because P(ad)=0.3", "Cannot tell"], answer: 1, explain: "Independence requires P(buy|ad)=P(buy). Here 0.2 != 0.1, so they are dependent." }
   ]
 },
 {
@@ -207,7 +239,15 @@ model = MultinomialNB().fit(X, labels)
 print(model.predict_proba(vec.transform(["free money"])))</code></pre>`,
   quiz: [
     { q: "In Bayes' theorem, the prior is…", options: ["P(data | hypothesis)", "P(hypothesis) before seeing the data", "P(hypothesis | data)", "P(data)"], answer: 1, explain: "The prior is your belief before the evidence." },
-    { q: "If the disease above were much more common (prevalence 30%), the chance of being sick after a positive test would…", options: ["go down", "stay at 16%", "go up a lot", "be exactly 95%"], answer: 2, explain: "A higher prior means positives are more likely to be true positives (about 89% here)." }
+    { q: "If the disease above were much more common (prevalence 30%), the chance of being sick after a positive test would…", options: ["go down", "stay at 16%", "go up a lot", "be exactly 95%"], answer: 2, explain: "A higher prior means positives are more likely to be true positives (about 89% here)." },
+    { q: "Bayes' theorem computes...", options: ["P(A and B) only", "P(H|D) from P(D|H), P(H), P(D)", "the mean of data", "the variance"], answer: 1, explain: "Bayes' theorem reverses conditioning: posterior = likelihood * prior / evidence." },
+    { q: "In the medical example, the prior P(disease) is...", options: ["0.95", "0.05", "0.01", "0.16"], answer: 2, explain: "The disease affects 1% of people, so the prior is 0.01." },
+    { q: "A false positive means...", options: ["test is negative when sick", "test is positive when healthy", "test is always wrong", "disease is common"], answer: 1, explain: "A false positive is a positive test result for someone who does not have the condition." },
+    { q: "If the prior probability of a hypothesis is very low, a positive test can still mean...", options: ["the hypothesis is certainly true", "the posterior may still be low", "the test is useless", "priors don't matter"], answer: 1, explain: "The base-rate fallacy: with a rare condition, many positives are false positives, so posterior can remain low." },
+    { q: "In Naive Bayes, the 'naive' assumption is that features are...", options: ["always Gaussian", "independent given the class", "equally important", "never missing"], answer: 1, explain: "Naive Bayes assumes conditional independence of features given the class label." },
+    { q: "The likelihood in Bayes' theorem is...", options: ["P(H)", "P(H|D)", "P(D|H)", "P(D)"], answer: 2, explain: "Likelihood is P(D|H): how probable the observed data is under the hypothesis." },
+    { q: "The posterior in Bayes' theorem is...", options: ["P(H) before data", "P(D|H)", "P(H|D) after seeing data", "P(D)"], answer: 2, explain: "Posterior is the updated probability of the hypothesis after observing the data." },
+    { q: "Increasing the false positive rate (while keeping other values same) makes P(disease|+) ...", options: ["higher", "lower", "unchanged", "exactly 1"], answer: 1, explain: "More false positives increase the denominator's false-positive term, reducing the posterior probability." }
   ]
 },
 {
@@ -257,7 +297,14 @@ print(stats.norm(loc=100, scale=15).sf(130))  # P(IQ > 130) ≈ 0.023</code></pr
   quiz: [
     { q: "A call center receives on average 4 calls per minute. Which distribution models the number of calls in a minute?", options: ["Normal", "Binomial", "Poisson", "Uniform"], answer: 2, explain: "Counts of events in a fixed window at a constant average rate → Poisson." },
     { q: "X ~ Binomial(n=20, p=0.3). What is E[X]?", options: ["0.3", "6", "4.2", "20"], answer: 1, explain: "np = 20 × 0.3 = 6." },
-    { q: "Heights are normal with mean 170 cm and std 10 cm. Roughly what share is between 150 and 190 cm?", options: ["68%", "95%", "99.7%", "50%"], answer: 1, explain: "150 and 190 are μ ± 2σ." }
+    { q: "Heights are normal with mean 170 cm and std 10 cm. Roughly what share is between 150 and 190 cm?", options: ["68%", "95%", "99.7%", "50%"], answer: 1, explain: "150 and 190 are μ ± 2σ." },
+    { q: "A random variable maps outcomes to...", options: ["probabilities", "numbers", "events only", "other experiments"], answer: 1, explain: "A random variable is a function from outcomes in the sample space to numeric values." },
+    { q: "A PMF is used for...", options: ["continuous random variables", "discrete random variables", "only normal distributions", "deterministic values"], answer: 1, explain: "Probability Mass Function gives P(X=x) for discrete random variables." },
+    { q: "For a continuous random variable, P(X = exact value) is...", options: ["1", "0.5", "0", "depends on PDF"], answer: 2, explain: "For continuous distributions, probability is area under the PDF; a single point has zero area." },
+    { q: "The expected value E[X] is the...", options: ["most common value", "long-run average value", "maximum value", "median always"], answer: 1, explain: "Expectation is the probability-weighted average, interpretable as the long-run mean." },
+    { q: "If X ~ Bernoulli(p=0.3), then E[X] is...", options: ["0.3", "0.7", "1", "0"], answer: 0, explain: "For Bernoulli(p), E[X]=p=0.3." },
+    { q: "Variance measures...", options: ["the center", "spread around the mean", "the maximum", "sample size"], answer: 1, explain: "Variance is the expected squared deviation from the mean, measuring spread." },
+    { q: "A Poisson distribution is commonly used for...", options: ["heights of people", "counts of events in a fixed interval", "coin flips only", "proportions between 0 and 1"], answer: 1, explain: "Poisson models the number of events occurring in a fixed time/space interval at a known average rate." }
   ]
 }
   ]

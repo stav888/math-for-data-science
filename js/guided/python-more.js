@@ -22,6 +22,65 @@ print(int(a) * 2)</code></pre>`,
       ["\"\" has no characters.", "Empty → False."], R`<code>bool(" ")</code> is True: a space is a character.`) }
 ],
 
+"py-floats": [
+  { t: R`<p>Floats are stored in binary, so some decimal numbers are not exact. That creates small surprises.</p><pre><code>print(0.1 + 0.2)
+print(0.1 + 0.2 == 0.3)</code></pre>`,
+    ask: CQ("What is printed on the second line?", ["True", "False", "0.3", "an error"], 1, "0.1 + 0.2 is stored as 0.30000000000000004, so it is not exactly equal to 0.3.", "Is the stored value exactly 0.3?",
+      ["0.1 + 0.2 gives 0.30000000000000004.", "That is not exactly 0.3 → False."], R`This happens in most languages, not only Python.`) },
+  { t: R`<p>The value is very close to 0.3, just not exact. <code>round()</code> helps when you want to display a clean number.</p><pre><code>print(round(0.1 + 0.2, 1))</code></pre>`,
+    ask: Q("What is printed?", 0.3, "Rounding to 1 decimal place gives 0.3.", "Round 0.30000000000000004 to one decimal place.",
+      ["The value is about 0.30000000000000004.", "Rounded to 1 decimal place: 0.3."], R`<code>round(3.14159, 2)</code> gives 3.14.`) },
+  { t: R`<p>For comparisons, <code>math.isclose()</code> is safer than <code>==</code>.</p><pre><code>import math
+print(math.isclose(0.1 + 0.2, 0.3))</code></pre>`,
+    ask: CQ("What is printed?", ["True", "False", "0.3", "None"], 0, "isclose checks whether the values are close enough, so it returns True.", "Does isclose use exact equality or a tolerance?",
+      ["0.1 + 0.2 is very close to 0.3.", "math.isclose returns True."], R`<code>math.isclose(1.0, 1.0001)</code> is False by default.`) },
+  { t: R`<p>You can control how close is \"close enough\" with <code>rel_tol</code> or <code>abs_tol</code>.</p><pre><code>import math
+print(math.isclose(100.0, 100.5, rel_tol=0.01))</code></pre>`,
+    ask: CQ("What is printed?", ["True", "False", "0.5", "an error"], 0, "0.5 is within 1% of 100, so rel_tol=0.01 allows it.", "1% of 100 is 1.0.",
+      ["Difference is 0.5.", "Allowed relative difference is 1% of 100 = 1.0.", "0.5 <= 1.0 → True."], R`Use <code>abs_tol</code> for values near zero.`) },
+  { t: R`<p>Another common pattern is checking the absolute difference.</p><pre><code>a = 0.1 + 0.2
+b = 0.3
+print(abs(a - b) < 1e-9)</code></pre>`,
+    ask: CQ("What is printed?", ["True", "False", "1e-9", "0"], 0, "The difference is tiny, much smaller than 1e-9.", "How big is the gap between a and b?",
+      ["a - b is about 5.5e-17.", "That is far less than 1e-9 → True."], R`This is a simple alternative to <code>math.isclose</code>.`) },
+  { t: R`<p>For exact decimal math, use <code>Decimal</code> from the <code>decimal</code> module. Pass values as strings.</p><pre><code>from decimal import Decimal
+print(Decimal("0.1") + Decimal("0.2") == Decimal("0.3"))</code></pre>`,
+    ask: CQ("What is printed?", ["True", "False", "Decimal('0.3')", "an error"], 0, "Decimal keeps decimal digits exactly, so the sum is exactly 0.3.", "Decimal stores decimal digits, not binary floats.",
+      ["Decimal(\"0.1\") is exactly 0.1.", "0.1 + 0.2 gives exactly 0.3 → True."], R`<code>Decimal(0.1)</code> is different because it starts from the float value.`) },
+  { t: R`<p>Rule of thumb: display with <code>round()</code> or formatting, compare floats with <code>math.isclose()</code>, and use <code>Decimal</code> when exact decimal rules matter.</p>`,
+    ask: CQ("You are comparing two calculated prices in floats. What is usually best?", ["Use == directly", "Use math.isclose or a small tolerance", "Convert both to int", "Turn them into strings with repr"], 1, "Float calculations can have tiny representation errors, so compare with a tolerance.", "Think about tiny float errors.",
+      ["== can fail for tiny binary differences.", "isclose or abs(a-b) < tolerance is safer."], R`For currency rules that require exact decimal cents, <code>Decimal</code> is often better.`) }
+],
+
+"py-imports": [
+  { t: R`<p>A <b>module</b> is reusable Python code. <code>import math</code> loads the math module.</p><pre><code>import math
+print(math.sqrt(9))</code></pre>`,
+    ask: Q("What is printed?", 3, "math.sqrt(9) is 3.0; the answer is 3.", "Square root of 9.",
+      ["sqrt(9) = 3.0.", "Printed as 3.0."], R`You access it as <code>math.sqrt</code> because you imported the module.`) },
+  { t: R`<p>You can import a specific name directly.</p><pre><code>from math import sqrt
+print(sqrt(16))</code></pre>`,
+    ask: Q("What is printed?", 4, "sqrt(16) is 4.0.", "Square root of 16.",
+      ["sqrt(16) = 4.0."], R`After <code>from math import sqrt</code>, you don't write <code>math.</code>.`) },
+  { t: R`<p><code>as</code> gives a module an alias.</p><pre><code>import math as m
+print(m.floor(3.8))</code></pre>`,
+    ask: Q("What is printed?", 3, "floor rounds down to 3.", "floor goes down to the whole number below.",
+      ["3.8 rounded down is 3."], R`<code>ceil(3.1)</code> would go up to 4.`) },
+  { t: R`<p>The <b>standard library</b> comes with Python. <code>random</code> is one example.</p><pre><code>import random
+# random.randint(1, 6) gives a whole number from 1 to 6</code></pre>`,
+    ask: CQ("Which module is in Python's standard library?", ["math", "pandas", "numpy", "matplotlib"], 0, "math comes with Python; pandas, numpy and matplotlib are separate packages.", "Which one ships with Python itself?",
+      ["math is built in to the standard library.", "The others are installed packages."], R`<code>json</code>, <code>csv</code>, and <code>random</code> are also standard library modules.`) },
+  { t: R`<p>Packages like <code>numpy</code> and <code>pandas</code> are usually installed separately. In this course site they run in the browser, so you can import them in code boxes.</p><pre><code>import numpy as np
+print(np.array([1, 2, 3]).sum())</code></pre>`,
+    ask: Q("What is printed?", 6, "The array values 1 + 2 + 3 add up to 6.", "Add the three numbers.",
+      ["1 + 2 + 3 = 6."], R`The alias <code>np</code> is the common convention for numpy.`) },
+  { t: R`<p>Use <code>from module import name</code> when you only need a few names.</p>`,
+    ask: CQ("After <code>from math import pi, ceil</code>, which call is correct?", ["math.pi", "pi", "m.pi", "math.ceil(pi) only"], 1, "The names pi and ceil were imported directly.", "Were the names imported directly or through the module name?",
+      ["from math import pi puts pi in your code directly.", "So you write pi, not math.pi."], R`If you used <code>import math</code>, you would write <code>math.pi</code>.`) },
+  { t: R`<p>Imports usually go at the top of a file so readers can see what tools the code uses.</p>`,
+    ask: CQ("What is the main benefit of imports?", ["They make Python slower", "They let you reuse existing tested code", "They remove the need for variables", "They turn all values into strings"], 1, "Imports let you use modules and packages instead of writing everything from scratch.", "Why reuse a module?",
+      ["Modules contain useful, tested code.", "Importing lets you reuse it."], R`Good imports make code shorter and clearer.`) }
+],
+
 "py-while": [
   { t: R`<p>A <code>while</code> loop repeats as long as its condition is True.</p><pre><code>n = 1
 while n &lt; 20:
@@ -336,6 +395,43 @@ sales = [10, 20, 30, 40, 50]
   { t: R`<p><code>value_counts()</code> counts rows per value.</p>`,
     ask: Q("How many rows does A have?", 3, "A appears 3 times.", "Count the A's.",
       ["A, B, A, B, A → 3 A's."], R`<code>df["city"].nunique()</code> is 2: two different cities.`) }
+],
+
+"pd-read-csv": [
+  { t: R`<p>CSV is a common table format: one row per line, commas between columns. In pandas, <code>read_csv</code> loads it into a DataFrame.</p><pre><code>import pandas as pd
+# df = pd.read_csv("sales.csv")  # normal file on your computer</code></pre>`,
+    ask: CQ("What does pd.read_csv return?", ["A string", "A DataFrame", "A list of lists only", "A module"], 1, "read_csv loads tabular data into a pandas DataFrame.", "What is pandas' main table type?",
+      ["read_csv reads the file.", "It gives you a DataFrame."], R`After loading, you can use <code>df.head()</code>, <code>df["col"]</code>, and other DataFrame tools.`) },
+  { t: R`<p>In the browser there is no local file, so we use <code>io.StringIO</code> to make a string act like a file.</p><pre><code>import io, pandas as pd
+csv_text = "name,score\nDana,91\nAvi,78\n"
+df = pd.read_csv(io.StringIO(csv_text))
+print(df.shape[0])</code></pre>`,
+    ask: Q("What is printed?", 2, "There are two data rows: Dana and Avi.", "Count the rows, not counting the header.",
+      ["Header: name,score.", "Rows: Dana,91 and Avi,78.", "2 rows."], R`<code>df.shape</code> is (2, 2): 2 rows and 2 columns.`) },
+  { t: R`<p>After loading, columns work like normal pandas columns.</p><pre><code>import io, pandas as pd
+df = pd.read_csv(io.StringIO("city,sales\nHaifa,120\nEilat,80\nHaifa,100\n"))
+print(df["sales"].mean())</code></pre>`,
+    ask: Q("What is printed?", 100, "(120 + 80 + 100) / 3 = 100.", "Average the sales column.",
+      ["Sales: 120, 80, 100.", "Total 300, divided by 3 = 100."], R`You can filter, group and clean the loaded DataFrame like any other.`) },
+  { t: R`<p>For small examples, you can also create a DataFrame directly from a dictionary.</p><pre><code>import pandas as pd
+df = pd.DataFrame({"name": ["Dana", "Avi"], "age": [31, 25]})
+print(df.loc[1, "name"])</code></pre>`,
+    ask: CQ("What is printed?", ["Dana", "Avi", "31", "25"], 1, "Row 1, name column is Avi.", "loc[row, column] picks by label/index.",
+      ["Row 0 is Dana, row 1 is Avi.", "The name at row 1 is Avi."], R`Inline DataFrames are handy for tests and small browser examples.`) },
+  { t: R`<p><code>to_csv</code> writes a DataFrame out. Use <code>index=False</code> to avoid saving the row index as an extra column.</p><pre><code>import pandas as pd
+df = pd.DataFrame({"x": [1, 2]})
+print(df.to_csv(index=False).strip())</code></pre>`,
+    ask: CQ("What does the output start with?", ["x", "0,x", "index,x", "1,2"], 0, "With index=False, the CSV starts with the column name x, not an index column.", "index=False means no extra row-number column.",
+      ["Columns: x.", "No index column → first line is x."], R`Without <code>index=False</code>, pandas would include 0,1,2... as an index column.`) },
+  { t: R`<p>Pandas can read other formats too. <code>read_json</code> reads JSON text or files.</p><pre><code>import io, pandas as pd
+json_text = '[{"name":"Dana","sales":120},{"name":"Avi","sales":90}]'
+df = pd.read_json(io.StringIO(json_text))
+print(df["name"].tolist())</code></pre>`,
+    ask: CQ("What is printed?", ["['Dana', 'Avi']", "[120, 90]", "Dana Avi", "an error"], 0, "read_json creates a DataFrame; the name column is Dana and Avi.", "Read the name column as a list.",
+      ["name column: Dana, Avi.", "tolist() gives ['Dana', 'Avi']."], R`CSV and JSON are two of the most common data formats you'll load.`) },
+  { t: R`<p>Pick the loading method by format: <code>read_csv</code> for CSV, <code>read_json</code> for JSON, and inline <code>DataFrame({...})</code> for small hand-made examples.</p>`,
+    ask: CQ("You have CSV text in a browser notebook with no file. What is a good way to load it?", ["pd.read_csv(io.StringIO(csv_text))", "pd.read_csv(csv_text) always works", "open(csv_text)", "pd.file(csv_text)"], 0, "StringIO makes the string look like a file, which read_csv can read.", "read_csv expects a path or file-like object.",
+      ["csv_text is a string, not a file path.", "io.StringIO(csv_text) makes it file-like."], R`On your own computer, you would usually pass the file path directly.`) }
 ],
 
 "pd-merge": [

@@ -47,7 +47,15 @@ print(x / np.linalg.norm(x))  # unit vector [0.6 0.8]</code></pre>
 <div class="box tip"><p><b>Why it matters:</b> features, word embeddings, image pixels, model weights and gradients are all vectors. Once data is a vector, geometry (distance, angle, direction) becomes a tool for analysis.</p></div>`,
   quiz: [
     { q: R`What is the length of $\mathbf{v} = [6, 8]$?`, options: ["14", "10", "48", "100"], answer: 1, explain: R`$\sqrt{36 + 64} = \sqrt{100} = 10$.` },
-    { q: R`What does multiplying a vector by $-1$ do?`, options: ["Doubles its length", "Makes it a unit vector", "Flips its direction, keeps its length", "Rotates it by 90°"], answer: 2, explain: "Every component changes sign, so the arrow points the opposite way with the same length." }
+    { q: R`What does multiplying a vector by $-1$ do?`, options: ["Doubles its length", "Makes it a unit vector", "Flips its direction, keeps its length", "Rotates it by 90°"], answer: 2, explain: "Every component changes sign, so the arrow points the opposite way with the same length." },
+    { q: R`What is $[1, 2] + [3, 4]$?`, options: [R`$[4, 6]$`, R`$[3, 8]$`, R`$[4, 8]$`, R`$[1, 6]$`], answer: 0, explain: R`Add component-wise: $[1+3, 2+4] = [4, 6]$.` },
+    { q: R`What is $3 \cdot [2, -1]$?`, options: [R`$[6, -3]$`, R`$[5, 2]$`, R`$[6, -1]$`, R`$[2, -3]$`], answer: 0, explain: R`Multiply each component by 3: $[6, -3]$.` },
+    { q: R`What is the length of $[3, 4]$?`, options: ["7", "5", "12", "25"], answer: 1, explain: R`$\sqrt{3^2 + 4^2} = \sqrt{9+16} = 5$.` },
+    { q: "A unit vector has length...", options: ["0", "1", "2", "any value"], answer: 1, explain: "By definition, a unit vector has length (norm) 1." },
+    { q: R`Which vector has the same direction as $[2, 4]$ but length 1?`, options: [R`$[1, 2]$`, R`$[\frac{1}{\sqrt{20}}, \frac{2}{\sqrt{20}}]$`, R`$[0.2, 0.4]$`, R`$[2, 4]$`], answer: 1, explain: R`Divide by its length $\sqrt{20}$ to get a unit vector in the same direction.` },
+    { q: R`What is $[5, 0] - [2, 3]$?`, options: [R`$[3, -3]$`, R`$[7, 3]$`, R`$[3, 3]$`, R`$[-3, 3]$`], answer: 0, explain: R`Subtract component-wise: $[5-2, 0-3] = [3, -3]$.` },
+    { q: "In data science, a feature vector for a house might contain...", options: ["only the price", "numbers like size, rooms, and age", "a picture only", "just the address text"], answer: 1, explain: "A feature vector collects numeric features describing an item, such as size, rooms, and age." },
+    { q: R`What is the length of the zero vector $[0, 0, 0]$?`, options: ["1", "3", "0", "undefined"], answer: 2, explain: R`$\sqrt{0^2+0^2+0^2} = 0$.` }
   ]
 },
 {
@@ -81,7 +89,15 @@ A = np.array([[1, 2, 3],
 print(np.linalg.matrix_rank(A))   # 2  (row 2 = 2 * row 1)</code></pre>`,
   quiz: [
     { q: R`Are $[1, 2]$ and $[-3, -6]$ linearly independent?`, options: ["Yes", "No"], answer: 1, explain: R`$[-3,-6] = -3\cdot[1,2]$, so they lie on the same line and span only that line.` },
-    { q: "A dataset has 10 feature columns but its feature matrix has rank 7. What does this tell you?", options: ["There are 7 rows", "3 features are linear combinations of the others", "The data has missing values", "The model will be 70% accurate"], answer: 1, explain: "Only 7 independent directions exist; the remaining 3 columns add no new linear information." }
+    { q: "A dataset has 10 feature columns but its feature matrix has rank 7. What does this tell you?", options: ["There are 7 rows", "3 features are linear combinations of the others", "The data has missing values", "The model will be 70% accurate"], answer: 1, explain: "Only 7 independent directions exist; the remaining 3 columns add no new linear information." },
+    { q: R`What is $2[1, 0] + 3[0, 1]$?`, options: [R`$[2, 3]$`, R`$[5, 0]$`, R`$[3, 2]$`, R`$[6, 0]$`], answer: 0, explain: R`$[2,0] + [0,3] = [2,3]$.` },
+    { q: R`The span of $[1, 0]$ and $[0, 1]$ in $\mathbb{R}^2$ is...`, options: ["a line", "a point", "all of R^2", "a plane in R^3"], answer: 2, explain: "Two independent vectors in 2D span the entire 2D plane." },
+    { q: "Two vectors are linearly dependent if...", options: ["they have the same length", "one is a scalar multiple of the other", "they are perpendicular", "both are unit vectors"], answer: 1, explain: "Linear dependence means one vector can be written as a combination/scalar multiple of the others." },
+    { q: R`Can you write $[3, 3]$ as a linear combination of $[1, 1]$?`, options: ["No", "Yes, 3 times [1,1]", "Yes, [1,1]+[2,2]", "Only with two vectors"], answer: 1, explain: R`$[3,3] = 3\cdot[1,1]$, so yes.` },
+    { q: "The rank of a matrix is...", options: ["the number of rows", "the number of columns", "the number of linearly independent columns", "the total number of entries"], answer: 2, explain: "Rank counts how many independent directions the columns (or rows) provide." },
+    { q: R`Do $[1, 0]$ and $[2, 0]$ span all of $\mathbb{R}^2$?`, options: ["Yes", "No, they span only a line", "No, they span a point", "Yes, if scaled"], answer: 1, explain: "Both lie on the x-axis; their combinations can only produce vectors of the form [a, 0]." },
+    { q: "Adding a linearly dependent column to a feature matrix...", options: ["increases rank", "decreases rank", "does not increase rank", "makes it invertible"], answer: 2, explain: "A dependent column adds no new independent direction, so rank stays the same." },
+    { q: R`The standard basis for $\mathbb{R}^3$ has how many vectors?`, options: ["2", "3", "9", "1"], answer: 1, explain: "R^3 has three basis vectors: [1,0,0], [0,1,0], [0,0,1]." }
   ]
 },
 {
@@ -121,7 +137,15 @@ cos = a @ b / (np.linalg.norm(a) * np.linalg.norm(b))
 print(np.degrees(np.arccos(cos)))  # angle in degrees</code></pre>`,
   quiz: [
     { q: R`Compute $[2, -1, 4]\cdot[3, 5, 1]$.`, options: ["5", "9", "11", "15"], answer: 0, explain: R`$6 - 5 + 4 = 5$.` },
-    { q: "The dot product of two non-zero vectors is 0. The vectors are…", options: ["parallel", "identical", "orthogonal", "unit vectors"], answer: 2, explain: R`$\cos\theta = 0$ means $\theta = 90°$.` }
+    { q: "The dot product of two non-zero vectors is 0. The vectors are…", options: ["parallel", "identical", "orthogonal", "unit vectors"], answer: 2, explain: R`$\cos\theta = 0$ means $\theta = 90°$.` },
+    { q: R`What is $[1, 0] \cdot [0, 1]$?`, options: ["1", "0", "-1", "2"], answer: 1, explain: R`$1*0 + 0*1 = 0$. Perpendicular vectors have dot product 0.` },
+    { q: R`What is $[3, 2] \cdot [1, 4]$?`, options: ["11", "14", "10", "24"], answer: 0, explain: R`$3*1 + 2*4 = 3 + 8 = 11$.` },
+    { q: "If the dot product of two vectors is positive, the angle between them is...", options: ["exactly 90 degrees", "more than 90 degrees", "less than 90 degrees", "180 degrees"], answer: 2, explain: "A positive dot product means cos(theta) > 0, so the angle is acute (less than 90 degrees)." },
+    { q: R`What is $[1, 2, 3] \cdot [1, 1, 1]$?`, options: ["3", "6", "123", "14"], answer: 1, explain: R`$1+2+3 = 6$.` },
+    { q: "In a neural network, a neuron's pre-activation is often computed as...", options: ["a matrix determinant", "a dot product of weights and inputs", "the norm of the input", "a cross product"], answer: 1, explain: "The weighted sum w·x + b uses a dot product between weights and inputs." },
+    { q: R`If $\mathbf{a}\cdot\mathbf{b} = 0$ and both are non-zero, they are...`, options: ["parallel", "orthogonal", "equal", "opposite"], answer: 1, explain: "Zero dot product means the vectors are at 90 degrees, i.e., orthogonal." },
+    { q: R`What is the dot product of a vector with itself, $\mathbf{v}\cdot\mathbf{v}$?`, options: ["0", "the length of v", "the squared length of v", "1"], answer: 2, explain: R`$\mathbf{v}\cdot\mathbf{v} = \sum v_i^2 = \|\mathbf{v}\|^2$.` },
+    { q: "Cosine similarity is based on...", options: ["vector length only", "the dot product normalized by lengths", "the determinant", "matrix rank"], answer: 1, explain: "Cosine similarity is (a·b)/(||a|| ||b||), which uses the dot product and lengths." }
   ]
 },
 {
@@ -161,7 +185,15 @@ print(np.linalg.det(A))   # -2.0
 print(np.linalg.inv(A))   # inverse</code></pre>`,
   quiz: [
     { q: R`$A$ is $5\times3$ and $B$ is $3\times2$. What is the shape of $AB$?`, options: ["3×3", "5×2", "2×5", "Not defined"], answer: 1, explain: "Outer dimensions: 5 rows from A, 2 columns from B." },
-    { q: R`Which matrix has no inverse? $\begin{bmatrix} 2 & 4 \\ 1 & 2 \end{bmatrix}$ or $\begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$`, options: ["The first", "The second", "Both", "Neither"], answer: 0, explain: R`Determinant of the first: $2\cdot2 - 4\cdot1 = 0$, so it is singular.` }
+    { q: R`Which matrix has no inverse? $\begin{bmatrix} 2 & 4 \\ 1 & 2 \end{bmatrix}$ or $\begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$`, options: ["The first", "The second", "Both", "Neither"], answer: 0, explain: R`Determinant of the first: $2\cdot2 - 4\cdot1 = 0$, so it is singular.` },
+    { q: R`What is the shape of a matrix with 3 rows and 4 columns?`, options: ["4x3", "3x4", "12x1", "7x7"], answer: 1, explain: "Shape is written as rows x columns, so 3x4." },
+    { q: R`Can you multiply a $2\times3$ matrix by a $2\times2$ matrix (in that order)?`, options: ["Yes, result is 2x2", "Yes, result is 3x2", "No", "Yes, result is 2x3"], answer: 2, explain: "Inner dimensions must match: 3 != 2, so the product is not defined." },
+    { q: "The identity matrix $I$ has the property that...", options: ["AI = 0", "AI = A", "AI = I", "A + I = A"], answer: 1, explain: "Multiplying by the identity matrix leaves a matrix unchanged: AI = IA = A." },
+    { q: R`What is the transpose of $\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}$?`, options: [R`$\begin{bmatrix} 1 & 3 \\ 2 & 4 \end{bmatrix}$`, R`$\begin{bmatrix} 4 & 3 \\ 2 & 1 \end{bmatrix}$`, R`$\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}$`, R`$\begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$`], answer: 0, explain: "Transpose swaps rows and columns: row 1 becomes column 1." },
+    { q: "Matrix multiplication is generally...", options: ["commutative: AB = BA", "not commutative: AB may differ from BA", "only defined for square matrices", "the same as element-wise multiplication"], answer: 1, explain: "In general AB != BA; order matters in matrix multiplication." },
+    { q: R`If $A$ is $2\times3$, what is the shape of $A^T$?`, options: ["2x3", "3x2", "2x2", "3x3"], answer: 1, explain: "Transposing swaps rows and columns, so 2x3 becomes 3x2." },
+    { q: R`A matrix is invertible only if its determinant is...`, options: ["1", "0", "non-zero", "positive"], answer: 2, explain: "A non-zero determinant means the matrix is invertible (non-singular)." },
+    { q: R`What is $\begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix} \begin{bmatrix} 5 \\ 7 \end{bmatrix}$?`, options: [R`$\begin{bmatrix} 7 \\ 5 \end{bmatrix}$`, R`$\begin{bmatrix} 5 \\ 7 \end{bmatrix}$`, R`$\begin{bmatrix} 0 \\ 0 \end{bmatrix}$`, R`$\begin{bmatrix} 12 \\ 12 \end{bmatrix}$`], answer: 1, explain: "The identity matrix leaves the vector unchanged." }
   ]
 },
 {
@@ -194,7 +226,15 @@ $$A(\mathbf{x} + \mathbf{z}) = A\mathbf{x} + A\mathbf{z}, \qquad A(c\,\mathbf{x}
 <div class="box tip"><p><b>Data-science view:</b> standardizing features, rotating data onto principal components (PCA), and every dense layer in a neural network are linear transformations.</p></div>`,
   quiz: [
     { q: R`Where does $A = \begin{bmatrix} 3 & 1 \\ 0 & 2 \end{bmatrix}$ send $\mathbf{e}_2 = [0, 1]$?`, options: ["[3, 0]", "[1, 2]", "[0, 2]", "[3, 1]"], answer: 1, explain: R`$A\mathbf{e}_2$ is the second column of $A$: $[1, 2]$.` },
-    { q: R`A $2\times2$ matrix has determinant $-3$. What does it do to the area of a shape?`, options: ["Shrinks it to 1/3", "Triples it and flips orientation", "Makes it zero", "Nothing"], answer: 1, explain: R`$|\det| = 3$ scales area by 3; the minus sign means a reflection.` }
+    { q: R`A $2\times2$ matrix has determinant $-3$. What does it do to the area of a shape?`, options: ["Shrinks it to 1/3", "Triples it and flips orientation", "Makes it zero", "Nothing"], answer: 1, explain: R`$|\det| = 3$ scales area by 3; the minus sign means a reflection.` },
+    { q: R`A matrix transformation $T(\mathbf{x}) = A\mathbf{x}$ always maps the zero vector to...`, options: ["itself (the zero vector)", "a unit vector", "the first column of A", "cannot tell"], answer: 0, explain: R`$A\mathbf{0} = \mathbf{0}$ for any matrix A.` },
+    { q: R`Which matrix scales x by 2 and y by 3?`, options: [R`$\begin{bmatrix} 2&3\\3&2 \end{bmatrix}$`, R`$\begin{bmatrix} 2&0\\0&3 \end{bmatrix}$`, R`$\begin{bmatrix} 3&0\\0&2 \end{bmatrix}$`, R`$\begin{bmatrix} 1&2\\3&1 \end{bmatrix}$`], answer: 1, explain: "A diagonal matrix scales each axis by its diagonal entry." },
+    { q: "If a 2x2 matrix has determinant 0, it maps the plane to...", options: ["the same plane", "a line or point", "a larger plane", "a 3D space"], answer: 1, explain: "Determinant 0 means the transformation collapses area, mapping to a lower-dimensional space (line or point)." },
+    { q: R`The columns of a transformation matrix show...`, options: ["the eigenvalues", "where the basis vectors land", "the determinant", "the inverse"], answer: 1, explain: "Each column is the image of the corresponding standard basis vector." },
+    { q: "Applying transformation B then A to vector x is written as...", options: ["BAx", "ABx", "A+Bx", "B+Ax"], answer: 1, explain: "Matrix multiplication composes right-to-left: A(Bx) = (AB)x, so AB means apply B then A." },
+    { q: "A rotation matrix in 2D has determinant...", options: ["0", "1", "-1", "2"], answer: 1, explain: "A pure rotation preserves area and orientation, so its determinant is 1." },
+    { q: "A reflection matrix in 2D has determinant...", options: ["0", "1", "-1", "2"], answer: 2, explain: "A reflection preserves area but flips orientation, so its determinant is -1." },
+    { q: R`Where does the identity matrix send any vector $\mathbf{v}$?`, options: ["To the zero vector", "To v itself", "To -v", "To a unit vector"], answer: 1, explain: "The identity transformation leaves every vector unchanged." }
   ]
 },
 {
@@ -236,7 +276,15 @@ w, *_ = np.linalg.lstsq(X, y, rcond=None)
 print(w)                                    # approx [0.05, 1.99]</code></pre>`,
   quiz: [
     { q: "Why does linear regression use least squares instead of solving Xw = y exactly?", options: ["Least squares is always exact", "With more samples than features, there is usually no exact solution", "Matrices cannot be inverted", "To make the model non-linear"], answer: 1, explain: "A tall system is overdetermined; least squares finds the best approximate fit." },
-    { q: R`Solve: $x + y = 4$, $x - y = 2$.`, options: ["x=2, y=2", "x=3, y=1", "x=1, y=3", "No solution"], answer: 1, explain: "Adding the equations gives 2x = 6, so x = 3 and y = 1." }
+    { q: R`Solve: $x + y = 4$, $x - y = 2$.`, options: ["x=2, y=2", "x=3, y=1", "x=1, y=3", "No solution"], answer: 1, explain: "Adding the equations gives 2x = 6, so x = 3 and y = 1." },
+    { q: R`A system $A\mathbf{x}=\mathbf{b}$ has a unique solution when $A$ is square and...`, options: ["det(A)=0", "det(A) is non-zero", "b is zero", "A has more rows than columns"], answer: 1, explain: "A non-zero determinant means A is invertible, giving a unique solution x = A^{-1}b." },
+    { q: "An overdetermined system (more equations than unknowns) usually has...", options: ["exactly one solution", "no exact solution", "infinitely many solutions", "a zero solution only"], answer: 1, explain: "More constraints than unknowns typically make the system inconsistent; least squares gives the best approximation." },
+    { q: R`In the normal equations $X^T X \mathbf{w} = X^T \mathbf{y}$, the solution minimizes...`, options: [R`$\|X\mathbf{w}\|$`, R`$\|X\mathbf{w} - \mathbf{y}\|^2$`, R`$\|\mathbf{w}\|$`, R`$\det(X)$`], answer: 1, explain: "Least squares minimizes the squared error between predictions Xw and targets y." },
+    { q: R`If two equations are the same line, the system has...`, options: ["no solution", "one solution", "infinitely many solutions", "exactly two solutions"], answer: 2, explain: "Every point on the line satisfies both equations, so there are infinitely many solutions." },
+    { q: R`Solve: $2x = 8$.`, options: ["2", "4", "6", "16"], answer: 1, explain: "Divide both sides by 2: x = 4." },
+    { q: "In linear regression, X is usually...", options: ["a square matrix with one row per feature", "a tall matrix with rows=samples and cols=features", "a vector of labels", "always invertible"], answer: 1, explain: "The design matrix has one row per sample and one column per feature, usually with more samples than features." },
+    { q: R`If $A$ is singular, $A\mathbf{x}=\mathbf{b}$ may have...`, options: ["only one solution", "no solution or infinitely many", "exactly two solutions", "a negative solution only"], answer: 1, explain: "A singular matrix is not invertible; the system is either inconsistent or has infinitely many solutions." },
+    { q: "Gaussian elimination is used to...", options: ["compute eigenvalues", "solve systems of linear equations", "compute SVD", "normalize vectors"], answer: 1, explain: "Gaussian elimination systematically solves linear systems by row-reducing the matrix." }
   ]
 },
 {
@@ -282,7 +330,15 @@ print(vals[order] / vals.sum())           # explained variance ratio
 X2 = Xc @ vecs[:, order[:2]]              # project to 2 dimensions</code></pre>`,
   quiz: [
     { q: R`If $A\mathbf{v} = 4\mathbf{v}$, then…`, options: ["v is an eigenvector with eigenvalue 4", "A = 4", "v = 4", "det A = 4"], answer: 0, explain: "That is exactly the definition of an eigenpair." },
-    { q: "In PCA, the eigenvalue of a principal component tells you…", options: ["the number of samples", "the variance of the data along that direction", "the mean of the feature", "the correlation with the target"], answer: 1, explain: "Larger eigenvalue = more variance captured by that component." }
+    { q: "In PCA, the eigenvalue of a principal component tells you…", options: ["the number of samples", "the variance of the data along that direction", "the mean of the feature", "the correlation with the target"], answer: 1, explain: "Larger eigenvalue = more variance captured by that component." },
+    { q: R`An eigenvector of $A$ is a non-zero vector $\mathbf{v}$ such that $A\mathbf{v}$ is...`, options: ["zero", "perpendicular to v", "a scalar multiple of v", "longer than v"], answer: 2, explain: R`By definition $A\mathbf{v} = \lambda\mathbf{v}$, so the direction stays on the same line.` },
+    { q: R`If $A\mathbf{v} = -2\mathbf{v}$, the eigenvalue is...`, options: ["2", "-2", "1/2", "0"], answer: 1, explain: "The scalar multiple lambda is -2." },
+    { q: "In PCA, principal components are...", options: ["random directions", "eigenvectors of the covariance matrix", "rows of the data matrix", "the class labels"], answer: 1, explain: "PCA uses eigenvectors of the covariance matrix; their eigenvalues indicate captured variance." },
+    { q: "An eigenvalue of 0 means the matrix...", options: ["is identity", "is invertible", "is singular", "has only positive entries"], answer: 2, explain: "A zero eigenvalue means some non-zero vector maps to zero, so the matrix is singular." },
+    { q: "The sum of eigenvalues of a matrix equals its...", options: ["determinant", "rank", "trace", "norm"], answer: 2, explain: "The trace (sum of diagonal entries) equals the sum of eigenvalues." },
+    { q: "The product of eigenvalues of a matrix equals its...", options: ["trace", "determinant", "rank", "largest entry"], answer: 1, explain: "The determinant equals the product of eigenvalues." },
+    { q: "Eigenvectors are only defined for...", options: ["any matrix", "square matrices", "rectangular matrices", "vectors only"], answer: 1, explain: "Eigenvalues/eigenvectors are defined for square matrices (n x n)." },
+    { q: "If all eigenvalues of a symmetric matrix are positive, the matrix is...", options: ["singular", "positive definite", "orthogonal", "diagonal only"], answer: 1, explain: "All-positive eigenvalues for a symmetric matrix means it is positive definite." }
   ]
 },
 {
@@ -324,7 +380,15 @@ print(f"relative error with rank {k}: {err:.3f}")
 print("energy kept:", (s[:k]**2).sum() / (s**2).sum())</code></pre>`,
   quiz: [
     { q: "Which matrices have an SVD?", options: ["Only square matrices", "Only symmetric matrices", "Every real matrix", "Only invertible matrices"], answer: 2, explain: "That is the main advantage of the SVD over eigen-decomposition." },
-    { q: "To compress a matrix with SVD, you keep…", options: ["the smallest singular values", "the largest singular values", "only U", "the diagonal of A"], answer: 1, explain: "The largest singular values carry most of the matrix's 'energy'." }
+    { q: "To compress a matrix with SVD, you keep…", options: ["the smallest singular values", "the largest singular values", "only U", "the diagonal of A"], answer: 1, explain: "The largest singular values carry most of the matrix's 'energy'." },
+    { q: R`SVD factors a matrix as $A = U\Sigma V^T$. The matrix $\Sigma$ contains...`, options: ["eigenvectors", "singular values on the diagonal", "random values", "only zeros"], answer: 1, explain: "Sigma is diagonal (for rectangular matrices, diagonal-like) with non-negative singular values." },
+    { q: "Singular values are always...", options: ["negative", "non-negative", "integers", "between 0 and 1"], answer: 1, explain: "Singular values are defined as non-negative real numbers." },
+    { q: "Low-rank approximation with SVD keeps...", options: ["the smallest singular values", "the k largest singular values", "only the first row", "all singular values"], answer: 1, explain: "Keeping the largest singular values preserves the most important structure of the matrix." },
+    { q: "In SVD, U and V are...", options: ["diagonal matrices", "orthogonal matrices", "singular matrices", "random matrices"], answer: 1, explain: "SVD produces orthogonal matrices U and V (their columns are orthonormal)." },
+    { q: "Compared to eigendecomposition, SVD works for...", options: ["only square matrices", "only symmetric matrices", "any real matrix", "only invertible matrices"], answer: 2, explain: "SVD exists for every real (and complex) matrix, including rectangular ones." },
+    { q: "In image compression with SVD, a smaller rank k means...", options: ["larger file and better quality", "smaller file and more loss", "no change", "exact reconstruction always"], answer: 1, explain: "Lower rank keeps fewer components, giving more compression but also more approximation error." },
+    { q: "The number of non-zero singular values of a matrix equals its...", options: ["determinant", "trace", "rank", "number of columns"], answer: 2, explain: "Matrix rank equals the number of non-zero singular values." },
+    { q: "PCA can be computed using...", options: ["only eigen-decomposition of covariance", "SVD of the centered data matrix", "only sorting", "matrix inversion only"], answer: 1, explain: "PCA can be done via SVD on the centered data matrix, which is numerically stable." }
   ]
 },
 {
@@ -364,7 +428,15 @@ print(np.linalg.norm(x))          # 5.0  (L2 is the default)
 print(np.linalg.norm(x, np.inf))  # 4.0</code></pre>`,
   quiz: [
     { q: R`What is $\|[1, -2, 2]\|_2$?`, options: ["5", "3", "1", "9"], answer: 1, explain: R`$\sqrt{1 + 4 + 4} = 3$.` },
-    { q: "Which regularization tends to set some weights to exactly zero?", options: ["L2 (Ridge)", "L1 (Lasso)", "Neither", "Both equally"], answer: 1, explain: "The corners of the L1 ball lie on the axes, so the optimum often lands where some coordinates are 0." }
+    { q: "Which regularization tends to set some weights to exactly zero?", options: ["L2 (Ridge)", "L1 (Lasso)", "Neither", "Both equally"], answer: 1, explain: "The corners of the L1 ball lie on the axes, so the optimum often lands where some coordinates are 0." },
+    { q: R`What is $\|[3, -4]\|_2$?`, options: ["1", "5", "7", "25"], answer: 1, explain: R`$\sqrt{3^2 + (-4)^2} = \sqrt{25} = 5$.` },
+    { q: R`What is $\|[3, -4]\|_1$?`, options: ["5", "7", "-1", "1"], answer: 1, explain: R`$|3| + |-4| = 7$.` },
+    { q: R`What is $\|[3, -4]\|_\infty$?`, options: ["3", "4", "7", "5"], answer: 1, explain: "The L-infinity norm is the maximum absolute component: max(3,4)=4." },
+    { q: "L2 regularization (Ridge) adds which penalty to the loss?", options: [R`$\lambda\sum |w_i|$`, R`$\lambda\sum w_i^2$`, R`$\lambda\max |w_i|$`, "no penalty"], answer: 1, explain: "Ridge uses the squared L2 norm of weights as penalty." },
+    { q: "L1 regularization (Lasso) tends to produce...", options: ["all weights equal", "sparse weights (some exactly zero)", "larger weights", "no change"], answer: 1, explain: "L1 penalty encourages sparsity, pushing some weights to exactly zero." },
+    { q: "A norm of a vector is always...", options: ["negative", "non-negative", "an integer", "greater than 1"], answer: 1, explain: "Norms measure length/magnitude and are always >= 0, equal to 0 only for the zero vector." },
+    { q: R`If you double a vector $\mathbf{v}$, its L2 norm becomes...`, options: ["the same", "doubled", "quadrupled", "halved"], answer: 1, explain: R`$\|2\mathbf{v}\|_2 = 2\|\mathbf{v}\|_2$. Norms scale linearly with scalar multiples.` },
+    { q: "Which norm is most sensitive to a single large component?", options: ["L1", "L2", "L-infinity", "All equally"], answer: 2, explain: "L-infinity is just the max absolute component, so one large component directly sets it." }
   ]
 },
 {
@@ -402,7 +474,15 @@ print(distance.cosine(a, b))      # cosine distance
 print(distance.jaccard([1,0,1,1], [1,1,0,1]))  # 0.5</code></pre>`,
   quiz: [
     { q: "Two documents use the same words in the same proportions, but one is 10× longer. Which distance treats them as nearly identical?", options: ["Euclidean", "Manhattan", "Cosine", "Chebyshev"], answer: 2, explain: "Cosine depends only on direction, not on vector length." },
-    { q: R`Manhattan distance between $[1, 5]$ and $[4, 1]$?`, options: ["5", "7", "25", "3"], answer: 1, explain: R`$|1-4| + |5-1| = 3 + 4 = 7$.` }
+    { q: R`Manhattan distance between $[1, 5]$ and $[4, 1]$?`, options: ["5", "7", "25", "3"], answer: 1, explain: R`$|1-4| + |5-1| = 3 + 4 = 7$.` },
+    { q: R`Euclidean distance between $[0,0]$ and $[3,4]$ is...`, options: ["7", "5", "12", "1"], answer: 1, explain: R`$\sqrt{(3)^2 + (4)^2} = 5$.` },
+    { q: R`Manhattan distance between $[0,0]$ and $[3,4]$ is...`, options: ["5", "7", "12", "1"], answer: 1, explain: R`$|3| + |4| = 7$.` },
+    { q: "Cosine distance is 0 when two vectors...", options: ["are orthogonal", "point in the same direction", "have the same length", "are opposite"], answer: 1, explain: "Cosine distance = 1 - cosine similarity; same direction gives similarity 1 and distance 0." },
+    { q: "Which distance is often preferred for high-dimensional sparse text vectors?", options: ["Euclidean", "Cosine", "Manhattan only", "Hamming always"], answer: 1, explain: "Cosine similarity/distance focuses on direction, making it robust when document lengths differ." },
+    { q: R`Euclidean distance between $[1,2]$ and $[1,2]$ is...`, options: ["1", "2", "0", "4"], answer: 2, explain: "The distance between a point and itself is 0." },
+    { q: "Hamming distance between 'cat' and 'car' is...", options: ["0", "1", "2", "3"], answer: 1, explain: "They differ in one position (t vs r), so Hamming distance is 1." },
+    { q: "In k-nearest neighbors, distance is used to...", options: ["train weights by gradient descent", "find the closest training examples", "compute eigenvalues", "normalize labels"], answer: 1, explain: "k-NN classifies/predicts based on the nearest neighbors in feature space." },
+    { q: R`Manhattan distance between $[2, 3]$ and $[5, 7]$ is...`, options: ["5", "7", "25", "sqrt(25)"], answer: 1, explain: R`$|2-5| + |3-7| = 3 + 4 = 7$.` }
   ]
 }
   ]

@@ -44,6 +44,123 @@ print(bool(5), bool("hi"), bool([1]))  # True True True</code></pre>`,
   ]
 },
 {
+  id: "py-floats",
+  title: "Float Precision",
+  summary: "Why decimal numbers sometimes surprise you, and how to compare them safely.",
+  tags: ["python", "float", "precision", "round", "isclose", "decimal"],
+  body: R`
+<p>Decimals in computers are stored in binary (base 2), and many simple-looking decimals cannot be written exactly in binary. That is why you sometimes get a tiny surprise.</p>
+<pre><code>print(0.1 + 0.2)          # 0.30000000000000004
+print(0.1 + 0.2 == 0.3)   # False</code></pre>
+<p>This is not a Python bug. It is how floating-point numbers work in almost every programming language.</p>
+
+<h2>See the stored value</h2>
+<p>The number is very close to 0.3, just not exactly equal. <code>repr</code> shows the value more precisely.</p>
+<pre><code>print(repr(0.1 + 0.2))    # 0.30000000000000004
+print(0.3 == 0.30000000000000004)  # True, because 0.3 is stored the same way</code></pre>
+
+<h2>round()</h2>
+<p><code>round(x, ndigits)</code> rounds to a number of decimal places. It is great for displaying a result, but do not rely on rounding alone for every comparison.</p>
+<pre><code>print(round(0.1 + 0.2, 2))   # 0.3
+print(round(2.675, 2))       # 2.67 or 2.68 depending on representation
+print(round(3.14159, 3))     # 3.142</code></pre>
+
+<h2>math.isclose: the safe comparison</h2>
+<p>When you need to know whether two floats are "the same", check whether they are close enough.</p>
+<pre><code>import math
+
+result = 0.1 + 0.2
+print(math.isclose(result, 0.3))                    # True
+print(math.isclose(1000.0, 1000.1, rel_tol=1e-3))   # True: within 0.1%</code></pre>
+<p><code>rel_tol</code> is the relative tolerance (a percentage of the values), and <code>abs_tol</code> is an absolute tolerance for values near zero.</p>
+
+<h2>decimal: exact decimal math</h2>
+<p>When you need exact decimal arithmetic, like money, Python's <code>decimal</code> module stores decimal digits precisely.</p>
+<pre><code>from decimal import Decimal
+
+price = Decimal("0.10") + Decimal("0.20")
+print(price)              # 0.30
+print(price == Decimal("0.30"))  # True</code></pre>
+<p>Pass numbers as strings (<code>Decimal("0.1")</code>) so they are read exactly as written.</p>
+
+<h2>Practical advice</h2>
+<ul>
+  <li>For display, use <code>round()</code> or an f-string like <code>f"{x:.2f}"</code>.</li>
+  <li>For comparisons, use <code>math.isclose()</code> or check <code>abs(a - b) &lt; 1e-9</code>.</li>
+  <li>For money or exact decimal rules, use <code>Decimal</code>.</li>
+</ul>`,
+  quiz: [
+    { q: "What does <code>0.1 + 0.2 == 0.3</code> evaluate to in Python?", options: ["True", "False", "0.3", "an error"], answer: 1, explain: "0.1 + 0.2 is stored as 0.30000000000000004, so it is not exactly equal to 0.3." },
+    { q: "Why does this happen?", options: ["Python has a bug in addition", "Many decimals cannot be represented exactly in binary floating point", "0.3 is too large for a float", "You must import math first"], answer: 1, explain: "Floats are stored in base 2; decimals like 0.1 and 0.2 become repeating binary fractions." },
+    { q: "What does <code>round(0.1 + 0.2, 1)</code> return?", options: ["0.30000000000000004", "0.3", "0.4", "1"], answer: 1, explain: "round(..., 1) rounds to 1 decimal place, giving 0.3." },
+    { q: "Which is the safest way to compare two floats for near-equality?", options: ["a == b", "math.isclose(a, b)", "str(a) == str(b)", "int(a) == int(b)"], answer: 1, explain: "math.isclose checks whether values are within a small tolerance." },
+    { q: "What does <code>math.isclose(0.1 + 0.2, 0.3)</code> return?", options: ["True", "False", "0.3", "None"], answer: 0, explain: "The values are extremely close, so isclose returns True." },
+    { q: "Which import is needed for <code>isclose</code>?", options: ["import decimal", "import math", "import random", "no import needed"], answer: 1, explain: "isclose lives in the math module." },
+    { q: "What is a good way to display a float with 2 decimal places?", options: ["f\"{x:.2f}\"", "x.decimal(2)", "round(x)", "int(x, 2)"], answer: 0, explain: "An f-string with :.2f formats the value to 2 decimal places." },
+    { q: "For exact money calculations, which type is most appropriate?", options: ["float", "int only", "Decimal from the decimal module", "str"], answer: 2, explain: "Decimal represents decimal numbers exactly, which is useful for money." },
+    { q: "How should you create an exact Decimal value of 0.1?", options: ["Decimal(0.1)", "Decimal(\"0.1\")", "decimal(0.1)", "Decimal[0.1]"], answer: 1, explain: "Passing a string preserves the decimal exactly; Decimal(0.1) would capture the float's binary approximation." },
+    { q: "Which check is reasonable for a small absolute tolerance?", options: ["a = b", "abs(a - b) < 1e-9", "a - b == 0.000000001", "round(a) == b"], answer: 1, explain: "Subtracting and comparing to a tiny threshold checks whether two floats are close enough." }
+  ]
+},
+{
+  id: "py-imports",
+  title: "Imports & Modules",
+  summary: "Use code from Python's standard library and other packages with import.",
+  tags: ["python", "import", "module", "math", "alias", "standard library"],
+  body: R`
+<p>A <b>module</b> is a file of Python code you can reuse. <code>import</code> lets you use its functions, values and types in your own code.</p>
+
+<h2>Importing a module</h2>
+<pre><code>import math
+
+print(math.sqrt(16))   # 4.0
+print(math.pi)         # 3.141592653589793</code></pre>
+<p>After <code>import math</code>, you access names through <code>math.</code>.</p>
+
+<h2>Importing one name</h2>
+<p>If you only need a few things, you can import them directly.</p>
+<pre><code>from math import sqrt, floor
+
+print(sqrt(25))    # 5.0
+print(floor(3.7))  # 3</code></pre>
+<p>Now you write <code>sqrt(...)</code> instead of <code>math.sqrt(...)</code>.</p>
+
+<h2>Aliases with as</h2>
+<p>An <b>alias</b> gives a module a short name. This is very common in data science.</p>
+<pre><code>import math as m
+
+print(m.ceil(3.2))   # 4</code></pre>
+<p>You will often see <code>import numpy as np</code> and <code>import pandas as pd</code>. In this site, numpy and pandas run right in the browser, so those imports work in the code boxes too.</p>
+
+<h2>Standard library vs packages</h2>
+<ul>
+  <li><b>Standard library</b>: comes with Python. Examples: <code>math</code>, <code>random</code>, <code>json</code>, <code>csv</code>.</li>
+  <li><b>Packages</b>: installed separately, like <code>numpy</code>, <code>pandas</code>, <code>matplotlib</code>. In a normal computer setup you install them with a tool like <code>pip</code>.</li>
+</ul>
+<pre><code>import random
+
+print(random.randint(1, 6))   # a random die roll: 1 to 6</code></pre>
+
+<h2>A small practical example</h2>
+<pre><code>import math
+
+radius = 5
+area = math.pi * radius ** 2
+print(round(area, 2))   # 78.54</code></pre>`,
+  quiz: [
+    { q: "What is a module?", options: ["A type of loop", "A file of reusable Python code", "A number type", "A Python error"], answer: 1, explain: "A module groups code you can import and reuse." },
+    { q: "After <code>import math</code>, how do you call square root?", options: ["sqrt(9)", "math.sqrt(9)", "import.sqrt(9)", "math:sqrt(9)"], answer: 1, explain: "With import math, names are accessed as math.name." },
+    { q: "What does <code>from math import sqrt</code> let you write?", options: ["math.sqrt(9)", "sqrt(9)", "from.sqrt(9)", "math.from.sqrt(9)"], answer: 1, explain: "from ... import brings the name directly into your code." },
+    { q: "What does <code>import numpy as np</code> do?", options: ["Installs numpy", "Imports numpy and gives it the alias np", "Renames numpy forever", "Imports only one function"], answer: 1, explain: "as creates a short alias you can use in that file." },
+    { q: "Which is part of Python's standard library?", options: ["pandas", "numpy", "math", "matplotlib"], answer: 2, explain: "math ships with Python; the others are separate packages." },
+    { q: "Which statement about packages like numpy/pandas is true?", options: ["They are built into every Python keyword", "They are usually installed separately, but they can run in browser environments like Pyodide", "They cannot be imported", "They replace the standard library"], answer: 1, explain: "numpy/pandas are packages; in this site they run in the browser through Pyodide." },
+    { q: "What is the output of <code>from math import floor; print(floor(3.9))</code>?", options: ["3.9", "4", "3", "an error"], answer: 2, explain: "floor rounds down to the nearest whole number: 3." },
+    { q: "What does <code>import random</code> give you?", options: ["Access to random-number functions", "A random syntax error", "Only math.pi", "A file named random.txt"], answer: 0, explain: "The random module provides functions for random choices and numbers." },
+    { q: "Which form is best when you want several names from one module?", options: ["from math import sqrt, floor", "import sqrt, floor", "math import sqrt floor", "from sqrt import math"], answer: 0, explain: "from module import name1, name2 imports specific names." },
+    { q: "After <code>import math as m</code>, which works?", options: ["math.ceil(2.1)", "m.ceil(2.1)", "ceil(2.1)", "as.ceil(2.1)"], answer: 1, explain: "The module is available under the alias m." }
+  ]
+},
+{
   id: "py-while",
   title: "While Loops, break & continue",
   summary: "Repeat until a condition changes, and steer a loop from the inside.",

@@ -36,6 +36,8 @@
   const pct = x => x == null ? null : Math.round(x * 100);
 
   function analyze(modules) {
+    try { db = JSON.parse(localStorage.getItem(KEY)) || db; } catch (e) { }
+    db.q = db.q || {};
     const all = Object.entries(db.q).map(([key, q]) => ({ key, ...q, mastery: mastery(q), first: q.f != null ? q.f : q.h[0] ? q.h[0][1] : 0, last: q.h.length ? q.h[q.h.length - 1][1] : 0 }));
     const mods = modules.map(m => {
       const items = all.filter(x => x.m === m.id);
@@ -139,11 +141,30 @@
       const ls = x.lessons.filter(y => y.n && y.score < 80).sort((p, q) => p.score - q.score).slice(0, 3);
       return { x, ls };
     });
+    // One clear next action, so the user knows what to do now.
+    let nextStep = null;
+    if (recs.length) {
+      const r = recs[0], y = r.ls[0];
+      if (y) {
+        const g = y.missed.find(k => k.s === "g"), q = y.missed.find(k => k.s === "q");
+        const step = g ? +g.key.split(":").pop() : null;
+        const href = step != null ? `#/l/${y.l.id}/${step}` : q ? `#/l/${y.l.id}/notes` : notebooks[r.x.m.id] && r.x.nbMissed ? `#/nb/${r.x.m.id}` : `#/l/${y.l.id}`;
+        const label = step != null ? `Go to question ${step + 1}` : q ? "Go to quiz" : notebooks[r.x.m.id] && r.x.nbMissed ? "Open notebook" : "Open lesson";
+        nextStep = { title: y.l.title, mod: r.x.m.title, score: r.x.score, why: `${r.x.m.title} is your weakest topic right now (${r.x.score}%).`, href, label };
+      } else {
+        nextStep = { title: r.x.m.title, mod: r.x.m.title, score: r.x.score, why: `${r.x.m.title} needs more practice (${r.x.score}%).`, href: `#/m/${r.x.m.id}`, label: "Open topic" };
+      }
+    } else if (untouched.length) {
+      const m = untouched[0];
+      nextStep = { title: m.m.title, mod: m.m.title, score: null, why: "You have not started this topic yet.", href: `#/m/${m.m.id}`, label: "Start topic" };
+    } else if (a.total) {
+      nextStep = { title: "Keep practicing", mod: "", score: a.score, why: "No weak topics right now. Pick any lesson to stay sharp.", href: opts.home, label: "Go to lessons" };
+    }
     main.innerHTML = `
       <div class="crumbs"><a href="${opts.home}">Home</a> / My analysis</div>
       <h1>My analysis</h1>
       <p class="lead">${esc(title)}: how strong you are in each topic, based on every answer you give in guided lessons, quizzes and notebooks. Recent answers count more, so practising a topic again raises its score.</p>
-      ${!a.total ? `<section class="stats-empty"><p>No answers yet. Answer some questions in a lesson or a notebook, and your strengths and weak spots will appear here.</p><a class="btn" href="${opts.home}">Start learning</a></section>` : `
+      ${!a.total ? `<section class="stats-empty"><p>No answers yet. Answer some questions in a lesson or a notebook, and your strengths and weak spots will appear here.</p><p><a class="btn" href="${opts.home}">Start learning</a></p><p class="footer-note stats-backup"><button class="inline-link" id="statsExport">Export progress</button> <span aria-hidden="true"> · </span> <button class="inline-link" id="statsImport">Import progress</button><input type="file" id="statsImportFile" accept="application/json,.json" hidden> <span class="muted">(move your progress to another browser)</span></p></section>` : `
       <div class="stats-sum">
         <div><b>${a.total}</b><span>questions answered</span></div>
         <div><b>${a.score}%</b><span>overall strength</span></div>
@@ -152,6 +173,7 @@
       </div>
       <div class="stats-chart">${radar(a.mods)}
         <p class="stats-legend"><span style="--c:var(--good)">80%+ strong</span><span style="--c:var(--warn)">60-79% fair</span><span style="--c:var(--weak)">under 60% needs work</span></p></div>
+      ${nextStep ? `<section class="stats-next"><div><p class="stats-next-kicker">What to learn now</p><h2>${esc(nextStep.title)}</h2><p class="muted">${esc(nextStep.why)}</p></div><a class="btn" href="${nextStep.href}">${esc(nextStep.label)}</a></section>` : ""}
       <div class="stats-cols">
         <section><h2>Strengths</h2>${strong.length ? `<ul class="stats-list">${strong.map(x => `<li><a href="#/m/${x.m.id}">${esc(x.m.title)}</a><b class="strong">${x.score}%</b></li>`).join("")}</ul>` : `<p class="muted">Keep going: a topic shows here at 80% or more, after at least 3 answers.</p>`}</section>
         <section><h2>Needs work</h2>${weak.length ? `<ul class="stats-list">${weak.map(x => `<li><a href="#/m/${x.m.id}">${esc(x.m.title)}</a><b class="${level(x.score)}">${x.score}%</b></li>`).join("")}</ul>` : `<p class="muted">Nothing below 80% right now.</p>`}</section>
@@ -171,12 +193,27 @@
         </div>`).join("")}` : `<p class="muted">Nothing to repeat right now.</p>`}
         ${untouched.length ? `<p class="muted">Not tried yet: ${untouched.map(x => `<a href="#/m/${x.m.id}">${esc(x.m.title)}</a>`).join(", ")}.</p>` : ""}
       </section>
-      <p class="footer-note"><button class="inline-link" id="statsReset">Clear my answer history</button> (lessons marked complete stay).</p>`}`;
+      <p class="footer-note stats-backup">
+        <button class="inline-link" id="statsExport">Export progress</button>
+        <span aria-hidden="true"> · </span>
+        <button class="inline-link" id="statsImport">Import progress</button>
+        <input type="file" id="statsImportFile" accept="application/json,.json" hidden>
+        <span aria-hidden="true"> · </span>
+        <button class="inline-link" id="statsReset">Clear my answer history</button>
+        <span class="muted"> (lessons marked complete stay; export includes all progress in this browser)</span>
+      </p>`}`;
     const reset = main.querySelector("#statsReset");
     if (reset) reset.onclick = () => {
       if (!confirm("Clear the answer history used for this analysis?")) return;
       db = { q: {} }; save(); window.dispatchEvent(new Event("m4ds-stats")); render(main, opts);
     };
+    const ex = main.querySelector("#statsExport");
+    if (ex) ex.onclick = exportData;
+    const imp = main.querySelector("#statsImport"), impFile = main.querySelector("#statsImportFile");
+    if (imp && impFile) {
+      imp.onclick = () => impFile.click();
+      impFile.onchange = () => { if (impFile.files[0]) importData(impFile.files[0], () => location.reload()); };
+    }
   }
 
   // Small always-visible version: chart, the weakest topics, and a link to the full page.
@@ -203,5 +240,39 @@
     const q = db.q && db.q[key];
     return q && q.h.length ? q.h[q.h.length - 1][1] : -1;
   }
-  window.STATS = { record, analyze, render, mini, last };
+
+  // Export/import all m4ds-* progress so the user can back it up or move it to another browser.
+  function exportData() {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("m4ds-")) data[k] = localStorage.getItem(k);
+    }
+    const blob = new Blob([JSON.stringify({ type: "m4ds-backup", version: 1, exportedAt: new Date().toISOString(), data }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "m4ds-progress-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  function importData(file, onDone) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const obj = JSON.parse(reader.result);
+        const data = obj && obj.type === "m4ds-backup" && obj.data && typeof obj.data === "object" ? obj.data : obj;
+        const keys = Object.keys(data).filter(k => k.startsWith("m4ds-"));
+        if (!keys.length) { alert("This file does not contain m4ds progress data."); return; }
+        if (!confirm("Import " + keys.length + " saved items from this backup? Your current progress in this browser will be replaced.")) return;
+        Object.keys(localStorage).filter(k => k.startsWith("m4ds-")).forEach(k => localStorage.removeItem(k));
+        keys.forEach(k => { const v = data[k]; if (typeof v === "string") localStorage.setItem(k, v); });
+        if (onDone) onDone();
+        else location.reload();
+      } catch (e) { alert("Could not read this backup file."); }
+    };
+    reader.readAsText(file);
+  }
+
+  window.STATS = { record, analyze, render, mini, last, exportData, importData };
 })();

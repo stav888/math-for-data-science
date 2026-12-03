@@ -10,7 +10,7 @@ const mod = (id, title, icon, desc, ids) => COURSE.modules.push({
 
 mod("python", "Python Basics", "code",
   "Start from zero: print, variables, number types, decisions, for and while loops.",
-  ["python-basics", "py-types", "py-if", "py-loops", "py-while"]);
+  ["python-basics", "py-types", "py-floats", "py-imports", "py-if", "py-loops", "py-while"]);
 
 mod("py-text", "Strings & Regex", "text",
   "Work with text: joining, f-strings, string methods, and patterns with regular expressions.",
@@ -38,7 +38,7 @@ mod("numpy", "NumPy", "grid",
 
 mod("pandas", "pandas", "table",
   "Tables of data: select, filter, clean, transform, group, merge, and handle text and dates.",
-  ["py-pandas", "pd-select", "pd-clean", "pd-transform", "pd-groupby", "pd-merge", "pd-text-dates"]);
+  ["py-pandas", "pd-read-csv", "pd-select", "pd-clean", "pd-transform", "pd-groupby", "pd-merge", "pd-text-dates"]);
 
 mod("py-algo", "Algorithms & Data Structures", "tree",
   "Big-O, hash maps, searching, sorting, recursion, stacks, queues, linked lists, trees and graphs.",

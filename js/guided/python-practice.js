@@ -46,6 +46,31 @@ print(f"{name} is {age + 1}")`, ["Noa is 31", "Noa is 30", "{name} is {age + 1}"
   ["p", R`print(round(7.856, 1))`, 7.9, "Round to one decimal place: 7.856 → 7.9."]
 ],
 
+"py-floats": [
+  ["c", R`print(0.1 + 0.2 == 0.3)`, ["True", "False", "0.3", "an error"], 1, "Floating-point representation makes 0.1 + 0.2 slightly different from 0.3."],
+  ["p", R`print(round(0.1 + 0.2, 1))`, 0.3, "Rounding to one decimal place gives 0.3."],
+  ["c", R`import math
+print(math.isclose(0.1 + 0.2, 0.3))`, ["True", "False", "0.3", "None"], 0, "math.isclose compares with a tolerance, so it returns True."],
+  ["c", R`from decimal import Decimal
+print(Decimal("0.1") + Decimal("0.2") == Decimal("0.3"))`, ["True", "False", "Decimal('0.30')", "an error"], 0, "Decimal stores decimal values exactly when created from strings."],
+  ["q", "Which is safest for comparing two float calculation results?", ["a == b", "math.isclose(a, b)", "str(a) == str(b)", "round(a) == round(b) always"], 1, "isclose allows for tiny floating-point representation errors."],
+  ["c", R`import math
+print(math.isclose(100.0, 100.5, rel_tol=0.01))`, ["True", "False", "100.5", "an error"], 0, "The difference is 0.5, which is within 1% of 100."]
+],
+
+"py-imports": [
+  ["p", R`import math
+print(int(math.sqrt(81)))`, 9, "math.sqrt(81) is 9.0."],
+  ["p", R`from math import floor
+print(floor(7.9))`, 7, "floor rounds down to 7."],
+  ["p", R`import math as m
+print(m.ceil(4.2))`, 5, "ceil rounds up to 5."],
+  ["c", R`from math import sqrt
+print(sqrt(25))`, ["5.0", "25", "5", "an error"], 0, "sqrt returns a float: 5.0."],
+  ["q", "Which module is part of Python's standard library?", ["numpy", "pandas", "math", "matplotlib"], 2, "math comes with Python; the others are separate packages."],
+  ["q", "After `import numpy as np`, which name refers to numpy?", ["numpy only", "np only in that file", "np everywhere in Python", "nump"], 1, "as creates an alias in the current module/file."]
+],
+
 "py-if": [
   ["c", R`x = 0
 if x:
@@ -595,6 +620,24 @@ b = pd.DataFrame({"cust": [2], "y": [9]})
 m = pd.merge(a, b, left_on="id", right_on="cust")
 print(m["x"][0])`, 8, "id 2 matches cust 2, where x is 8."],
   ["q", "Orders has 10 rows; 2 of them have a customer that is not in the customers table. How many rows does an inner merge give?", ["10", "8", "12", "2"], 1, "Inner drops the 2 unmatched orders."]
+],
+
+"pd-read-csv": [
+  ["p", R`import io
+df = pd.read_csv(io.StringIO("name,score\nDana,91\nAvi,78\nNoa,85\n"))
+print(df.shape[0])`, 3, "Three data rows are loaded."],
+  ["p", R`import io
+df = pd.read_csv(io.StringIO("name,score\nDana,91\nAvi,78\nNoa,85\n"))
+print(int(df["score"].mean()))`, 84, "(91 + 78 + 85) / 3 = 84.666..., int gives 84."],
+  ["c", R`import io
+df = pd.read_csv(io.StringIO("city,sales\nHaifa,120\nEilat,80\n"))
+print(list(df.columns))`, ["['city', 'sales']", "['Haifa', 'Eilat']", "[120, 80]", "['city']"], 0, "read_csv uses the first row as column names."],
+  ["p", R`df = pd.DataFrame({"a": [1, 2], "b": [3, 4]})
+print(len(df.to_csv(index=False).strip().splitlines()))`, 3, "One header line plus two data lines."],
+  ["c", R`import io
+df = pd.read_json(io.StringIO('[{"x":1},{"x":2},{"x":3}]'))
+print(int(df["x"].sum()))`, ["6", "3", "[1, 2, 3]", "an error"], 0, "read_json loads the rows; 1 + 2 + 3 = 6."],
+  ["q", "Why is io.StringIO useful in browser pandas examples?", ["It installs pandas", "It makes a string behave like a file", "It converts CSV to JSON automatically", "It replaces DataFrames"], 1, "read_csv can read from a file-like object, so StringIO lets you pass CSV text directly."]
 ],
 
 "pd-text-dates": [

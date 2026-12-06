@@ -39,7 +39,10 @@
   function cleanTraceback(msg) {
     const lines = String(msg).split("\n");
     const i = lines.findIndex(l => l.includes('File "<exec>"'));
-    return (i >= 0 ? ["Traceback (most recent call last):"].concat(lines.slice(i)) : lines).join("\n").trim();
+    const tb = (i >= 0 ? ["Traceback (most recent call last):"].concat(lines.slice(i)) : lines).join("\n").trim();
+    // Add a plain-English explanation of the error under the traceback.
+    const H = window.ERR_HELP, type = H && H.typeOf(tb);
+    return type ? tb + "\n\n" + H.asText(type) : tb;
   }
 
   // ---------- Python syntax colors for the editable cells ----------

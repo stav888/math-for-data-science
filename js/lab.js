@@ -220,21 +220,6 @@ def __lab_run(user_code, check_code, ns, names):
         return _json.dumps({"stage": "check", "msg": "".join(_tb.format_exception_only(type(e), e)).strip(), "vals": vals()})
     return _json.dumps({"stage": "ok"})
 `;
-  // Plain-language explanations (Hebrew) for the errors beginners meet most.
-  const ERR_HE = {
-    SyntaxError: ["Python לא מצליח לקרוא את השורה הזו, ולכן הקוד לא רץ בכלל.", "חסרות נקודתיים (:), סוגר או מרכאה שלא נסגרו, או = במקום ==. לפעמים הטעות נמצאת דווקא בשורה שמעל."],
-    IndentationError: ["הרווחים בתחילת השורה לא מתאימים לשאר הבלוק.", "אחרי שורה שמסתיימת ב-: צריך להזיח פנימה. שורות באותו בלוק מתחילות באותו מרחק. אל תערבב Tab ורווחים."],
-    NameError: ["Python לא מכיר את השם הזה.", "בדוק איות ואותיות גדולות/קטנות, שהמשתנה הוגדר בשורה שמעל, שטקסט נמצא בתוך מרכאות, ושייבאת את הספרייה (import)."],
-    TypeError: ["הפעולה לא מתאימה לסוג של הערך, או שמספר הארגומנטים לא נכון.", "האם אתה מחבר טקסט למספר? האם אחד הערכים הוא None? כמה ארגומנטים הפונקציה מקבלת?"],
-    AttributeError: ["לערך הזה אין שיטה או תכונה בשם הזה.", "בדוק את האיות של שם השיטה ואת סוג הערך, למשל עם print(type(x)). אם הסוג הוא NoneType, המשתנה עדיין None."],
-    KeyError: ["אין מפתח או עמודה בשם הזה.", "בדוק איות מדויק ואותיות גדולות/קטנות. אפשר להדפיס df.columns או d.keys() ולראות מה קיים."],
-    IndexError: ["ניסית לגשת למקום שלא קיים ברשימה או במערך.", "המיקומים מתחילים ב-0, והאחרון הוא len(x) - 1. האם הרשימה ריקה?"],
-    ValueError: ["סוג הערך נכון, אבל הערך עצמו לא מתאים.", "קרא את ההודעה: למשל int('3.5') נכשל, או שני מערכים באורכים שונים."],
-    ZeroDivisionError: ["חילקת באפס.", "איזה משתנה שווה 0 בשורה הזו, ולמה?"],
-    ModuleNotFoundError: ["הספרייה הזו לא זמינה כאן, או שהשם שלה שגוי.", "השתמש רק בספריות שהתרגיל מייבא: numpy, pandas ו-scipy."]
-  };
-  ERR_HE.TabError = ERR_HE.IndentationError;
-  ERR_HE.ImportError = ERR_HE.ModuleNotFoundError;
   const answerNames = c => [...c.starter.matchAll(/^(\w+)\s*=\s*None\b/gm)].map(m => m[1]);
 
   // ======================================================================
@@ -554,6 +539,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
               <button class="inline-link" data-sol>${solShown ? "Solution shown" : "Show the solution (0 XP)"}</button>
             </div>
             <div class="dc-done" ${earned != null ? "" : "hidden"}><b>Well done.</b> ${c.done}</div>
+            <div class="dc-why" aria-live="polite" hidden></div>
           </aside>
           <div class="dc-right">
             <div class="dc-file">script.py</div>
@@ -561,7 +547,6 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
             <div class="dc-bar"><button class="btn ghost" data-reset>Reset</button><span></span><button class="btn ghost" data-run>Run code</button><button class="btn" data-submit>Submit answer</button></div>
             <div class="dc-file">Console</div>
             <pre class="dc-out" aria-live="polite">Press "Run code" to try your code, or "Submit answer" to check it.</pre>
-            <div class="dc-why" dir="rtl" lang="he" hidden></div>
           </div>
         </div>
         <div class="lab-nav">${i > 0 ? `<button class="btn ghost" data-prev>Previous exercise</button>` : "<span></span>"}<button class="btn" data-next ${earned != null ? "" : "hidden"}>${i < CODE.length - 1 ? "Next exercise" : "Go to practice problems"}</button></div>`;
@@ -621,40 +606,41 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
         const what = r.stage === "check"
           ? `The code ran, but the check said: ${r.msg}` + ((r.vals || []).length ? `\nMy values: ${r.vals.map(v => `${v.name} = ${v.repr} (${v.type})`).join("; ")}` : "")
           : `Error${r.line ? ` on line ${r.line}` : ""}: ${r.msg}`;
-        return `אני לומד Python ותקוע בתרגיל.\n\nהתרגיל: ${plain(c.title)}\n${plain(c.context)}\nהוראות:\n${c.steps.map((s2, n) => `${n + 1}. ${plain(s2)}`).join("\n")}\n\nהקוד שלי:\n\`\`\`python\n${ta.value}\n\`\`\`\n\nמה קרה:\n${what}\n\nבבקשה הסבר לי בעברית ובפשטות מה הבעיה ולמה היא קורית, ותן לי רמז לכיוון התיקון. אל תכתוב לי את הפתרון המלא.`;
+        return `I am learning Python and I am stuck on an exercise.\n\nExercise: ${plain(c.title)}\n${plain(c.context)}\nInstructions:\n${c.steps.map((s2, n) => `${n + 1}. ${plain(s2)}`).join("\n")}\n\nMy code:\n\`\`\`python\n${ta.value}\n\`\`\`\n\nWhat happened:\n${what}\n\nPlease explain in simple words what the problem is and why it happens, and give me a hint toward the fix. Do not write the full solution for me.`;
       };
       const showHelp = r => {
         if (r.stage === "ok") { why.hidden = true; return; }
         let head, mean, check, extra = "";
         if (r.stage === "check") {
-          head = "הקוד רץ בלי שגיאות, אבל התוצאה עדיין לא מה שהתרגיל מבקש";
-          mean = "הבדיקה מצאה בעיה בערכים שהקוד שלך יצר:";
-          check = "השווה כל משתנה לשלב המתאים בהוראות משמאל. ערך None אומר שעוד לא החלפת אותו בקוד.";
-          extra = `<p class="dc-why-msg" dir="ltr">${opts.esc(r.msg)}</p>` + ((r.vals || []).length ? `<table class="dc-vals" dir="ltr"><tr><th>variable</th><th>your value</th><th>type</th></tr>${r.vals.map(v => `<tr><td><code>${opts.esc(v.name)}</code></td><td><code>${opts.esc(v.repr)}</code></td><td>${opts.esc(v.type)}${v.size ? ` · ${opts.esc(v.size)}` : ""}</td></tr>`).join("")}</table>` : "");
+          head = "Your code ran, but the result is not what the exercise asks for";
+          mean = "The check found a problem with the values your code created:";
+          check = "Compare each variable with its step in the instructions above. A value of None means you have not replaced it yet.";
+          extra = `<p class="dc-why-msg">${opts.esc(r.msg)}</p>` + ((r.vals || []).length ? `<table class="dc-vals"><tr><th>variable</th><th>your value</th><th>type</th></tr>${r.vals.map(v => `<tr><td><code>${opts.esc(v.name)}</code></td><td><code>${opts.esc(v.repr)}</code></td><td>${opts.esc(v.type)}${v.size ? ` · ${opts.esc(v.size)}` : ""}</td></tr>`).join("")}</table>` : "");
         } else {
-          const he = ERR_HE[r.type] || ["הקוד נעצר בגלל שגיאה.", "קרא את הודעת השגיאה באנגלית ואת השורה המסומנת בעורך."];
-          head = `שגיאה מסוג ${opts.esc(r.type)}${r.line ? ` בשורה ${r.line}` : ""}`;
+          const he = window.ERR_HELP ? window.ERR_HELP.get(r.type) : ["The code stopped because of an error.", "Read the error message and the marked line."];
+          head = `${opts.esc(r.type)}${r.line ? ` on line ${r.line}` : ""}`;
           mean = he[0]; check = he[1];
-          extra = (r.src ? `<p class="dc-why-src" dir="ltr"><span>line ${r.line}</span><code>${opts.esc(r.src)}</code></p>` : "") + `<p class="dc-why-msg" dir="ltr">${opts.esc(r.msg)}</p>`;
+          extra = (r.src ? `<p class="dc-why-src"><span>line ${r.line}</span><code>${opts.esc(r.src)}</code></p>` : "") + `<p class="dc-why-msg">${opts.esc(r.msg)}</p>`;
           markLine(r.line);
         }
         why.innerHTML = `
           <p class="dc-why-head">${head}</p>
-          <p><b>מה זה אומר:</b> ${mean}</p>${extra}
-          <p><b>מה לבדוק:</b> ${check}</p>
-          <div class="dc-ai"><b>רוצה עזרה מ-AI?</b> העתק את השאלה (התרגיל, הקוד שלך והשגיאה, בלי הפתרון) והדבק בצ'אט:
-            <div class="dc-ai-row"><button class="btn small" data-copy>העתק שאלה ל-AI</button>
+          <p><b>What it means:</b> ${mean}</p>${extra}
+          <p><b>What to check:</b> ${check}</p>
+          <div class="dc-ai"><b>Want help from AI?</b> Copy a ready question (the exercise, your code and the error, without the solution) and paste it into a chat.
+            <div class="dc-ai-row"><button class="btn small" data-copy>Copy question for AI</button>
               <a class="btn ghost small" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a>
               <a class="btn ghost small" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
               <a class="btn ghost small" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></div>
-            <textarea class="dc-ai-text" readonly hidden aria-label="השאלה ל-AI"></textarea></div>`;
+            <textarea class="dc-ai-text" readonly hidden aria-label="Question for AI"></textarea></div>`;
         why.hidden = false;
+        if (window.innerWidth <= 860) why.scrollIntoView({ block: "nearest", behavior: "smooth" });
         const txt = why.querySelector(".dc-ai-text");
         txt.value = aiPrompt(r);
         why.querySelector("[data-copy]").onclick = async e => {
           const b = e.currentTarget;
-          try { await navigator.clipboard.writeText(txt.value); b.textContent = "הועתק ✓ עכשיו הדבק בצ'אט"; }
-          catch (err) { txt.hidden = false; txt.select(); b.textContent = "סמן והעתק את הטקסט למטה"; }
+          try { await navigator.clipboard.writeText(txt.value); b.textContent = "Copied ✓ now paste it into the chat"; }
+          catch (err) { txt.hidden = false; txt.select(); b.textContent = "Select and copy the text below"; }
         };
       };
       body.querySelector("[data-run]").onclick = async () => {

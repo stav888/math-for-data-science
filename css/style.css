@@ -908,3 +908,9 @@ main:has(.dc) { max-width: 1280px; }
   .dc-stage .dc-why { max-height: none; overflow: visible; margin-top: 22px; padding: 4px 22px 18px; border: 1px solid var(--rule-strong); border-top: 4px solid var(--bad); border-radius: 6px; }
   .dc-stage .dc-why-bar { position: static; }
 }
+
+/* Compact exercise box: fixed moderate height; the question pane scrolls, the editor and console do not stretch. */
+@media (min-width: 861px) {
+  .dc-stage .dc { height: min(calc(100vh - 84px), 540px); min-height: 0; }
+  .dc-stage .dc-why { display: block; }
+}

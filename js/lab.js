@@ -644,14 +644,6 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
           return { stage: "user", type: "Error", msg: String(e.message || e).split("\n").slice(-3).join("\n"), text: buf.join("\n") };
         } finally { [fn, names, ns, hns].forEach(x => { if (x && x.destroy) x.destroy(); }); }
       };
-      const plain = h => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent.trim(); };
-      // The question the learner can paste into any AI chat: task, code and what happened. Never the solution or the checks.
-      const aiPrompt = r => {
-        const what = r.stage === "check"
-          ? `The code ran, but the check said: ${r.msg}` + ((r.vals || []).length ? `\nMy values: ${r.vals.map(v => `${v.name} = ${v.repr} (${v.type})`).join("; ")}` : "")
-          : `Error${r.line ? ` on line ${r.line}` : ""}: ${r.msg}`;
-        return `I am learning Python and I am stuck on an exercise.\n\nExercise: ${plain(c.title)}\n${plain(c.context)}\nInstructions:\n${c.steps.map((s2, n) => `${n + 1}. ${plain(s2)}`).join("\n")}\n\nMy code:\n\`\`\`python\n${ta.value}\n\`\`\`\n\nWhat happened:\n${what}\n\nPlease explain in simple words what the problem is and why it happens, and give me a hint toward the fix. Do not write the full solution for me.`;
-      };
       const showHelp = r => {
         if (r.stage === "ok") { why.hidden = true; return; }
         let head, mean, check, extra = "";
@@ -673,13 +665,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
           <p class="dc-why-head">${head}</p>
           <p><b>What it means:</b> ${mean}</p>${extra}
           <p><b>What to check:</b> ${check}</p>
-          </div>
-          <div class="dc-ai"><b>Want help from AI?</b> Copy a ready question (the exercise, your code and the error, without the solution) and paste it into a chat.
-            <div class="dc-ai-row"><button class="btn small" data-copy>Copy question for AI</button>
-              <a class="btn ghost small" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a>
-              <a class="btn ghost small" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
-              <a class="btn ghost small" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></div>
-            <textarea class="dc-ai-text" readonly hidden aria-label="Question for AI"></textarea></div>`;
+          </div>`;
         why.hidden = false; why.scrollTop = 0;
         why.querySelector(".dc-why-x").onclick = () => { why.hidden = true; };
         if (window.innerWidth <= 860) why.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -687,13 +673,6 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
           // Desktop: the help is a separate card under the exercise box; bring it into view.
           why.scrollIntoView({ block: "nearest", behavior: "smooth" });
         }
-        const txt = why.querySelector(".dc-ai-text");
-        txt.value = aiPrompt(r);
-        why.querySelector("[data-copy]").onclick = async e => {
-          const b = e.currentTarget;
-          try { await navigator.clipboard.writeText(txt.value); b.textContent = "Copied ✓ now paste it into the chat"; }
-          catch (err) { txt.hidden = false; txt.select(); b.textContent = "Select and copy the text below"; }
-        };
       };
       body.querySelector("[data-run]").onclick = async () => {
         const r = await runPy(false);

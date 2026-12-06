@@ -846,3 +846,19 @@ main:has(.dc) { max-width: 1280px; }
 .dc-right .code-wrap .hl { border-radius: 0; }
 .dc-right .code-wrap textarea.dc-editor { position: relative; display: block; width: 100%; min-height: 300px; resize: none; overflow: hidden; background: transparent; color: transparent; caret-color: var(--code-fg); }
 .dc-right .code-wrap textarea.dc-editor::selection { background: rgba(138, 180, 255, .35); color: transparent; }
+/* Lab: error help (Hebrew) and the marked error line */
+.dc-right .code-wrap { position: relative; }
+.dc-errline { position: absolute; left: 0; right: 0; background: rgba(255, 92, 92, .16); border-left: 3px solid #ff6b6b; pointer-events: none; }
+.dc-why { padding: 14px 16px 16px; background: var(--paper); color: var(--ink); border-top: 3px solid var(--bad); text-align: right; font-size: .95rem; }
+.dc-why p { margin: 6px 0; max-width: none; }
+.dc-why-head { font-weight: 700; font-size: 1.02rem; color: var(--bad); }
+.dc-why-msg { text-align: left; font: .85rem/1.5 var(--mono); background: var(--bad-tint); padding: 6px 10px; border-radius: 3px; white-space: pre-wrap; }
+.dc-why-src { text-align: left; display: flex; gap: 10px; align-items: baseline; font-size: .85rem; }
+.dc-why-src span { color: var(--ink-faint); white-space: nowrap; }
+.dc-why-src code { background: var(--code-bg); color: var(--code-fg); padding: 2px 8px; border-radius: 3px; }
+.dc-vals { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: .85rem; text-align: left; }
+.dc-vals th, .dc-vals td { border: 1px solid var(--rule); padding: 4px 8px; }
+.dc-vals th { background: var(--accent-tint); font-weight: 600; }
+.dc-ai { margin-top: 12px; padding: 10px 12px; border: 1px dashed var(--accent); border-radius: 4px; background: var(--accent-tint); }
+.dc-ai-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.dc-ai-text { width: 100%; min-height: 140px; margin-top: 8px; font: .8rem var(--mono); direction: rtl; }

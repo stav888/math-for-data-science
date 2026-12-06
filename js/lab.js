@@ -178,6 +178,65 @@
     }
   ];
 
+  // ---------- running learner code: learner code and checks are compiled separately,
+  // so error line numbers match the editor, and a failing check is never blamed on the code ----------
+  const HARNESS = `
+import traceback as _tb, json as _json
+def __lab_run(user_code, check_code, ns, names):
+    def vals():
+        out = []
+        for n in names:
+            if n in ns:
+                v = ns[n]
+                if getattr(v, "shape", None) == () and hasattr(v, "item"):
+                    v = v.item()
+                r = repr(v)
+                if len(r) > 120:
+                    r = r[:117] + "..."
+                shape = getattr(v, "shape", None)
+                size = str(tuple(shape)) if shape is not None else (str(len(v)) if hasattr(v, "__len__") and not isinstance(v, str) else "")
+                out.append({"name": n, "repr": r, "type": type(v).__name__, "size": size})
+        return out
+    try:
+        code = compile(user_code, "<your code>", "exec")
+    except SyntaxError as e:
+        return _json.dumps({"stage": "user", "type": type(e).__name__, "msg": type(e).__name__ + ": " + str(e.msg), "line": e.lineno, "src": (e.text or "").rstrip()})
+    try:
+        exec(code, ns)
+    except BaseException as e:
+        msg = "".join(_tb.format_exception_only(type(e), e)).strip()
+        fr = [f for f in _tb.extract_tb(e.__traceback__) if f.filename == "<your code>"]
+        line = fr[-1].lineno if fr else None
+        lines = user_code.split("\\n")
+        src = lines[line - 1].strip() if line and line <= len(lines) else ""
+        return _json.dumps({"stage": "user", "type": type(e).__name__, "msg": msg, "line": line, "src": src})
+    if check_code is None:
+        return _json.dumps({"stage": "ok"})
+    try:
+        exec(compile(check_code, "<check>", "exec"), ns)
+    except AssertionError as e:
+        return _json.dumps({"stage": "check", "msg": str(e), "vals": vals()})
+    except BaseException as e:
+        return _json.dumps({"stage": "check", "msg": "".join(_tb.format_exception_only(type(e), e)).strip(), "vals": vals()})
+    return _json.dumps({"stage": "ok"})
+`;
+  // Plain-language explanations (Hebrew) for the errors beginners meet most.
+  const ERR_HE = {
+    SyntaxError: ["Python לא מצליח לקרוא את השורה הזו, ולכן הקוד לא רץ בכלל.", "חסרות נקודתיים (:), סוגר או מרכאה שלא נסגרו, או = במקום ==. לפעמים הטעות נמצאת דווקא בשורה שמעל."],
+    IndentationError: ["הרווחים בתחילת השורה לא מתאימים לשאר הבלוק.", "אחרי שורה שמסתיימת ב-: צריך להזיח פנימה. שורות באותו בלוק מתחילות באותו מרחק. אל תערבב Tab ורווחים."],
+    NameError: ["Python לא מכיר את השם הזה.", "בדוק איות ואותיות גדולות/קטנות, שהמשתנה הוגדר בשורה שמעל, שטקסט נמצא בתוך מרכאות, ושייבאת את הספרייה (import)."],
+    TypeError: ["הפעולה לא מתאימה לסוג של הערך, או שמספר הארגומנטים לא נכון.", "האם אתה מחבר טקסט למספר? האם אחד הערכים הוא None? כמה ארגומנטים הפונקציה מקבלת?"],
+    AttributeError: ["לערך הזה אין שיטה או תכונה בשם הזה.", "בדוק את האיות של שם השיטה ואת סוג הערך, למשל עם print(type(x)). אם הסוג הוא NoneType, המשתנה עדיין None."],
+    KeyError: ["אין מפתח או עמודה בשם הזה.", "בדוק איות מדויק ואותיות גדולות/קטנות. אפשר להדפיס df.columns או d.keys() ולראות מה קיים."],
+    IndexError: ["ניסית לגשת למקום שלא קיים ברשימה או במערך.", "המיקומים מתחילים ב-0, והאחרון הוא len(x) - 1. האם הרשימה ריקה?"],
+    ValueError: ["סוג הערך נכון, אבל הערך עצמו לא מתאים.", "קרא את ההודעה: למשל int('3.5') נכשל, או שני מערכים באורכים שונים."],
+    ZeroDivisionError: ["חילקת באפס.", "איזה משתנה שווה 0 בשורה הזו, ולמה?"],
+    ModuleNotFoundError: ["הספרייה הזו לא זמינה כאן, או שהשם שלה שגוי.", "השתמש רק בספריות שהתרגיל מייבא: numpy, pandas ו-scipy."]
+  };
+  ERR_HE.TabError = ERR_HE.IndentationError;
+  ERR_HE.ImportError = ERR_HE.ModuleNotFoundError;
+  const answerNames = c => [...c.starter.matchAll(/^(\w+)\s*=\s*None\b/gm)].map(m => m[1]);
+
   // ======================================================================
   // CODE: split-screen exercises with Run / Submit and XP
   // check: Python that raises AssertionError("message") when something is wrong
@@ -502,6 +561,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
             <div class="dc-bar"><button class="btn ghost" data-reset>Reset</button><span></span><button class="btn ghost" data-run>Run code</button><button class="btn" data-submit>Submit answer</button></div>
             <div class="dc-file">Console</div>
             <pre class="dc-out" aria-live="polite">Press "Run code" to try your code, or "Submit answer" to check it.</pre>
+            <div class="dc-why" dir="rtl" lang="he" hidden></div>
           </div>
         </div>
         <div class="lab-nav">${i > 0 ? `<button class="btn ghost" data-prev>Previous exercise</button>` : "<span></span>"}<button class="btn" data-next ${earned != null ? "" : "hidden"}>${i < CODE.length - 1 ? "Next exercise" : "Go to practice problems"}</button></div>`;
@@ -524,30 +584,89 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
         draw();
       };
       body.querySelector("[data-reset]").onclick = () => { ta.value = c.starter; refresh(); set("cc:" + c.id, c.starter); out.className = "dc-out"; out.textContent = "Code reset."; };
-      const runPy = async (src) => {
+      const why = body.querySelector(".dc-why"), wrap = ta.closest(".code-wrap") || ta.parentElement;
+      const clearMark = () => { const m = wrap.querySelector(".dc-errline"); if (m) m.remove(); };
+      ta.addEventListener("input", clearMark);
+      const markLine = line => {
+        clearMark();
+        if (!line) return;
+        const cs = getComputedStyle(ta), lh = parseFloat(cs.lineHeight) || 22, top = parseFloat(cs.paddingTop) || 14;
+        const m = document.createElement("div");
+        m.className = "dc-errline"; m.style.top = (top + (line - 1) * lh) + "px"; m.style.height = lh + "px";
+        wrap.appendChild(m);
+      };
+      // Runs the learner code (and, on Submit, the checks) and returns { stage: ok | user | check, ... }.
+      const runPy = async (withCheck) => {
+        why.hidden = true; clearMark();
         out.className = "dc-out"; out.textContent = "Loading Python in your browser (first time only, a few seconds)...";
         const py = await window.NOTEBOOK.loadPython();
-        const ns = py.globals.get("dict")(), buf = [];
+        const ns = py.globals.get("dict")(), hns = py.globals.get("dict")(), buf = [];
         py.setStdout({ batched: s => buf.push(s) }); py.setStderr({ batched: s => buf.push(s) });
         out.textContent = "Running...";
+        let fn = null, names = null;
         try {
-          await py.loadPackagesFromImports(src, { messageCallback: () => {}, errorCallback: m => buf.push(m) });
-          await py.runPythonAsync(src, { globals: ns });
-          return { ok: true, text: buf.join("\n") };
+          await py.loadPackagesFromImports(ta.value + "\n" + (withCheck ? c.check : ""), { messageCallback: () => {}, errorCallback: m => buf.push(m) });
+          py.runPython(HARNESS, { globals: hns });
+          fn = hns.get("__lab_run"); names = py.toPy(answerNames(c));
+          const r = JSON.parse(fn(ta.value, withCheck ? c.check : null, ns, names));
+          r.text = buf.join("\n");
+          return r;
         } catch (e) {
-          const m = String(e.message || e), a = m.match(/AssertionError: ([^\n]*)\s*$/);
-          return { ok: false, assert: a ? a[1] : null, text: buf.join("\n") + (a ? "" : "\n" + m.split("\n").filter(l => l && !/^\s*File "\/lib|_pyodide|pyodide\.ffi/.test(l)).slice(-4).join("\n")) };
-        } finally { if (ns.destroy) ns.destroy(); }
+          return { stage: "user", type: "Error", msg: String(e.message || e).split("\n").slice(-3).join("\n"), text: buf.join("\n") };
+        } finally { [fn, names, ns, hns].forEach(x => { if (x && x.destroy) x.destroy(); }); }
+      };
+      const plain = h => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent.trim(); };
+      // The question the learner can paste into any AI chat: task, code and what happened. Never the solution or the checks.
+      const aiPrompt = r => {
+        const what = r.stage === "check"
+          ? `The code ran, but the check said: ${r.msg}` + ((r.vals || []).length ? `\nMy values: ${r.vals.map(v => `${v.name} = ${v.repr} (${v.type})`).join("; ")}` : "")
+          : `Error${r.line ? ` on line ${r.line}` : ""}: ${r.msg}`;
+        return `אני לומד Python ותקוע בתרגיל.\n\nהתרגיל: ${plain(c.title)}\n${plain(c.context)}\nהוראות:\n${c.steps.map((s2, n) => `${n + 1}. ${plain(s2)}`).join("\n")}\n\nהקוד שלי:\n\`\`\`python\n${ta.value}\n\`\`\`\n\nמה קרה:\n${what}\n\nבבקשה הסבר לי בעברית ובפשטות מה הבעיה ולמה היא קורית, ותן לי רמז לכיוון התיקון. אל תכתוב לי את הפתרון המלא.`;
+      };
+      const showHelp = r => {
+        if (r.stage === "ok") { why.hidden = true; return; }
+        let head, mean, check, extra = "";
+        if (r.stage === "check") {
+          head = "הקוד רץ בלי שגיאות, אבל התוצאה עדיין לא מה שהתרגיל מבקש";
+          mean = "הבדיקה מצאה בעיה בערכים שהקוד שלך יצר:";
+          check = "השווה כל משתנה לשלב המתאים בהוראות משמאל. ערך None אומר שעוד לא החלפת אותו בקוד.";
+          extra = `<p class="dc-why-msg" dir="ltr">${opts.esc(r.msg)}</p>` + ((r.vals || []).length ? `<table class="dc-vals" dir="ltr"><tr><th>variable</th><th>your value</th><th>type</th></tr>${r.vals.map(v => `<tr><td><code>${opts.esc(v.name)}</code></td><td><code>${opts.esc(v.repr)}</code></td><td>${opts.esc(v.type)}${v.size ? ` · ${opts.esc(v.size)}` : ""}</td></tr>`).join("")}</table>` : "");
+        } else {
+          const he = ERR_HE[r.type] || ["הקוד נעצר בגלל שגיאה.", "קרא את הודעת השגיאה באנגלית ואת השורה המסומנת בעורך."];
+          head = `שגיאה מסוג ${opts.esc(r.type)}${r.line ? ` בשורה ${r.line}` : ""}`;
+          mean = he[0]; check = he[1];
+          extra = (r.src ? `<p class="dc-why-src" dir="ltr"><span>line ${r.line}</span><code>${opts.esc(r.src)}</code></p>` : "") + `<p class="dc-why-msg" dir="ltr">${opts.esc(r.msg)}</p>`;
+          markLine(r.line);
+        }
+        why.innerHTML = `
+          <p class="dc-why-head">${head}</p>
+          <p><b>מה זה אומר:</b> ${mean}</p>${extra}
+          <p><b>מה לבדוק:</b> ${check}</p>
+          <div class="dc-ai"><b>רוצה עזרה מ-AI?</b> העתק את השאלה (התרגיל, הקוד שלך והשגיאה, בלי הפתרון) והדבק בצ'אט:
+            <div class="dc-ai-row"><button class="btn small" data-copy>העתק שאלה ל-AI</button>
+              <a class="btn ghost small" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a>
+              <a class="btn ghost small" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
+              <a class="btn ghost small" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></div>
+            <textarea class="dc-ai-text" readonly hidden aria-label="השאלה ל-AI"></textarea></div>`;
+        why.hidden = false;
+        const txt = why.querySelector(".dc-ai-text");
+        txt.value = aiPrompt(r);
+        why.querySelector("[data-copy]").onclick = async e => {
+          const b = e.currentTarget;
+          try { await navigator.clipboard.writeText(txt.value); b.textContent = "הועתק ✓ עכשיו הדבק בצ'אט"; }
+          catch (err) { txt.hidden = false; txt.select(); b.textContent = "סמן והעתק את הטקסט למטה"; }
+        };
       };
       body.querySelector("[data-run]").onclick = async () => {
-        const r = await runPy(ta.value);
-        out.className = "dc-out" + (r.ok ? "" : " err");
-        out.textContent = r.text.trim() || "(The code ran and printed nothing.)";
+        const r = await runPy(false);
+        out.className = "dc-out" + (r.stage === "ok" ? "" : " err");
+        out.textContent = r.stage === "ok" ? (r.text.trim() || "(The code ran and printed nothing.)") : (r.text.trim() ? r.text.trim() + "\n\n" : "") + "✗ " + r.msg;
+        showHelp(r);
       };
       let attempt = String(Date.now()), fails = 0;
       body.querySelector("[data-submit]").onclick = async () => {
-        const r = await runPy(ta.value + "\n\n" + c.check);
-        if (r.ok) {
+        const r = await runPy(true);
+        if (r.stage === "ok") {
           if (get(k) == null) set(k, get("cs:" + c.id) ? 0 : get("ch:" + c.id) ? 70 : 100);
           record("c:" + c.id, "code", get("cs:" + c.id) ? 0 : fails === 0 ? 1 : fails === 1 ? 0.5 : 0.25, attempt);
           out.className = "dc-out ok";
@@ -559,7 +678,8 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
           fails++;
           record("c:" + c.id, "code", 0, attempt);
           out.className = "dc-out err";
-          out.textContent = (r.assert ? "✗ Incorrect submission: " + r.assert : "✗ Your code raised an error:\n" + r.text.trim()) + (fails >= 2 && !get("ch:" + c.id) ? "\n\nStuck? Take a hint on the left." : "");
+          out.textContent = (r.text.trim() ? r.text.trim() + "\n\n" : "") + (r.stage === "check" ? "✗ Incorrect submission: " + r.msg : "✗ Your code raised an error" + (r.line ? " on line " + r.line : "") + ":\n" + r.msg) + (fails >= 2 && !get("ch:" + c.id) ? "\n\nStuck? Take a hint on the left." : "");
+          showHelp(r);
         }
       };
       body.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { i = +b.dataset.go; set("cpos", i); draw(); });

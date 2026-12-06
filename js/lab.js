@@ -601,10 +601,8 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
               <p>${c.context}</p>
             </div>
             <h3>Instructions <span class="dc-xp">${earned != null ? `${earned} XP earned` : `${worth} XP`}</span></h3>
-            <ol>${c.steps.map((s, n) => `<li>${s}${c.stepHints && c.stepHints[n] ? `<div class="dc-shint" data-step="${n}"></div>` : ""}</li>`).join("")}</ol>
+            <ol>${c.steps.map(s => `<li>${s}</li>`).join("")}</ol>
             <div class="dc-help">
-              <button class="btn ghost small" data-hint ${hintUsed || c.stepHints ? "hidden" : ""}>Take a hint (−30 XP)</button>
-              <div class="dc-hint" ${hintUsed && !c.stepHints ? "" : "hidden"}><b>Hint:</b> ${c.hint}</div>
               <button class="inline-link" data-sol>${solShown ? "Solution shown" : "Show the solution (0 XP)"}</button>
             </div>
             <div class="dc-done" ${earned != null ? "" : "hidden"}><b>Well done.</b> ${c.done}</div>
@@ -617,7 +615,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
             <pre class="dc-out" aria-live="polite">Press "Run code" to try your code, or "Submit answer" to check it.</pre>
           </div>
         </div>
-        <section class="dc-why" aria-live="polite" aria-label="Help with this error" hidden></section>
+        <section class="dc-why" aria-live="polite" aria-label="Help and hints"></section>
         </div>
         <div class="lab-nav">${i > 0 ? `<button class="btn ghost" data-prev>Previous exercise</button>` : "<span></span>"}<button class="btn" data-next ${earned != null ? "" : "hidden"}>${i < CODE.length - 1 ? "Next exercise" : "Go to practice problems"}</button></div>`;
       const ta = body.querySelector(".dc-editor"), out = body.querySelector(".dc-out");
@@ -632,35 +630,12 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
         if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); ta.setRangeText("    ", ta.selectionStart, ta.selectionEnd, "end"); ta.dispatchEvent(new Event("input")); }
         else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); body.querySelector("[data-run]").click(); }
       });
-      body.querySelector("[data-hint]").onclick = () => { set("ch:" + c.id, 1); draw(); };
-      // Step hints: show one hint at a time under each instruction, up to 5. The first hint in an exercise costs 30 XP once.
-      body.querySelectorAll(".dc-shint").forEach(box => {
-        const n = +box.dataset.step, list = c.stepHints[n], key = "chs:" + c.id + ":" + n;
-        const paint = () => {
-          const shown = Math.min(get(key, 0), list.length);
-          const firstCost = !get("ch:" + c.id) && get(k) == null && !get("cs:" + c.id);
-          box.innerHTML = list.slice(0, shown).map((h, j) => `<p class="dc-shint-item"><b>Hint ${j + 1}/${list.length}:</b> ${h}</p>`).join("") +
-            (shown < list.length ? `<button class="inline-link" type="button">${shown ? `Another hint (${shown + 1}/${list.length})` : `Hint${firstCost ? " (−30 XP)" : ""}`}</button>` : "");
-          const b = box.querySelector("button");
-          if (b) b.onclick = () => {
-            set(key, shown + 1);
-            if (!get("ch:" + c.id)) {
-              set("ch:" + c.id, 1);
-              const xpEl = body.querySelector(".dc-xp");
-              if (xpEl && get(k) == null) xpEl.textContent = (get("cs:" + c.id) ? 0 : 70) + " XP";
-              body.querySelectorAll(".dc-shint").forEach(o => o !== box && o._paint && o._paint());
-            }
-            paint();
-          };
-        };
-        box._paint = paint; paint();
-      });
       body.querySelector("[data-sol]").onclick = () => {
         set("cs:" + c.id, 1); set("cc:" + c.id, c.solution); set("cr:" + c.id, null);
         record("c:" + c.id, "code", 0, String(Date.now()));
         draw();
       };
-      body.querySelector("[data-reset]").onclick = () => { ta.value = c.starter; refresh(); set("cc:" + c.id, c.starter); set("cr:" + c.id, null); runId++; wasReset = true; shownR = null; why.hidden = true; clearMark(); out.className = "dc-out"; out.textContent = "Code reset."; };
+      body.querySelector("[data-reset]").onclick = () => { ta.value = c.starter; refresh(); set("cc:" + c.id, c.starter); set("cr:" + c.id, null); runId++; wasReset = true; showHelp(null, true); clearMark(); out.className = "dc-out"; out.textContent = "Code reset."; };
       const why = body.querySelector(".dc-why"), wrap = ta.closest(".code-wrap") || ta.parentElement;
       const clearMark = () => { const m = wrap.querySelector(".dc-errline"); if (m) m.remove(); };
       ta.addEventListener("input", clearMark);
@@ -674,9 +649,9 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
       };
       // Runs the learner code (and, on Submit, the checks) and returns { stage: ok | user | check, ... }.
       const runPy = async (withCheck) => {
-        why.hidden = true; clearMark();
+        clearMark();
         if (withCheck) {
-          why.classList.remove("good");
+          why.classList.remove("good", "idle");
           why.innerHTML = `<div class="dc-why-bar"><span>Help</span></div><p class="dc-why-head dc-checking">Checking your answer, step by step…</p>`;
           why.hidden = false;
         }
@@ -697,21 +672,29 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
           return { stage: "user", type: "Error", msg: String(e.message || e).split("\n").slice(-3).join("\n"), text: buf.join("\n") };
         } finally { [fn, names, ns, hns].forEach(x => { if (x && x.destroy) x.destroy(); }); }
       };
-      // Submit result per instruction step: ✓ correct / ✗ not yet, with the reason.
-      const stepList = st => `<ol class="dc-steps">${st.map((x, n) => `<li class="${x.ok ? "ok" : "bad"}"><span class="dc-mark" aria-hidden="true">${x.ok ? "✓" : "✗"}</span><div><b>Step ${n + 1}</b> ${x.ok ? "<span class=\"dc-st-ok\">correct</span>" : "<span class=\"dc-st-bad\">not yet</span>"}<div class="dc-st-text">${c.steps[n] || ""}</div>${x.ok ? "" : `<div class="dc-st-msg">${opts.esc(x.msg)}</div><div class="dc-rhint"></div><button class="inline-link" type="button" data-rhint="${n}"></button>`}</div></li>`).join("")}</ol>`;
-      // A hint button inside the result card. Exercises with step hints reveal the next hint of that step
-      // (the same hints as under the instructions); others show the exercise hint. The first hint costs 30 XP once.
-      const wireResultHints = () => {
+      // The Help card lists every instruction step. After Submit each step shows ✓ correct / ✗ not yet with the reason.
+      // Hints live only here: up to 5 per step (c.stepHints), or one exercise hint (c.hint). The first hint costs 30 XP once.
+      const useHint = () => {
+        if (get("ch:" + c.id)) return;
+        set("ch:" + c.id, 1);
+        const xpEl = body.querySelector(".dc-xp"); if (xpEl && get(k) == null) xpEl.textContent = (get("cs:" + c.id) ? 0 : 70) + " XP";
+      };
+      const stepRows = st => `<ol class="dc-steps">${c.steps.map((txt, n) => {
+          const x = st && st[n], cls = x ? (x.ok ? "ok" : "bad") : "todo";
+          const hint = c.stepHints && c.stepHints[n] && !(x && x.ok) ? `<div class="dc-rhint"></div><button class="inline-link" type="button" data-rhint="${n}"></button>` : "";
+          return `<li class="${cls}"><span class="dc-mark" aria-hidden="true">${x ? (x.ok ? "✓" : "✗") : n + 1}</span><div><b>Step ${n + 1}</b> ${x ? (x.ok ? `<span class="dc-st-ok">correct</span>` : `<span class="dc-st-bad">not yet</span>`) : ""}<div class="dc-st-text">${txt}</div>${x && !x.ok ? `<div class="dc-st-msg">${opts.esc(x.msg)}</div>` : ""}${hint}</div></li>`;
+        }).join("")}</ol>` + (!c.stepHints && !(st && st.every(x => x.ok)) ? `<div class="dc-ghint"><div class="dc-rhint"></div><button class="inline-link" type="button" data-rhint="-1"></button></div>` : "");
+      const wireHints = () => {
         why.querySelectorAll("[data-rhint]").forEach(b => {
           const n = +b.dataset.rhint, box = b.previousElementSibling;
-          const list = c.stepHints && c.stepHints[n], key = "chs:" + c.id + ":" + n;
-          const paint = () => {
+          const list = n >= 0 && c.stepHints && c.stepHints[n], key = "chs:" + c.id + ":" + n;
+          b._paint = () => {
             const cost = !get("ch:" + c.id) && get(k) == null && !get("cs:" + c.id) ? " (−30 XP)" : "";
             if (list) {
               const shown = Math.min(get(key, 0), list.length);
               box.innerHTML = list.slice(0, shown).map((h, j) => `<p class="dc-shint-item"><b>Hint ${j + 1}/${list.length}:</b> ${h}</p>`).join("");
               b.hidden = shown >= list.length;
-              b.textContent = shown ? `Another hint (${shown + 1}/${list.length})` : `Show a hint for step ${n + 1}${cost}`;
+              b.textContent = shown ? `Another hint (${shown + 1}/${list.length})` : `Hint for step ${n + 1}${cost}`;
             } else {
               const open = !!get("ch:" + c.id);
               box.innerHTML = open ? `<p class="dc-shint-item"><b>Hint:</b> ${c.hint}</p>` : "";
@@ -719,67 +702,62 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
             }
           };
           b.onclick = () => {
-            if (list) {
-              const left = body.querySelector(`.dc-shint[data-step="${n}"] button`);
-              if (left) left.click();
-              else {
-                set(key, Math.min(get(key, 0) + 1, list.length)); set("ch:" + c.id, 1);
-                const xpEl = body.querySelector(".dc-xp"); if (xpEl && get(k) == null) xpEl.textContent = (get("cs:" + c.id) ? 0 : 70) + " XP";
-              }
-            } else {
-              set("ch:" + c.id, 1);
-              const hb = body.querySelector("[data-hint]"), hd = body.querySelector(".dc-hint");
-              if (hb) hb.hidden = true; if (hd) hd.hidden = false;
-              const xpEl = body.querySelector(".dc-xp"); if (xpEl && get(k) == null) xpEl.textContent = (get("cs:" + c.id) ? 0 : 70) + " XP";
-            }
+            if (list) set(key, Math.min(get(key, 0) + 1, list.length));
+            useHint();
             why.querySelectorAll("[data-rhint]").forEach(o => o._paint && o._paint());
           };
-          b._paint = paint; paint();
+          b._paint();
         });
       };
       let shownR = null, shownStale = false;
       ta.addEventListener("input", () => {
-        if (shownR && !shownStale && !why.hidden) { showHelp(shownR, true, true); out.classList.remove("ok"); }
+        if (shownR && !shownStale) { showHelp(shownR, true, true); out.classList.remove("ok"); }
       });
       const showHelp = (r, quiet, stale) => {
+        if (r && r.stage === "ok" && !r.steps) r = null;   // a clean Run: just show the hints
         shownR = r; shownStale = !!stale;
-        if (r.stage === "ok" && !r.steps) { why.hidden = true; return; }
         let head, mean, check, extra = "";
-        why.classList.toggle("good", r.stage === "ok");
-        if (r.stage === "ok") {
+        why.classList.toggle("good", !!r && r.stage === "ok");
+        why.classList.toggle("idle", !r);
+        if (!r) {
+          head = "Hints";
+          mean = null; check = null;
+          extra = `<p class="dc-st-cap">${c.stepHints ? "Stuck on a step? Open a hint for it, up to 5 per step, from a small nudge to the full line. The first hint costs 30 XP, once." : "Stuck? Open the hint. It costs 30 XP, once."} Press Submit to check every step.</p>` + stepRows(null);
+        } else if (r.stage === "ok") {
           head = "All steps are correct";
           mean = null; check = null;
-          extra = stepList(r.steps) + `<p class="dc-st-done">${c.done}</p><button class="btn small" type="button" data-why-next>${i < CODE.length - 1 ? "Next exercise →" : "Go to practice problems →"}</button>`;
+          extra = stepRows(r.steps) + `<p class="dc-st-done">${c.done}</p><button class="btn small" type="button" data-why-next>${i < CODE.length - 1 ? "Next exercise →" : "Go to practice problems →"}</button>`;
         } else if (r.stage === "check" && r.steps) {
           const n = r.steps.filter(x => x.ok).length;
           head = `${n} of ${r.steps.length} steps correct`;
           mean = null;
           check = "Fix the steps marked ✗. A value of None means you have not replaced it yet.";
-          extra = stepList(r.steps) + ((r.vals || []).length ? `<p class="dc-st-cap">Your values</p><table class="dc-vals"><tr><th>variable</th><th>your value</th><th>type</th></tr>${r.vals.map(v => `<tr><td><code>${opts.esc(v.name)}</code></td><td><code>${opts.esc(v.repr)}</code></td><td>${opts.esc(v.type)}${v.size ? ` · ${opts.esc(v.size)}` : ""}</td></tr>`).join("")}</table>` : "");
+          extra = stepRows(r.steps) + ((r.vals || []).length ? `<p class="dc-st-cap">Your values</p><table class="dc-vals"><tr><th>variable</th><th>your value</th><th>type</th></tr>${r.vals.map(v => `<tr><td><code>${opts.esc(v.name)}</code></td><td><code>${opts.esc(v.repr)}</code></td><td>${opts.esc(v.type)}${v.size ? ` · ${opts.esc(v.size)}` : ""}</td></tr>`).join("")}</table>` : "");
         } else if (r.stage === "check") {
           head = "Your code ran, but the result is not what the exercise asks for";
           mean = "The check found a problem with the values your code created:";
           check = "Compare each variable with its step in the instructions above. A value of None means you have not replaced it yet.";
-          extra = `<p class="dc-why-msg">${opts.esc(r.msg)}</p>` + ((r.vals || []).length ? `<table class="dc-vals"><tr><th>variable</th><th>your value</th><th>type</th></tr>${r.vals.map(v => `<tr><td><code>${opts.esc(v.name)}</code></td><td><code>${opts.esc(v.repr)}</code></td><td>${opts.esc(v.type)}${v.size ? ` · ${opts.esc(v.size)}` : ""}</td></tr>`).join("")}</table>` : "");
+          extra = `<p class="dc-why-msg">${opts.esc(r.msg)}</p>` + ((r.vals || []).length ? `<table class="dc-vals"><tr><th>variable</th><th>your value</th><th>type</th></tr>${r.vals.map(v => `<tr><td><code>${opts.esc(v.name)}</code></td><td><code>${opts.esc(v.repr)}</code></td><td>${opts.esc(v.type)}${v.size ? ` · ${opts.esc(v.size)}` : ""}</td></tr>`).join("")}</table>` : "") + `<p class="dc-st-cap">Hints</p>` + stepRows(null);
         } else {
           const he = window.ERR_HELP ? window.ERR_HELP.get(r.type) : ["The code stopped because of an error.", "Read the error message and the marked line."];
           head = `${opts.esc(r.type)}${r.line ? ` on line ${Number(r.line) || ""}` : ""}`;
           mean = he[0]; check = he[1];
           extra = (r.src ? `<p class="dc-why-src"><span>line ${Number(r.line) || ""}</span><code>${opts.esc(r.src)}</code></p>` : "") + `<p class="dc-why-msg">${opts.esc(r.msg)}</p>` +
             (r.submit ? `<p class="dc-st-cap">The steps were not checked, because the code stopped at this error.</p>` : "");
+          check = he[1];
           if (!stale) markLine(r.line);
         }
         why.innerHTML = `
-          <div class="dc-why-bar"><span>Help</span><button class="dc-why-x" type="button" aria-label="Close help">×</button></div>
+          <div class="dc-why-bar"><span>Help</span></div>
           <div class="dc-why-main">
-          ${stale ? `<p class="dc-st-cap">This is the result from your last ${r.submit ? "Submit" : "Run"}. You changed the code since then.</p>` : ""}
+          ${stale && r ? `<p class="dc-st-cap">This is the result from your last ${r.submit ? "Submit" : "Run"}. You changed the code since then.</p>` : ""}
           <p class="dc-why-head">${head}</p>
           ${mean ? `<p><b>What it means:</b> ${mean}</p>` : ""}${extra}
           ${check ? `<p><b>What to check:</b> ${check}</p>` : ""}
+          ${r && r.stage === "user" ? `<p class="dc-st-cap">Hints</p>${stepRows(null)}` : ""}
           </div>`;
         why.hidden = false; why.scrollTop = 0;
-        why.querySelector(".dc-why-x").onclick = () => { why.hidden = true; };
-        wireResultHints();
+        wireHints();
         const wn = why.querySelector("[data-why-next]"); if (wn) wn.onclick = () => body.querySelector("[data-next]").click();
         if (quiet) return;
         if (window.innerWidth <= 860) why.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -791,17 +769,17 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
       body.querySelector("[data-run]").onclick = async () => {
         const id = ++runId, codeAt = ta.value; wasReset = false;
         const r = await runPy(false);
-        if (my !== gen || id !== runId) { if (my === gen && wasReset) { out.className = "dc-out"; out.textContent = "Code reset."; why.hidden = true; } return; }
+        if (my !== gen || id !== runId) { if (my === gen && wasReset) { out.className = "dc-out"; out.textContent = "Code reset."; showHelp(null, true); } return; }
         out.className = "dc-out" + (r.stage === "ok" ? "" : " err");
         out.textContent = r.stage === "ok" ? (r.text.trim() || "(The code ran and printed nothing.)") : (r.text.trim() ? r.text.trim() + "\n\n" : "") + "✗ " + r.msg;
-        showHelp(r);
+        showHelp(r, r.stage === "ok");
         if (r.stage !== "ok") remember(r, codeAt);
       };
       let attempt = String(Date.now()), fails = 0;
       body.querySelector("[data-submit]").onclick = async () => {
         const id = ++runId, codeAt = ta.value; wasReset = false;
         const r = await runPy(true);
-        if (my !== gen || id !== runId) { if (my === gen && wasReset) { out.className = "dc-out"; out.textContent = "Code reset."; why.hidden = true; } return; }
+        if (my !== gen || id !== runId) { if (my === gen && wasReset) { out.className = "dc-out"; out.textContent = "Code reset."; showHelp(null, true); } return; }
         r.submit = true;
         showHelp(r);
         if (r.stage === "ok") {
@@ -816,7 +794,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
           fails++;
           record("c:" + c.id, "code", 0, attempt);
           out.className = "dc-out err";
-          out.textContent = (r.text.trim() ? r.text.trim() + "\n\n" : "") + (r.stage === "check" ? "✗ Incorrect submission: " + r.msg : "✗ Your code raised an error" + (r.line ? " on line " + r.line : "") + ":\n" + r.msg) + (fails >= 2 && !get("ch:" + c.id) ? "\n\nStuck? Take a hint on the left." : "");
+          out.textContent = (r.text.trim() ? r.text.trim() + "\n\n" : "") + (r.stage === "check" ? "✗ Incorrect submission: " + r.msg : "✗ Your code raised an error" + (r.line ? " on line " + r.line : "") + ":\n" + r.msg) + (fails >= 2 && !get("ch:" + c.id) ? "\n\nStuck? Open a hint in the Help card below." : "");
         }
         remember(r, codeAt);
       };
@@ -828,7 +806,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
         const stale = last.code !== ta.value;
         showHelp(last.r, true, stale);
         if (stale) clearMark();
-      }
+      } else showHelp(null, true);
       body.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { i = +b.dataset.go; set("cpos", i); draw(); });
       const pv = body.querySelector("[data-prev]"); if (pv) pv.onclick = () => { i--; set("cpos", i); draw(); };
       body.querySelector("[data-next]").onclick = () => {

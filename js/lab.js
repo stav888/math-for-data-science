@@ -714,14 +714,15 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
           const n = +b.dataset.rhint, box = b.previousElementSibling;
           const list = n >= 0 && c.stepHints && c.stepHints[n], key = "chs:" + c.id + ":" + n;
           const hideKey = "chx:" + c.id + ":" + n;   // the learner can fold away hints already opened
+          const tg = document.createElement("div"); tg.className = "dc-hint-tg"; b.after(tg);
           b._paint = () => {
             const cost = !get("ch:" + c.id) && get(k) == null && !get("cs:" + c.id) ? " (−30 XP)" : "";
             const items = list ? list.slice(0, Math.min(get(key, 0), list.length)).map((h, j) => `<b>Hint ${j + 1}/${list.length}:</b> ${h}`)
                                : get("ch:" + c.id) ? [`<b>Hint:</b> ${c.hint}`] : [];
             const folded = !!get(hideKey) && items.length > 0;
-            box.innerHTML = (folded ? "" : items.map(h => `<p class="dc-shint-item">${h}</p>`).join("")) +
-              (items.length ? `<button class="inline-link dc-hint-toggle" type="button">${folded ? `Show ${items.length > 1 ? `the ${items.length} hints` : "the hint"} again` : `Hide ${items.length > 1 ? "hints" : "hint"}`}</button>` : "");
-            const t = box.querySelector(".dc-hint-toggle");
+            box.innerHTML = folded ? "" : items.map(h => `<p class="dc-shint-item">${h}</p>`).join("");
+            tg.innerHTML = items.length ? `<button class="inline-link dc-hint-toggle" type="button">${folded ? `Show ${items.length > 1 ? `the ${items.length} hints` : "the hint"} again` : `Hide ${items.length > 1 ? "hints" : "hint"}`}</button>` : "";
+            const t = tg.querySelector(".dc-hint-toggle");
             if (t) t.onclick = () => { set(hideKey, folded ? 0 : 1); b._paint(); };
             if (list) {
               b.hidden = items.length >= list.length;

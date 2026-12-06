@@ -873,3 +873,16 @@ main:has(.dc) { max-width: 1280px; }
 .dc-shint { margin: 4px 0 2px; }
 .dc-shint .inline-link { font-size: .85rem; }
 .dc-shint-item { margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--warn); background: rgba(127,127,127,.1); font-size: .9rem; }
+
+/* Desktop: the exercise box is one screen high. The question stays at the top of the left pane,
+   instructions, hints and error help scroll inside the pane, and the console stays at the bottom right. */
+@media (min-width: 861px) {
+  .dc { height: calc(100vh - 84px); min-height: 460px; align-items: stretch; overflow: hidden; }
+  .dc-left { position: relative; overflow-y: auto; overscroll-behavior: contain; padding-top: 0; }
+  .dc-q { position: sticky; top: 0; z-index: 2; margin: 0 -22px; padding: 16px 22px 8px; background: var(--paper); border-bottom: 1px solid var(--rule); }
+  .dc-q p:last-child { margin-bottom: 0; }
+  .dc-right { position: static; min-height: 0; }
+  .dc-right .code-wrap { flex: 1 1 auto; min-height: 0; overflow: auto; }
+  .dc-right .code-wrap textarea.dc-editor { min-height: calc(100% - 2px); box-sizing: border-box; }
+  .dc-bar, .dc-file, .dc-out { flex: none; }
+}

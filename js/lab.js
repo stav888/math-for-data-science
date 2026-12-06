@@ -546,9 +546,11 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
         <div class="lab-steps">${CODE.map((x, n) => `<button class="${n === i ? "cur " : ""}${get("c:" + x.id) != null ? "ok" : ""}" data-go="${n}" aria-label="Exercise ${n + 1}: ${x.title}">${n + 1}</button>`).join("")}</div>
         <div class="dc">
           <aside class="dc-left">
-            <p class="next-kicker">Exercise ${i + 1} of ${CODE.length}</p>
-            <h2>${c.title}</h2>
-            <p>${c.context}</p>
+            <div class="dc-q">
+              <p class="next-kicker">Exercise ${i + 1} of ${CODE.length}</p>
+              <h2>${c.title}</h2>
+              <p>${c.context}</p>
+            </div>
             <h3>Instructions <span class="dc-xp">${earned != null ? `${earned} XP earned` : `${worth} XP`}</span></h3>
             <ol>${c.steps.map((s, n) => `<li>${s}${c.stepHints && c.stepHints[n] ? `<div class="dc-shint" data-step="${n}"></div>` : ""}</li>`).join("")}</ol>
             <div class="dc-help">
@@ -675,6 +677,13 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
             <textarea class="dc-ai-text" readonly hidden aria-label="Question for AI"></textarea></div>`;
         why.hidden = false;
         if (window.innerWidth <= 860) why.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        else {
+          // Desktop: the exercise box fills the screen; open the help inside the left pane, not by scrolling the page.
+          const dc = body.querySelector(".dc"), left = body.querySelector(".dc-left"), q = body.querySelector(".dc-q");
+          const top = dc.getBoundingClientRect().top;
+          if (Math.abs(top - 72) > 4) window.scrollBy({ top: top - 72, behavior: "smooth" });
+          left.scrollTo({ top: why.offsetTop - (q ? q.offsetHeight : 0) - 12, behavior: "smooth" });
+        }
         const txt = why.querySelector(".dc-ai-text");
         txt.value = aiPrompt(r);
         why.querySelector("[data-copy]").onclick = async e => {

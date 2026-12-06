@@ -210,7 +210,7 @@ def __lab_run(user_code, check_code, ns, names):
         lines = user_code.split("\\n")
         src = lines[line - 1].strip() if line and line <= len(lines) else ""
         return _json.dumps({"stage": "user", "type": type(e).__name__, "msg": msg, "line": line, "src": src})
-    if check_code is None:
+    if not isinstance(check_code, str) or not check_code.strip():   # Run without checks (JS null may arrive as jsnull, not None)
         return _json.dumps({"stage": "ok"})
     try:
         exec(compile(check_code, "<check>", "exec"), ns)
@@ -637,7 +637,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
           await py.loadPackagesFromImports(ta.value + "\n" + (withCheck ? c.check : ""), { messageCallback: () => {}, errorCallback: m => buf.push(m) });
           py.runPython(HARNESS, { globals: hns });
           fn = hns.get("__lab_run"); names = py.toPy(answerNames(c));
-          const r = JSON.parse(fn(ta.value, withCheck ? c.check : null, ns, names));
+          const r = JSON.parse(fn(ta.value, withCheck ? c.check : "", ns, names));
           r.text = buf.join("\n");
           return r;
         } catch (e) {

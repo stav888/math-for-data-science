@@ -684,9 +684,8 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
         why.querySelector(".dc-why-x").onclick = () => { why.hidden = true; };
         if (window.innerWidth <= 860) why.scrollIntoView({ block: "nearest", behavior: "smooth" });
         else {
-          // Desktop: question + editor + console stay on screen; the help opens as a separate strip under them.
-          const top = body.querySelector(".dc-stage").getBoundingClientRect().top;
-          if (Math.abs(top - 72) > 4) window.scrollBy({ top: top - 72, behavior: "smooth" });
+          // Desktop: the help is a separate card under the exercise box; bring it into view.
+          why.scrollIntoView({ block: "nearest", behavior: "smooth" });
         }
         const txt = why.querySelector(".dc-ai-text");
         txt.value = aiPrompt(r);

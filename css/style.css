@@ -838,3 +838,5 @@ main:has(.dc) { max-width: 1280px; }
   .lab-tabs { grid-template-columns: 1fr; } .lab-slider { grid-template-columns: 90px 1fr 44px; } .lab-three { grid-template-columns: 1fr; }
   .lab-card { padding: 18px 16px; }
 }
+.dc-bar .btn:not(.ghost) { background: #3b6ef5; border-color: #3b6ef5; color: #fff; }
+.dc-bar .btn:not(.ghost):hover:not(:disabled) { background: #5583ff; border-color: #5583ff; }

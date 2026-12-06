@@ -506,6 +506,12 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
         </div>
         <div class="lab-nav">${i > 0 ? `<button class="btn ghost" data-prev>Previous exercise</button>` : "<span></span>"}<button class="btn" data-next ${earned != null ? "" : "hidden"}>${i < CODE.length - 1 ? "Next exercise" : "Go to practice problems"}</button></div>`;
       const ta = body.querySelector(".dc-editor"), out = body.querySelector(".dc-out");
+      // Code colors: the same highlighter as the notebooks (a colored layer under a transparent textarea).
+      const fit = () => { ta.style.height = "auto"; ta.style.height = Math.max(300, ta.scrollHeight + 2) + "px"; };
+      if (window.NOTEBOOK && window.NOTEBOOK.attachHighlight) window.NOTEBOOK.attachHighlight(ta);
+      const refresh = () => { if (ta._hl) ta._hl(); fit(); };
+      ta.addEventListener("input", fit);
+      requestAnimationFrame(fit);
       ta.addEventListener("input", () => set("cc:" + c.id, ta.value));
       ta.addEventListener("keydown", e => {
         if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); ta.setRangeText("    ", ta.selectionStart, ta.selectionEnd, "end"); ta.dispatchEvent(new Event("input")); }
@@ -517,7 +523,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
         record("c:" + c.id, "code", 0, String(Date.now()));
         draw();
       };
-      body.querySelector("[data-reset]").onclick = () => { ta.value = c.starter; set("cc:" + c.id, c.starter); out.className = "dc-out"; out.textContent = "Code reset."; };
+      body.querySelector("[data-reset]").onclick = () => { ta.value = c.starter; refresh(); set("cc:" + c.id, c.starter); out.className = "dc-out"; out.textContent = "Code reset."; };
       const runPy = async (src) => {
         out.className = "dc-out"; out.textContent = "Loading Python in your browser (first time only, a few seconds)...";
         const py = await window.NOTEBOOK.loadPython();

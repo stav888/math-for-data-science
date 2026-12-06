@@ -840,3 +840,9 @@ main:has(.dc) { max-width: 1280px; }
 }
 .dc-bar .btn:not(.ghost) { background: #3b6ef5; border-color: #3b6ef5; color: #fff; }
 .dc-bar .btn:not(.ghost):hover:not(:disabled) { background: #5583ff; border-color: #5583ff; }
+/* Lab editor: colored code (same highlighter as the notebooks) */
+.dc-right .code-wrap { flex: 1; border-radius: 0; background: var(--code-bg); }
+.dc-right .code-wrap .hl, .dc-right .code-wrap textarea.dc-editor { margin: 0; padding: 14px; border: 0; font: 400 .9rem/1.55 var(--mono); tab-size: 4; white-space: pre; letter-spacing: 0; word-spacing: 0; }
+.dc-right .code-wrap .hl { border-radius: 0; }
+.dc-right .code-wrap textarea.dc-editor { position: relative; display: block; width: 100%; min-height: 300px; resize: none; overflow: hidden; background: transparent; color: transparent; caret-color: var(--code-fg); }
+.dc-right .code-wrap textarea.dc-editor::selection { background: rgba(138, 180, 255, .35); color: transparent; }

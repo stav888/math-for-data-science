@@ -554,5 +554,5 @@
     });
   }
 
-  window.NOTEBOOK = { render, loadPython, enhanceCodeBlocks };
+  window.NOTEBOOK = { render, loadPython, enhanceCodeBlocks, attachHighlight };
 })();

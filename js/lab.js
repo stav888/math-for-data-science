@@ -721,7 +721,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
                                : get("ch:" + c.id) ? [`<b>Hint:</b> ${c.hint}`] : [];
             const folded = !!get(hideKey) && items.length > 0;
             box.innerHTML = folded ? "" : items.map(h => `<p class="dc-shint-item">${h}</p>`).join("");
-            tg.innerHTML = items.length ? `<button class="inline-link dc-hint-toggle" type="button">${folded ? `Show ${items.length > 1 ? `the ${items.length} hints` : "the hint"} again` : `Hide ${items.length > 1 ? "hints" : "hint"}`}</button>` : "";
+            tg.innerHTML = items.length ? `<button class="inline-link dc-hint-toggle" type="button">${folded ? `Show hints again (${items.length})` : "Hide hints"}</button>` : "";
             const t = tg.querySelector(".dc-hint-toggle");
             if (t) t.onclick = () => { set(hideKey, folded ? 0 : 1); b._paint(); };
             if (list) {

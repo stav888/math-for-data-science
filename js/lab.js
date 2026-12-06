@@ -181,7 +181,7 @@
   // ---------- running learner code: learner code and checks are compiled separately,
   // so error line numbers match the editor, and a failing check is never blamed on the code ----------
   const HARNESS = `
-import traceback as _tb, json as _json
+import traceback as _tb, json as _json, ast as _ast
 def __lab_run(user_code, check_code, ns, names):
     def vals():
         out = []
@@ -205,6 +205,8 @@ def __lab_run(user_code, check_code, ns, names):
         code = compile(user_code, "<your code>", "exec")
     except SyntaxError as e:
         return _json.dumps({"stage": "user", "type": type(e).__name__, "msg": type(e).__name__ + ": " + str(e.msg), "line": e.lineno, "src": (e.text or "").rstrip()})
+    checking = isinstance(check_code, str) and bool(check_code.strip())   # Run sends "" (JS null may arrive as jsnull)
+    err = None
     try:
         exec(code, ns)
     except BaseException as e:
@@ -213,8 +215,20 @@ def __lab_run(user_code, check_code, ns, names):
         line = fr[-1].lineno if fr else None
         lines = user_code.split("\\n")
         src = lines[line - 1].strip() if line and line <= len(lines) else ""
-        return _json.dumps({"stage": "user", "type": type(e).__name__, "msg": msg, "line": line, "src": src})
-    if not isinstance(check_code, str) or not check_code.strip():   # Run without checks (JS null may arrive as jsnull, not None)
+        err = {"stage": "user", "type": type(e).__name__, "msg": msg, "line": line, "src": src}
+        if not checking:
+            return _json.dumps(err)
+        # Submit: run the statements after the failing one, so the other steps can still be checked.
+        try:
+            for st in _ast.parse(user_code).body:
+                if line and st.lineno > line:
+                    try:
+                        exec(compile(_ast.Module(body=[st], type_ignores=[]), "<your code>", "exec"), ns)
+                    except BaseException:
+                        pass
+        except BaseException:
+            pass
+    if not checking:
         return _json.dumps({"stage": "ok"})
     spec = _json.loads(check_code)   # {"setup": "...", "steps": ["...", ...]}: each step is checked on its own
     if spec.get("setup"):
@@ -222,17 +236,28 @@ def __lab_run(user_code, check_code, ns, names):
             exec(compile(spec["setup"], "<check>", "exec"), ns)
         except BaseException as e:
             why = "Could not check this step: " + "".join(_tb.format_exception_only(type(e), e)).strip() + ". Keep the import lines from the starter code."
+            if err:
+                return _json.dumps(err)
             return _json.dumps({"stage": "check", "msg": why, "vals": vals(), "steps": [{"ok": False, "msg": why} for _ in spec["steps"]]})
     steps = []
     for code_s in spec["steps"]:
         try:
             exec(compile(code_s, "<check>", "exec"), ns)
             steps.append({"ok": True, "msg": ""})
+        except NameError as e:
+            steps.append({"ok": False, "msg": "%s was not created." % (getattr(e, "name", None) or "A variable")})
         except AssertionError as e:
             steps.append({"ok": False, "msg": str(e)})
         except BaseException as e:
             steps.append({"ok": False, "msg": "".join(_tb.format_exception_only(type(e), e)).strip()})
     bad = [x for x in steps if not x["ok"]]
+    if err:
+        if err["line"]:
+            for x in bad:
+                x["msg"] += " (Line %d raised an error, which may be the reason.)" % err["line"]
+        err["steps"] = steps
+        err["vals"] = vals()
+        return _json.dumps(err)
     if bad:
         return _json.dumps({"stage": "check", "msg": bad[0]["msg"], "vals": vals(), "steps": steps})
     return _json.dumps({"stage": "ok", "steps": steps})
@@ -688,20 +713,25 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
         why.querySelectorAll("[data-rhint]").forEach(b => {
           const n = +b.dataset.rhint, box = b.previousElementSibling;
           const list = n >= 0 && c.stepHints && c.stepHints[n], key = "chs:" + c.id + ":" + n;
+          const hideKey = "chx:" + c.id + ":" + n;   // the learner can fold away hints already opened
           b._paint = () => {
             const cost = !get("ch:" + c.id) && get(k) == null && !get("cs:" + c.id) ? " (−30 XP)" : "";
+            const items = list ? list.slice(0, Math.min(get(key, 0), list.length)).map((h, j) => `<b>Hint ${j + 1}/${list.length}:</b> ${h}`)
+                               : get("ch:" + c.id) ? [`<b>Hint:</b> ${c.hint}`] : [];
+            const folded = !!get(hideKey) && items.length > 0;
+            box.innerHTML = (folded ? "" : items.map(h => `<p class="dc-shint-item">${h}</p>`).join("")) +
+              (items.length ? `<button class="inline-link dc-hint-toggle" type="button">${folded ? `Show ${items.length > 1 ? `the ${items.length} hints` : "the hint"} again` : `Hide ${items.length > 1 ? "hints" : "hint"}`}</button>` : "");
+            const t = box.querySelector(".dc-hint-toggle");
+            if (t) t.onclick = () => { set(hideKey, folded ? 0 : 1); b._paint(); };
             if (list) {
-              const shown = Math.min(get(key, 0), list.length);
-              box.innerHTML = list.slice(0, shown).map((h, j) => `<p class="dc-shint-item"><b>Hint ${j + 1}/${list.length}:</b> ${h}</p>`).join("");
-              b.hidden = shown >= list.length;
-              b.textContent = shown ? `Another hint (${shown + 1}/${list.length})` : `Hint for step ${n + 1}${cost}`;
+              b.hidden = items.length >= list.length;
+              b.textContent = items.length ? `Another hint (${items.length + 1}/${list.length})` : `Hint for step ${n + 1}${cost}`;
             } else {
-              const open = !!get("ch:" + c.id);
-              box.innerHTML = open ? `<p class="dc-shint-item"><b>Hint:</b> ${c.hint}</p>` : "";
-              b.hidden = open; b.textContent = `Show a hint${cost}`;
+              b.hidden = items.length > 0; b.textContent = `Show a hint${cost}`;
             }
           };
           b.onclick = () => {
+            set(hideKey, 0);
             if (list) set(key, Math.min(get(key, 0) + 1, list.length));
             useHint();
             why.querySelectorAll("[data-rhint]").forEach(o => o._paint && o._paint());
@@ -743,7 +773,8 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
           head = `${opts.esc(r.type)}${r.line ? ` on line ${Number(r.line) || ""}` : ""}`;
           mean = he[0]; check = he[1];
           extra = (r.src ? `<p class="dc-why-src"><span>line ${Number(r.line) || ""}</span><code>${opts.esc(r.src)}</code></p>` : "") + `<p class="dc-why-msg">${opts.esc(r.msg)}</p>` +
-            (r.submit ? `<p class="dc-st-cap">The steps were not checked, because the code stopped at this error.</p>` : "");
+            (r.steps ? `<p class="dc-st-cap">Step results: ${r.steps.filter(x => x.ok).length} of ${r.steps.length} correct (the rest of your code still ran after the error).</p>${stepRows(r.steps)}` :
+             r.submit ? `<p class="dc-st-cap">The steps were not checked, because the code stopped at this error.</p>` : "");
           check = he[1];
           if (!stale) markLine(r.line);
         }
@@ -754,7 +785,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
           <p class="dc-why-head">${head}</p>
           ${mean ? `<p><b>What it means:</b> ${mean}</p>` : ""}${extra}
           ${check ? `<p><b>What to check:</b> ${check}</p>` : ""}
-          ${r && r.stage === "user" ? `<p class="dc-st-cap">Hints</p>${stepRows(null)}` : ""}
+          ${r && r.stage === "user" && !r.steps ? `<p class="dc-st-cap">Hints</p>${stepRows(null)}` : ""}
           </div>`;
         why.hidden = false; why.scrollTop = 0;
         wireHints();
@@ -794,7 +825,8 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
           fails++;
           record("c:" + c.id, "code", 0, attempt);
           out.className = "dc-out err";
-          out.textContent = (r.text.trim() ? r.text.trim() + "\n\n" : "") + (r.stage === "check" ? "✗ Incorrect submission: " + r.msg : "✗ Your code raised an error" + (r.line ? " on line " + r.line : "") + ":\n" + r.msg) + (fails >= 2 && !get("ch:" + c.id) ? "\n\nStuck? Open a hint in the Help card below." : "");
+          const passed = r.steps ? "\n" + r.steps.map((x, n) => (x.ok ? "✓" : "✗") + " Step " + (n + 1)).join("   ") + `   (${r.steps.filter(x => x.ok).length} of ${r.steps.length} correct)` : "";
+          out.textContent = (r.text.trim() ? r.text.trim() + "\n\n" : "") + (r.stage === "check" ? "✗ Incorrect submission: " + r.msg : "✗ Your code raised an error" + (r.line ? " on line " + r.line : "") + ":\n" + r.msg) + passed + (fails >= 2 && !get("ch:" + c.id) ? "\n\nStuck? Open a hint in the Help card below." : "");
         }
         remember(r, codeAt);
       };

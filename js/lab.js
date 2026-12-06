@@ -544,6 +544,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
       const saved = get("cc:" + c.id);
       body.innerHTML = `
         <div class="lab-steps">${CODE.map((x, n) => `<button class="${n === i ? "cur " : ""}${get("c:" + x.id) != null ? "ok" : ""}" data-go="${n}" aria-label="Exercise ${n + 1}: ${x.title}">${n + 1}</button>`).join("")}</div>
+        <div class="dc-stage">
         <div class="dc">
           <aside class="dc-left">
             <div class="dc-q">
@@ -559,7 +560,6 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
               <button class="inline-link" data-sol>${solShown ? "Solution shown" : "Show the solution (0 XP)"}</button>
             </div>
             <div class="dc-done" ${earned != null ? "" : "hidden"}><b>Well done.</b> ${c.done}</div>
-            <div class="dc-why" aria-live="polite" hidden></div>
           </aside>
           <div class="dc-right">
             <div class="dc-file">script.py</div>
@@ -568,6 +568,8 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
             <div class="dc-file">Console</div>
             <pre class="dc-out" aria-live="polite">Press "Run code" to try your code, or "Submit answer" to check it.</pre>
           </div>
+        </div>
+        <section class="dc-why" aria-live="polite" aria-label="Help with this error" hidden></section>
         </div>
         <div class="lab-nav">${i > 0 ? `<button class="btn ghost" data-prev>Previous exercise</button>` : "<span></span>"}<button class="btn" data-next ${earned != null ? "" : "hidden"}>${i < CODE.length - 1 ? "Next exercise" : "Go to practice problems"}</button></div>`;
       const ta = body.querySelector(".dc-editor"), out = body.querySelector(".dc-out");
@@ -666,23 +668,25 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
           markLine(r.line);
         }
         why.innerHTML = `
+          <div class="dc-why-bar"><span>Help</span><button class="dc-why-x" type="button" aria-label="Close help">×</button></div>
+          <div class="dc-why-main">
           <p class="dc-why-head">${head}</p>
           <p><b>What it means:</b> ${mean}</p>${extra}
           <p><b>What to check:</b> ${check}</p>
+          </div>
           <div class="dc-ai"><b>Want help from AI?</b> Copy a ready question (the exercise, your code and the error, without the solution) and paste it into a chat.
             <div class="dc-ai-row"><button class="btn small" data-copy>Copy question for AI</button>
               <a class="btn ghost small" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a>
               <a class="btn ghost small" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
               <a class="btn ghost small" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></div>
             <textarea class="dc-ai-text" readonly hidden aria-label="Question for AI"></textarea></div>`;
-        why.hidden = false;
+        why.hidden = false; why.scrollTop = 0;
+        why.querySelector(".dc-why-x").onclick = () => { why.hidden = true; };
         if (window.innerWidth <= 860) why.scrollIntoView({ block: "nearest", behavior: "smooth" });
         else {
-          // Desktop: the exercise box fills the screen; open the help inside the left pane, not by scrolling the page.
-          const dc = body.querySelector(".dc"), left = body.querySelector(".dc-left"), q = body.querySelector(".dc-q");
-          const top = dc.getBoundingClientRect().top;
+          // Desktop: question + editor + console stay on screen; the help opens as a separate strip under them.
+          const top = body.querySelector(".dc-stage").getBoundingClientRect().top;
           if (Math.abs(top - 72) > 4) window.scrollBy({ top: top - 72, behavior: "smooth" });
-          left.scrollTo({ top: why.offsetTop - (q ? q.offsetHeight : 0) - 12, behavior: "smooth" });
         }
         const txt = why.querySelector(".dc-ai-text");
         txt.value = aiPrompt(r);

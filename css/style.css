@@ -886,3 +886,17 @@ main:has(.dc) { max-width: 1280px; }
   .dc-right .code-wrap textarea.dc-editor { min-height: calc(100% - 2px); box-sizing: border-box; }
   .dc-bar, .dc-file, .dc-out { flex: none; }
 }
+
+/* Help as a separate strip under the exercise (question + editor + console stay fixed above it). */
+.dc-why[hidden] { display: none !important; }
+.dc-why-bar { display: flex; justify-content: space-between; align-items: center; font: 700 .75rem var(--sans); text-transform: uppercase; letter-spacing: .07em; color: var(--ink-faint); }
+.dc-why-x { background: none; border: 0; color: var(--ink-faint); font-size: 1.3rem; line-height: 1; cursor: pointer; padding: 2px 6px; }
+.dc-why-x:hover { color: var(--ink); }
+@media (min-width: 861px) {
+  .dc-stage { height: calc(100vh - 84px); min-height: 520px; display: flex; flex-direction: column; border: 1px solid var(--rule-strong); border-radius: 6px; overflow: hidden; }
+  .dc-stage .dc { height: auto; min-height: 280px; flex: 1 1 0; border: 0; border-radius: 0; }
+  .dc-stage .dc-why { flex: 0 0 auto; max-height: 42%; overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 0 20px 14px; border: 0; border-top: 3px solid var(--bad); border-radius: 0; background: var(--paper);
+    display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0 24px; align-items: start; }
+  .dc-stage .dc-why-bar { grid-column: 1 / -1; position: sticky; top: 0; z-index: 1; padding: 6px 0 2px; background: var(--paper); }
+  .dc-stage .dc-why .dc-ai { margin-top: 8px; }
+}

@@ -862,3 +862,9 @@ main:has(.dc) { max-width: 1280px; }
 .dc-ai { margin-top: 12px; padding: 10px 12px; border: 1px dashed var(--accent); border-radius: 4px; background: var(--accent-tint); }
 .dc-ai-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .dc-ai-text { width: 100%; min-height: 140px; margin-top: 8px; font: .8rem var(--mono); }
+
+/* Compact code side: do not stretch to the height of the instructions column, and keep the console short. */
+.dc { overflow: clip; align-items: start; }
+.dc-right { position: sticky; top: 72px; }
+.dc-right .code-wrap { flex: none; }
+.dc-out { min-height: 0; max-height: 150px; padding: 8px 14px; font-size: .82rem; }

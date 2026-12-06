@@ -258,6 +258,36 @@
       step(["Correlation is sensitive to outliers.", "A single extreme point can flip the sign.", "Plot the data before trusting r."],
         R`Anscombe's quartet has the same r but very different pictures.`)
     ],
+    "linear-regression": [
+      step(["The line is price = 50 + 3 × size.", "Replace size with 100: 3 × 100 = 300.", "Add the intercept: 50 + 300 = 350."],
+        R`For a 60 m² flat: $50 + 3 \times 60 = 230$ thousand.`),
+      step(["The slope multiplies x.", "Raise x by 1 and the prediction rises by the slope.", "So one more m² goes with about 3 thousand more."],
+        R`In score = 42.6 + 9.2 × hours, one more hour goes with about 9.2 more points.`),
+      step(["Residual = actual − predicted.", "Actual 340, predicted 350.", "340 − 350 = −10 (negative: the line guessed too high)."],
+        R`Actual 75, predicted 70: residual $= +5$, the line guessed too low.`),
+      step(["Divide the leftover error by the total spread: 20 / 100 = 0.2.", "That is the share the line does not explain.", "R² = 1 − 0.2 = 0.8."],
+        R`$SS_{res}=45$, $SS_{tot}=60$: $R^2 = 1 - 0.75 = 0.25$.`),
+      step(["A good residual plot has no shape.", "A U-shape means the errors depend on where you are on the line.", "That points to a curve the straight line cannot follow."],
+        R`Fuel use vs speed is U-shaped; a straight line leaves a U in its residuals. Adding speed² fixes it.`),
+      step(["Look at how the spread changes, not the centre.", "Narrow on the left and wide on the right is a funnel.", "A changing spread is unequal variance (heteroscedasticity)."],
+        R`Spending vs income: rich households vary much more, so residuals fan out. Modelling log(spending) evens them.`),
+      step(["Ask how the data were collected.", "Listings are observational: size travels with location, age and more.", "So the coefficient shows association, not cause."],
+        R`Shoe size predicts reading score in children, because both grow with age, not because feet help reading.`)
+    ],
+    "test-assumptions": [
+      step(["List what the t-test needs: independence, roughly normal means, and (Student's) similar spreads.", "Group size is not on the list.", "Unequal sizes are allowed."],
+        R`A t-test on 25 vs 60 people is fine if the other assumptions hold.`),
+      step(["Ask: is each value from a different unit?", "Here the same 40 users appear before and after.", "Paired data → paired t-test on the differences."],
+        R`Blood pressure of 12 patients before and after a drug: use a paired test.`),
+      step(["Compare the spreads: 1 vs 4 is a big gap.", "Unequal sizes make a pooled test worse.", "Welch's t-test handles unequal variances."],
+        R`In SciPy: stats.ttest_ind(a, b, equal_var=False).`),
+      step(["Small sample + skew + outlier: the normal shortcut is unsafe.", "Ranks ignore how far the outlier is.", "Mann–Whitney U compares two groups by rank."],
+        R`Times 3, 4, 5, 90 → ranks 1, 2, 3, 4; the 90 counts no more than a 6 would.`),
+      step(["With very large n, any tiny difference from normal gives a small p.", "The plot looks bell-shaped, so the deviation is small.", "For means, the CLT makes the t-test robust."],
+        R`n = 50,000 heights: Shapiro rejects, yet the mean's t-interval is still accurate.`),
+      step(["Expected count = row total × column total ÷ grand total.", "20 × 30 = 600, and 600 / 200 = 3.", "3 is below 5, so the chi-square shortcut is shaky."],
+        R`Row 50, column 40, total 200: $50 \times 40 / 200 = 10$, which is fine.`)
+    ],
     "sampling": [
       step(["Give every member the same chance of selection.", "Use a random mechanism, not convenience.", "That is simple random sampling."],
         R`Assign each student a number and draw 30 randomly.`),

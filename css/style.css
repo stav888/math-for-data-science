@@ -676,3 +676,29 @@ pre code { line-height: 1.75; }
   .topbar { flex-wrap: wrap; height: auto; row-gap: 6px; padding-top: 6px; padding-bottom: 6px; }
   #search { order: 10; flex: 1 1 100%; max-width: none; margin-left: 0; }
 }
+
+/* Roadmap */
+.rm-source { font-size: .9rem; color: var(--ink-soft); }
+.rm-stages { list-style: none; padding: 0; margin: 28px 0 0; }
+.rm-stage { margin: 0 0 30px; }
+.rm-stage-head { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 10px; }
+.rm-stage-head h2 { margin: 0; font-size: 1.25rem; }
+.rm-stage-head p { margin: 2px 0 0; color: var(--ink-soft); font-size: .94rem; }
+.rm-unit { margin: 0 0 10px 52px; padding: 12px 16px; border: 1px solid var(--rule); }
+.rm-unit.focus { border-color: var(--accent); background: var(--accent-tint); }
+.rm-unit-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.rm-unit-head h3 { margin: 0; font-size: 1.02rem; }
+.rm-unit-head span { font-size: .84rem; color: var(--ink-faint); }
+.rm-note { font-size: .88rem; color: var(--ink-soft); margin: 6px 0 4px; }
+.rm-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.rm-lesson { font-size: .86rem; padding: 3px 10px; border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink); }
+.rm-lesson:hover { text-decoration: none; border-color: var(--accent); color: var(--accent); }
+.rm-lesson.done { border-color: var(--good); color: var(--good); }
+.rm-lesson.nb { font-family: var(--mono); }
+.rm-none { font-size: .86rem; color: var(--ink-faint); font-style: italic; }
+.rm-skills { list-style: none; padding: 0; margin: 10px 0 0; }
+.rm-skill { display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.rm-skill-text { margin: 2px 0 0; font-weight: 500; }
+.rm-check { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--rule-strong); display: grid; place-items: center; font-size: .8rem; background: var(--paper); }
+.rm-skill.done .rm-check { background: var(--good); border-color: var(--good); color: var(--paper); }
+@media (max-width: 700px) { .rm-unit { margin-left: 0; } }

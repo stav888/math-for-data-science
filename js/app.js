@@ -135,7 +135,7 @@
   window.addEventListener("m4ds-stats", renderMiniStats);
 
   function renderSidebar(activeId) {
-    sidebar.innerHTML = (track === "python" ? `<a href="#/python" class="${location.hash === "#/python" ? "active" : ""}">All paths</a>` : "") + `<div class="side-mini"></div>` + tModules().map(m => `
+    sidebar.innerHTML = (track === "python" ? `<a href="#/python" class="${location.hash === "#/python" ? "active" : ""}">All paths</a>` : window.ROADMAP ? `<a href="#/roadmap" class="${location.hash === "#/roadmap" ? "active" : ""}">Data Science Roadmap</a>` : "") + `<div class="side-mini"></div>` + tModules().map(m => `
       <h4><a href="#/m/${m.id}" style="padding:0;color:inherit">${icon(m.icon)} ${esc(m.title)}</a><span>${pct(m.lessons)}%</span></h4>
       ${m.lessons.map(l => `
         <a href="#/l/${l.id}" data-title="${esc(l.title.toLowerCase())}" class="${l.id === activeId ? "active" : ""}">
@@ -194,7 +194,7 @@
       <h1>${esc(siteTitle())}</h1>
       <p class="lead">${TRACKS[track].lead}</p>
       ${resume}
-      <p class="stats-home"><a class="btn ghost" href="#/stats/${track}">My analysis: strengths and what to practise</a></p>
+      <p class="stats-home"><a class="btn ghost" href="#/stats/${track}">My analysis: strengths and what to practise</a>${track === "math" && window.ROADMAP ? ` <a class="btn ghost" href="#/roadmap">Data Science Roadmap</a>` : ""}</p>
       ${tModules().length === 1 ? singleModule(tModules()[0]) : `<h2>The course</h2>
       <ol class="path">
         ${tModules().map((m, idx) => {
@@ -762,6 +762,47 @@
     renderSidebar(l.id);
   }
 
+  // ---------- roadmap (an outside roadmap mapped onto this site's lessons) ----------
+  function roadmapView() {
+    const RM = window.ROADMAP;
+    const lessonLinks = ids => ids.map(byId).filter(Boolean).map(l =>
+      `<a class="rm-lesson${isDone(l.id) ? " done" : ""}" href="#/l/${l.id}">${isDone(l.id) ? "&#10003; " : ""}${esc(l.title)}</a>`).join("");
+    const linkHtml = k => k.href ? `<a class="rm-lesson" href="${k.href}">${esc(k.label)}</a>`
+      : k.module && modById(k.module) ? `<a class="rm-lesson" href="#/m/${k.module}">${esc(modById(k.module).title)}</a>`
+      : k.lessons ? lessonLinks(k.lessons) : "";
+    const skillRow = (s, i) => {
+      const ls = s.lessons.map(byId).filter(Boolean);
+      const done = ls.length && ls.every(l => isDone(l.id));
+      return `<li class="rm-skill${done ? " done" : ""}">
+        <span class="rm-check" aria-label="${done ? "Done" : "Not done yet"}">${done ? "&#10003;" : i + 1}</span>
+        <div><p class="rm-skill-text">${esc(s.text)}</p>
+          <div class="rm-links">${lessonLinks(s.lessons)}${s.notebook && NOTEBOOKS[s.notebook] ? `<a class="rm-lesson nb" href="#/nb/${s.notebook}">&gt;_ Notebook exercises</a>` : ""}</div></div>
+      </li>`;
+    };
+    const unitHtml = u => {
+      if (u.skills) {
+        const n = u.skills.filter(s => s.lessons.every(id => isDone(id))).length;
+        return `<div class="rm-unit focus"><div class="rm-unit-head"><h3>${esc(u.title)}</h3><span>${n} / ${u.skills.length} skills</span></div>
+          <p class="rm-note">What to learn, from the <a href="${u.source}" target="_blank" rel="noopener">source roadmap</a>. A skill gets a check when all its lessons are done.</p>
+          <ol class="rm-skills">${u.skills.map(skillRow).join("")}</ol></div>`;
+      }
+      const links = (u.links || []).map(linkHtml).join("");
+      return `<div class="rm-unit"><div class="rm-unit-head"><h3>${esc(u.title)}</h3></div>
+        <div class="rm-links">${links || `<span class="rm-none">Not covered on this site yet</span>`}</div></div>`;
+    };
+    main.innerHTML = `
+      <div class="crumbs"><a href="#/">Home</a> / Roadmap</div>
+      <h1>${esc(RM.title)}</h1>
+      <p class="lead">A step-by-step path to becoming a data scientist, with each step linked to the lessons on this site that teach it.</p>
+      <p class="rm-source">Source: <a href="${RM.source.url}" target="_blank" rel="noopener">${esc(RM.source.label)}</a>. The stages and skill list come from that roadmap; the lessons are this site's own.</p>
+      <ol class="rm-stages">${RM.stages.map((st, i) => `
+        <li class="rm-stage"><div class="rm-stage-head"><span class="path-num">${i + 1}</span><div><h2>${esc(st.title)}</h2><p>${esc(st.tagline)}</p></div></div>
+          ${st.units.map(unitHtml).join("")}</li>`).join("")}
+      </ol>`;
+    renderSidebar(null);
+    document.title = "Roadmap · " + siteTitle();
+  }
+
   // ---------- router ----------
   function route() {
     const h = location.hash.replace(/^#\/?/, "");
@@ -787,6 +828,7 @@
       document.title = "My analysis · " + siteTitle();
       window.STATS.render(main, { modules: tModules(), title: siteTitle(), home: TRACKS[track].home, esc, notebooks: NOTEBOOKS });
     }
+    else if (kind === "roadmap" && window.ROADMAP) roadmapView();
     else if (kind === "l" && byId(id)) lessonView(byId(id));
     else if (kind === "path" && pathById(id)) pathView(pathById(id));
     else if (kind === "pr" && findTask(id)) practiceView(findTask(id));

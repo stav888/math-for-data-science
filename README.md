@@ -10,7 +10,7 @@ An interactive learning site covering the math behind data science and machine l
 |---|---|
 | Linear Algebra | Vectors, linear combinations & span, dot product, matrices, linear transformations, linear systems & least squares, eigenvalues/eigenvectors (PCA), SVD, norms & regularization, distance measures |
 | Probability | Sample space, types of events, probability rules, conditional probability, Bayes' theorem, distributions |
-| Statistics | Descriptive statistics, inference & CLT, confidence intervals, skewness & kurtosis, hypothesis testing, z/t/F/chi-square tests, correlation, sampling, non-parametric tests |
+| Statistics | Descriptive statistics, inference & CLT, confidence intervals, skewness & kurtosis, hypothesis testing, z/t/F/chi-square tests, correlation, linear regression (coefficients, R², residual plots), sampling, checking test assumptions, non-parametric tests |
 | Calculus | Derivatives, partial derivatives, gradient, gradient descent, chain rule & backprop, Jacobian & Hessian, integrals & ROC AUC |
 
 Every lesson has two modes:
@@ -21,6 +21,8 @@ Every lesson has two modes:
 Progress, the position inside guided lessons, and a daily learning streak are stored in the browser (localStorage).
 
 **My analysis** (`#/stats/math`, `#/stats/python`, the *Analysis* link in the top bar; `js/stats.js`) learns from every answer: guided questions, Check yourself quizzes and notebook exercises. Each question gets a mastery score (right first time 1, right on the second try 0.5, later 0.25, wrong or answer shown 0), with recent answers counting more, so practising again raises it. The page shows a round chart with one slice per topic, strengths (80%+) and topics that need work, patterns in the answers (second-try slips, reading code vs ideas, guided vs quiz vs notebook), and buttons that reopen a weak lesson at the first missed question, its quiz, or its notebook. The history stays in the browser.
+
+**Data Science Roadmap** (`#/roadmap`, linked from the Math home page and the sidebar; data in `js/roadmap.js`) follows the 7 stages of an outside data-science roadmap and links each unit to the lessons here that teach it. The Statistics unit lists its five skills, each with its lessons and the notebook, and shows a check when all of a skill's lessons are done. Units the site does not cover yet say so.
 
 ## Run locally
 
@@ -44,6 +46,7 @@ js/guided/*.js          # guided step-by-step versions, keyed by lesson id
 js/demos.js             # interactive canvas demos
 js/explanations.js      # solve paths and worked examples for every guided question
 js/app.js               # router, rendering, quizzes, progress
+js/roadmap.js           # Data Science Roadmap: stages, units, skills -> lessons
 notebooks/*.ipynb       # Jupyter exercise notebooks, one per module
 js/notebook.js          # in-browser notebook runner (Pyodide)
 tools/build_notebooks.py # builds and tests the notebooks
@@ -68,4 +71,4 @@ Use `<div data-demo="name"></div>` in a lesson body to embed a demo from `js/dem
 
 ## Sources
 
-All lesson text is original. The topic outline follows common data-science math curricula (e.g. the GeeksforGeeks "Maths for Data Science" overview).
+All lesson text is original. The topic outline follows common data-science math curricula (e.g. the GeeksforGeeks "Maths for Data Science" overview). The roadmap stages and the Statistics skill list come from [Techsnap: Data Science Roadmap 2026](https://techsnap.in/roadmaps/ai-data-scientist).

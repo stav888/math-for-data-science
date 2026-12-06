@@ -394,6 +394,78 @@ print(cosine_similarity([[1, 2, 3]], [[2, 4, 6.5]]))</code></pre>`,
   ]
 },
 {
+  id: "linear-regression",
+  title: "Linear Regression: Coefficients, R² & Residuals",
+  summary: "Fit a straight line to data and read what the slope, intercept, R² and residual plot tell you.",
+  tags: ["linear regression", "least squares", "coefficient", "slope", "intercept", "r-squared", "residuals", "residual plot", "ols"],
+  body: R`
+<p>Correlation says how tightly two variables move together. <b>Linear regression</b> goes one step further: it finds the line that predicts $y$ from $x$.</p>
+$$\hat y = b_0 + b_1 x$$
+<p>$b_0$ is the <b>intercept</b> (the prediction when $x = 0$) and $b_1$ is the <b>slope</b> or <b>coefficient</b> (the change in the prediction for one more unit of $x$).</p>
+
+<h2>Least squares</h2>
+<p>For each point, the <b>residual</b> is what the line missed: $e_i = y_i - \hat y_i$. Ordinary least squares (OLS) picks the line that makes the sum of squared residuals as small as possible. For one predictor the answer has a closed form:</p>
+$$b_1 = \frac{\sum (x_i - \bar x)(y_i - \bar y)}{\sum (x_i - \bar x)^2}, \qquad b_0 = \bar y - b_1 \bar x$$
+<p>Example: hours studied $x = 1,2,3,4,5$ and test scores $y = 52, 60, 71, 80, 88$. The fit is $\hat y = 42.6 + 9.2x$: each extra hour goes with about 9.2 more points.</p>
+
+<h2>Reading the coefficients</h2>
+<ul>
+  <li><b>Slope</b>: the expected change in $y$ for one more unit of $x$. With several predictors, it is the change <i>while the other predictors stay fixed</i>.</li>
+  <li><b>Units matter</b>: the same effect measured in grams instead of kilograms gives a slope 1000 times smaller. A big coefficient is not automatically an important one.</li>
+  <li><b>Intercept</b>: often outside the data (a house of 0 m²) and then has no real meaning; it just positions the line.</li>
+  <li>Software also gives each coefficient a <b>standard error</b>, a confidence interval and a p-value for "slope = 0".</li>
+  <li><b>Association, not causation.</b> A coefficient is causal only when the design supports it (for example a randomised experiment).</li>
+</ul>
+
+<h2>R-squared</h2>
+$$R^2 = 1 - \frac{SS_{res}}{SS_{tot}} = 1 - \frac{\sum (y_i - \hat y_i)^2}{\sum (y_i - \bar y)^2}$$
+<p>The share of the variation in $y$ that the line explains: 0 means no better than always predicting the mean, 1 means a perfect fit. With one predictor, $R^2 = r^2$.</p>
+<div class="box warn"><p>A high $R^2$ does not prove the model is right (a curve can have a high $R^2$ with a straight line), and a low $R^2$ does not make a coefficient useless. Adding predictors never lowers $R^2$, so compare models with <b>adjusted $R^2$</b> or on held-out data.</p></div>
+
+<h2>Residual plots</h2>
+<p>Plot residuals (y-axis) against fitted values (x-axis). A good fit looks like a shapeless band around 0. Patterns warn you:</p>
+<table>
+<tr><th>Pattern</th><th>What it means</th><th>Typical fix</th></tr>
+<tr><td>Random band around 0</td><td>The line fits; assumptions look fine</td><td>Nothing</td></tr>
+<tr><td>U-shape or curve</td><td>The relationship is not linear</td><td>Add $x^2$, transform, or use another model</td></tr>
+<tr><td>Funnel (spread grows)</td><td>Unequal variance (heteroscedasticity)</td><td>Log-transform $y$, robust standard errors</td></tr>
+<tr><td>A few far-away points</td><td>Outliers or high-leverage points</td><td>Check the data; see how much the fit changes without them</td></tr>
+<tr><td>Waves over time</td><td>Residuals are not independent (autocorrelation)</td><td>Time-series models</td></tr>
+</table>
+
+<h2>The assumptions behind the p-values</h2>
+<p><b>L</b>inearity, <b>I</b>ndependent errors, <b>N</b>ormal errors (matters most for small samples), <b>E</b>qual variance. The coefficients are still a best-fit line when these fail, but the standard errors, confidence intervals and p-values can be wrong.</p>
+
+<pre><code>import numpy as np
+from scipy import stats
+x = np.array([1, 2, 3, 4, 5])
+y = np.array([52, 60, 71, 80, 88])
+
+fit = stats.linregress(x, y)
+print("slope", round(fit.slope, 2), " intercept", round(fit.intercept, 2))
+print("R^2", round(fit.rvalue ** 2, 4), " p-value for slope", round(fit.pvalue, 5))
+
+pred = fit.intercept + fit.slope * x
+residuals = y - pred
+print("residuals", np.round(residuals, 2))   # small, no clear pattern
+
+# Residual plot:
+# import matplotlib.pyplot as plt
+# plt.scatter(pred, residuals); plt.axhline(0); plt.show()</code></pre>`,
+  quiz: [
+    { q: "A model predicts price = 50 + 3 × size (size in m², price in thousands). What does 3 mean?", options: ["Each extra m² goes with about 3 thousand more in price", "The price of a 3 m² flat", "The model is 3% accurate", "Size causes price to triple"], answer: 0, explain: "The slope is the expected change in the prediction for one more unit of x." },
+    { q: "A point has actual y = 40 and predicted ŷ = 46. Its residual is…", options: ["6", "−6", "86", "0.87"], answer: 1, explain: "Residual = actual − predicted = 40 − 46 = −6: the line over-predicted." },
+    { q: "Ordinary least squares chooses the line that…", options: ["passes through the most points", "minimises the sum of squared residuals", "maximises the slope", "has an intercept of 0"], answer: 1, explain: "OLS minimises Σ(y − ŷ)²." },
+    { q: "SS_res = 30 and SS_tot = 120. What is R²?", options: ["0.25", "0.75", "4", "0.3"], answer: 1, explain: "R² = 1 − 30/120 = 0.75: the line explains 75% of the variation." },
+    { q: "The residual plot shows a clear U-shape. This suggests…", options: ["a perfect fit", "the relationship is not linear", "the sample is too large", "R² must be 1"], answer: 1, explain: "Curved residuals mean a straight line misses a curve in the data." },
+    { q: "The residuals fan out as fitted values grow. This is called…", options: ["multicollinearity", "heteroscedasticity (unequal variance)", "autocorrelation", "overfitting"], answer: 1, explain: "A funnel shape means the error spread changes with the fitted value." },
+    { q: "In an observational study, the coefficient on 'coffee cups per day' for productivity is positive. You can conclude…", options: ["coffee causes productivity", "coffee and productivity are associated, holding the other predictors fixed", "nothing at all", "productivity causes coffee"], answer: 1, explain: "Without an experiment or a causal design, a coefficient describes association." },
+    { q: "With one predictor, R² equals…", options: ["the slope", "r² (the squared correlation)", "the intercept", "the p-value"], answer: 1, explain: "For simple linear regression, R² = r²." },
+    { q: "You add 20 random-noise predictors to a model. R² on the training data will…", options: ["go down", "stay the same or go up", "become negative", "become exactly 0"], answer: 1, explain: "R² never decreases when you add predictors, which is why adjusted R² and test data are used." },
+    { q: "Which assumption matters most for trusting regression p-values when the data are a time series?", options: ["The intercept is positive", "The errors are independent", "R² is above 0.5", "x is normally distributed"], answer: 1, explain: "Time series often have correlated errors, which makes standard errors and p-values too optimistic." }
+  ]
+},
+{
   id: "sampling",
   title: "Sampling Techniques",
   summary: "How to pick a sample that represents the population — and the biases to avoid.",
@@ -449,6 +521,74 @@ strat  = df.groupby("label", group_keys=False).sample(frac=0.1, random_state=0)<
     { q: "Why can a very large convenience sample still be misleading?", options: ["Large samples always have zero bias", "It may be systematically unrepresentative of the population", "Sample size does not matter", "Convenience samples are always random"], answer: 1, explain: "Size reduces random error but cannot fix systematic selection bias." },
     { q: "For a time-series forecasting task, the safest split is usually…", options: ["random shuffle split", "train on past, test on future", "test on past, train on future", "split by alphabet"], answer: 1, explain: "Time-based splits avoid leakage from future information into training." },
     { q: "When handling class imbalance with SMOTE, oversampling should be applied…", options: ["to the whole dataset before splitting", "only to the training set", "only to the test set", "never in machine learning"], answer: 1, explain: "Applying synthetic oversampling before splitting leaks information into evaluation; do it on training only." }
+  ]
+},
+{
+  id: "test-assumptions",
+  title: "Checking Test Assumptions",
+  summary: "Spot when a t-test, ANOVA, chi-square or regression assumption is broken, and what to use instead.",
+  tags: ["assumptions", "independence", "normality", "equal variance", "welch", "shapiro", "levene", "qq plot", "bootstrap", "robust"],
+  body: R`
+<p>Every test computes its p-value from a model of how the data were produced. When the data break that model, the p-value can be far too small or too large, even though the software prints it without complaint.</p>
+
+<h2>What the common tests assume</h2>
+<table>
+<tr><th>Test</th><th>Assumes</th></tr>
+<tr><td>One-sample / two-sample t-test</td><td>Independent observations; the sample mean is roughly normal (normal data, or a large enough sample); Student's version also assumes equal variances</td></tr>
+<tr><td>Paired t-test</td><td>Independent pairs; the <i>differences</i> are roughly normal</td></tr>
+<tr><td>ANOVA</td><td>Independent groups and observations; roughly normal residuals; similar variances</td></tr>
+<tr><td>Chi-square</td><td>Independent counts; expected count at least about 5 in each cell</td></tr>
+<tr><td>Linear regression</td><td>Linearity, independent errors, normal errors, equal variance (LINE)</td></tr>
+</table>
+
+<h2>1. Independence: the one you cannot fix afterwards</h2>
+<p>Each observation must carry new information. It breaks when the same person is measured twice and treated as two people, when students in the same class are treated as unrelated, or when today's value depends on yesterday's. The result is a standard error that is too small and p-values that look far more significant than they are. Fix it in the design: use a paired test, group-level analysis, mixed models or time-series methods.</p>
+
+<h2>2. Normality: check the shape, but remember the CLT</h2>
+<ul>
+  <li>Look first: a histogram and a <b>Q–Q plot</b> (points on a straight line mean roughly normal).</li>
+  <li>Formal tests such as <b>Shapiro–Wilk</b> have $H_0$: "the data are normal". With small samples they miss real problems; with huge samples they flag tiny, harmless deviations.</li>
+  <li>For means with a moderate or large sample (often 30+ per group, more for very skewed data), the CLT makes the t-test fairly robust.</li>
+  <li>Small and clearly skewed, or with big outliers? Use a rank test (Mann–Whitney, Wilcoxon), a bootstrap, or a log transform.</li>
+</ul>
+
+<h2>3. Equal variances</h2>
+<p>Student's two-sample t-test pools the two variances. If one group's spread is much larger, especially with unequal group sizes, the error rate is wrong. <b>Welch's t-test</b> does not assume equal variances and is a safe default. Levene's test checks the assumption formally.</p>
+
+<h2>4. Expected counts in chi-square</h2>
+<p>Expected count = row total × column total ÷ grand total. When some cells expect fewer than about 5, the chi-square approximation is poor: use <b>Fisher's exact test</b> or merge categories.</p>
+
+<h2>Other red flags</h2>
+<ul>
+  <li><b>Outliers</b> that drive the result: rerun without them and compare; report both.</li>
+  <li><b>Many tests</b>: testing 20 metrics at α = 0.05 gives about one false positive by chance. Correct for it (Bonferroni, Holm, false-discovery rate).</li>
+  <li><b>Peeking</b>: stopping an A/B test as soon as p &lt; 0.05 inflates false positives.</li>
+</ul>
+
+<div class="box"><p><b>A checklist before you trust a p-value:</b> How were the data collected (independent)? What do the plots look like (shape, outliers)? Are the group spreads similar? Is the sample big enough for the approximation? How many tests did I run?</p></div>
+
+<pre><code>import numpy as np
+from scipy import stats
+rng = np.random.default_rng(0)
+a = rng.normal(10, 1, 40)        # small spread
+b = rng.normal(10.8, 4, 15)      # large spread, smaller group
+
+print("Shapiro p (a):", round(stats.shapiro(a).pvalue, 3))
+print("Levene p:", round(stats.levene(a, b).pvalue, 4))         # spreads differ
+print("Student t p:", round(stats.ttest_ind(a, b).pvalue, 4))
+print("Welch t p:  ", round(stats.ttest_ind(a, b, equal_var=False).pvalue, 4))
+print("Mann-Whitney p:", round(stats.mannwhitneyu(a, b).pvalue, 4))</code></pre>`,
+  quiz: [
+    { q: "You measure 30 users before and after a redesign and run an independent two-sample t-test. The main problem is…", options: ["the sample is too large", "the two samples are not independent (same users)", "t-tests need exactly 50 users", "nothing"], answer: 1, explain: "Before/after values from the same people are paired; use a paired t-test on the differences." },
+    { q: "Which assumption violation is hardest to fix after the data are collected?", options: ["Non-normality", "Unequal variances", "Lack of independence", "Too few decimal places"], answer: 2, explain: "Dependence comes from the design; transforms or other tests cannot remove it." },
+    { q: "Two groups have very different standard deviations. Which test is the safer choice?", options: ["Student's t-test", "Welch's t-test", "Chi-square test", "Pearson correlation"], answer: 1, explain: "Welch's t-test does not assume equal variances." },
+    { q: "Shapiro–Wilk gives p = 0.002 on 10,000 observations, and the histogram looks almost bell-shaped. The best reading is…", options: ["the t-test is now invalid", "with huge samples tiny deviations are flagged; for means, the CLT keeps the t-test reasonable", "the data are certainly uniform", "the mean is wrong"], answer: 1, explain: "Large samples make normality tests over-sensitive, while the CLT protects tests on means." },
+    { q: "A small sample (n = 8 per group) is strongly skewed with one extreme value. A good option is…", options: ["Mann–Whitney U test", "ignore it and use Student's t", "delete half the data", "chi-square test"], answer: 0, explain: "Rank-based tests don't rely on normality and resist outliers." },
+    { q: "In a chi-square test, a cell has row total 20, column total 30 and grand total 200. Its expected count is…", options: ["3", "6", "30", "50"], answer: 0, explain: "20 × 30 / 200 = 3, below 5, so consider Fisher's exact test or merging categories." },
+    { q: "Points on a Q–Q plot curve away from the line at both ends. This suggests…", options: ["perfectly normal data", "heavier or lighter tails than normal", "equal variances", "independence"], answer: 1, explain: "Deviations at the ends of a Q–Q plot point to tail behaviour that differs from a normal distribution." },
+    { q: "You test 20 different metrics at α = 0.05 and find one significant result. You should…", options: ["report it as a discovery", "remember that about 1 false positive is expected and correct for multiple testing", "lower the sample size", "switch to a one-sided test"], answer: 1, explain: "20 × 0.05 = 1 false positive on average; use Bonferroni, Holm or FDR." },
+    { q: "An A/B test is checked every hour and stopped the first time p < 0.05. The problem is…", options: ["peeking inflates the false-positive rate", "it is always fine", "it lowers power to zero", "it violates normality"], answer: 0, explain: "Repeated looks give many chances for noise to cross the threshold." },
+    { q: "When an assumption is violated, the usual consequence is…", options: ["the software refuses to run", "the p-value and confidence interval can be wrong even though they are printed", "the mean changes", "the sample size doubles"], answer: 1, explain: "Tests run on any numbers; the guarantees behind their p-values hold only if the assumptions do." }
   ]
 },
 {

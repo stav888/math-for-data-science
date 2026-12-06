@@ -88,6 +88,39 @@ Object.assign(GUIDED, {
     ask: C("Most likely explanation?", ["Ice cream causes drowning", "Drowning causes ice cream sales", "A third factor (hot weather) drives both"], 2, "A confounder. Correlation is not causation.") }
 ],
 
+"linear-regression": [
+  { t: R`<p>Correlation tells you that flat size and price move together. <b>Linear regression</b> gives the line itself, so you can predict:</p>$$\widehat{\text{price}} = 50 + 3\cdot\text{size}$$<p>(price in thousands, size in m²)</p>`,
+    ask: N("What price does the line predict for a 100 m² flat (in thousands)?", 350, R`$50 + 3 \times 100 = 350$.`, "Put 100 in place of size.") },
+  { t: R`<p>The number in front of size is the <b>slope</b> (or coefficient). The 50 is the <b>intercept</b>.</p>`,
+    ask: C("What does the slope 3 mean?", ["Each extra m² goes with about 3 thousand more in price", "A flat costs 3 thousand", "Prices triple with size", "The model is right 3% of the time"], 0, "The slope is the change in the prediction for one more unit of x.") },
+  { t: R`<p>No line hits every point. The miss for one point is its <b>residual</b>: actual − predicted. Least squares picks the line with the smallest sum of squared residuals.</p>`,
+    ask: N("That 100 m² flat actually sold for 340. What is its residual?", -10, "340 − 350 = −10: the line over-predicted by 10.", "Actual minus predicted.") },
+  { t: R`<p>How much of the variation does the line explain? $R^2 = 1 - SS_{res}/SS_{tot}$, where $SS_{tot}$ is the spread around the plain average.</p>`,
+    ask: N(R`$SS_{res} = 20$ and $SS_{tot} = 100$. What is $R^2$?`, 0.8, R`$1 - 20/100 = 0.8$: the line explains 80% of the variation.`, "Divide, then subtract from 1.") },
+  { t: R`<p>Always look at the <b>residual plot</b>: residuals against predicted values. You want a shapeless band around 0.</p>`,
+    ask: C("The residuals form a clear U-shape. What does it tell you?", ["The fit is perfect", "The relationship is curved, not a straight line", "There are too many data points", "R² must be 1"], 1, "A pattern in the residuals is something the line missed — here, a curve.") },
+  { t: R`<p>Another plot: the residuals are tight for cheap flats and spread out wide for expensive ones, like a funnel.</p>`,
+    ask: C("What is this called?", ["Unequal variance (heteroscedasticity)", "Perfect linearity", "Multicollinearity", "A small intercept"], 0, "The spread of errors grows with the prediction; p-values from plain OLS become unreliable. A log of price often helps.") },
+  { t: R`<p>Last trap: the data come from listings, not an experiment.</p>`,
+    ask: C("Can you say adding 1 m² to a flat <i>causes</i> a 3 thousand rise?", ["Yes, the coefficient proves it", "Not from this alone: the coefficient shows association", "Only if R² is above 0.5"], 1, "Bigger flats differ in other ways too (location, age). Causal claims need a causal design.") }
+],
+
+"test-assumptions": [
+  { t: R`<p>Every test makes promises only if its <b>assumptions</b> hold. A two-sample t-test assumes independent observations and roughly normal sample means; Student's version also assumes equal spreads.</p>`,
+    ask: C("Which of these is <b>not</b> an assumption of the two-sample t-test?", ["Observations are independent", "Sample means are roughly normal", "Both groups have exactly 30 people", "Student's version: similar variances"], 2, "Group sizes can differ; the size only affects how well the CLT helps.") },
+  { t: R`<p>An app team measures the same 40 users before and after a redesign, then runs an <i>independent</i> two-sample t-test.</p>`,
+    ask: C("What went wrong?", ["The samples are paired, not independent", "40 is too many", "Nothing"], 0, "The same users appear twice. Use a paired t-test on each user's difference.") },
+  { t: R`<p>Group A has standard deviation 1, group B has 4, and the group sizes differ (40 vs 15).</p>`,
+    ask: C("Which test fits best?", ["Student's t-test (pooled)", "Welch's t-test", "Chi-square test"], 1, "Welch's t-test does not assume equal variances, so it is a safe default.") },
+  { t: R`<p>Only 8 measurements per group, strongly skewed, with one huge value. The CLT cannot help much with so few points.</p>`,
+    ask: C("A good choice is…", ["Mann–Whitney U (rank test)", "Ignore it and use Student's t", "Delete the big value without checking"], 0, "Ranks are not affected by the shape or by how extreme the big value is.") },
+  { t: R`<p>The opposite case: 10,000 rows, a histogram that looks almost like a bell, but Shapiro–Wilk gives p = 0.001.</p>`,
+    ask: C("What is the sensible reading?", ["The t-test on the means is now useless", "Huge samples flag tiny deviations; the CLT keeps a test on the means reasonable", "The data must be fake"], 1, "With big n, normality tests reject over harmless differences. Look at the plot and the purpose.") },
+  { t: R`<p>Chi-square needs an expected count of at least about 5 in each cell. Expected = row total × column total ÷ grand total.</p>`,
+    ask: N("Row total 20, column total 30, grand total 200. What is the expected count?", 3, R`$20 \times 30 / 200 = 3$ — below 5, so use Fisher's exact test or merge categories.`, "Multiply the two totals, then divide by the grand total.") },
+  { t: R`<p><b>Key idea:</b> software prints a p-value whether or not the assumptions hold. Check how the data were collected, plot them, compare spreads, and count how many tests you ran.</p>` }
+],
+
 "sampling": [
   { t: R`<p>You want to know what your 50,000 customers think. You email a survey and 2% answer — mostly very happy or very angry people.</p>`,
     ask: C("This sample suffers mainly from…", ["voluntary-response (non-response) bias", "too much randomness", "stratification"], 0, "People who choose to answer differ from those who don't.") },

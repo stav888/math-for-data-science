@@ -4,6 +4,7 @@
   const KEY = "m4ds-progress-v1";
   const main = document.getElementById("main");
   const sidebar = document.getElementById("sidebar");
+  const sideList = document.getElementById("sideList");
   const NOTEBOOKS = {
     "foundations": "foundations.ipynb",
     "python": "python.ipynb",
@@ -122,9 +123,9 @@
   }
 
   // ---------- sidebar ----------
-  // Always-visible strength chart: a right-hand panel on wide screens, the top of the sidebar otherwise.
+  // The strength chart now lives only on the Analysis page (simpler screen).
   function renderMiniStats() {
-    if (!window.STATS) return;
+    return;
     const html = window.STATS.mini(tModules(), "#/stats/" + track, esc);
     let side = document.getElementById("statsSide");
     if (!side) { side = document.createElement("aside"); side.id = "statsSide"; side.className = "stats-side"; side.setAttribute("aria-label", "My strengths"); document.querySelector(".layout").appendChild(side); }
@@ -135,7 +136,7 @@
   window.addEventListener("m4ds-stats", renderMiniStats);
 
   function renderSidebar(activeId) {
-    sidebar.innerHTML = (track === "python" ? `<a href="#/python" class="${location.hash === "#/python" ? "active" : ""}">All paths</a>` : window.ROADMAP ? `<a href="#/roadmap" class="${location.hash === "#/roadmap" ? "active" : ""}">Data Science Roadmap</a>` : "") + `<div class="side-mini"></div>` + tModules().map(m => `
+    sideList.innerHTML = `<a href="${TRACKS[track].home}" class="${location.hash === TRACKS[track].home || (track === "math" && (location.hash === "" || location.hash === "#/")) ? "active" : ""}">${track === "python" ? "Home: all paths" : "Home"}</a>` + (track === "math" && window.ROADMAP ? `<a href="#/roadmap" class="${location.hash === "#/roadmap" ? "active" : ""}">Data Science Roadmap</a>` : "") + tModules().map(m => `
       <h4><a href="#/m/${m.id}" style="padding:0;color:inherit">${icon(m.icon)} ${esc(m.title)}</a><span>${pct(m.lessons)}%</span></h4>
       ${m.lessons.map(l => `
         <a href="#/l/${l.id}" data-title="${esc(l.title.toLowerCase())}" class="${l.id === activeId ? "active" : ""}">
@@ -175,27 +176,30 @@
     const steps = l && window.GUIDED && window.GUIDED[l.id];
     const at = l ? Math.min(gpos[l.id] || 0, steps ? steps.length - 1 : 0) : 0;
     const resumed = !!(l && (gpos[l.id] || 0) > 0);
-    const resume = l ? `
-      <section class="resume">
-        <div>
-          <h2>${resumed ? "Pick up where you left off" : "Start here"}</h2>
-          <p>${esc(l.module.title)} · ${esc(l.title)}${steps ? ` · ${(gdone[l.id] || []).length} of ${steps.length} steps done` : ""}</p>
-        </div>
-        <a class="btn" href="#/l/${l.id}">${resumed ? "Continue" : "Start lesson"}</a>
+    // One clear next step (big card); everything else waits behind "All topics".
+    const doneN = tAll().filter(x => isDone(x.id)).length, totalN = tAll().length;
+    const stepsDone = l ? (gdone[l.id] || []).length : 0;
+    const next = l ? `
+      <section class="next-step" aria-labelledby="nextTitle">
+        <p class="next-kicker">${resumed ? "Continue where you stopped" : doneN ? "Your next lesson" : "Start here"}</p>
+        <h2 id="nextTitle">${esc(l.title)}</h2>
+        <p class="next-meta">${esc(l.module.title)} · lesson ${l.index + 1} of ${l.module.lessons.length}${steps ? ` · ${steps.length} short questions` : ""}</p>
+        ${steps ? `<div class="next-steps" aria-label="${stepsDone} of ${steps.length} steps done">${steps.map((_, k) => `<span class="${(gdone[l.id] || []).includes(k) ? "on" : ""}"></span>`).join("")}</div>` : ""}
+        <a class="btn big" href="#/l/${l.id}">${resumed ? "Continue" : "Start"} <span aria-hidden="true">→</span></a>
       </section>` : `
-      <section class="resume">
-        <div>
-          <h2>Course complete</h2>
-          <p>Every lesson is marked done in this browser.</p>
-        </div>
-        <a class="btn ghost" href="#/l/${tAll()[0].id}">Review from the start</a>
+      <section class="next-step">
+        <p class="next-kicker">All done</p>
+        <h2>Course complete</h2>
+        <p class="next-meta">Every lesson is marked done in this browser.</p>
+        <a class="btn big" href="#/stats/${track}">See what to practise</a>
       </section>`;
     main.innerHTML = `
-      <h1>${esc(siteTitle())}</h1>
-      <p class="lead">${TRACKS[track].lead}</p>
-      ${resume}
-      <p class="stats-home"><a class="btn ghost" href="#/stats/${track}">My analysis: strengths and what to practise</a>${track === "math" && window.ROADMAP ? ` <a class="btn ghost" href="#/roadmap">Data Science Roadmap</a>` : ""}</p>
-      ${tModules().length === 1 ? singleModule(tModules()[0]) : `<h2>The course</h2>
+      <h1 class="home-title">${esc(siteTitle())}</h1>
+      <p class="home-progress">${doneN} of ${totalN} lessons done</p>
+      ${next}
+      ${tModules().length === 1 ? singleModule(tModules()[0]) : `<details class="all-topics">
+      <summary>All topics</summary>
+      ${track === "math" && window.ROADMAP ? `<p class="all-links"><a href="#/roadmap">Data Science Roadmap</a> · <a href="#/stats/${track}">My analysis</a></p>` : ""}
       <ol class="path">
         ${tModules().map((m, idx) => {
           const done = m.lessons.filter(x => isDone(x.id)).length;
@@ -209,9 +213,11 @@
             </a>
           </li>`;
         }).join("")}
-      </ol>`}
+      </ol></details>`}
       <p class="footer-note">Original lessons. ${track === "math" ? "Topic outline inspired by common data-science math curricula. " : ""}Progress stays in this browser.</p>`;
     requestAnimationFrame(() => main.querySelectorAll(".meter").forEach(el => el.classList.add("on")));
+    const det = main.querySelector(".all-topics");
+    if (det) det.addEventListener("toggle", () => det.querySelectorAll(".meter").forEach(el => el.classList.add("on")));
     renderSidebar(null);
     document.title = siteTitle();
   }
@@ -654,7 +660,7 @@
           ${pre && !isDone(pre.id) ? `<p class="plain-pre">New to this? Start with the basics lesson <a href="#/l/${pre.id}">${esc(pre.title)}</a>.</p>` : ""}</aside>`;
       })() : ""}
       ${hasGuided ? `<div class="tabs"><button data-mode="guided" class="${mode === "guided" ? "on" : ""}">Guided lesson</button><button data-mode="notes" class="${mode === "notes" ? "on" : ""}">Full notes, code &amp; quiz</button></div>` : ""}
-      ${NOTEBOOKS[l.module.id] ? `<p class="py-bar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg>
+      ${NOTEBOOKS[l.module.id] && mode !== "guided" ? `<p class="py-bar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg>
         <span>Practice in Python: ${mode === "guided" && hasGuided ? `the code in the <button class="inline-link" data-goto-notes>full notes</button> runs right on the page, and` : "press ▶ on any code below to run it here, or"} the ${esc(l.module.title)} notebook has exercises with answer checks.</span>
         <a class="btn ghost small" href="#/nb/${l.module.id}">Open the notebook</a></p>` : ""}
       ${mode === "guided" && window.PY_EXPLAIN && window.PY_EXPLAIN[l.id] ? (() => {
@@ -803,11 +809,19 @@
     document.title = "Roadmap · " + siteTitle();
   }
 
+  // ---------- the "Topics" drawer (closed unless the learner opens it) ----------
+  function setMenu(open) {
+    sidebar.classList.toggle("open", open);
+    document.getElementById("menuBtn").setAttribute("aria-expanded", open);
+    document.getElementById("sideBackdrop").hidden = !open;
+    if (open) { const act = sidebar.querySelector("a.active") || sidebar.querySelector("#search"); if (act) act.scrollIntoView({ block: "nearest" }); }
+  }
+
   // ---------- router ----------
   function route() {
     const h = location.hash.replace(/^#\/?/, "");
     const [kind, id, extra] = h.split("/");
-    sidebar.classList.remove("open"); document.getElementById("menuBtn").setAttribute("aria-expanded", "false");
+    setMenu(false);
     // The page decides the category: a lesson or module belongs to one; "#/python" is the Python home.
     const pageModule = kind === "l" && byId(id) ? byId(id).module : (kind === "m" || kind === "nb") && modById(id) ? modById(id) : null;
     const pythonPage = kind === "python" || kind === "path" || kind === "pr" || (kind === "stats" && id === "python");
@@ -863,7 +877,9 @@
 
   renderStreak();
   document.getElementById("search").addEventListener("input", applySearch);
-  document.getElementById("menuBtn").addEventListener("click", e => { const open = sidebar.classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", open); });
+  document.getElementById("menuBtn").addEventListener("click", () => setMenu(!sidebar.classList.contains("open")));
+  document.getElementById("sideBackdrop").addEventListener("click", () => setMenu(false));
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && sidebar.classList.contains("open")) { setMenu(false); document.getElementById("menuBtn").focus(); } });
   window.addEventListener("hashchange", route);
   // KaTeX loads with "defer"; wait for it so the first render is typeset.
   if (window.renderMathInElement) route();

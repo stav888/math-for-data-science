@@ -232,6 +232,24 @@ def __lab_run(user_code, check_code, ns, names):
       context: "A delivery company logs how many minutes eight orders took. One order got stuck in traffic.",
       steps: ["Compute the mean of the <code>minutes</code> column and store it in <code>mean_t</code>.", "Compute the median and store it in <code>median_t</code>.", "Compute the standard deviation with <code>.std()</code> (pandas uses the sample formula) and store it in <code>sd_t</code>."],
       hint: "Select the column with <code>df[\"minutes\"]</code>, then call <code>.mean()</code>, <code>.median()</code> and <code>.std()</code> on it.",
+      // Up to 5 hints per instruction step, from a gentle nudge to the full line.
+      stepHints: [
+        ["The data is in a pandas DataFrame called <code>df</code>. First pick the column you need.",
+         "Pick a column with square brackets and its name in quotes: <code>df[\"minutes\"]</code>.",
+         "A column has built-in methods for summary numbers. The mean is one of them.",
+         "Call <code>.mean()</code> on the column.",
+         "Replace <code>None</code> with: <code>mean_t = df[\"minutes\"].mean()</code>"],
+        ["The median is the middle value after sorting. You use the same column as in step 1.",
+         "Start again from <code>df[\"minutes\"]</code>.",
+         "pandas names the method after the statistic you want.",
+         "Call <code>.median()</code> on the column.",
+         "Replace <code>None</code> with: <code>median_t = df[\"minutes\"].median()</code>"],
+        ["Standard deviation measures how far the values spread around the mean.",
+         "Use the same column again: <code>df[\"minutes\"]</code>.",
+         "The method name is short for <i>st</i>andard <i>d</i>eviation.",
+         "Call <code>.std()</code> on the column. pandas divides by n − 1 (the sample formula), which is what the check expects. Do not use <code>np.std</code>, which divides by n.",
+         "Replace <code>None</code> with: <code>sd_t = df[\"minutes\"].std()</code>"]
+      ],
       starter: `import pandas as pd
 df = pd.DataFrame({"minutes": [22, 25, 19, 30, 24, 95, 21, 26]})
 
@@ -532,10 +550,10 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
             <h2>${c.title}</h2>
             <p>${c.context}</p>
             <h3>Instructions <span class="dc-xp">${earned != null ? `${earned} XP earned` : `${worth} XP`}</span></h3>
-            <ol>${c.steps.map(s => `<li>${s}</li>`).join("")}</ol>
+            <ol>${c.steps.map((s, n) => `<li>${s}${c.stepHints && c.stepHints[n] ? `<div class="dc-shint" data-step="${n}"></div>` : ""}</li>`).join("")}</ol>
             <div class="dc-help">
-              <button class="btn ghost small" data-hint ${hintUsed ? "hidden" : ""}>Take a hint (−30 XP)</button>
-              <div class="dc-hint" ${hintUsed ? "" : "hidden"}><b>Hint:</b> ${c.hint}</div>
+              <button class="btn ghost small" data-hint ${hintUsed || c.stepHints ? "hidden" : ""}>Take a hint (−30 XP)</button>
+              <div class="dc-hint" ${hintUsed && !c.stepHints ? "" : "hidden"}><b>Hint:</b> ${c.hint}</div>
               <button class="inline-link" data-sol>${solShown ? "Solution shown" : "Show the solution (0 XP)"}</button>
             </div>
             <div class="dc-done" ${earned != null ? "" : "hidden"}><b>Well done.</b> ${c.done}</div>
@@ -563,6 +581,28 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
         else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); body.querySelector("[data-run]").click(); }
       });
       body.querySelector("[data-hint]").onclick = () => { set("ch:" + c.id, 1); draw(); };
+      // Step hints: show one hint at a time under each instruction, up to 5. The first hint in an exercise costs 30 XP once.
+      body.querySelectorAll(".dc-shint").forEach(box => {
+        const n = +box.dataset.step, list = c.stepHints[n], key = "chs:" + c.id + ":" + n;
+        const paint = () => {
+          const shown = Math.min(get(key, 0), list.length);
+          const firstCost = !get("ch:" + c.id) && get(k) == null && !get("cs:" + c.id);
+          box.innerHTML = list.slice(0, shown).map((h, j) => `<p class="dc-shint-item"><b>Hint ${j + 1}/${list.length}:</b> ${h}</p>`).join("") +
+            (shown < list.length ? `<button class="inline-link" type="button">${shown ? `Another hint (${shown + 1}/${list.length})` : `Hint${firstCost ? " (−30 XP)" : ""}`}</button>` : "");
+          const b = box.querySelector("button");
+          if (b) b.onclick = () => {
+            set(key, shown + 1);
+            if (!get("ch:" + c.id)) {
+              set("ch:" + c.id, 1);
+              const xpEl = body.querySelector(".dc-xp");
+              if (xpEl && get(k) == null) xpEl.textContent = (get("cs:" + c.id) ? 0 : 70) + " XP";
+              body.querySelectorAll(".dc-shint").forEach(o => o !== box && o._paint && o._paint());
+            }
+            paint();
+          };
+        };
+        box._paint = paint; paint();
+      });
       body.querySelector("[data-sol]").onclick = () => {
         set("cs:" + c.id, 1); set("cc:" + c.id, c.solution);
         record("c:" + c.id, "code", 0, String(Date.now()));

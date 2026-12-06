@@ -136,7 +136,7 @@
   window.addEventListener("m4ds-stats", renderMiniStats);
 
   function renderSidebar(activeId) {
-    sideList.innerHTML = `<a href="${TRACKS[track].home}" class="${location.hash === TRACKS[track].home || (track === "math" && (location.hash === "" || location.hash === "#/")) ? "active" : ""}">${track === "python" ? "Home: all paths" : "Home"}</a>` + (track === "math" && window.ROADMAP ? `<a href="#/roadmap" class="${location.hash === "#/roadmap" ? "active" : ""}">Data Science Roadmap</a>` : "") + tModules().map(m => `
+    sideList.innerHTML = `<a href="${TRACKS[track].home}" class="${location.hash === TRACKS[track].home || (track === "math" && (location.hash === "" || location.hash === "#/")) ? "active" : ""}">${track === "python" ? "Home: all paths" : "Home"}</a>` + (track === "math" && window.ROADMAP ? `<a href="#/roadmap" class="${location.hash === "#/roadmap" ? "active" : ""}">Data Science Roadmap</a>` : "") + (track === "math" && window.LAB ? `<a href="#/lab/statistics" class="${location.hash.startsWith("#/lab/") ? "active" : ""}">Statistics Lab</a>` : "") + tModules().map(m => `
       <h4><a href="#/m/${m.id}" style="padding:0;color:inherit">${icon(m.icon)} ${esc(m.title)}</a><span>${pct(m.lessons)}%</span></h4>
       ${m.lessons.map(l => `
         <a href="#/l/${l.id}" data-title="${esc(l.title.toLowerCase())}" class="${l.id === activeId ? "active" : ""}">
@@ -199,7 +199,7 @@
       ${next}
       ${tModules().length === 1 ? singleModule(tModules()[0]) : `<details class="all-topics">
       <summary>All topics</summary>
-      ${track === "math" && window.ROADMAP ? `<p class="all-links"><a href="#/roadmap">Data Science Roadmap</a> · <a href="#/stats/${track}">My analysis</a></p>` : ""}
+      ${track === "math" && window.ROADMAP ? `<p class="all-links"><a href="#/lab/statistics">Statistics Lab (interactive)</a> · <a href="#/roadmap">Data Science Roadmap</a> · <a href="#/stats/${track}">My analysis</a></p>` : ""}
       <ol class="path">
         ${tModules().map((m, idx) => {
           const done = m.lessons.filter(x => isDone(x.id)).length;
@@ -432,6 +432,7 @@
       <div class="crumbs"><a href="${TRACKS[track].home}">Home</a> / ${esc(m.title)}</div>
       <h1>${icon(m.icon)} ${esc(m.title)}</h1>
       <p class="lead">${esc(m.desc)}</p>
+      ${window.LAB && window.LAB.topics.includes(m.id) ? `<a class="lab-promo" href="#/lab/${m.id}"><b>Interactive lab</b><span>Visual challenges, real Python with instant checks, and problems from easy to hard.</span><span class="lab-go" aria-hidden="true">→</span></a>` : ""}
       ${NOTEBOOKS[m.id] ? `<p class="notebook-link"><a class="btn" href="#/nb/${m.id}">Python exercises</a> <a class="btn ghost" href="notebooks/${NOTEBOOKS[m.id]}" download>Download .ipynb</a> <span>Run the code here in the browser, or open the notebook in Jupyter or Colab.</span></p>` : ""}
       <div class="bar" style="width:100%;max-width:400px"><div style="width:${pct(m.lessons)}%"></div></div>
       <ul class="lesson-list" style="margin-top:22px">
@@ -790,7 +791,8 @@
         const n = u.skills.filter(s => s.lessons.every(id => isDone(id))).length;
         return `<div class="rm-unit focus"><div class="rm-unit-head"><h3>${esc(u.title)}</h3><span>${n} / ${u.skills.length} skills</span></div>
           <p class="rm-note">What to learn, from the <a href="${u.source}" target="_blank" rel="noopener">source roadmap</a>. A skill gets a check when all its lessons are done.</p>
-          <ol class="rm-skills">${u.skills.map(skillRow).join("")}</ol></div>`;
+          <ol class="rm-skills">${u.skills.map(skillRow).join("")}</ol>
+          ${window.LAB && u.title === "Statistics" ? `<p class="rm-note"><a href="#/lab/statistics">Practise all five in the interactive Statistics Lab →</a></p>` : ""}</div>`;
       }
       const links = (u.links || []).map(linkHtml).join("");
       return `<div class="rm-unit"><div class="rm-unit-head"><h3>${esc(u.title)}</h3></div>
@@ -843,6 +845,11 @@
       window.STATS.render(main, { modules: tModules(), title: siteTitle(), home: TRACKS[track].home, esc, notebooks: NOTEBOOKS });
     }
     else if (kind === "roadmap" && window.ROADMAP) roadmapView();
+    else if (kind === "lab" && window.LAB && window.LAB.topics.includes(id)) {
+      renderSidebar(null);
+      document.title = "Statistics Lab · " + siteTitle();
+      window.LAB.render(main, { tab: extra, esc, typeset });
+    }
     else if (kind === "l" && byId(id)) lessonView(byId(id));
     else if (kind === "path" && pathById(id)) pathView(pathById(id));
     else if (kind === "pr" && findTask(id)) practiceView(findTask(id));

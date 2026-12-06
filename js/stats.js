@@ -163,7 +163,7 @@
     main.innerHTML = `
       <div class="crumbs"><a href="${opts.home}">Home</a> / My analysis</div>
       <h1>My analysis</h1>
-      <p class="lead">${esc(title)}: how strong you are in each topic, based on every answer you give in guided lessons, quizzes and notebooks. Recent answers count more, so practising a topic again raises its score.</p>
+      <p class="lead">${esc(title)}: how strong you are in each topic, based on every answer you give in guided lessons, quizzes, notebooks and labs. Recent answers count more, so practising a topic again raises its score.</p>
       ${!a.total ? `<section class="stats-empty"><p>No answers yet. Answer some questions in a lesson or a notebook, and your strengths and weak spots will appear here.</p><p><a class="btn" href="${opts.home}">Start learning</a></p><p class="footer-note stats-backup"><button class="inline-link" id="statsExport">Export progress</button> <span aria-hidden="true"> · </span> <button class="inline-link" id="statsImport">Import progress</button><input type="file" id="statsImportFile" accept="application/json,.json" hidden> <span class="muted">(move your progress to another browser)</span></p></section>` : `
       <div class="stats-sum">
         <div><b>${a.total}</b><span>questions answered</span></div>

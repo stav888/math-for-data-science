@@ -186,7 +186,9 @@ def __lab_run(user_code, check_code, ns, names):
     def vals():
         out = []
         for n in names:
-            if n in ns:
+            if n not in ns:
+                continue
+            try:
                 v = ns[n]
                 if getattr(v, "shape", None) == () and hasattr(v, "item"):
                     v = v.item()
@@ -196,6 +198,8 @@ def __lab_run(user_code, check_code, ns, names):
                 shape = getattr(v, "shape", None)
                 size = str(tuple(shape)) if shape is not None else (str(len(v)) if hasattr(v, "__len__") and not isinstance(v, str) else "")
                 out.append({"name": n, "repr": r, "type": type(v).__name__, "size": size})
+            except BaseException:
+                out.append({"name": n, "repr": "(could not show)", "type": "?", "size": ""})
         return out
     try:
         code = compile(user_code, "<your code>", "exec")
@@ -214,7 +218,11 @@ def __lab_run(user_code, check_code, ns, names):
         return _json.dumps({"stage": "ok"})
     spec = _json.loads(check_code)   # {"setup": "...", "steps": ["...", ...]}: each step is checked on its own
     if spec.get("setup"):
-        exec(compile(spec["setup"], "<check>", "exec"), ns)
+        try:
+            exec(compile(spec["setup"], "<check>", "exec"), ns)
+        except BaseException as e:
+            why = "Could not check this step: " + "".join(_tb.format_exception_only(type(e), e)).strip() + ". Keep the import lines from the starter code."
+            return _json.dumps({"stage": "check", "msg": why, "vals": vals(), "steps": [{"ok": False, "msg": why} for _ in spec["steps"]]})
     steps = []
     for code_s in spec["steps"]:
         try:
@@ -576,8 +584,9 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
   // ---------- Code ----------
   function code(body, opts) {
     const esc = opts.esc;
-    let i = Math.min(get("cpos", 0), CODE.length - 1);
+    let i = Math.min(get("cpos", 0), CODE.length - 1), gen = 0, runId = 0, wasReset = false;
     const draw = () => {
+      const my = ++gen;   // a Run/Submit that finishes after the screen was redrawn is ignored
       const c = CODE[i], k = "c:" + c.id, earned = get(k), hintUsed = !!get("ch:" + c.id), solShown = !!get("cs:" + c.id);
       const worth = solShown ? 0 : hintUsed ? 70 : 100;
       const saved = get("cc:" + c.id);
@@ -647,11 +656,11 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
         box._paint = paint; paint();
       });
       body.querySelector("[data-sol]").onclick = () => {
-        set("cs:" + c.id, 1); set("cc:" + c.id, c.solution);
+        set("cs:" + c.id, 1); set("cc:" + c.id, c.solution); set("cr:" + c.id, null);
         record("c:" + c.id, "code", 0, String(Date.now()));
         draw();
       };
-      body.querySelector("[data-reset]").onclick = () => { ta.value = c.starter; refresh(); set("cc:" + c.id, c.starter); out.className = "dc-out"; out.textContent = "Code reset."; };
+      body.querySelector("[data-reset]").onclick = () => { ta.value = c.starter; refresh(); set("cc:" + c.id, c.starter); set("cr:" + c.id, null); runId++; wasReset = true; shownR = null; why.hidden = true; clearMark(); out.className = "dc-out"; out.textContent = "Code reset."; };
       const why = body.querySelector(".dc-why"), wrap = ta.closest(".code-wrap") || ta.parentElement;
       const clearMark = () => { const m = wrap.querySelector(".dc-errline"); if (m) m.remove(); };
       ta.addEventListener("input", clearMark);
@@ -666,6 +675,11 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
       // Runs the learner code (and, on Submit, the checks) and returns { stage: ok | user | check, ... }.
       const runPy = async (withCheck) => {
         why.hidden = true; clearMark();
+        if (withCheck) {
+          why.classList.remove("good");
+          why.innerHTML = `<div class="dc-why-bar"><span>Help</span></div><p class="dc-why-head dc-checking">Checking your answer, step by step…</p>`;
+          why.hidden = false;
+        }
         out.className = "dc-out"; out.textContent = "Loading Python in your browser (first time only, a few seconds)...";
         const py = await window.NOTEBOOK.loadPython();
         const ns = py.globals.get("dict")(), hns = py.globals.get("dict")(), buf = [];
@@ -684,15 +698,58 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
         } finally { [fn, names, ns, hns].forEach(x => { if (x && x.destroy) x.destroy(); }); }
       };
       // Submit result per instruction step: ✓ correct / ✗ not yet, with the reason.
-      const stepList = st => `<ol class="dc-steps">${st.map((x, n) => `<li class="${x.ok ? "ok" : "bad"}"><span class="dc-mark" aria-hidden="true">${x.ok ? "✓" : "✗"}</span><div><b>Step ${n + 1}</b> ${x.ok ? "<span class=\"dc-st-ok\">correct</span>" : "<span class=\"dc-st-bad\">not yet</span>"}<div class="dc-st-text">${c.steps[n] || ""}</div>${x.ok ? "" : `<div class="dc-st-msg">${opts.esc(x.msg)}</div>`}</div></li>`).join("")}</ol>`;
-      const showHelp = r => {
+      const stepList = st => `<ol class="dc-steps">${st.map((x, n) => `<li class="${x.ok ? "ok" : "bad"}"><span class="dc-mark" aria-hidden="true">${x.ok ? "✓" : "✗"}</span><div><b>Step ${n + 1}</b> ${x.ok ? "<span class=\"dc-st-ok\">correct</span>" : "<span class=\"dc-st-bad\">not yet</span>"}<div class="dc-st-text">${c.steps[n] || ""}</div>${x.ok ? "" : `<div class="dc-st-msg">${opts.esc(x.msg)}</div><div class="dc-rhint"></div><button class="inline-link" type="button" data-rhint="${n}"></button>`}</div></li>`).join("")}</ol>`;
+      // A hint button inside the result card. Exercises with step hints reveal the next hint of that step
+      // (the same hints as under the instructions); others show the exercise hint. The first hint costs 30 XP once.
+      const wireResultHints = () => {
+        why.querySelectorAll("[data-rhint]").forEach(b => {
+          const n = +b.dataset.rhint, box = b.previousElementSibling;
+          const list = c.stepHints && c.stepHints[n], key = "chs:" + c.id + ":" + n;
+          const paint = () => {
+            const cost = !get("ch:" + c.id) && get(k) == null && !get("cs:" + c.id) ? " (−30 XP)" : "";
+            if (list) {
+              const shown = Math.min(get(key, 0), list.length);
+              box.innerHTML = list.slice(0, shown).map((h, j) => `<p class="dc-shint-item"><b>Hint ${j + 1}/${list.length}:</b> ${h}</p>`).join("");
+              b.hidden = shown >= list.length;
+              b.textContent = shown ? `Another hint (${shown + 1}/${list.length})` : `Show a hint for step ${n + 1}${cost}`;
+            } else {
+              const open = !!get("ch:" + c.id);
+              box.innerHTML = open ? `<p class="dc-shint-item"><b>Hint:</b> ${c.hint}</p>` : "";
+              b.hidden = open; b.textContent = `Show a hint${cost}`;
+            }
+          };
+          b.onclick = () => {
+            if (list) {
+              const left = body.querySelector(`.dc-shint[data-step="${n}"] button`);
+              if (left) left.click();
+              else {
+                set(key, Math.min(get(key, 0) + 1, list.length)); set("ch:" + c.id, 1);
+                const xpEl = body.querySelector(".dc-xp"); if (xpEl && get(k) == null) xpEl.textContent = (get("cs:" + c.id) ? 0 : 70) + " XP";
+              }
+            } else {
+              set("ch:" + c.id, 1);
+              const hb = body.querySelector("[data-hint]"), hd = body.querySelector(".dc-hint");
+              if (hb) hb.hidden = true; if (hd) hd.hidden = false;
+              const xpEl = body.querySelector(".dc-xp"); if (xpEl && get(k) == null) xpEl.textContent = (get("cs:" + c.id) ? 0 : 70) + " XP";
+            }
+            why.querySelectorAll("[data-rhint]").forEach(o => o._paint && o._paint());
+          };
+          b._paint = paint; paint();
+        });
+      };
+      let shownR = null, shownStale = false;
+      ta.addEventListener("input", () => {
+        if (shownR && !shownStale && !why.hidden) { showHelp(shownR, true, true); out.classList.remove("ok"); }
+      });
+      const showHelp = (r, quiet, stale) => {
+        shownR = r; shownStale = !!stale;
         if (r.stage === "ok" && !r.steps) { why.hidden = true; return; }
         let head, mean, check, extra = "";
         why.classList.toggle("good", r.stage === "ok");
         if (r.stage === "ok") {
           head = "All steps are correct";
           mean = null; check = null;
-          extra = stepList(r.steps);
+          extra = stepList(r.steps) + `<p class="dc-st-done">${c.done}</p><button class="btn small" type="button" data-why-next>${i < CODE.length - 1 ? "Next exercise →" : "Go to practice problems →"}</button>`;
         } else if (r.stage === "check" && r.steps) {
           const n = r.steps.filter(x => x.ok).length;
           head = `${n} of ${r.steps.length} steps correct`;
@@ -706,21 +763,25 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
           extra = `<p class="dc-why-msg">${opts.esc(r.msg)}</p>` + ((r.vals || []).length ? `<table class="dc-vals"><tr><th>variable</th><th>your value</th><th>type</th></tr>${r.vals.map(v => `<tr><td><code>${opts.esc(v.name)}</code></td><td><code>${opts.esc(v.repr)}</code></td><td>${opts.esc(v.type)}${v.size ? ` · ${opts.esc(v.size)}` : ""}</td></tr>`).join("")}</table>` : "");
         } else {
           const he = window.ERR_HELP ? window.ERR_HELP.get(r.type) : ["The code stopped because of an error.", "Read the error message and the marked line."];
-          head = `${opts.esc(r.type)}${r.line ? ` on line ${r.line}` : ""}`;
+          head = `${opts.esc(r.type)}${r.line ? ` on line ${Number(r.line) || ""}` : ""}`;
           mean = he[0]; check = he[1];
-          extra = (r.src ? `<p class="dc-why-src"><span>line ${r.line}</span><code>${opts.esc(r.src)}</code></p>` : "") + `<p class="dc-why-msg">${opts.esc(r.msg)}</p>` +
+          extra = (r.src ? `<p class="dc-why-src"><span>line ${Number(r.line) || ""}</span><code>${opts.esc(r.src)}</code></p>` : "") + `<p class="dc-why-msg">${opts.esc(r.msg)}</p>` +
             (r.submit ? `<p class="dc-st-cap">The steps were not checked, because the code stopped at this error.</p>` : "");
-          markLine(r.line);
+          if (!stale) markLine(r.line);
         }
         why.innerHTML = `
           <div class="dc-why-bar"><span>Help</span><button class="dc-why-x" type="button" aria-label="Close help">×</button></div>
           <div class="dc-why-main">
+          ${stale ? `<p class="dc-st-cap">This is the result from your last ${r.submit ? "Submit" : "Run"}. You changed the code since then.</p>` : ""}
           <p class="dc-why-head">${head}</p>
           ${mean ? `<p><b>What it means:</b> ${mean}</p>` : ""}${extra}
           ${check ? `<p><b>What to check:</b> ${check}</p>` : ""}
           </div>`;
         why.hidden = false; why.scrollTop = 0;
         why.querySelector(".dc-why-x").onclick = () => { why.hidden = true; };
+        wireResultHints();
+        const wn = why.querySelector("[data-why-next]"); if (wn) wn.onclick = () => body.querySelector("[data-next]").click();
+        if (quiet) return;
         if (window.innerWidth <= 860) why.scrollIntoView({ block: "nearest", behavior: "smooth" });
         else {
           // Desktop: the help is a separate card under the exercise box; bring it into view.
@@ -728,14 +789,19 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
         }
       };
       body.querySelector("[data-run]").onclick = async () => {
+        const id = ++runId, codeAt = ta.value; wasReset = false;
         const r = await runPy(false);
+        if (my !== gen || id !== runId) { if (my === gen && wasReset) { out.className = "dc-out"; out.textContent = "Code reset."; why.hidden = true; } return; }
         out.className = "dc-out" + (r.stage === "ok" ? "" : " err");
         out.textContent = r.stage === "ok" ? (r.text.trim() || "(The code ran and printed nothing.)") : (r.text.trim() ? r.text.trim() + "\n\n" : "") + "✗ " + r.msg;
         showHelp(r);
+        if (r.stage !== "ok") remember(r, codeAt);
       };
       let attempt = String(Date.now()), fails = 0;
       body.querySelector("[data-submit]").onclick = async () => {
+        const id = ++runId, codeAt = ta.value; wasReset = false;
         const r = await runPy(true);
+        if (my !== gen || id !== runId) { if (my === gen && wasReset) { out.className = "dc-out"; out.textContent = "Code reset."; why.hidden = true; } return; }
         r.submit = true;
         showHelp(r);
         if (r.stage === "ok") {
@@ -752,7 +818,17 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
           out.className = "dc-out err";
           out.textContent = (r.text.trim() ? r.text.trim() + "\n\n" : "") + (r.stage === "check" ? "✗ Incorrect submission: " + r.msg : "✗ Your code raised an error" + (r.line ? " on line " + r.line : "") + ":\n" + r.msg) + (fails >= 2 && !get("ch:" + c.id) ? "\n\nStuck? Take a hint on the left." : "");
         }
+        remember(r, codeAt);
       };
+      // Saved per exercise (in this browser): the last result, console text and the code it was for.
+      function remember(r, codeAt) { const { text, ...keep } = r; set("cr:" + c.id, { r: keep, out: out.textContent, cls: out.className, code: codeAt }); }
+      const last = get("cr:" + c.id);
+      if (last && last.r) {
+        out.className = last.cls || "dc-out"; out.textContent = last.out || "";
+        const stale = last.code !== ta.value;
+        showHelp(last.r, true, stale);
+        if (stale) clearMark();
+      }
       body.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { i = +b.dataset.go; set("cpos", i); draw(); });
       const pv = body.querySelector("[data-prev]"); if (pv) pv.onclick = () => { i--; set("cpos", i); draw(); };
       body.querySelector("[data-next]").onclick = () => {

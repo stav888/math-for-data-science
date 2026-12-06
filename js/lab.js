@@ -212,13 +212,22 @@ def __lab_run(user_code, check_code, ns, names):
         return _json.dumps({"stage": "user", "type": type(e).__name__, "msg": msg, "line": line, "src": src})
     if not isinstance(check_code, str) or not check_code.strip():   # Run without checks (JS null may arrive as jsnull, not None)
         return _json.dumps({"stage": "ok"})
-    try:
-        exec(compile(check_code, "<check>", "exec"), ns)
-    except AssertionError as e:
-        return _json.dumps({"stage": "check", "msg": str(e), "vals": vals()})
-    except BaseException as e:
-        return _json.dumps({"stage": "check", "msg": "".join(_tb.format_exception_only(type(e), e)).strip(), "vals": vals()})
-    return _json.dumps({"stage": "ok"})
+    spec = _json.loads(check_code)   # {"setup": "...", "steps": ["...", ...]}: each step is checked on its own
+    if spec.get("setup"):
+        exec(compile(spec["setup"], "<check>", "exec"), ns)
+    steps = []
+    for code_s in spec["steps"]:
+        try:
+            exec(compile(code_s, "<check>", "exec"), ns)
+            steps.append({"ok": True, "msg": ""})
+        except AssertionError as e:
+            steps.append({"ok": False, "msg": str(e)})
+        except BaseException as e:
+            steps.append({"ok": False, "msg": "".join(_tb.format_exception_only(type(e), e)).strip()})
+    bad = [x for x in steps if not x["ok"]]
+    if bad:
+        return _json.dumps({"stage": "check", "msg": bad[0]["msg"], "vals": vals(), "steps": steps})
+    return _json.dumps({"stage": "ok", "steps": steps})
 `;
   const answerNames = c => [...c.starter.matchAll(/^(\w+)\s*=\s*None\b/gm)].map(m => m[1]);
 
@@ -253,30 +262,35 @@ def __lab_run(user_code, check_code, ns, names):
       starter: `import pandas as pd
 df = pd.DataFrame({"minutes": [22, 25, 19, 30, 24, 95, 21, 26]})
 
-# Mean of the minutes column
+# Step 1: mean of the minutes column
 mean_t = None
-# Median of the minutes column
+# Step 2: median of the minutes column
 median_t = None
-# Sample standard deviation
+# Step 3: sample standard deviation
 sd_t = None
 
 print("mean:", mean_t, " median:", median_t, " sd:", sd_t)`,
       solution: `import pandas as pd
 df = pd.DataFrame({"minutes": [22, 25, 19, 30, 24, 95, 21, 26]})
 
+# Step 1: mean of the minutes column
 mean_t = df["minutes"].mean()
+# Step 2: median of the minutes column
 median_t = df["minutes"].median()
+# Step 3: sample standard deviation
 sd_t = df["minutes"].std()
 
 print("mean:", mean_t, " median:", median_t, " sd:", sd_t)`,
-      check: `_m = [22, 25, 19, 30, 24, 95, 21, 26]
-import statistics as _s
-assert mean_t is not None, "mean_t is still None."
-assert abs(float(mean_t) - _s.mean(_m)) < 1e-6, "mean_t is not the mean of the column. Try df['minutes'].mean()."
-assert median_t is not None, "median_t is still None."
-assert abs(float(median_t) - _s.median(_m)) < 1e-6, "median_t is not the median. Try df['minutes'].median()."
-assert sd_t is not None, "sd_t is still None."
-assert abs(float(sd_t) - _s.stdev(_m)) < 1e-6, "sd_t is not the sample standard deviation. Use df['minutes'].std() (not np.std, which divides by n)."`,
+      checkSetup: `_m = [22, 25, 19, 30, 24, 95, 21, 26]
+import statistics as _s`,
+      checks: [
+        `assert mean_t is not None, "mean_t is still None."
+assert abs(float(mean_t) - _s.mean(_m)) < 1e-6, "mean_t is not the mean of the column. Try df['minutes'].mean()."`,
+        `assert median_t is not None, "median_t is still None."
+assert abs(float(median_t) - _s.median(_m)) < 1e-6, "median_t is not the median. Try df['minutes'].median()."`,
+        `assert sd_t is not None, "sd_t is still None."
+assert abs(float(sd_t) - _s.stdev(_m)) < 1e-6, "sd_t is not the sample standard deviation. Use df['minutes'].std() (not np.std, which divides by n)."`
+      ],
       done: "The single slow order pulls the mean (32.75) far above the median (24.5). For skewed data like this, the median describes a typical order better."
     },
     {
@@ -287,29 +301,37 @@ assert abs(float(sd_t) - _s.stdev(_m)) < 1e-6, "sd_t is not the sample standard 
       starter: `import math
 n, mean, s = 36, 72.0, 12.0
 
-# Standard error
+# Step 1: standard error
 se = None
-# Lower and upper bound of the 95% interval
+# Step 2: lower and upper bound of the 95% interval
 lo = None
 hi = None
-# Which statement is correct: "A" or "B"?
+# Step 3: which statement is correct, "A" or "B"?
 claim = None
 
 print(se, lo, hi, claim)`,
       solution: `import math
 n, mean, s = 36, 72.0, 12.0
 
+# Step 1: standard error
 se = s / math.sqrt(n)
+# Step 2: lower and upper bound of the 95% interval
 lo = mean - 1.96 * se
 hi = mean + 1.96 * se
+# Step 3: which statement is correct, "A" or "B"?
 claim = "B"
 
 print(se, lo, hi, claim)`,
-      check: `assert se is not None and abs(se - 2.0) < 1e-6, "se should be s / sqrt(n) = 12 / 6."
-assert lo is not None and abs(lo - 68.08) < 1e-6, "lo should be mean - 1.96 * se."
-assert hi is not None and abs(hi - 75.92) < 1e-6, "hi should be mean + 1.96 * se."
-assert claim in ("A", "B"), 'claim must be the text "A" or "B".'
-assert claim == "B", "Not A: the interval is about the mean, not about where 95% of individual scores fall."`,
+      checkSetup: ``,
+      checks: [
+        `assert se is not None, "se is still None."
+assert abs(se - 2.0) < 1e-6, "se should be s / sqrt(n) = 12 / 6."`,
+        `assert lo is not None and hi is not None, "lo or hi is still None."
+assert abs(lo - 68.08) < 1e-6, "lo should be mean - 1.96 * se."
+assert abs(hi - 75.92) < 1e-6, "hi should be mean + 1.96 * se."`,
+        `assert claim in ("A", "B"), 'claim must be the text "A" or "B".'
+assert claim == "B", "Not A: the interval is about the mean, not about where 95% of individual scores fall."`
+      ],
       done: "The interval is 68.08 to 75.92. It says where the average plausibly is; individual scores spread much wider (about ±24)."
     },
     {
@@ -322,11 +344,11 @@ from scipy import stats
 old = np.array([48, 52, 55, 47, 51, 53, 50, 49, 54, 52])
 new = np.array([44, 46, 43, 47, 45, 42, 46, 44, 48, 45])
 
-# t-test result
+# Step 1: t-test result
 res = None
-# p-value
+# Step 2: p-value
 p = None
-# Is the difference significant at 0.05?
+# Step 3: is the difference significant at 0.05?
 significant = None
 
 print(res)
@@ -336,18 +358,24 @@ from scipy import stats
 old = np.array([48, 52, 55, 47, 51, 53, 50, 49, 54, 52])
 new = np.array([44, 46, 43, 47, 45, 42, 46, 44, 48, 45])
 
+# Step 1: t-test result
 res = stats.ttest_ind(old, new)
+# Step 2: p-value
 p = res.pvalue
+# Step 3: is the difference significant at 0.05?
 significant = bool(p < 0.05)
 
 print(res)
 print("p =", p, " significant:", significant)`,
-      check: `_r = stats.ttest_ind([48, 52, 55, 47, 51, 53, 50, 49, 54, 52], [44, 46, 43, 47, 45, 42, 46, 44, 48, 45])
-assert res is not None, "res is still None. Call stats.ttest_ind(old, new)."
-assert p is not None, "p is still None. Use res.pvalue."
-assert abs(float(p) - _r.pvalue) < 1e-9, "p does not match the t-test p-value. Use res.pvalue from ttest_ind(old, new)."
-assert significant is not None, "significant is still None."
-assert bool(significant) == bool(_r.pvalue < 0.05), "significant should be True when p < 0.05."`,
+      checkSetup: `_r = stats.ttest_ind([48, 52, 55, 47, 51, 53, 50, 49, 54, 52], [44, 46, 43, 47, 45, 42, 46, 44, 48, 45])`,
+      checks: [
+        `assert res is not None, "res is still None. Call stats.ttest_ind(old, new)."
+assert abs(float(res.pvalue) - _r.pvalue) < 1e-9, "res should be the result of stats.ttest_ind(old, new)."`,
+        `assert p is not None, "p is still None. Use res.pvalue."
+assert abs(float(p) - _r.pvalue) < 1e-9, "p does not match the t-test p-value. Use res.pvalue from ttest_ind(old, new)."`,
+        `assert significant is not None, "significant is still None."
+assert bool(significant) == bool(_r.pvalue < 0.05), "significant should be True when p < 0.05."`
+      ],
       done: "p is far below 0.05: if the two designs were equally fast, a gap this large would almost never happen by chance. It says nothing about how big or important the gap is; look at the means for that."
     },
     {
@@ -360,12 +388,12 @@ from scipy import stats
 ad = np.array([1, 2, 3, 4, 5, 6])
 sales = np.array([3.1, 4.9, 7.2, 8.8, 11.1, 12.9])
 
-# Fit the line
+# Step 1: fit the line
 fit = None
-# Slope and R-squared
+# Step 2: slope and R-squared
 slope = None
 r2 = None
-# Residuals: actual minus predicted
+# Step 3: residuals (actual minus predicted)
 resid = None
 
 print("slope:", slope, " R^2:", r2)
@@ -375,20 +403,26 @@ from scipy import stats
 ad = np.array([1, 2, 3, 4, 5, 6])
 sales = np.array([3.1, 4.9, 7.2, 8.8, 11.1, 12.9])
 
+# Step 1: fit the line
 fit = stats.linregress(ad, sales)
+# Step 2: slope and R-squared
 slope = fit.slope
 r2 = fit.rvalue ** 2
+# Step 3: residuals (actual minus predicted)
 resid = sales - (fit.intercept + fit.slope * ad)
 
 print("slope:", slope, " R^2:", r2)
 print("residuals:", resid)`,
-      check: `_f = stats.linregress([1, 2, 3, 4, 5, 6], [3.1, 4.9, 7.2, 8.8, 11.1, 12.9])
-assert fit is not None, "fit is still None. Call stats.linregress(ad, sales)."
-assert slope is not None and abs(float(slope) - _f.slope) < 1e-9, "slope should be fit.slope."
-assert r2 is not None and abs(float(r2) - _f.rvalue ** 2) < 1e-9, "r2 should be fit.rvalue ** 2 (R-squared, not r)."
-assert resid is not None, "resid is still None."
+      checkSetup: `_f = stats.linregress([1, 2, 3, 4, 5, 6], [3.1, 4.9, 7.2, 8.8, 11.1, 12.9])`,
+      checks: [
+        `assert fit is not None, "fit is still None. Call stats.linregress(ad, sales)."
+assert abs(float(fit.slope) - _f.slope) < 1e-9, "fit should be stats.linregress(ad, sales)."`,
+        `assert slope is not None and abs(float(slope) - _f.slope) < 1e-9, "slope should be fit.slope."
+assert r2 is not None and abs(float(r2) - _f.rvalue ** 2) < 1e-9, "r2 should be fit.rvalue ** 2 (R-squared, not r)."`,
+        `assert resid is not None, "resid is still None."
 _e = np.array([3.1, 4.9, 7.2, 8.8, 11.1, 12.9]) - (_f.intercept + _f.slope * np.arange(1, 7))
-assert np.allclose(np.asarray(resid, dtype=float), _e), "resid should be sales - (fit.intercept + fit.slope * ad): actual minus predicted."`,
+assert np.allclose(np.asarray(resid, dtype=float), _e), "resid should be sales - (fit.intercept + fit.slope * ad): actual minus predicted."`
+      ],
       done: "Each extra thousand in ads goes with about 1.97 thousand more units, and R² ≈ 0.998. The residuals are small and change sign with no pattern, which is what a good fit looks like."
     },
     {
@@ -401,9 +435,9 @@ from scipy import stats
 a = np.array([10.2, 9.8, 10.5, 10.1, 9.9, 10.4, 10.0, 10.3])
 b = np.array([11.5, 8.2, 13.9, 9.0, 12.7, 7.8])
 
-# Levene's test for equal variances
+# Step 1: Levene's test for equal variances
 p_levene = None
-# Welch's t-test p-value
+# Step 2: Welch's t-test p-value
 p_welch = None
 
 print("Levene p:", p_levene)
@@ -413,16 +447,21 @@ from scipy import stats
 a = np.array([10.2, 9.8, 10.5, 10.1, 9.9, 10.4, 10.0, 10.3])
 b = np.array([11.5, 8.2, 13.9, 9.0, 12.7, 7.8])
 
+# Step 1: Levene's test for equal variances
 p_levene = stats.levene(a, b).pvalue
+# Step 2: Welch's t-test p-value
 p_welch = stats.ttest_ind(a, b, equal_var=False).pvalue
 
 print("Levene p:", p_levene)
 print("Welch p:", p_welch)`,
-      check: `_a = [10.2, 9.8, 10.5, 10.1, 9.9, 10.4, 10.0, 10.3]
-_b = [11.5, 8.2, 13.9, 9.0, 12.7, 7.8]
-assert p_levene is not None and abs(float(p_levene) - stats.levene(_a, _b).pvalue) < 1e-9, "p_levene should be stats.levene(a, b).pvalue."
-assert p_welch is not None, "p_welch is still None."
-assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1e-9, "p_welch should come from ttest_ind(a, b, equal_var=False), Welch's version."`,
+      checkSetup: `_a = [10.2, 9.8, 10.5, 10.1, 9.9, 10.4, 10.0, 10.3]
+_b = [11.5, 8.2, 13.9, 9.0, 12.7, 7.8]`,
+      checks: [
+        `assert p_levene is not None, "p_levene is still None."
+assert abs(float(p_levene) - stats.levene(_a, _b).pvalue) < 1e-9, "p_levene should be stats.levene(a, b).pvalue."`,
+        `assert p_welch is not None, "p_welch is still None."
+assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1e-9, "p_welch should come from ttest_ind(a, b, equal_var=False), Welch's version."`
+      ],
       done: "Levene's p (about 0.00004) says the spreads clearly differ, so Welch's test is the right choice. Its p ≈ 0.74: no evidence that the means differ."
     }
   ];
@@ -634,20 +673,33 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
         out.textContent = "Running...";
         let fn = null, names = null;
         try {
-          await py.loadPackagesFromImports(ta.value + "\n" + (withCheck ? c.check : ""), { messageCallback: () => {}, errorCallback: m => buf.push(m) });
+          await py.loadPackagesFromImports(ta.value + "\n" + (withCheck ? (c.checkSetup || "") + "\n" + c.checks.join("\n") : ""), { messageCallback: () => {}, errorCallback: m => buf.push(m) });
           py.runPython(HARNESS, { globals: hns });
           fn = hns.get("__lab_run"); names = py.toPy(answerNames(c));
-          const r = JSON.parse(fn(ta.value, withCheck ? c.check : "", ns, names));
+          const r = JSON.parse(fn(ta.value, withCheck ? JSON.stringify({ setup: c.checkSetup || "", steps: c.checks }) : "", ns, names));
           r.text = buf.join("\n");
           return r;
         } catch (e) {
           return { stage: "user", type: "Error", msg: String(e.message || e).split("\n").slice(-3).join("\n"), text: buf.join("\n") };
         } finally { [fn, names, ns, hns].forEach(x => { if (x && x.destroy) x.destroy(); }); }
       };
+      // Submit result per instruction step: ✓ correct / ✗ not yet, with the reason.
+      const stepList = st => `<ol class="dc-steps">${st.map((x, n) => `<li class="${x.ok ? "ok" : "bad"}"><span class="dc-mark" aria-hidden="true">${x.ok ? "✓" : "✗"}</span><div><b>Step ${n + 1}</b> ${x.ok ? "<span class=\"dc-st-ok\">correct</span>" : "<span class=\"dc-st-bad\">not yet</span>"}<div class="dc-st-text">${c.steps[n] || ""}</div>${x.ok ? "" : `<div class="dc-st-msg">${opts.esc(x.msg)}</div>`}</div></li>`).join("")}</ol>`;
       const showHelp = r => {
-        if (r.stage === "ok") { why.hidden = true; return; }
+        if (r.stage === "ok" && !r.steps) { why.hidden = true; return; }
         let head, mean, check, extra = "";
-        if (r.stage === "check") {
+        why.classList.toggle("good", r.stage === "ok");
+        if (r.stage === "ok") {
+          head = "All steps are correct";
+          mean = null; check = null;
+          extra = stepList(r.steps);
+        } else if (r.stage === "check" && r.steps) {
+          const n = r.steps.filter(x => x.ok).length;
+          head = `${n} of ${r.steps.length} steps correct`;
+          mean = null;
+          check = "Fix the steps marked ✗. A value of None means you have not replaced it yet.";
+          extra = stepList(r.steps) + ((r.vals || []).length ? `<p class="dc-st-cap">Your values</p><table class="dc-vals"><tr><th>variable</th><th>your value</th><th>type</th></tr>${r.vals.map(v => `<tr><td><code>${opts.esc(v.name)}</code></td><td><code>${opts.esc(v.repr)}</code></td><td>${opts.esc(v.type)}${v.size ? ` · ${opts.esc(v.size)}` : ""}</td></tr>`).join("")}</table>` : "");
+        } else if (r.stage === "check") {
           head = "Your code ran, but the result is not what the exercise asks for";
           mean = "The check found a problem with the values your code created:";
           check = "Compare each variable with its step in the instructions above. A value of None means you have not replaced it yet.";
@@ -656,15 +708,16 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
           const he = window.ERR_HELP ? window.ERR_HELP.get(r.type) : ["The code stopped because of an error.", "Read the error message and the marked line."];
           head = `${opts.esc(r.type)}${r.line ? ` on line ${r.line}` : ""}`;
           mean = he[0]; check = he[1];
-          extra = (r.src ? `<p class="dc-why-src"><span>line ${r.line}</span><code>${opts.esc(r.src)}</code></p>` : "") + `<p class="dc-why-msg">${opts.esc(r.msg)}</p>`;
+          extra = (r.src ? `<p class="dc-why-src"><span>line ${r.line}</span><code>${opts.esc(r.src)}</code></p>` : "") + `<p class="dc-why-msg">${opts.esc(r.msg)}</p>` +
+            (r.submit ? `<p class="dc-st-cap">The steps were not checked, because the code stopped at this error.</p>` : "");
           markLine(r.line);
         }
         why.innerHTML = `
           <div class="dc-why-bar"><span>Help</span><button class="dc-why-x" type="button" aria-label="Close help">×</button></div>
           <div class="dc-why-main">
           <p class="dc-why-head">${head}</p>
-          <p><b>What it means:</b> ${mean}</p>${extra}
-          <p><b>What to check:</b> ${check}</p>
+          ${mean ? `<p><b>What it means:</b> ${mean}</p>` : ""}${extra}
+          ${check ? `<p><b>What to check:</b> ${check}</p>` : ""}
           </div>`;
         why.hidden = false; why.scrollTop = 0;
         why.querySelector(".dc-why-x").onclick = () => { why.hidden = true; };
@@ -683,6 +736,8 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
       let attempt = String(Date.now()), fails = 0;
       body.querySelector("[data-submit]").onclick = async () => {
         const r = await runPy(true);
+        r.submit = true;
+        showHelp(r);
         if (r.stage === "ok") {
           if (get(k) == null) set(k, get("cs:" + c.id) ? 0 : get("ch:" + c.id) ? 70 : 100);
           record("c:" + c.id, "code", get("cs:" + c.id) ? 0 : fails === 0 ? 1 : fails === 1 ? 0.5 : 0.25, attempt);
@@ -696,7 +751,6 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
           record("c:" + c.id, "code", 0, attempt);
           out.className = "dc-out err";
           out.textContent = (r.text.trim() ? r.text.trim() + "\n\n" : "") + (r.stage === "check" ? "✗ Incorrect submission: " + r.msg : "✗ Your code raised an error" + (r.line ? " on line " + r.line : "") + ":\n" + r.msg) + (fails >= 2 && !get("ch:" + c.id) ? "\n\nStuck? Take a hint on the left." : "");
-          showHelp(r);
         }
       };
       body.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { i = +b.dataset.go; set("cpos", i); draw(); });

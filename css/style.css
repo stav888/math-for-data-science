@@ -914,3 +914,17 @@ main:has(.dc) { max-width: 1280px; }
   .dc-stage .dc { height: min(calc(100vh - 84px), 540px); min-height: 0; }
   .dc-stage .dc-why { display: block; }
 }
+
+/* Submit result per instruction step */
+.dc-why.good { border-top-color: var(--good) !important; }
+.dc-why.good .dc-why-head { color: var(--good); }
+.dc-steps { list-style: none; padding: 0; margin: 8px 0 10px; display: grid; gap: 6px; }
+.dc-steps li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 4px; border: 1px solid var(--rule); }
+.dc-steps li.ok { background: var(--good-tint); }
+.dc-steps li.bad { background: var(--bad-tint); }
+.dc-mark { font-weight: 700; width: 1.2em; text-align: center; }
+.dc-steps li.ok .dc-mark, .dc-st-ok { color: var(--good); font-weight: 600; }
+.dc-steps li.bad .dc-mark, .dc-st-bad { color: var(--bad); font-weight: 600; }
+.dc-st-text { font-size: .88rem; color: var(--ink-soft, inherit); margin-top: 2px; }
+.dc-st-msg { font: .82rem/1.45 var(--mono); margin-top: 4px; }
+.dc-st-cap { font-size: .85rem; color: var(--ink-faint); margin: 8px 0 4px; }

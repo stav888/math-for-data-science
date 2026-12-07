@@ -633,6 +633,19 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
       const c = CODE[i], k = "c:" + c.id, earned = get(k), hintUsed = !!get("ch:" + c.id), solShown = !!get("cs:" + c.id);
       const worth = solShown ? 0 : hintUsed ? 70 : 100;
       const saved = get("cc:" + c.id);
+      // How many times this exercise was submitted, and how many of those passed / failed.
+      function tallyHtml() {
+        const t = get("cn:" + c.id, null);
+        if (!t || !t.s) return `<span class="dc-tally-none">Not submitted yet</span>`;
+        return `<span>Submitted <b>${t.s}</b></span><span class="ok">Passed <b>${t.ok}</b></span><span class="bad">Failed <b>${t.s - t.ok}</b></span>`;
+      }
+      const countSubmit = passed => {
+        const t = Object.assign({ s: 0, ok: 0 }, get("cn:" + c.id, null) || {});
+        t.s++; if (passed) t.ok++;
+        set("cn:" + c.id, t);
+        const el = body.querySelector(".dc-tally"); if (el) el.innerHTML = tallyHtml();
+        refreshTabs();
+      };
       body.innerHTML = `
         <div class="lab-steps">${CODE.map((x, n) => `<button class="${n === i ? "cur " : ""}${get("c:" + x.id) != null ? "ok" : ""}" data-go="${n}" aria-label="Exercise ${n + 1}: ${x.title}">${n + 1}</button>`).join("")}</div>
         <div class="dc-stage">
@@ -641,6 +654,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
             <div class="dc-q">
               <p class="next-kicker">Exercise ${i + 1} of ${CODE.length}</p>
               <h2>${c.title}</h2>
+              <p class="dc-tally" aria-live="polite">${tallyHtml()}</p>
               <p>${c.context}</p>
             </div>
             <h3>Instructions <span class="dc-xp">${earned != null ? `${earned} XP earned` : `${worth} XP`}</span></h3>
@@ -831,6 +845,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
         const r = await runPy(true);
         if (my !== gen || id !== runId) { if (my === gen && wasReset) { out.className = "dc-out"; out.textContent = "Code reset."; showHelp(null, true); } return; }
         r.submit = true;
+        countSubmit(r.stage === "ok");
         showHelp(r);
         if (r.stage === "ok") {
           if (get(k) == null) set(k, get("cs:" + c.id) ? 0 : get("ch:" + c.id) ? 70 : 100);
@@ -942,6 +957,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
     dataOf: id => TOPICS[id] && { EXPLORE: TOPICS[id].EXPLORE, CODE: TOPICS[id].CODE, PROBLEMS: TOPICS[id].PROBLEMS },
     kit: { R, fmt, mean, slider, bind, svg },
     renderCode,
-    solved: (prefix, id) => st[prefix + "c:" + id] != null
+    solved: (prefix, id) => st[prefix + "c:" + id] != null,
+    tally: (prefix, id) => st[prefix + "cn:" + id] || null
   };
 })();

@@ -974,3 +974,11 @@ main:has(.dc) { max-width: 1280px; }
 .mt-count { margin-left: auto; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
 .mt-tags { display: inline-flex; flex-wrap: wrap; gap: 5px; margin-right: 4px; vertical-align: 1px; }
 .mt-tag { padding: 1px 8px; border-radius: 10px; background: var(--rule); color: var(--ink); font: 600 .74rem var(--sans); }
+
+/* Submit tally: at the top of each exercise and of Tasks for me */
+.dc-tally, .mt-count { display: flex; flex-wrap: wrap; gap: 6px 14px; font: .84rem var(--sans); color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.dc-tally { margin: -2px 0 8px; }
+.dc-tally b, .mt-count b { color: var(--ink); font-weight: 650; }
+.dc-tally .ok b, .mt-count .ok b { color: var(--good); }
+.dc-tally .bad b, .mt-count .bad b { color: var(--bad); }
+.mt-subs { width: 100%; justify-content: flex-end; display: flex; font-size: .8rem; }

@@ -1189,7 +1189,12 @@ assert digit_sum(999999) == 54, "digit_sum(999999) should be 54."`]
     const shown = pyMods.filter(m => ok(m.id));
     const cls = s => s == null ? "" : s >= 80 ? "strong" : s >= 60 ? "ok" : "weak";
     const title = m => (window.STATS && m.title.length > 18 ? m.title.split(/[,:&]/)[0].trim() : m.title);
-    const count = () => `${list.filter(solved).length} / ${list.length} solved`;
+    const count = () => {
+      const tl = list.map(t => window.LAB.tally(PREFIX, t.id));
+      const answered = tl.filter(x => x && x.s).length, passed = list.filter(solved).length, failed = list.filter((t, k) => tl[k] && tl[k].s && !solved(t)).length;
+      const subs = tl.reduce((n, x) => n + (x ? x.s : 0), 0), subsOk = tl.reduce((n, x) => n + (x ? x.ok : 0), 0);
+      return `<span>Answered <b>${answered}</b> of ${list.length}</span><span class="ok">Passed <b>${passed}</b></span><span class="bad">Not passed yet <b>${failed}</b></span><span class="mt-subs">${subs} submissions: ${subsOk} passed, ${subs - subsOk} failed</span>`;
+    };
     main.innerHTML = `
       <div class="crumbs"><a href="#/python">My learning</a> / Tasks for me</div>
       <h1>Tasks for me</h1>
@@ -1221,7 +1226,7 @@ assert digit_sum(999999) == 54, "digit_sum(999999) should be 54."`]
       CODE, prefix: PREFIX, module: "python", topic: "mytasks", esc, typeset, startAt: first,
       endLabel: "Back to the first task",
       onEnd: () => { window.scrollTo(0, 0); render(main, opts); },
-      onChange: () => { const c = main.querySelector(".mt-count"); if (c) c.textContent = count(); }
+      onChange: () => { const c = main.querySelector(".mt-count"); if (c) c.innerHTML = count(); }
     });
   }
 

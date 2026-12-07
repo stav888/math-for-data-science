@@ -998,3 +998,11 @@ main:has(.dc) { max-width: 1280px; }
 .ex-sq.lv, .ex-sq.lv.ok { background: var(--lc); border-color: var(--lc); color: #15191f; }
 .pb-lv { padding: 1px 8px; border-radius: 10px; background: var(--lc); color: #15191f; font: 700 .76rem var(--sans); font-variant-numeric: tabular-nums; }
 .pb-lv:empty { display: none; }
+
+/* Results in the top corner of each question */
+.dc-tally.corner { float: right; display: grid; grid-template-columns: repeat(3, auto); justify-content: end; justify-items: end; gap: 4px 10px; max-width: 280px; margin: 0 0 10px 18px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); font-size: .78rem; }
+.dc-tally.corner .dc-lvl { grid-column: 1 / -1; }
+.dc-tally.corner .dc-tally-none { grid-column: 1 / -1; }
+.dc-tally.corner .dc-lvl em { display: none; }
+.g-tally.corner, .x-tally.corner, .p-tally.corner { margin: 0 0 10px 18px; }
+@media (max-width: 560px) { .dc-tally.corner { float: none; justify-content: start; justify-items: start; margin: 0 0 10px; max-width: none; } }

@@ -518,9 +518,10 @@
             title="${st.ask ? "Question" : "Reading"} ${k + 1}${done ? " (done)" : ""}" aria-label="${st.ask ? "Question" : "Reading"} ${k + 1}${done ? ", done" : ""}">${k + 1}</button>`;
         }).join("")}</nav>
         <div class="g-card ${motion}">
+          ${a && window.STATS ? `<p class="dc-tally g-tally corner" aria-live="polite">${window.STATS.tallyHtml("g:" + l.id + ":" + i)}</p>` : ""}
           <div class="g-text">${s.t}</div>
           ${s.demo ? `<div data-demo="${s.demo}"></div>` : ""}
-          ${a ? `<div class="g-ask">${window.STATS ? `<p class="dc-tally g-tally" aria-live="polite">${window.STATS.tallyHtml("g:" + l.id + ":" + i)}</p>` : ""}<p class="g-q">${a.q}</p>${level() === "beginner" && (a.hint || (a.route && a.route.length > 1)) ? `<p class="g-tip"><b>${a.hint ? "Tip" : "Start here"}:</b> ${a.hint || a.route[0]}</p>` : ""}${a.type === "choice"
+          ${a ? `<div class="g-ask"><p class="g-q">${a.q}</p>${level() === "beginner" && (a.hint || (a.route && a.route.length > 1)) ? `<p class="g-tip"><b>${a.hint ? "Tip" : "Start here"}:</b> ${a.hint || a.route[0]}</p>` : ""}${a.type === "choice"
             ? `<div class="g-opts">${a.options.map((o, k) => `<button class="g-opt" data-o="${k}"><span class="g-key">${k + 1}</span><span>${o}</span></button>`).join("")}</div>`
             : `<input class="g-input" type="text" inputmode="decimal" placeholder="Your answer (e.g. 0.25, 1/4, 25%)" autocomplete="off">`}</div>` : ""}
           <div class="g-feedback" aria-live="polite"></div>

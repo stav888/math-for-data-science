@@ -568,12 +568,12 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
       body.innerHTML = `
         <div class="lab-steps">${EXPLORE.map((x, k) => `<button class="${k === i ? "cur " : ""}${get("x:" + x.id) ? "ok" : ""}" data-go="${k}" aria-label="Challenge ${k + 1}: ${x.title}">${k + 1}</button>`).join("")}</div>
         <article class="lab-card">
+          <p class="dc-tally x-tally corner" aria-live="polite">${qhtml("x:" + c.id)}</p>
           <p class="next-kicker">Challenge ${i + 1} of ${EXPLORE.length}</p>
           <h2>${c.title}</h2>
           ${c.text}
           <div class="lab-widget"></div>
           <div class="lab-ask">
-            <p class="dc-tally x-tally" aria-live="polite">${qhtml("x:" + c.id)}</p>
             <p class="lab-q">${c.ask.q}</p>
             ${c.ask.type === "choice" ? `<div class="lab-opts">${c.ask.options.map((o, k) => `<button class="g-opt" data-o="${k}">${o}</button>`).join("")}</div>`
             : c.ask.type === "num" ? `<div class="lab-num"><input type="text" inputmode="decimal" aria-label="Your answer"><button class="btn" data-check>Check</button></div>`
@@ -693,9 +693,9 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
         <div class="dc">
           <aside class="dc-left">
             <div class="dc-q">
+              <p class="dc-tally corner" aria-live="polite">${tallyHtml()}</p>
               <p class="next-kicker">Exercise ${i + 1} of ${CODE.length}</p>
               <h2>${c.title}</h2>
-              <p class="dc-tally" aria-live="polite">${tallyHtml()}</p>
               <p>${c.context}</p>
             </div>
             <h3>Instructions <span class="dc-xp">${earned != null ? `${earned} XP earned` : `${worth} XP`}</span></h3>
@@ -955,7 +955,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
             <details>
               <summary><span class="pb-tag lv-${p.lvl.toLowerCase()}">${p.lvl}</span><b>${p.title}</b>${p.cat && cat === "All" ? `<span class="pb-cat-tag">${opts.esc(p.cat)}</span>` : ""}<span class="pb-lv" data-pk="p:${p.id}"></span><span class="pb-state">${get("p:" + p.id) ? "Solved ✓" : "Solve"}</span></summary>
               <div class="pb-body">
-                <p class="dc-tally p-tally" aria-live="polite">${qhtml("p:" + p.id)}</p>
+                <p class="dc-tally p-tally corner" aria-live="polite">${qhtml("p:" + p.id)}</p>
                 <p class="lab-q">${p.q}</p>
                 ${p.type === "choice" ? `<div class="lab-opts">${p.options.map((o, k) => `<button class="g-opt" data-o="${k}">${o}</button>`).join("")}</div>`
                 : `<div class="lab-num"><input type="text" inputmode="decimal" aria-label="Your answer"><button class="btn" data-check>Check</button></div>`}

@@ -540,7 +540,7 @@
       const fb = $(".g-feedback"), check = $("[data-check]"), next = $("[data-next]"), reveal = $("[data-reveal]");
       const routePanel = $("[data-route]") ? $(".g-route") : null;
       const examplePanel = $("[data-example]") ? $(".g-example") : null;
-      let chosen = null, tries = 0, solved = false;
+      let chosen = null, tries = 0, solved = false, solvedAt = 0;
       // Learning analysis: one record per visit to this question (wrong tries, then the result).
       const attempt = Date.now() + "-" + i;
       const qtype = /<pre>/.test(s.t) ? "code" : a && a.type === "number" ? "number" : "concept";
@@ -583,7 +583,7 @@
       }
 
       function succeed(msg, shown) {
-        solved = true;
+        solved = true; solvedAt = Date.now();
         if (!shown) { markDone(l.id, i); const sq = box.querySelector(`[data-sq="${i}"]`); if (sq) sq.classList.add("ok"); }
         fb.className = "g-feedback " + (shown ? "shown" : "ok");
         fb.innerHTML = `<b>${msg}</b> ${a.explain || ""}`;
@@ -592,7 +592,7 @@
         const inp = $(".g-input"); if (inp) inp.disabled = true;
         typeset(fb);
         if (routePanel) showRoute();
-        next.focus(); logActivity();
+        logActivity();   // stay on this question: the learner moves on with "Continue" when ready
       }
       if (a) {
         if (a.type === "choice") {
@@ -641,7 +641,9 @@
         if (k === i) return;
         dir = k > i ? 1 : -1; i = k; render();
       }));
-      next.addEventListener("click", () => {
+      next.addEventListener("click", e => {
+        // Ignore the same Enter key that checked the answer (keyboard click right after solving).
+        if (a && e.detail === 0 && Date.now() - solvedAt < 800) return;
         if (!a) markDone(l.id, i);
         if (i < steps.length - 1) { dir = 1; i++; render(); box.scrollIntoView({ block: "start", behavior: "smooth" }); }
         else { gpos[l.id] = 0; localStorage.setItem(GKEY, JSON.stringify(gpos)); onFinish(); }

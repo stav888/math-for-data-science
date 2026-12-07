@@ -573,6 +573,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
           ${c.text}
           <div class="lab-widget"></div>
           <div class="lab-ask">
+            <p class="dc-tally x-tally" aria-live="polite">${qhtml("x:" + c.id)}</p>
             <p class="lab-q">${c.ask.q}</p>
             ${c.ask.type === "choice" ? `<div class="lab-opts">${c.ask.options.map((o, k) => `<button class="g-opt" data-o="${k}">${o}</button>`).join("")}</div>`
             : c.ask.type === "num" ? `<div class="lab-num"><input type="text" inputmode="decimal" aria-label="Your answer"><button class="btn" data-check>Check</button></div>`
@@ -586,7 +587,11 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
       if (window.renderMathInElement) opts.typeset(body);
       const fb = body.querySelector(".lab-fb"), attempt = String(Date.now());
       let tries = 0;
+      const xk = "x:" + c.id;
+      const repaint = () => { const el = body.querySelector(".x-tally"); if (el) el.innerHTML = qhtml(xk); const b = body.querySelector(`.lab-steps [data-go="${i}"]`); if (b) qpaint(b, xk); };
+      body.querySelectorAll(".lab-steps [data-go]").forEach(b => qpaint(b, "x:" + EXPLORE[+b.dataset.go].id));
       const win = () => {
+        qtally(xk, true); repaint();
         fb.className = "lab-fb ok"; fb.innerHTML = "<b>Correct!</b>";
         body.querySelector(".lab-why").hidden = false;
         body.querySelector("[data-next]").hidden = false;
@@ -594,6 +599,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
         record("x:" + c.id, "visual", tries === 0 ? 1 : tries === 1 ? 0.5 : 0.25, attempt);
       };
       const lose = msg => {
+        qtally(xk, false); repaint();
         fb.className = "lab-fb bad"; fb.innerHTML = "<b>Not yet.</b> " + (msg || "Try again.");
         record("x:" + c.id, "visual", 0, attempt); tries++;
       };
@@ -622,6 +628,12 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
     };
     draw();
   }
+
+  // Explore challenges and Practice problems use the shared tally in My analysis (js/stats.js).
+  const qkey = k => "lab:" + P + k;
+  const qtally = (k, ok) => { if (window.STATS && window.STATS.tally) window.STATS.tally(qkey(k), ok); };
+  const qhtml = k => window.STATS && window.STATS.tallyHtml ? window.STATS.tallyHtml(qkey(k)) : "";
+  const qpaint = (btn, k) => { if (window.STATS && window.STATS.paintLevel) window.STATS.paintLevel(btn, qkey(k)); };
 
   // ---------- Knowledge level, 1-10 per exercise ----------
   // From the submits: first try without hints = 10; each failed submit before the first pass, each hint
@@ -941,8 +953,9 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
         <ul class="pb-list">${list.map(p => `
           <li class="pb-item${get("p:" + p.id) ? " solved" : ""}" data-id="${p.id}">
             <details>
-              <summary><span class="pb-tag lv-${p.lvl.toLowerCase()}">${p.lvl}</span><b>${p.title}</b>${p.cat && cat === "All" ? `<span class="pb-cat-tag">${opts.esc(p.cat)}</span>` : ""}<span class="pb-state">${get("p:" + p.id) ? "Solved ✓" : "Solve"}</span></summary>
+              <summary><span class="pb-tag lv-${p.lvl.toLowerCase()}">${p.lvl}</span><b>${p.title}</b>${p.cat && cat === "All" ? `<span class="pb-cat-tag">${opts.esc(p.cat)}</span>` : ""}<span class="pb-lv" data-pk="p:${p.id}"></span><span class="pb-state">${get("p:" + p.id) ? "Solved ✓" : "Solve"}</span></summary>
               <div class="pb-body">
+                <p class="dc-tally p-tally" aria-live="polite">${qhtml("p:" + p.id)}</p>
                 <p class="lab-q">${p.q}</p>
                 ${p.type === "choice" ? `<div class="lab-opts">${p.options.map((o, k) => `<button class="g-opt" data-o="${k}">${o}</button>`).join("")}</div>`
                 : `<div class="lab-num"><input type="text" inputmode="decimal" aria-label="Your answer"><button class="btn" data-check>Check</button></div>`}
@@ -957,20 +970,28 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
       body.querySelectorAll(".pb-item").forEach(li => {
         const p = PROBLEMS.find(x => x.id === li.dataset.id), fb = li.querySelector(".lab-fb"), sol = li.querySelector(".pb-sol");
         const attempt = String(Date.now()); let tries = 0, shown = false;
+        const pk = "p:" + p.id;
+        const repaint = () => {
+          const el = li.querySelector(".p-tally"); if (el) el.innerHTML = qhtml(pk);
+          const chip = li.querySelector(".pb-lv"), lv = window.STATS && window.STATS.qlevel ? window.STATS.qlevel(qkey(pk)) : null;
+          if (chip) { chip.textContent = lv == null ? "" : lv + "/10"; chip.style.setProperty("--lc", lv == null ? "transparent" : window.STATS.levelColor(lv)); chip.hidden = lv == null; chip.title = lv == null ? "" : "Knowledge level " + lv + "/10"; }
+        };
+        repaint();
         const openSol = () => { if (!sol.hidden) return; sol.hidden = false; opts.typeset(sol); if (window.NOTEBOOK) window.NOTEBOOK.enhanceCodeBlocks(sol, {}); };
         const win = () => {
+          qtally(pk, true); repaint();
           fb.className = "lab-fb ok"; fb.innerHTML = "<b>Correct!</b>";
           if (!shown) { set("p:" + p.id, 1); record("p:" + p.id, "concept", tries === 0 ? 1 : tries === 1 ? 0.5 : 0.25, attempt); }
           li.classList.add("solved"); li.querySelector(".pb-state").textContent = "Solved ✓"; openSol();
         };
-        const lose = () => { fb.className = "lab-fb bad"; fb.innerHTML = "<b>Not quite.</b> Try again, or open the solution."; record("p:" + p.id, "concept", 0, attempt); tries++; };
+        const lose = () => { qtally(pk, false); repaint(); fb.className = "lab-fb bad"; fb.innerHTML = "<b>Not quite.</b> Try again, or open the solution."; record("p:" + p.id, "concept", 0, attempt); tries++; };
         li.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { li.querySelectorAll("[data-o]").forEach(x => x.classList.remove("wrong")); if (+b.dataset.o === p.answer) { b.classList.add("right"); win(); } else { b.classList.add("wrong"); lose(); } });
         const chk = li.querySelector("[data-check]");
         if (chk) {
           chk.onclick = () => { const v = parseNum(li.querySelector("input").value); if (isNaN(v)) { fb.className = "lab-fb"; fb.textContent = "Type a number first."; return; } Math.abs(v - p.answer) <= (p.tol || 1e-9) ? win() : lose(); };
           li.querySelector("input").addEventListener("keydown", e => { if (e.key === "Enter") chk.click(); });
         }
-        li.querySelector("[data-show]").onclick = () => { if (!get("p:" + p.id) && !shown) record("p:" + p.id, "concept", 0, attempt); shown = true; openSol(); };
+        li.querySelector("[data-show]").onclick = () => { if (!get("p:" + p.id) && !shown) record("p:" + p.id, "concept", 0, attempt); shown = true; if (!get("p:" + p.id) && window.STATS && window.STATS.tallyShown) { window.STATS.tallyShown(qkey(pk)); repaint(); } openSol(); };
         li.querySelector("details").addEventListener("toggle", e => { if (e.target.open) opts.typeset(li); });
       });
     };

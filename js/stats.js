@@ -274,5 +274,47 @@
     reader.readAsText(file);
   }
 
-  window.STATS = { record, analyze, render, mini, last, exportData, importData };
+  // ---------- per-question tally and knowledge level (1-10) for check questions ----------
+  // t[key] = { s: checks, ok: passed checks, fb: failed checks before the first pass, p: passed once, sol: answer shown before passing }
+  const T = () => { try { db = JSON.parse(localStorage.getItem(KEY)) || db; } catch (e) { } db.q = db.q || {}; db.t = db.t || {}; return db.t; };
+  function tally(key, passed) {
+    const all = T(), t = all[key] || (all[key] = { s: 0, ok: 0, fb: 0 });
+    t.s++;
+    if (passed) { t.ok++; t.p = 1; } else if (!t.p) t.fb++;
+    save();
+  }
+  function tallyShown(key) {
+    const all = T(), t = all[key] || (all[key] = { s: 0, ok: 0, fb: 0 });
+    if (!t.p) t.sol = 1;
+    save();
+  }
+  // First try = 10; each wrong check before the first pass = -3; answer shown first = at most 2; not passed yet = 1-3.
+  function qlevel(key) {
+    const t = T()[key];
+    if (!t || (!t.s && !t.sol)) return null;
+    if (!t.p) return t.sol ? 1 : Math.max(1, 4 - t.fb);
+    let lv = 10 - 3 * t.fb;
+    if (t.sol) lv = Math.min(lv, 2);
+    return Math.max(1, Math.min(10, Math.round(lv)));
+  }
+  const levelColor = lv => lv >= 8 ? "hsl(140 55% 50%)" : `hsl(${Math.round((lv - 1) / 6 * 52)} ${80 + (7 - lv) * 2}% ${Math.round(46 + (lv - 1) * 2.3)}%)`;
+  const levelText = lv => lv >= 9 ? "Strong" : lv >= 8 ? "Good" : lv >= 6 ? "Fair" : lv >= 4 ? "Weak" : "Needs work";
+  function levelBadge(lv) {
+    return `<span class="dc-lvl" style="--lc:${levelColor(lv)}" title="${levelText(lv)}">Level <b>${lv}</b>/10<i aria-hidden="true">${Array.from({ length: 10 }, (_, n) => `<u class="${n < lv ? "on" : ""}"></u>`).join("")}</i><em>${levelText(lv)}</em></span>`;
+  }
+  // The line shown above a question: level, checks, passed, failed.
+  function tallyHtml(key) {
+    const t = T()[key], lv = qlevel(key);
+    const badge = lv == null ? "" : levelBadge(lv);
+    if (!t || !t.s) return badge + `<span class="dc-tally-none">Not answered yet</span>`;
+    return badge + `<span>Checked <b>${t.s}</b></span><span class="ok">Right <b>${t.ok}</b></span><span class="bad">Wrong <b>${t.s - t.ok}</b></span>`;
+  }
+  // Colors a question-number button by its level.
+  function paintLevel(btn, key) {
+    const lv = qlevel(key);
+    btn.classList.toggle("lv", lv != null);
+    if (lv != null) { btn.style.setProperty("--lc", levelColor(lv)); btn.title = (btn.title ? btn.title.replace(/ · level.*$/, "") + " · " : "") + "level " + lv + "/10"; }
+  }
+
+  window.STATS = { record, analyze, render, mini, last, exportData, importData, tally, tallyShown, qlevel, levelColor, levelText, levelBadge, tallyHtml, paintLevel };
 })();

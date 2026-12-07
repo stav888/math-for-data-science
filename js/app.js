@@ -520,7 +520,7 @@
         <div class="g-card ${motion}">
           <div class="g-text">${s.t}</div>
           ${s.demo ? `<div data-demo="${s.demo}"></div>` : ""}
-          ${a ? `<div class="g-ask"><p class="g-q">${a.q}</p>${level() === "beginner" && (a.hint || (a.route && a.route.length > 1)) ? `<p class="g-tip"><b>${a.hint ? "Tip" : "Start here"}:</b> ${a.hint || a.route[0]}</p>` : ""}${a.type === "choice"
+          ${a ? `<div class="g-ask">${window.STATS ? `<p class="dc-tally g-tally" aria-live="polite">${window.STATS.tallyHtml("g:" + l.id + ":" + i)}</p>` : ""}<p class="g-q">${a.q}</p>${level() === "beginner" && (a.hint || (a.route && a.route.length > 1)) ? `<p class="g-tip"><b>${a.hint ? "Tip" : "Start here"}:</b> ${a.hint || a.route[0]}</p>` : ""}${a.type === "choice"
             ? `<div class="g-opts">${a.options.map((o, k) => `<button class="g-opt" data-o="${k}"><span class="g-key">${k + 1}</span><span>${o}</span></button>`).join("")}</div>`
             : `<input class="g-input" type="text" inputmode="decimal" placeholder="Your answer (e.g. 0.25, 1/4, 25%)" autocomplete="off">`}</div>` : ""}
           <div class="g-feedback" aria-live="polite"></div>
@@ -548,6 +548,14 @@
       // so "Practise again" can raise the score without re-counting questions already mastered.
       const review = already && window.STATS && window.STATS.last && window.STATS.last("g:" + l.id + ":" + i) < 1;
       const rec = score => { if (a && (!already || review) && window.STATS)window.STATS.record({ key: "g:" + l.id + ":" + i, module: l.module.id, lesson: l.id, src: "g", type: qtype, score, attempt }); };
+      // Checks, right / wrong and the 1-10 level for this question (shown above it and on its number).
+      const tkey = "g:" + l.id + ":" + i;
+      const paintTally = () => {
+        if (!window.STATS) return;
+        const el = $(".g-tally"); if (el) el.innerHTML = window.STATS.tallyHtml(tkey);
+        const sq = box.querySelector(`[data-sq="${i}"]`); if (sq) window.STATS.paintLevel(sq, tkey);
+      };
+      const countCheck = ok => { if (window.STATS && window.STATS.tally) { window.STATS.tally(tkey, ok); paintTally(); } };
 
       function showRoute() {
         if (!routePanel) return;
@@ -604,6 +612,7 @@
             // "20%" for an answer of 20: the question wants the plain percent number.
             const raw = $(".g-input").value.trim();
             if (!ok && raw.endsWith("%") && Math.abs(a.answer) > 1) ok = Math.abs(parseFloat(raw) - a.answer) <= tol; }
+          countCheck(ok);
           if (ok) { rec(tries === 0 ? 1 : tries === 1 ? 0.5 : 0.25); return succeed(tries === 0 ? "Correct!" : "Got it!"); }
           tries++;
           if (tries === 1) rec(0);
@@ -619,10 +628,12 @@
         });
         reveal.addEventListener("click", () => {
           rec(0);
+          if (window.STATS && window.STATS.tallyShown) { window.STATS.tallyShown(tkey); paintTally(); }
           if (a.type === "number") $(".g-input").value = a.answer;
           succeed("Shown, not solved yet. Answer: " + (a.type === "choice" ? a.options[a.answer] : a.answer) + ". Come back to it later.", true);
         });
       }
+      if (window.STATS && window.STATS.paintLevel) box.querySelectorAll("[data-sq]").forEach(b => { if (steps[+b.dataset.sq].ask) window.STATS.paintLevel(b, "g:" + l.id + ":" + b.dataset.sq); });
       $("[data-back]").addEventListener("click", () => { dir = -1; i--; render(); });
       box.querySelectorAll("[data-sq]").forEach(b => b.addEventListener("click", () => {
         const k = +b.dataset.sq;

@@ -30,6 +30,8 @@ Progress, the position inside guided lessons, and a daily learning streak are st
 
 **Algebra Lab** (`#/lab/algebra`, `js/lab-algebra.js`): the same three tabs for the 20 Algebra 1 skill areas (topic list taken from the Varsity Tutors Algebra 1 outline; every exercise is original). Explore has 8 coordinate-plane challenges (slope, vertex form, linear vs exponential, systems, inequalities, average rate, discriminant, sequences). Code has 10 step-checked exercises in plain Python and NumPy. Practice has 60 problems, 3 per topic (Easy / Medium / Hard), with a Topic filter. A new lab registers itself with `LAB.register(id, { title, crumb, module, prefix, lead, EXPLORE, CODE, PROBLEMS })`; `prefix` keeps its progress separate in `localStorage`.
 
+**Tasks for me** (`#/tasks`, `js/mytasks.js`): 41 small original Python tasks (3 per Python topic, plus 14 that mix two topics) in the Lab Code layout. A topic counts as studied when one of its lessons is done or it has answers in My analysis; only studied topics are shown (a checkbox adds the rest), weakest first. Filters: topic, one topic / mixed. A mixed task is recorded in My analysis once per topic (`c.mods`). Built on `LAB.renderCode(el, { CODE, prefix, module, startAt, endLabel, onEnd, onChange })`.
+
 **Error help everywhere** (`js/errhelp.js`): one table of plain-English explanations ("What it means / What to check") for the common Python errors. The Lab uses it, the in-browser notebooks add it under every traceback, and the downloaded `.ipynb` files print the same help in Jupyter, Colab and VS Code after the setup cell runs (an IPython custom exception handler in `tools/build_notebooks.py`).
 
 ## Run locally

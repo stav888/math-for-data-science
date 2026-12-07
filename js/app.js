@@ -136,7 +136,7 @@
   window.addEventListener("m4ds-stats", renderMiniStats);
 
   function renderSidebar(activeId) {
-    sideList.innerHTML = `<a href="${TRACKS[track].home}" class="${location.hash === TRACKS[track].home || (track === "math" && (location.hash === "" || location.hash === "#/")) ? "active" : ""}">${track === "python" ? "Home: all paths" : "Home"}</a>` + (track === "math" && window.ROADMAP ? `<a href="#/roadmap" class="${location.hash === "#/roadmap" ? "active" : ""}">Data Science Roadmap</a>` : "") + (track === "math" && window.LAB ? `<a href="#/lab/statistics" class="${location.hash.startsWith("#/lab/statistics") ? "active" : ""}">Statistics Lab</a>${window.LAB && window.LAB.topics.includes("algebra") ? `<a href="#/lab/algebra" class="${location.hash.startsWith("#/lab/algebra") ? "active" : ""}">Algebra Lab</a>` : ""}` : "") + tModules().map(m => `
+    sideList.innerHTML = `<a href="${TRACKS[track].home}" class="${location.hash === TRACKS[track].home || (track === "math" && (location.hash === "" || location.hash === "#/")) ? "active" : ""}">${track === "python" ? "Home: all paths" : "Home"}</a>` + (track === "math" && window.ROADMAP ? `<a href="#/roadmap" class="${location.hash === "#/roadmap" ? "active" : ""}">Data Science Roadmap</a>` : "") + (track === "math" && window.LAB ? `<a href="#/lab/statistics" class="${location.hash.startsWith("#/lab/statistics") ? "active" : ""}">Statistics Lab</a>${window.LAB && window.LAB.topics.includes("algebra") ? `<a href="#/lab/algebra" class="${location.hash.startsWith("#/lab/algebra") ? "active" : ""}">Algebra Lab</a>` : ""}` : "") + (track === "python" && window.MYTASKS ? `<a href="#/tasks" class="${location.hash.startsWith("#/tasks") ? "active" : ""}">Tasks for me</a>` : "") + tModules().map(m => `
       <h4><a href="#/m/${m.id}" style="padding:0;color:inherit">${icon(m.icon)} ${esc(m.title)}</a><span>${pct(m.lessons)}%</span></h4>
       ${m.lessons.map(l => `
         <a href="#/l/${l.id}" data-title="${esc(l.title.toLowerCase())}" class="${l.id === activeId ? "active" : ""}">
@@ -268,6 +268,13 @@
         <div><strong>${totals.practices}</strong><span>coding practices</span></div>
       </div>
       ${resume}
+      ${window.MYTASKS ? `<section class="resume mt-promo">
+        <div>
+          <h2>Tasks for me</h2>
+          <p>${window.MYTASKS.count()} small coding tasks from the topics you have already studied, weakest topics first. Some mix two topics.</p>
+        </div>
+        <a class="btn" href="#/tasks">Start a task</a>
+      </section>` : ""}
       <div class="path-filters" role="tablist" aria-label="Which paths">
         <button data-pfilter="progress" class="${filter === "progress" ? "on" : ""}" aria-pressed="${filter === "progress"}">In progress</button>
         <button data-pfilter="all" class="${filter === "all" ? "on" : ""}" aria-pressed="${filter === "all"}">All paths</button>
@@ -826,7 +833,7 @@
     setMenu(false);
     // The page decides the category: a lesson or module belongs to one; "#/python" is the Python home.
     const pageModule = kind === "l" && byId(id) ? byId(id).module : (kind === "m" || kind === "nb") && modById(id) ? modById(id) : null;
-    const pythonPage = kind === "python" || kind === "path" || kind === "pr" || (kind === "stats" && id === "python");
+    const pythonPage = kind === "python" || kind === "path" || kind === "pr" || kind === "tasks" || (kind === "stats" && id === "python");
     setTrack(pageModule ? pageModule.track : pythonPage ? "python" : "math");
     if (kind === "l" && byId(id) && extra != null) {
       // From "My analysis": open a lesson at a given guided question, or at the quiz.
@@ -849,6 +856,11 @@
       renderSidebar(null);
       document.title = window.LAB.title(id) + " · " + siteTitle();
       window.LAB.render(main, { topic: id, tab: extra, esc, typeset });
+    }
+    else if (kind === "tasks" && window.MYTASKS && window.LAB) {
+      renderSidebar(null);
+      document.title = "Tasks for me · " + siteTitle();
+      window.MYTASKS.render(main, { modules: tModules(), isDone, esc, typeset });
     }
     else if (kind === "l" && byId(id)) lessonView(byId(id));
     else if (kind === "path" && pathById(id)) pathView(pathById(id));

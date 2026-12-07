@@ -33,8 +33,11 @@
   }
   const svg = (w, h, inner, label) => `<svg class="lab-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${inner}</svg>`;
   const parseNum = s => { s = String(s).trim().replace(/,/g, ""); if (!s) return NaN; if (/%$/.test(s)) return parseFloat(s) / 100; if (/^-?\d+(\.\d+)?\/\d+(\.\d+)?$/.test(s)) { const [a, b] = s.split("/"); return +a / +b; } return Number(s); };
-  function record(key, type, score, attempt) {
-    if (window.STATS) window.STATS.record({ key: "lab:" + P + key, module: MOD, lesson: null, src: "lab", type, score, attempt });
+  // mods: an exercise that mixes topics counts once for each of its modules in My analysis.
+  function record(key, type, score, attempt, mods) {
+    if (!window.STATS) return;
+    const ms = mods && mods.length ? mods : [MOD];
+    ms.forEach(m => window.STATS.record({ key: "lab:" + P + key + (ms.length > 1 ? "@" + m : ""), module: m, lesson: null, src: "lab", type, score, attempt }));
   }
 
   // ======================================================================
@@ -623,7 +626,8 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
   // ---------- Code ----------
   function code(body, opts) {
     const esc = opts.esc;
-    let i = Math.min(get("cpos", 0), CODE.length - 1), gen = 0, runId = 0, wasReset = false;
+    let i = Math.max(0, Math.min(opts.startAt != null ? opts.startAt : get("cpos", 0), CODE.length - 1)), gen = 0, runId = 0, wasReset = false;
+    const endLabel = opts.endLabel || "Go to practice problems";
     const draw = () => {
       const my = ++gen;   // a Run/Submit that finishes after the screen was redrawn is ignored
       const c = CODE[i], k = "c:" + c.id, earned = get(k), hintUsed = !!get("ch:" + c.id), solShown = !!get("cs:" + c.id);
@@ -656,7 +660,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
         </div>
         <section class="dc-why" aria-live="polite" aria-label="Help and hints"></section>
         </div>
-        <div class="lab-nav">${i > 0 ? `<button class="btn ghost" data-prev>Previous exercise</button>` : "<span></span>"}<button class="btn" data-next ${earned != null ? "" : "hidden"}>${i < CODE.length - 1 ? "Next exercise" : "Go to practice problems"}</button></div>`;
+        <div class="lab-nav">${i > 0 ? `<button class="btn ghost" data-prev>Previous exercise</button>` : "<span></span>"}<button class="btn" data-next ${earned != null ? "" : "hidden"}>${i < CODE.length - 1 ? "Next exercise" : endLabel}</button></div>`;
       const ta = body.querySelector(".dc-editor"), out = body.querySelector(".dc-out");
       // Code colors: the same highlighter as the notebooks (a colored layer under a transparent textarea).
       const fit = () => { ta.style.height = "auto"; ta.style.height = Math.max(300, ta.scrollHeight + 2) + "px"; };
@@ -671,7 +675,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
       });
       body.querySelector("[data-sol]").onclick = () => {
         set("cs:" + c.id, 1); set("cc:" + c.id, c.solution); set("cr:" + c.id, null);
-        record("c:" + c.id, "code", 0, String(Date.now()));
+        record("c:" + c.id, "code", 0, String(Date.now()), c.mods);
         draw();
       };
       body.querySelector("[data-reset]").onclick = () => { ta.value = c.starter; refresh(); set("cc:" + c.id, c.starter); set("cr:" + c.id, null); runId++; wasReset = true; showHelp(null, true); clearMark(); out.className = "dc-out"; out.textContent = "Code reset."; };
@@ -771,7 +775,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
         } else if (r.stage === "ok") {
           head = "All steps are correct";
           mean = null; check = null;
-          extra = stepRows(r.steps) + `<p class="dc-st-done">${c.done}</p><button class="btn small" type="button" data-why-next>${i < CODE.length - 1 ? "Next exercise →" : "Go to practice problems →"}</button>`;
+          extra = stepRows(r.steps) + `<p class="dc-st-done">${c.done}</p><button class="btn small" type="button" data-why-next>${i < CODE.length - 1 ? "Next exercise →" : endLabel + " →"}</button>`;
         } else if (r.stage === "check" && r.steps) {
           const n = r.steps.filter(x => x.ok).length;
           head = `${n} of ${r.steps.length} steps correct`;
@@ -830,7 +834,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
         showHelp(r);
         if (r.stage === "ok") {
           if (get(k) == null) set(k, get("cs:" + c.id) ? 0 : get("ch:" + c.id) ? 70 : 100);
-          record("c:" + c.id, "code", get("cs:" + c.id) ? 0 : fails === 0 ? 1 : fails === 1 ? 0.5 : 0.25, attempt);
+          record("c:" + c.id, "code", get("cs:" + c.id) ? 0 : fails === 0 ? 1 : fails === 1 ? 0.5 : 0.25, attempt, c.mods);
           out.className = "dc-out ok";
           out.textContent = (r.text.trim() ? r.text.trim() + "\n\n" : "") + "✓ All checks passed. +" + get(k) + " XP";
           body.querySelector(".dc-done").hidden = false;
@@ -838,7 +842,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
           const xpEl = body.querySelector(".dc-xp"); if (xpEl) xpEl.textContent = get(k) + " XP earned";
         } else {
           fails++;
-          record("c:" + c.id, "code", 0, attempt);
+          record("c:" + c.id, "code", 0, attempt, c.mods);
           out.className = "dc-out err";
           const passed = r.steps ? "\n" + r.steps.map((x, n) => (x.ok ? "✓" : "✗") + " Step " + (n + 1)).join("   ") + `   (${r.steps.filter(x => x.ok).length} of ${r.steps.length} correct)` : "";
           out.textContent = (r.text.trim() ? r.text.trim() + "\n\n" : "") + (r.stage === "check" ? "✗ Incorrect submission: " + r.msg : "✗ Your code raised an error" + (r.line ? " on line " + r.line : "") + ":\n" + r.msg) + passed + (fails >= 2 && !get("ch:" + c.id) ? "\n\nStuck? Open a hint in the Help card below." : "");
@@ -858,10 +862,19 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
       const pv = body.querySelector("[data-prev]"); if (pv) pv.onclick = () => { i--; set("cpos", i); draw(); };
       body.querySelector("[data-next]").onclick = () => {
         if (i < CODE.length - 1) { i++; set("cpos", i); draw(); window.scrollTo(0, 0); }
+        else if (opts.onEnd) opts.onEnd();
         else location.hash = `#/lab/${TOPIC}/practice`;
       };
     };
     draw();
+  }
+
+  // Only the Code area, for any list of exercises (used by "Tasks for me").
+  function renderCode(el, opts) {
+    TOPIC = opts.topic || "custom"; MOD = opts.module || "python"; P = opts.prefix || "custom.";
+    CODE = opts.CODE; EXPLORE = []; PROBLEMS = [];
+    refreshTabs = opts.onChange || (() => {});
+    code(el, opts);
   }
 
   // ---------- Practice ----------
@@ -927,6 +940,8 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
     forModule: m => Object.keys(TOPICS).find(id => TOPICS[id].module === m && TOPICS[id].promo !== false),
     get data() { return { EXPLORE, CODE, PROBLEMS }; },
     dataOf: id => TOPICS[id] && { EXPLORE: TOPICS[id].EXPLORE, CODE: TOPICS[id].CODE, PROBLEMS: TOPICS[id].PROBLEMS },
-    kit: { R, fmt, mean, slider, bind, svg }
+    kit: { R, fmt, mean, slider, bind, svg },
+    renderCode,
+    solved: (prefix, id) => st[prefix + "c:" + id] != null
   };
 })();

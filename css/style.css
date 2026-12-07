@@ -1006,3 +1006,7 @@ main:has(.dc) { max-width: 1280px; }
 .dc-tally.corner .dc-lvl em { display: none; }
 .g-tally.corner, .x-tally.corner, .p-tally.corner { margin: 0 0 10px 18px; }
 @media (max-width: 560px) { .dc-tally.corner { float: none; justify-content: start; justify-items: start; margin: 0 0 10px; max-width: none; } }
+
+/* My analysis: back to the last place */
+.stats-crumbs { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.stats-back { max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -841,9 +841,18 @@
   }
 
   // ---------- router ----------
+  // The last page before My analysis, so the analysis page can send the learner back there
+  // (same page, same scroll position). Kept for this browser tab only.
+  const LASTKEY = "m4ds-last-place";
+  const readLast = () => { try { return JSON.parse(sessionStorage.getItem(LASTKEY)) || null; } catch (e) { return null; } };
+  const writeLast = v => { try { sessionStorage.setItem(LASTKEY, JSON.stringify(v)); } catch (e) { } };
+  let shownHash = null;
   function route() {
     const h = location.hash.replace(/^#\/?/, "");
     const [kind, id, extra] = h.split("/");
+    // Leaving a page: remember how far down it was scrolled.
+    const lastPlace = readLast();
+    if (lastPlace && shownHash && shownHash === lastPlace.h) { lastPlace.y = window.scrollY; writeLast(lastPlace); }
     setMenu(false);
     // The page decides the category: a lesson or module belongs to one; "#/python" is the Python home.
     const pageModule = kind === "l" && byId(id) ? byId(id).module : (kind === "m" || kind === "nb") && modById(id) ? modById(id) : null;
@@ -863,7 +872,8 @@
     else if (kind === "stats" && window.STATS) {
       renderSidebar(null);
       document.title = "My analysis · " + siteTitle();
-      window.STATS.render(main, { modules: tModules(), title: siteTitle(), home: TRACKS[track].home, esc, notebooks: NOTEBOOKS });
+      window.STATS.render(main, { modules: tModules(), title: siteTitle(), home: TRACKS[track].home, esc, notebooks: NOTEBOOKS, back: readLast(),
+        onBack: () => { const p = readLast(); if (p) { p.restore = 1; writeLast(p); } } });
     }
     else if (kind === "roadmap" && window.ROADMAP) roadmapView();
     else if (kind === "lab" && window.LAB && window.LAB.topics.includes(id)) {
@@ -888,6 +898,14 @@
       window.NOTEBOOK.render(main, { slug: level() === "beginner" ? base + "-beginner" : base, title: m.title, moduleId: m.id, home: TRACKS[track].home, onLevel: () => { drawLevel(); route(); } });
     }
     else home();
+    const here = location.hash || "#/";
+    const prev = readLast();
+    if (kind !== "stats") {
+      const back = prev && prev.restore && prev.h === here;
+      writeLast({ h: here, t: document.title.split(" · ")[0], y: back ? prev.y : 0 });
+      if (back) { main.focus({ preventScroll: true }); requestAnimationFrame(() => window.scrollTo(0, prev.y || 0)); shownHash = here; return; }
+    }
+    shownHash = here;
     window.scrollTo(0, 0);
     main.focus({ preventScroll: true });
   }

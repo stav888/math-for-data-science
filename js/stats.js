@@ -161,7 +161,7 @@
       nextStep = { title: "Keep practicing", mod: "", score: a.score, why: "No weak topics right now. Pick any lesson to stay sharp.", href: opts.home, label: "Go to lessons" };
     }
     main.innerHTML = `
-      <div class="crumbs"><a href="${opts.home}">Home</a> / My analysis</div>
+      <div class="crumbs stats-crumbs"><span><a href="${opts.home}">Home</a> / My analysis</span>${opts.back && opts.back.h ? `<a class="btn ghost small stats-back" href="${esc(opts.back.h)}" data-back-last>&larr; Back to ${esc(opts.back.t || "where I was")}</a>` : ""}</div>
       <h1>My analysis</h1>
       <p class="lead">${esc(title)}: how strong you are in each topic, based on every answer you give in guided lessons, quizzes, notebooks and labs. Recent answers count more, so practising a topic again raises its score.</p>
       ${!a.total ? `<section class="stats-empty"><p>No answers yet. Answer some questions in a lesson or a notebook, and your strengths and weak spots will appear here.</p><p><a class="btn" href="${opts.home}">Start learning</a></p><p class="footer-note stats-backup"><button class="inline-link" id="statsExport">Export progress</button> <span aria-hidden="true"> · </span> <button class="inline-link" id="statsImport">Import progress</button><input type="file" id="statsImportFile" accept="application/json,.json" hidden> <span class="muted">(move your progress to another browser)</span></p></section>` : `
@@ -202,6 +202,8 @@
         <button class="inline-link" id="statsReset">Clear my answer history</button>
         <span class="muted"> (lessons marked complete stay; export includes all progress in this browser)</span>
       </p>`}`;
+    const bk = main.querySelector("[data-back-last]");
+    if (bk && opts.onBack) bk.addEventListener("click", opts.onBack);
     const reset = main.querySelector("#statsReset");
     if (reset) reset.onclick = () => {
       if (!confirm("Clear the answer history used for this analysis?")) return;

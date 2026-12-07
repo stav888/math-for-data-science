@@ -847,6 +847,11 @@
   const readLast = () => { try { return JSON.parse(sessionStorage.getItem(LASTKEY)) || null; } catch (e) { return null; } };
   const writeLast = v => { try { sessionStorage.setItem(LASTKEY, JSON.stringify(v)); } catch (e) { } };
   let shownHash = null;
+  const statsLinkEl = document.getElementById("statsLink");
+  if (statsLinkEl) statsLinkEl.addEventListener("click", () => {
+    if (!/^#\/stats/.test(location.hash)) return;
+    const p = readLast(); if (p) { p.restore = 1; writeLast(p); }
+  });
   function route() {
     const h = location.hash.replace(/^#\/?/, "");
     const [kind, id, extra] = h.split("/");
@@ -898,6 +903,21 @@
       window.NOTEBOOK.render(main, { slug: level() === "beginner" ? base + "-beginner" : base, title: m.title, moduleId: m.id, home: TRACKS[track].home, onLevel: () => { drawLevel(); route(); } });
     }
     else home();
+    // Corner "Analysis" button: on the analysis page it becomes "Back" to the last place.
+    const sl = document.getElementById("statsLink"), slText = sl && sl.querySelector("span");
+    if (sl) {
+      const last = kind === "stats" ? readLast() : null;
+      if (last && last.h) {
+        sl.href = last.h; sl.classList.add("on");
+        const tip = "Back to " + (last.t || "the last page");
+        sl.title = tip; sl.setAttribute("aria-label", tip);
+        if (slText) slText.textContent = "← Back";
+      } else {
+        sl.classList.toggle("on", kind === "stats");
+        sl.title = "My analysis: strengths and weak spots"; sl.setAttribute("aria-label", sl.title);
+        if (slText) slText.textContent = "Analysis";
+      }
+    }
     const here = location.hash || "#/";
     const prev = readLast();
     if (kind !== "stats") {

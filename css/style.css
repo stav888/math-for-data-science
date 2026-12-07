@@ -595,6 +595,7 @@ pre code { line-height: 1.75; }
 /* ---------- My analysis ---------- */
 .stats-link { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-soft); text-decoration: none; font-family: var(--sans); font-size: .9rem; padding: 4px 8px; border-radius: 3px; }
 .stats-link:hover { color: var(--ink); background: var(--accent-tint); }
+.stats-link.on { color: var(--ink); background: var(--accent-tint); }
 .stats-home { margin: 14px 0 0; }
 .stats-sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 22px 0; }
 .stats-sum div { border: 1px solid var(--rule); border-radius: 3px; padding: 12px 14px; }
@@ -638,6 +639,7 @@ pre code { line-height: 1.75; }
   .stats-next { flex-direction: column; align-items: flex-start; }
   .stats-cols { grid-template-columns: 1fr; }
   .stats-link span { display: none; }
+  .stats-link.on span { display: inline; }
   .rec-row { flex-direction: column; align-items: flex-start; }
 }
 

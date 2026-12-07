@@ -1193,7 +1193,9 @@ assert digit_sum(999999) == 54, "digit_sum(999999) should be 54."`]
       const tl = list.map(t => window.LAB.tally(PREFIX, t.id));
       const answered = tl.filter(x => x && x.s).length, passed = list.filter(solved).length, failed = list.filter((t, k) => tl[k] && tl[k].s && !solved(t)).length;
       const subs = tl.reduce((n, x) => n + (x ? x.s : 0), 0), subsOk = tl.reduce((n, x) => n + (x ? x.ok : 0), 0);
-      return `<span>Answered <b>${answered}</b> of ${list.length}</span><span class="ok">Passed <b>${passed}</b></span><span class="bad">Not passed yet <b>${failed}</b></span><span class="mt-subs">${subs} submissions: ${subsOk} passed, ${subs - subsOk} failed</span>`;
+      const lvs = list.map(t => window.LAB.level(PREFIX, t)).filter(x => x != null);
+      const avgLv = lvs.length ? Math.round(lvs.reduce((n, x) => n + x, 0) / lvs.length * 10) / 10 : null;
+      return `${avgLv != null ? `<span class="dc-lvl" style="--lc:${window.LAB.levelColor(Math.round(avgLv))}">Average level <b>${avgLv}</b>/10</span>` : ""}<span>Answered <b>${answered}</b> of ${list.length}</span><span class="ok">Passed <b>${passed}</b></span><span class="bad">Not passed yet <b>${failed}</b></span><span class="mt-subs">${subs} submissions: ${subsOk} passed, ${subs - subsOk} failed</span>`;
     };
     main.innerHTML = `
       <div class="crumbs"><a href="#/python">My learning</a> / Tasks for me</div>

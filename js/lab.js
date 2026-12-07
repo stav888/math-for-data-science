@@ -623,31 +623,60 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
     draw();
   }
 
+  // ---------- Knowledge level, 1-10 per exercise ----------
+  // From the submits: first try without hints = 10; each failed submit before the first pass, each hint
+  // and showing the solution lower it. Not passed yet: 1-3. null = never submitted.
+  let paintLevels = () => {};
+  const hintCount = c => {
+    if (c.stepHints) return c.stepHints.reduce((n, _, s) => n + (get("chs:" + c.id + ":" + s, 0) || 0), 0);
+    return get("ch:" + c.id) ? 1 : 0;
+  };
+  function levelOf(c) {
+    const t = get("cn:" + c.id, null), passed = get("c:" + c.id) != null, sol = !!get("cs:" + c.id);
+    if (!t || !t.s) return sol ? 1 : null;
+    const fb = t.fb != null ? t.fb : passed ? Math.max(0, t.s - t.ok) : t.s;
+    if (!passed) return Math.max(1, 4 - fb - (hintCount(c) > 2 ? 1 : 0));
+    const h = t.h != null ? t.h : hintCount(c);
+    let lv = 10 - 1.5 * fb - (h ? 1 + 0.5 * (h - 1) : 0);
+    if (t.sol || (t.sol == null && sol)) lv = Math.min(lv, 2);
+    return Math.max(1, Math.min(10, Math.round(lv)));
+  }
+  // 8-10 green; 7 light yellow, down to 1 strong red.
+  const levelColor = lv => lv >= 8 ? "hsl(140 55% 50%)" : `hsl(${Math.round((lv - 1) / 6 * 52)} ${80 + (7 - lv) * 2}% ${Math.round(46 + (lv - 1) * 2.3)}%)`;
+  const levelText = lv => lv >= 9 ? "Strong" : lv >= 8 ? "Good" : lv >= 6 ? "Fair" : lv >= 4 ? "Weak" : "Needs work";
+
   // ---------- Code ----------
   function code(body, opts) {
     const esc = opts.esc;
     let i = Math.max(0, Math.min(opts.startAt != null ? opts.startAt : get("cpos", 0), CODE.length - 1)), gen = 0, runId = 0, wasReset = false;
     const endLabel = opts.endLabel || "Go to practice problems";
     const draw = () => {
+      paintLevels = () => {
+        const el = body.querySelector(".dc-tally"); if (el) el.innerHTML = tallyHtml();
+        body.querySelectorAll(".lab-steps [data-go]").forEach(b => { const x = CODE[+b.dataset.go], lv = levelOf(x); b.classList.toggle("lv", lv != null); if (lv != null) { b.style.setProperty("--lc", levelColor(lv)); b.title = "Knowledge level " + lv + "/10"; } });
+      };
       const my = ++gen;   // a Run/Submit that finishes after the screen was redrawn is ignored
       const c = CODE[i], k = "c:" + c.id, earned = get(k), hintUsed = !!get("ch:" + c.id), solShown = !!get("cs:" + c.id);
       const worth = solShown ? 0 : hintUsed ? 70 : 100;
       const saved = get("cc:" + c.id);
       // How many times this exercise was submitted, and how many of those passed / failed.
       function tallyHtml() {
-        const t = get("cn:" + c.id, null);
-        if (!t || !t.s) return `<span class="dc-tally-none">Not submitted yet</span>`;
-        return `<span>Submitted <b>${t.s}</b></span><span class="ok">Passed <b>${t.ok}</b></span><span class="bad">Failed <b>${t.s - t.ok}</b></span>`;
+        const t = get("cn:" + c.id, null), lv = levelOf(c);
+        const badge = lv == null ? "" : `<span class="dc-lvl" style="--lc:${levelColor(lv)}" title="${levelText(lv)}">Level <b>${lv}</b>/10<i aria-hidden="true">${Array.from({ length: 10 }, (_, n) => `<u class="${n < lv ? "on" : ""}"></u>`).join("")}</i><em>${levelText(lv)}</em></span>`;
+        if (!t || !t.s) return badge + `<span class="dc-tally-none">Not submitted yet</span>`;
+        return badge + `<span>Submitted <b>${t.s}</b></span><span class="ok">Passed <b>${t.ok}</b></span><span class="bad">Failed <b>${t.s - t.ok}</b></span>`;
       }
       const countSubmit = passed => {
-        const t = Object.assign({ s: 0, ok: 0 }, get("cn:" + c.id, null) || {});
+        const t = Object.assign({ s: 0, ok: 0, fb: 0 }, get("cn:" + c.id, null) || {});
+        const before = get(k) != null;
         t.s++; if (passed) t.ok++;
+        if (!before && !passed) t.fb = (t.fb || 0) + 1;
+        if (!before && passed) { t.h = hintCount(c); t.sol = !!get("cs:" + c.id); }
         set("cn:" + c.id, t);
-        const el = body.querySelector(".dc-tally"); if (el) el.innerHTML = tallyHtml();
         refreshTabs();
       };
       body.innerHTML = `
-        <div class="lab-steps">${CODE.map((x, n) => `<button class="${n === i ? "cur " : ""}${get("c:" + x.id) != null ? "ok" : ""}" data-go="${n}" aria-label="Exercise ${n + 1}: ${x.title}">${n + 1}</button>`).join("")}</div>
+        <div class="lab-steps">${CODE.map((x, n) => `<button class="${n === i ? "cur " : ""}${get("c:" + x.id) != null ? "ok" : ""}${levelOf(x) != null ? " lv" : ""}" ${levelOf(x) != null ? `style="--lc:${levelColor(levelOf(x))}" title="Knowledge level ${levelOf(x)}/10"` : ""} data-go="${n}" aria-label="Exercise ${n + 1}: ${x.title}${levelOf(x) != null ? ", level " + levelOf(x) + " of 10" : ""}">${n + 1}</button>`).join("")}</div>
         <div class="dc-stage">
         <div class="dc">
           <aside class="dc-left">
@@ -838,6 +867,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
         out.textContent = r.stage === "ok" ? (r.text.trim() || "(The code ran and printed nothing.)") : (r.text.trim() ? r.text.trim() + "\n\n" : "") + "✗ " + r.msg;
         showHelp(r, r.stage === "ok");
         if (r.stage !== "ok") remember(r, codeAt);
+        paintLevels();
       };
       let attempt = String(Date.now()), fails = 0;
       body.querySelector("[data-submit]").onclick = async () => {
@@ -863,6 +893,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
           out.textContent = (r.text.trim() ? r.text.trim() + "\n\n" : "") + (r.stage === "check" ? "✗ Incorrect submission: " + r.msg : "✗ Your code raised an error" + (r.line ? " on line " + r.line : "") + ":\n" + r.msg) + passed + (fails >= 2 && !get("ch:" + c.id) ? "\n\nStuck? Open a hint in the Help card below." : "");
         }
         remember(r, codeAt);
+        paintLevels();
       };
       // Saved per exercise (in this browser): the last result, console text and the code it was for.
       function remember(r, codeAt) { const { text, ...keep } = r; set("cr:" + c.id, { r: keep, out: out.textContent, cls: out.className, code: codeAt }); }
@@ -958,6 +989,8 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
     kit: { R, fmt, mean, slider, bind, svg },
     renderCode,
     solved: (prefix, id) => st[prefix + "c:" + id] != null,
-    tally: (prefix, id) => st[prefix + "cn:" + id] || null
+    tally: (prefix, id) => st[prefix + "cn:" + id] || null,
+    level: (prefix, c) => { const p = P; P = prefix; try { return levelOf(c); } finally { P = p; } },
+    levelColor
   };
 })();

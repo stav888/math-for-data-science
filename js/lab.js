@@ -1,4 +1,4 @@
-// Interactive Lab: one topic, three ways to practise.
+// Interactive Labs: one topic per lab (Statistics here; others register with LAB.register), three ways to practise.
 //   Explore  - visual challenges: move a slider or press a button, then answer (Brilliant-like)
 //   Code     - split screen: instructions + hints on one side, editor + console on the other,
 //              Run and Submit with checks, XP per exercise (DataCamp-like)
@@ -11,9 +11,10 @@
   let st = {};
   try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } };
-  const get = (k, d) => (st[k] != null ? st[k] : d);
+  let P = "";   // key prefix of the open lab
+  const get = (k, d) => (st[P + k] != null ? st[P + k] : d);
   let refreshTabs = () => {};
-  const set = (k, v) => { st[k] = v; save(); if (/^[xcp]:/.test(k)) refreshTabs(); };
+  const set = (k, v) => { st[P + k] = v; save(); if (/^[xcp]:/.test(k)) refreshTabs(); };
 
   // ---------- small helpers ----------
   const fmt = (x, d = 2) => (Math.round(x * 10 ** d) / 10 ** d).toString();
@@ -33,14 +34,14 @@
   const svg = (w, h, inner, label) => `<svg class="lab-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${inner}</svg>`;
   const parseNum = s => { s = String(s).trim().replace(/,/g, ""); if (!s) return NaN; if (/%$/.test(s)) return parseFloat(s) / 100; if (/^-?\d+(\.\d+)?\/\d+(\.\d+)?$/.test(s)) { const [a, b] = s.split("/"); return +a / +b; } return Number(s); };
   function record(key, type, score, attempt) {
-    if (window.STATS) window.STATS.record({ key: "lab:" + key, module: "statistics", lesson: null, src: "lab", type, score, attempt });
+    if (window.STATS) window.STATS.record({ key: "lab:" + P + key, module: MOD, lesson: null, src: "lab", type, score, attempt });
   }
 
   // ======================================================================
   // EXPLORE: visual challenges
   // Each card: title, text, widget(el) -> state(), ask: goal | num | choice, why
   // ======================================================================
-  const EXPLORE = [
+  const STAT_EXPLORE = [
     {
       id: "outlier", title: "One extreme value",
       text: R`<p>Seven delivery times. The last one is slow. Drag it further and watch the <b class="c-acc">mean</b> and the <b>median</b>.</p>`,
@@ -137,7 +138,7 @@
         el.querySelector("[data-clear]").onclick = () => { ivs = []; total = 0; miss = 0; draw(); };
         draw();
       },
-      ask: { type: "num", q: "Draw a few hundred intervals. In the long run, about how many out of 100 intervals miss the true mean?", answer: 5, tol: 2 },
+      ask: { type: "num", q: "Draw a few hundred intervals. In the long run, about how many out of 100 intervals miss the true mean?", answer: 5, tol: 2, tooHigh: "Too high: count the red intervals.", tooLow: "Too low: count the red intervals." },
       why: "A 95% interval is a method that captures the true value in about 95 of every 100 samples, so about 5 miss. Any one interval either contains the truth or not; the 95% describes the method, not a single interval, and not 95% of the data."
     },
     {
@@ -268,7 +269,7 @@ def __lab_run(user_code, check_code, ns, names):
   // CODE: split-screen exercises with Run / Submit and XP
   // check: Python that raises AssertionError("message") when something is wrong
   // ======================================================================
-  const CODE = [
+  const STAT_CODE = [
     {
       id: "describe", title: "Describe a column",
       context: "A delivery company logs how many minutes eight orders took. One order got stuck in traffic.",
@@ -502,7 +503,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
   // ======================================================================
   // PRACTICE: problem bank by difficulty
   // ======================================================================
-  const PROBLEMS = [
+  const STAT_PROBLEMS = [
     { id: "e1", lvl: "Easy", title: "Mean of four values", q: "What is the mean of 4, 8, 6 and 2?", type: "num", answer: 5, sol: R`<p>Add them: $4+8+6+2 = 20$. Divide by how many: $20/4 = 5$.</p>` },
     { id: "e2", lvl: "Easy", title: "Median of five values", q: "What is the median of 3, 9, 1, 7, 5?", type: "num", answer: 5, sol: R`<p>Sort: 1, 3, 5, 7, 9. The middle (3rd) value is 5.</p>`, code: "import numpy as np\nprint(np.median([3, 9, 1, 7, 5]))" },
     { id: "e3", lvl: "Easy", title: "Standard error", q: "σ = 20 and n = 100. What is the standard error of the mean?", type: "num", answer: 2, sol: R`<p>$SE = \sigma/\sqrt{n} = 20/10 = 2$.</p>` },
@@ -518,22 +519,35 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
   ];
 
   // ======================================================================
+  // Topics. Each lab: title, lead, crumb, module (for My analysis), key prefix, EXPLORE, CODE, PROBLEMS.
+  // PROBLEMS may carry a "cat" (category) for the category filter.
+  // ======================================================================
+  const TOPICS = {
+    statistics: { title: "Statistics Lab", crumb: ["#/m/statistics", "Statistics"], module: "statistics", prefix: "",
+      lead: "Learn by doing: move things and see what happens, write real Python, then test yourself on problems from easy to hard.",
+      EXPLORE: STAT_EXPLORE, CODE: STAT_CODE, PROBLEMS: STAT_PROBLEMS }
+  };
+  let EXPLORE = STAT_EXPLORE, CODE = STAT_CODE, PROBLEMS = STAT_PROBLEMS, TOPIC = "statistics", MOD = "statistics";
+  const use = id => { const t = TOPICS[id]; TOPIC = id; MOD = t.module; P = t.prefix; EXPLORE = t.EXPLORE; CODE = t.CODE; PROBLEMS = t.PROBLEMS; return t; };
+
+  // ======================================================================
   // Rendering
   // ======================================================================
   function render(main, opts) {
+    const T = use(TOPICS[opts.topic] ? opts.topic : "statistics");
     const tab = ["explore", "code", "practice"].includes(opts.tab) ? opts.tab : "explore";
     const tabsHtml = () => {
       const xp = CODE.reduce((s, c) => s + (get("c:" + c.id) || 0), 0);
       const exDone = EXPLORE.filter(c => get("x:" + c.id)).length, prDone = PROBLEMS.filter(p => get("p:" + p.id)).length, cdDone = CODE.filter(c => get("c:" + c.id) != null).length;
       return `
-        <a role="tab" href="#/lab/statistics/explore" class="${tab === "explore" ? "on" : ""}" aria-selected="${tab === "explore"}"><b>Explore</b><span>${exDone} / ${EXPLORE.length} visual challenges</span></a>
-        <a role="tab" href="#/lab/statistics/code" class="${tab === "code" ? "on" : ""}" aria-selected="${tab === "code"}"><b>Code</b><span>${cdDone} / ${CODE.length} exercises · ${xp} XP</span></a>
-        <a role="tab" href="#/lab/statistics/practice" class="${tab === "practice" ? "on" : ""}" aria-selected="${tab === "practice"}"><b>Practice</b><span>${prDone} / ${PROBLEMS.length} problems</span></a>`;
+        <a role="tab" href="#/lab/${TOPIC}/explore" class="${tab === "explore" ? "on" : ""}" aria-selected="${tab === "explore"}"><b>Explore</b><span>${exDone} / ${EXPLORE.length} visual challenges</span></a>
+        <a role="tab" href="#/lab/${TOPIC}/code" class="${tab === "code" ? "on" : ""}" aria-selected="${tab === "code"}"><b>Code</b><span>${cdDone} / ${CODE.length} exercises · ${xp} XP</span></a>
+        <a role="tab" href="#/lab/${TOPIC}/practice" class="${tab === "practice" ? "on" : ""}" aria-selected="${tab === "practice"}"><b>Practice</b><span>${prDone} / ${PROBLEMS.length} problems</span></a>`;
     };
     main.innerHTML = `
-      <div class="crumbs"><a href="#/">Home</a> / <a href="#/m/statistics">Statistics</a> / Lab</div>
-      <h1>Statistics Lab</h1>
-      <p class="lead">Learn by doing: move things and see what happens, write real Python, then test yourself on problems from easy to hard.</p>
+      <div class="crumbs"><a href="#/">Home</a> / <a href="${T.crumb[0]}">${T.crumb[1]}</a> / Lab</div>
+      <h1>${T.title}</h1>
+      <p class="lead">${T.lead}</p>
       <div class="lab-tabs" role="tablist">${tabsHtml()}</div>
       <section class="lab-body"></section>`;
     const body = main.querySelector(".lab-body");
@@ -589,7 +603,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
         if (c.ask.type === "num") {
           const v = parseNum(body.querySelector(".lab-num input").value);
           if (isNaN(v)) { fb.className = "lab-fb"; fb.textContent = "Type a number first."; return; }
-          Math.abs(v - c.ask.answer) <= (c.ask.tol || 1e-9) ? win() : lose(v > c.ask.answer ? "Too high: count the red intervals." : "Too low: count the red intervals.");
+          Math.abs(v - c.ask.answer) <= (c.ask.tol || 1e-9) ? win() : lose(v > c.ask.answer ? (c.ask.tooHigh || "Too high.") : (c.ask.tooLow || "Too low."));
         } else {
           const s = state();
           c.ask.check(s) ? win() : lose(c.ask.hint(s));
@@ -600,7 +614,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
       const pv = body.querySelector("[data-prev]"); if (pv) pv.onclick = () => { i--; set("xpos", i); draw(); };
       body.querySelector("[data-next]").onclick = () => {
         if (i < EXPLORE.length - 1) { i++; set("xpos", i); draw(); window.scrollTo(0, 0); }
-        else location.hash = "#/lab/statistics/code";
+        else location.hash = `#/lab/${TOPIC}/code`;
       };
     };
     draw();
@@ -844,7 +858,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
       const pv = body.querySelector("[data-prev]"); if (pv) pv.onclick = () => { i--; set("cpos", i); draw(); };
       body.querySelector("[data-next]").onclick = () => {
         if (i < CODE.length - 1) { i++; set("cpos", i); draw(); window.scrollTo(0, 0); }
-        else location.hash = "#/lab/statistics/practice";
+        else location.hash = `#/lab/${TOPIC}/practice`;
       };
     };
     draw();
@@ -853,15 +867,22 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
   // ---------- Practice ----------
   function practice(body, opts) {
     let lvl = get("plvl", "All");
+    const cats = [...new Set(PROBLEMS.map(p => p.cat).filter(Boolean))];
+    let cat = cats.includes(get("pcat")) ? get("pcat") : "All";
     const draw = () => {
-      const list = PROBLEMS.filter(p => lvl === "All" || p.lvl === lvl);
-      const count = l => PROBLEMS.filter(p => p.lvl === l).length, solved = l => PROBLEMS.filter(p => p.lvl === l && get("p:" + p.id)).length;
+      const inCat = p => cat === "All" || p.cat === cat;
+      const list = PROBLEMS.filter(p => inCat(p) && (lvl === "All" || p.lvl === lvl));
+      const count = l => PROBLEMS.filter(p => inCat(p) && p.lvl === l).length, solved = l => PROBLEMS.filter(p => inCat(p) && p.lvl === l && get("p:" + p.id)).length;
+      const catDone = c => PROBLEMS.filter(p => p.cat === c && get("p:" + p.id)).length, catAll = c => PROBLEMS.filter(p => p.cat === c).length;
       body.innerHTML = `
+        ${cats.length ? `<label class="pb-cat"><span>Topic</span><select data-cat aria-label="Topic">
+          <option value="All">All ${cats.length} topics (${PROBLEMS.length} problems)</option>
+          ${cats.map(c => `<option value="${opts.esc(c)}" ${c === cat ? "selected" : ""}>${opts.esc(c)} (${catDone(c)}/${catAll(c)})</option>`).join("")}</select></label>` : ""}
         <div class="pb-filter" role="group" aria-label="Difficulty">${["All", "Easy", "Medium", "Hard"].map(l => `<button class="${l === lvl ? "on" : ""} lv-${l.toLowerCase()}" data-l="${l}" aria-pressed="${l === lvl}">${l}${l === "All" ? "" : ` <span>${solved(l)}/${count(l)}</span>`}</button>`).join("")}</div>
         <ul class="pb-list">${list.map(p => `
           <li class="pb-item${get("p:" + p.id) ? " solved" : ""}" data-id="${p.id}">
             <details>
-              <summary><span class="pb-tag lv-${p.lvl.toLowerCase()}">${p.lvl}</span><b>${p.title}</b><span class="pb-state">${get("p:" + p.id) ? "Solved ✓" : "Solve"}</span></summary>
+              <summary><span class="pb-tag lv-${p.lvl.toLowerCase()}">${p.lvl}</span><b>${p.title}</b>${p.cat && cat === "All" ? `<span class="pb-cat-tag">${opts.esc(p.cat)}</span>` : ""}<span class="pb-state">${get("p:" + p.id) ? "Solved ✓" : "Solve"}</span></summary>
               <div class="pb-body">
                 <p class="lab-q">${p.q}</p>
                 ${p.type === "choice" ? `<div class="lab-opts">${p.options.map((o, k) => `<button class="g-opt" data-o="${k}">${o}</button>`).join("")}</div>`
@@ -873,6 +894,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
             </details>
           </li>`).join("")}</ul>`;
       body.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { lvl = b.dataset.l; set("plvl", lvl); draw(); });
+      const cs = body.querySelector("[data-cat]"); if (cs) cs.onchange = () => { cat = cs.value; set("pcat", cat); draw(); };
       body.querySelectorAll(".pb-item").forEach(li => {
         const p = PROBLEMS.find(x => x.id === li.dataset.id), fb = li.querySelector(".lab-fb"), sol = li.querySelector(".pb-sol");
         const attempt = String(Date.now()); let tries = 0, shown = false;
@@ -896,5 +918,15 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
     draw();
   }
 
-  window.LAB = { render, topics: ["statistics"], data: { EXPLORE, CODE, PROBLEMS } };
+  // Other labs add themselves: LAB.register("algebra", { title, lead, crumb, module, prefix, EXPLORE, CODE, PROBLEMS }).
+  const register = (id, t) => { TOPICS[id] = t; if (!window.LAB.topics.includes(id)) window.LAB.topics.push(id); };
+  window.LAB = {
+    render, register,
+    topics: Object.keys(TOPICS),
+    title: id => (TOPICS[id] || TOPICS.statistics).title,
+    forModule: m => Object.keys(TOPICS).find(id => TOPICS[id].module === m && TOPICS[id].promo !== false),
+    get data() { return { EXPLORE, CODE, PROBLEMS }; },
+    dataOf: id => TOPICS[id] && { EXPLORE: TOPICS[id].EXPLORE, CODE: TOPICS[id].CODE, PROBLEMS: TOPICS[id].PROBLEMS },
+    kit: { R, fmt, mean, slider, bind, svg }
+  };
 })();

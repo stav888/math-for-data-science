@@ -940,3 +940,18 @@ main:has(.dc) { max-width: 1280px; }
 .dc-steps li.todo { background: transparent; }
 .dc-steps li.todo .dc-mark { color: var(--accent); font-size: .85rem; border: 1px solid var(--accent); border-radius: 50%; width: 1.5em; height: 1.5em; line-height: 1.4em; flex: none; }
 .dc-ghint { margin: 4px 0 8px; }
+
+/* Algebra Lab: coordinate planes */
+.lab-svg .grid { stroke: var(--rule); stroke-width: .6; }
+.lab-svg .curve { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.lab-svg .curve2 { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.lab-svg .curve.dash { stroke-dasharray: 7 5; }
+.lab-svg .target { fill: none; stroke: var(--good); stroke-width: 2.5; }
+.lab-svg .pt-ok { fill: var(--good); }
+.lab-svg .shade { fill: var(--accent); opacity: .12; }
+.lab-svg .bar.on2 { fill: var(--ink-faint); }
+.c-good { color: var(--good); }
+.pb-cat { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font: 600 .9rem var(--sans); color: var(--ink-faint); }
+.pb-cat select { flex: 0 1 380px; padding: 7px 10px; border: 1px solid var(--rule-strong); border-radius: 4px; background: var(--paper); color: var(--ink); font: 500 .92rem var(--sans); cursor: pointer; }
+.pb-cat select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pb-cat-tag { margin-left: auto; margin-right: 12px; font: 500 .78rem var(--sans); color: var(--ink-faint); white-space: nowrap; }

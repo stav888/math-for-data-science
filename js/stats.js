@@ -282,6 +282,8 @@
   function tally(key, passed) {
     const all = T(), t = all[key] || (all[key] = { s: 0, ok: 0, fb: 0 });
     t.s++;
+    // Already answered right: a later wrong answer lowers the level by 1, a later right one wins 1 back.
+    if (t.p) t.a = Math.min(0, (t.a || 0) + (passed ? 1 : -1));
     if (passed) { t.ok++; t.p = 1; } else if (!t.p) t.fb++;
     save();
   }
@@ -297,6 +299,7 @@
     if (!t.p) return t.sol ? 1 : Math.max(1, 4 - t.fb);
     let lv = 10 - 3 * t.fb;
     if (t.sol) lv = Math.min(lv, 2);
+    lv += t.a || 0;
     return Math.max(1, Math.min(10, Math.round(lv)));
   }
   const levelColor = lv => lv >= 8 ? "hsl(140 55% 50%)" : `hsl(${Math.round((lv - 1) / 6 * 52)} ${80 + (7 - lv) * 2}% ${Math.round(46 + (lv - 1) * 2.3)}%)`;

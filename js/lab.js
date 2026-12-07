@@ -651,6 +651,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
     const h = t.h != null ? t.h : hintCount(c);
     let lv = 10 - 1.5 * fb - (h ? 1 + 0.5 * (h - 1) : 0);
     if (t.sol || (t.sol == null && sol)) lv = Math.min(lv, 2);
+    lv += t.a || 0;
     return Math.max(1, Math.min(10, Math.round(lv)));
   }
   // 8-10 green; 7 light yellow, down to 1 strong red.
@@ -684,6 +685,8 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
         t.s++; if (passed) t.ok++;
         if (!before && !passed) t.fb = (t.fb || 0) + 1;
         if (!before && passed) { t.h = hintCount(c); t.sol = !!get("cs:" + c.id); }
+        // Already solved: a later fail lowers the level by 1, a later pass wins 1 back (never above the first result).
+        if (before) t.a = Math.min(0, (t.a || 0) + (passed ? 1 : -1));
         set("cn:" + c.id, t);
         refreshTabs();
       };

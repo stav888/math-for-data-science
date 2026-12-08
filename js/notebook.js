@@ -207,7 +207,7 @@
 
     let nb = window.NOTEBOOK_DATA && window.NOTEBOOK_DATA[slug];
     if (!nb) try {
-      const r = await fetch(`notebooks/${slug}.ipynb?v=10`, { cache: "no-cache" });
+      const r = await fetch(`notebooks/${slug}.ipynb?v=11`, { cache: "no-cache" });
       if (!r.ok) throw new Error("HTTP " + r.status);
       nb = await r.json();
     } catch (e) {
@@ -422,9 +422,9 @@
         let ok = true;
         try {
           setStatus("Running...", "busy");
-          await py.loadPackagesFromImports(code, { messageCallback: () => {}, errorCallback: m => buf.push(m) });
+          await loadImports(py, code, m => buf.push(m));
           const r = await py.runPythonAsync(code, { globals: ns });
-          if (r !== undefined && r !== null) {
+          if (r !== undefined && r !== null && !/matplotlib|seaborn/.test(code)) {
             if (typeof r === "object" && r.toString) { buf.push(py.globals.get("repr")(r)); if (r.destroy) r.destroy(); }
             else buf.push(typeof r === "boolean" ? (r ? "True" : "False") : String(r));
           }
@@ -438,6 +438,7 @@
         c.count.textContent = `[${counter}]`;
         c.el.classList.remove("running");
         showOutput(c, buf.join("\n"), !ok);
+        addCharts(c.out, takeCharts(py));
         grade(c, buf.join("\n"), ok);
         return ok;
       });
@@ -467,6 +468,60 @@
     };
   }
 
+  // ---------- libraries and charts ----------
+  // Load what the code imports. Seaborn is not part of Pyodide, so it comes from PyPI.
+  async function loadImports(py, code, onError) {
+    const uses = m => new RegExp(`^\\s*(import|from)\\s+${m}\\b`, "m").test(code);
+    const seaborn = uses("seaborn");
+    if (seaborn || uses("matplotlib") || uses("sklearn")) {
+      // Draw off screen; the pictures are shown under the cell afterwards.
+      py.runPython("import os, warnings\nos.environ['MPLBACKEND'] = 'Agg'\nwarnings.filterwarnings('ignore', message='.*non-interactive.*')\nwarnings.filterwarnings('ignore', message='.*as_object_map.*')");
+    }
+    await py.loadPackagesFromImports(code, { messageCallback: () => {}, errorCallback: onError });
+    if (seaborn) {
+      await py.loadPackage(["micropip", "matplotlib", "pandas"], { messageCallback: () => {} });
+      await py.pyimport("micropip").install("seaborn");
+    }
+  }
+
+  // The charts drawn by the last run, as image addresses. Empty figures are skipped.
+  const FIGURES = `
+def _charts():
+    import sys, io, base64
+    plt = sys.modules.get("matplotlib.pyplot")
+    if plt is None:
+        return ""
+    out = []
+    for n in plt.get_fignums():
+        fig = plt.figure(n)
+        if any(a.has_data() for a in fig.axes):
+            buf = io.BytesIO()
+            fig.savefig(buf, format="png", dpi=90, bbox_inches="tight")
+            out.append("data:image/png;base64," + base64.b64encode(buf.getvalue()).decode())
+    plt.close("all")
+    return " ".join(out)
+_charts()
+`;
+  function takeCharts(py) {
+    const space = py.globals.get("dict")();
+    try {
+      const s = py.runPython(FIGURES, { globals: space });
+      return s ? s.split(" ") : [];
+    } catch (e) {
+      return [];
+    } finally {
+      space.destroy();
+    }
+  }
+  function addCharts(out, charts) {
+    charts.forEach(src => {
+      const img = document.createElement("img");
+      img.src = src; img.alt = "Chart drawn by your code"; img.className = "nb-chart";
+      out.appendChild(img);
+    });
+    if (charts.length) out.hidden = false;
+  }
+
   // ---------- runnable code blocks inside lessons ----------
   // Run one piece of code in a namespace; returns { text, ok }.
   async function execute(py, code, ns) {
@@ -474,16 +529,16 @@
     py.setStdout({ batched: s => buf.push(s) });
     py.setStderr({ batched: s => buf.push(s) });
     try {
-      await py.loadPackagesFromImports(code, { messageCallback: () => {}, errorCallback: m => buf.push(m) });
+      await loadImports(py, code, m => buf.push(m));
       const r = await py.runPythonAsync(code, { globals: ns });
-      if (r !== undefined && r !== null) {
+      if (r !== undefined && r !== null && !/matplotlib|seaborn/.test(code)) {
         if (typeof r === "object" && r.toString) { buf.push(py.globals.get("repr")(r)); if (r.destroy) r.destroy(); }
         else buf.push(typeof r === "boolean" ? (r ? "True" : "False") : String(r));
       }
-      return { text: buf.join("\n"), ok: true };
+      return { text: buf.join("\n"), ok: true, charts: takeCharts(py) };
     } catch (e) {
       buf.push(cleanTraceback(e.message));
-      return { text: buf.join("\n"), ok: false };
+      return { text: buf.join("\n"), ok: false, charts: takeCharts(py) };
     }
   }
 
@@ -496,7 +551,7 @@
     const blocks = [...root.querySelectorAll("pre > code")].filter(c => !c.closest(".nb-code"));
     if (!blocks.length) return;
     let ns = null;
-    blocks.forEach(codeEl => {
+    blocks.forEach((codeEl, blockIndex) => {
       const pre = codeEl.parentElement;
       const original = codeEl.textContent.replace(/\n+$/, "");
       const el = document.createElement("div");
@@ -541,7 +596,9 @@
           el.classList.remove("running");
           count.textContent = r.ok ? "[✓]" : "[!]";
           out.className = "nb-out" + (r.ok ? "" : " err");
-          out.textContent = r.text || "(The code ran and printed nothing.)";
+          out.textContent = r.text || (r.charts.length ? "" : "(The code ran and printed nothing.)");
+          if (!r.ok && blockIndex > 0 && /NameError|no such table/.test(r.text)) out.textContent += "\n\nTip: this box uses things from the boxes above. Run them first, from the top.";
+          addCharts(out, r.charts);
         });
       };
       el.querySelector(".nb-run").onclick = run;

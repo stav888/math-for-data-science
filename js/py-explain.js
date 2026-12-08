@@ -316,3 +316,4 @@ print(graph["A"])    # A's neighbours`,
   why: "Social networks, maps, recommendations and web links are graphs." }
 };
 })();
+Object.assign(window.PY_EXPLAIN, window.PY_EXTRA_ABOUT || {});   // js/content/python-extra.js

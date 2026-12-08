@@ -1,6 +1,6 @@
 (function () {
 // Groups the Python lesson pool (python.js, python-core.js, python-data.js,
-// python-algo.js) into topic modules of the "Python for Data Science" category.
+// python-algo.js, python-extra.js) into topic modules of the "Python for Data Science" category.
 const pool = {};
 (window.PY_POOL || []).forEach(l => { pool[l.id] = l; });
 const mod = (id, title, icon, desc, ids) => COURSE.modules.push({
@@ -43,4 +43,24 @@ mod("pandas", "pandas", "table",
 mod("py-algo", "Algorithms & Data Structures", "tree",
   "Big-O, hash maps, searching, sorting, recursion, stacks, queues, linked lists, trees and graphs.",
   ["algo-bigo", "algo-hashing", "algo-search", "algo-sort", "algo-recursion", "algo-stack-queue", "algo-linked-list", "algo-trees", "algo-graphs"]);
+
+mod("py-charts", "Charts: Matplotlib & Seaborn", "bars",
+  "Line, bar, histogram and scatter charts, subplots, and charts straight from a table.",
+  ["viz-first", "viz-dist", "viz-seaborn"]);
+
+mod("py-sql", "SQL & Databases", "db",
+  "Ask a database questions: filter, group, join tables, and build reports.",
+  ["sql-select", "sql-group", "sql-join", "sql-more"]);
+
+mod("py-product", "Product Analytics", "funnel",
+  "Product metrics, funnels, cohorts and retention, and A/B tests.",
+  ["pa-metrics", "pa-cohorts", "pa-abtest"]);
+
+mod("py-ml", "Machine Learning with scikit-learn", "dots",
+  "Train and test models: regression, classification, trees, pipelines, tuning and clustering.",
+  ["ml-first", "ml-regression", "ml-classify", "ml-trees", "ml-pipeline", "ml-cluster"]);
+
+mod("py-nn", "Neural Networks", "net",
+  "From one neuron to a trained network: gradient descent, backpropagation and a first look at PyTorch.",
+  ["nn-neuron", "nn-learning", "nn-train"]);
 })();

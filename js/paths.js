@@ -57,6 +57,38 @@
       courses: []
     },
     {
+      id: "viz",
+      level: "beginner",
+      title: "Charts with Matplotlib and Seaborn",
+      blurb: "Draw line, bar, histogram and scatter charts, here in the browser. Exercises are in the topic notebook.",
+      modules: ["py-charts"],
+      courses: []
+    },
+    {
+      id: "sql",
+      level: "beginner",
+      title: "SQL for Data Analysis",
+      blurb: "Queries that filter, group and join, running on a small database in the browser.",
+      modules: ["py-sql"],
+      courses: []
+    },
+    {
+      id: "product",
+      level: "intermediate",
+      title: "Product Analytics",
+      blurb: "Metrics, funnels, cohorts and A/B tests with pandas.",
+      modules: ["py-product"],
+      courses: []
+    },
+    {
+      id: "sklearn",
+      level: "intermediate",
+      title: "Machine Learning with scikit-learn",
+      blurb: "Real models: split, fit, measure, tune. Then a first neural network.",
+      modules: ["py-ml", "py-nn"],
+      courses: []
+    },
+    {
       id: "programs",
       level: "beginner",
       title: "Files, Classes and Errors",
@@ -241,7 +273,7 @@
       id: "ml",
       level: "intermediate",
       title: "Machine Learning Essentials",
-      blurb: "The ideas behind a first model, in plain Python: a prediction, the error, a train/test split, accuracy, and the gap that means overfitting. No scikit-learn, so it runs here.",
+      blurb: "The ideas behind a first model, in plain Python: a prediction, the error, a train/test split, accuracy, and the gap that means overfitting. You write each step yourself; scikit-learn has its own topic.",
       modules: [],
       related: ["numpy"],
       courses: [{
@@ -286,7 +318,7 @@
       id: "charts",
       level: "beginner",
       title: "Reading and Building Charts",
-      blurb: "Before a plotting library: turn a series into bar heights, a running total, and the place of the peak. The same numbers a chart would draw.",
+      blurb: "Behind a plotting library: turn a series into bar heights, a running total, and the place of the peak. The same numbers a chart would draw.",
       modules: [],
       related: ["pandas"],
       courses: [{

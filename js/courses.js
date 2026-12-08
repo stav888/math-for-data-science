@@ -10,29 +10,29 @@
         prep: ["python", "py-text", "py-collections", "py-funcs", "py-oop"], gap: "" },
       { id: "1ead2996-f4ee-4e4c-9b24-4da6574c9eca", name: "Python for Data Science", level: "Beginner", hours: 12,
         about: "From Python basics through data cleaning, NumPy, pandas and charts to a first machine learning model.",
-        prep: ["python", "py-collections", "numpy", "pandas"], gap: "charts (Matplotlib, Seaborn) and scikit-learn" }
+        prep: ["python", "py-collections", "numpy", "pandas", "py-charts", "py-ml"], gap: "" }
     ] },
     { title: "Data analysis", tracks: [
       { id: "4550da3c-6fff-4c38-9f39-227025eb9429", name: "Data Analyst with Python", level: "Beginner", hours: 19,
         about: "Python, statistics, hypothesis tests, A/B tests, pandas, charts and exploring a data set.",
-        prep: ["pandas", "numpy", "statistics", "probability"], gap: "charts (Matplotlib, Seaborn)" },
+        prep: ["pandas", "numpy", "py-charts", "statistics", "probability"], gap: "" },
       { id: "a24349f5-83ff-4e6f-acc4-cc9a411f3855", name: "Data Analyst with SQL", level: "Beginner", hours: 16,
         about: "Databases and SQL queries: filtering, grouping, joining tables and building reports.",
-        prep: ["pandas"], gap: "SQL" },
+        prep: ["py-sql", "pandas"], gap: "" },
       { id: "0cc2aa9e-3776-46ba-ba79-e1f9bcd93d65", name: "Becoming a Product Analyst with Python", level: "Intermediate", hours: 5,
         about: "Product measures, following groups of users over time, and A/B tests.",
-        prep: ["pandas", "statistics", "probability"], gap: "product measures and cohort analysis" }
+        prep: ["py-product", "pandas", "statistics", "probability"], gap: "" }
     ] },
     { title: "Machine learning", tracks: [
       { id: "04e3aff7-15bb-4496-a3bf-aa1b2f5d7adf", name: "Supervised Learning Foundations", level: "Beginner", hours: 10,
         about: "Preparing data, regression and classification models, and how to measure whether they work.",
-        prep: ["statistics", "linear-algebra", "pandas"], gap: "scikit-learn models" },
+        prep: ["py-ml", "statistics", "linear-algebra", "pandas"], gap: "" },
       { id: "5c41168c-7f6b-48f8-82bb-ef3a4d86fea4", name: "Machine Learning Engineer", level: "Intermediate", hours: 16,
         about: "Pipelines, tree models, tuning, clustering, first steps in PyTorch and putting a model to use.",
-        prep: ["linear-algebra", "calculus", "statistics", "numpy", "pandas"], gap: "scikit-learn, PyTorch and deployment" },
+        prep: ["py-ml", "py-nn", "linear-algebra", "calculus", "statistics", "numpy"], gap: "PyTorch in depth and running a real service" },
       { id: "09541846-ec20-4b2f-83af-dbc9defa49b2", name: "Deep Learning Engineer", level: "Advanced", hours: 22,
         about: "Neural networks and backpropagation, images, text, time series and generating new content.",
-        prep: ["calculus", "linear-algebra", "probability", "numpy"], gap: "neural networks and deep learning libraries" }
+        prep: ["py-nn", "calculus", "linear-algebra", "probability", "numpy"], gap: "large networks for images, text and time series" }
     ] }
   ];
 
@@ -53,7 +53,7 @@
             <p>${esc(t.about)}</p>
             <p class="ext-sub">Prepare here first:</p>
             <div class="rm-links">${t.prep.map(chip).join("")}</div>
-            ${t.gap ? `<p class="ext-gap">Not taught on this site: ${esc(t.gap)}.</p>` : ""}
+            ${t.gap ? `<p class="ext-gap">Only partly or not taught on this site: ${esc(t.gap)}.</p>` : ""}
           </li>`).join("")}
         </ul>`).join("")}`;
   }

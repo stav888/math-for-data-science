@@ -560,6 +560,9 @@ BEGINNER["foundations"] = ("The Basics", [
 from py_topics import PY_FULL, PY_BEGINNER  # noqa: E402
 NOTEBOOKS.update(PY_FULL)
 BEGINNER.update(PY_BEGINNER)
+from py_extra import EXTRA_FULL, EXTRA_BEGINNER  # noqa: E402
+NOTEBOOKS.update(EXTRA_FULL)
+BEGINNER.update(EXTRA_BEGINNER)
 
 ALL = dict(NOTEBOOKS)
 ALL.update({f"{k}-beginner": v for k, v in BEGINNER.items()})

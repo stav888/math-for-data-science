@@ -1018,3 +1018,6 @@ main:has(.dc) { max-width: 1280px; }
 .ext-card { border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; }
 .ext-card h3 { margin: 6px 0; font-size: 1.05rem; }
 .ext-meta, .ext-sub, .ext-gap { font-family: var(--sans); font-size: .82rem; color: var(--ink-soft); margin: 4px 0; }
+
+/* charts drawn by Python cells */
+.nb-out img.nb-chart { display: block; max-width: 100%; height: auto; margin: 8px 0; background: #fff; border-radius: 6px; }

@@ -16,6 +16,11 @@
     "numpy": "numpy.ipynb",
     "pandas": "pandas.ipynb",
     "py-algo": "py-algo.ipynb",
+    "py-charts": "py-charts.ipynb",
+    "py-sql": "py-sql.ipynb",
+    "py-product": "py-product.ipynb",
+    "py-ml": "py-ml.ipynb",
+    "py-nn": "py-nn.ipynb",
     "linear-algebra": "linear-algebra.ipynb",
     "probability": "probability.ipynb",
     "statistics": "statistics.ipynb",
@@ -104,7 +109,11 @@
     file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
     table: '<rect x="3" y="4" width="18" height="16"/><path d="M3 9h18M3 14h18M9 4v16"/>',
     tree: '<circle cx="12" cy="5" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M11 7l-4 9M13 7l4 9"/>',
-    slope: '<path d="M3 19h18M4 16L20 5"/><circle cx="9" cy="12" r="1.5"/>'
+    slope: '<path d="M3 19h18M4 16L20 5"/><circle cx="9" cy="12" r="1.5"/>',
+    db: '<ellipse cx="12" cy="5" rx="8" ry="2.5"/><path d="M4 5v14c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5V5M4 12c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5"/>',
+    funnel: '<path d="M3 4h18l-7 8v7l-4 2v-9z"/>',
+    dots: '<path d="M4 4v16h16"/><circle cx="9" cy="15" r="1.3"/><circle cx="12" cy="11" r="1.3"/><circle cx="17" cy="7" r="1.3"/>',
+    net: '<circle cx="5" cy="7" r="2"/><circle cx="5" cy="17" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 7.5l10 4M7 16.5l10-4"/>'
   };
   const icon = name => `<svg class="mi" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.grid}</svg>`;
 

@@ -973,6 +973,8 @@ function numberOptions(a) {
   return [a, ...cand.slice(0, 3)];
 }
 
+Object.assign(window.PY_PRACTICE, window.PY_EXTRA_PRACTICE || {});   // js/guided/python-extra.js
+
 // 1) Guided lessons: add the items after each lesson's own questions.
 const own = {};
 Object.keys(window.PY_PRACTICE).forEach(id => {

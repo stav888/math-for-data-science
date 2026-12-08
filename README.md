@@ -82,3 +82,7 @@ Use `<div data-demo="name"></div>` in a lesson body to embed a demo from `js/dem
 ## Sources
 
 All lesson text is original. The topic outline follows common data-science math curricula (e.g. the GeeksforGeeks "Maths for Data Science" overview). The roadmap stages and the Statistics skill list come from [Techsnap: Data Science Roadmap 2026](https://techsnap.in/roadmaps/ai-data-scientist).
+
+## More courses
+
+`#/courses` (js/courses.js) links to Codefinity tracks (external, paid) that match the site topics.

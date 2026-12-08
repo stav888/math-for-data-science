@@ -1012,3 +1012,9 @@ main:has(.dc) { max-width: 1280px; }
 /* My analysis: back to the last place */
 .stats-crumbs { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .stats-back { max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* More courses (external tracks) */
+.ext-list { list-style: none; padding: 0; margin: 0 0 28px; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
+.ext-card { border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; }
+.ext-card h3 { margin: 6px 0; font-size: 1.05rem; }
+.ext-meta, .ext-sub, .ext-gap { font-family: var(--sans); font-size: .82rem; color: var(--ink-soft); margin: 4px 0; }

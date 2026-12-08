@@ -136,7 +136,7 @@
   window.addEventListener("m4ds-stats", renderMiniStats);
 
   function renderSidebar(activeId) {
-    sideList.innerHTML = `<a href="${TRACKS[track].home}" class="${location.hash === TRACKS[track].home || (track === "math" && (location.hash === "" || location.hash === "#/")) ? "active" : ""}">${track === "python" ? "Home: all paths" : "Home"}</a>` + (track === "math" && window.ROADMAP ? `<a href="#/roadmap" class="${location.hash === "#/roadmap" ? "active" : ""}">Data Science Roadmap</a>` : "") + (track === "math" && window.LAB ? `<a href="#/lab/statistics" class="${location.hash.startsWith("#/lab/statistics") ? "active" : ""}">Statistics Lab</a>${window.LAB && window.LAB.topics.includes("algebra") ? `<a href="#/lab/algebra" class="${location.hash.startsWith("#/lab/algebra") ? "active" : ""}">Algebra Lab</a>` : ""}` : "") + (track === "python" && window.MYTASKS ? `<a href="#/tasks" class="${location.hash.startsWith("#/tasks") ? "active" : ""}">Tasks for me</a>` : "") + tModules().map(m => `
+    sideList.innerHTML = `<a href="${TRACKS[track].home}" class="${location.hash === TRACKS[track].home || (track === "math" && (location.hash === "" || location.hash === "#/")) ? "active" : ""}">${track === "python" ? "Home: all paths" : "Home"}</a>` + (track === "math" && window.ROADMAP ? `<a href="#/roadmap" class="${location.hash === "#/roadmap" ? "active" : ""}">Data Science Roadmap</a>` : "") + (track === "math" && window.LAB ? `<a href="#/lab/statistics" class="${location.hash.startsWith("#/lab/statistics") ? "active" : ""}">Statistics Lab</a>${window.LAB && window.LAB.topics.includes("algebra") ? `<a href="#/lab/algebra" class="${location.hash.startsWith("#/lab/algebra") ? "active" : ""}">Algebra Lab</a>` : ""}` : "") + (track === "python" && window.MYTASKS ? `<a href="#/tasks" class="${location.hash.startsWith("#/tasks") ? "active" : ""}">Tasks for me</a>` : "") + (window.EXTCOURSES ? `<a href="#/courses${track === "python" ? "/python" : ""}" class="${location.hash.startsWith("#/courses") ? "active" : ""}">More courses</a>` : "") + tModules().map(m => `
       <h4><a href="#/m/${m.id}" style="padding:0;color:inherit">${icon(m.icon)} ${esc(m.title)}</a><span>${pct(m.lessons)}%</span></h4>
       ${m.lessons.map(l => `
         <a href="#/l/${l.id}" data-title="${esc(l.title.toLowerCase())}" class="${l.id === activeId ? "active" : ""}">
@@ -199,7 +199,7 @@
       ${next}
       ${tModules().length === 1 ? singleModule(tModules()[0]) : `<details class="all-topics">
       <summary>All topics</summary>
-      ${track === "math" && window.ROADMAP ? `<p class="all-links"><a href="#/lab/statistics">Statistics Lab (interactive)</a> · ${window.LAB && window.LAB.topics.includes("algebra") ? `<a href="#/lab/algebra">Algebra Lab (interactive)</a> · ` : ""}<a href="#/roadmap">Data Science Roadmap</a> · <a href="#/stats/${track}">My analysis</a></p>` : ""}
+      ${track === "math" && window.ROADMAP ? `<p class="all-links"><a href="#/lab/statistics">Statistics Lab (interactive)</a> · ${window.LAB && window.LAB.topics.includes("algebra") ? `<a href="#/lab/algebra">Algebra Lab (interactive)</a> · ` : ""}<a href="#/roadmap">Data Science Roadmap</a> · ${window.EXTCOURSES ? `<a href="#/courses">More courses</a> · ` : ""}<a href="#/stats/${track}">My analysis</a></p>` : ""}
       <ol class="path">
         ${tModules().map((m, idx) => {
           const done = m.lessons.filter(x => isDone(x.id)).length;
@@ -275,6 +275,7 @@
         </div>
         <a class="btn" href="#/tasks">Start a task</a>
       </section>` : ""}
+      ${window.EXTCOURSES ? `<p class="all-links"><a href="#/courses/python">More courses: ${window.EXTCOURSES.count()} Codefinity tracks that continue these topics →</a></p>` : ""}
       <div class="path-filters" role="tablist" aria-label="Which paths">
         <button data-pfilter="progress" class="${filter === "progress" ? "on" : ""}" aria-pressed="${filter === "progress"}">In progress</button>
         <button data-pfilter="all" class="${filter === "all" ? "on" : ""}" aria-pressed="${filter === "all"}">All paths</button>
@@ -861,7 +862,7 @@
     setMenu(false);
     // The page decides the category: a lesson or module belongs to one; "#/python" is the Python home.
     const pageModule = kind === "l" && byId(id) ? byId(id).module : (kind === "m" || kind === "nb") && modById(id) ? modById(id) : null;
-    const pythonPage = kind === "python" || kind === "path" || kind === "pr" || kind === "tasks" || (kind === "stats" && id === "python");
+    const pythonPage = kind === "python" || kind === "path" || kind === "pr" || kind === "tasks" || (kind === "stats" && id === "python") || (kind === "courses" && id === "python");
     setTrack(pageModule ? pageModule.track : pythonPage ? "python" : "math");
     if (kind === "l" && byId(id) && extra != null) {
       // From "My analysis": open a lesson at a given guided question, or at the quiz.
@@ -881,6 +882,11 @@
         onBack: () => { const p = readLast(); if (p) { p.restore = 1; writeLast(p); } } });
     }
     else if (kind === "roadmap" && window.ROADMAP) roadmapView();
+    else if (kind === "courses" && window.EXTCOURSES) {
+      renderSidebar(null);
+      document.title = "More courses · " + siteTitle();
+      window.EXTCOURSES.render(main, { module: modById, home: TRACKS[track].home, esc });
+    }
     else if (kind === "lab" && window.LAB && window.LAB.topics.includes(id)) {
       renderSidebar(null);
       document.title = window.LAB.title(id) + " · " + siteTitle();

@@ -840,13 +840,9 @@
     const total = RM.stages.reduce((n, st) => n + st.units.length, 0);
     const covered = RM.stages.reduce((n, st) => n + st.units.filter(u => (u.skills && u.skills.length) || (u.links && u.links.length)).length, 0);
     const panelHtml = () => {
-      if (!sel) return `<h3><span class="rm-dot"></span>Roadmap analysis</h3>
-        <p>Data science is the practice of turning data into decisions using statistics, programming and machine learning. A data scientist cleans and explores data, builds predictive models, designs experiments such as A/B tests, and explains the results clearly to people who must act on them.</p>
-        <p class="rm-note">${covered} of ${total} topics have lessons on this site. Select any topic to see what is taught.</p>
-        <button class="rm-btn" data-view="list">Read full overview</button>`;
       const st = RM.stages[sel.si], u = st.units[sel.ui];
       return `<h3><span class="rm-dot"></span>${esc(u.title)}</h3><p class="rm-note">${esc(st.title)} · ${esc(st.tagline)}</p>${unitDetail(u)}
-        <button class="rm-btn" data-clear="1">Back to analysis</button>`;
+        <button class="rm-btn" data-clear="1">Close</button>`;
     };
     const flowHtml = () => `<div class="rm-flow">${RM.stages.map((st, si) => {
       const card = `<div class="rm-card"><h2>${esc(st.title)}</h2><p>${esc(st.tagline)}</p></div>`;
@@ -865,7 +861,7 @@
       <div class="rm-top"><div><h1>Step-by-step ${esc(RM.title)}</h1>
       <p class="lead">Follow the stages in order. Select any topic to see what to learn and which lessons teach it.</p></div>
       <div class="rm-toggle" role="group" aria-label="View">${[["flow", "Flow view"], ["list", "List view"], ["tree", "Tree map"]].map(([k, t]) => `<button data-view="${k}" class="${v === k ? "on" : ""}">${t}</button>`).join("")}</div></div>
-      <div class="rm-layout${v === "flow" ? " with-panel" : ""}"><div>${body}</div>${v === "flow" ? `<aside class="rm-panel">${panelHtml()}</aside>` : ""}</div>
+      <div class="rm-layout${v === "flow" && sel ? " with-panel" : ""}"><div>${body}</div>${v === "flow" && sel ? `<aside class="rm-panel">${panelHtml()}</aside>` : ""}</div>
       <p class="rm-source">Source: <a href="${RM.source.url}" target="_blank" rel="noopener">${esc(RM.source.label)}</a>. The stages and skill list come from that roadmap; the lessons are this site's own.</p>`;
     };
     draw();

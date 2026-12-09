@@ -829,15 +829,54 @@
       return `<div class="rm-unit"><div class="rm-unit-head"><h3>${esc(u.title)}</h3></div>
         <div class="rm-links">${links || `<span class="rm-none">Not covered on this site yet</span>`}</div></div>`;
     };
-    main.innerHTML = `
-      <div class="crumbs"><a href="#/">Home</a> / Roadmap</div>
-      <h1>${esc(RM.title)}</h1>
-      <p class="lead">A step-by-step path to becoming a data scientist, with each step linked to the lessons on this site that teach it.</p>
-      <p class="rm-source">Source: <a href="${RM.source.url}" target="_blank" rel="noopener">${esc(RM.source.label)}</a>. The stages and skill list come from that roadmap; the lessons are this site's own.</p>
-      <ol class="rm-stages">${RM.stages.map((st, i) => `
+    const view = sessionStorage.getItem("rmView") || "flow";
+    let sel = null; // { si, ui }
+    const unitDetail = u => {
+      if (u.skills) return `<ol class="rm-skills">${u.skills.map(skillRow).join("")}</ol>` +
+        (window.LAB ? `<p class="rm-note"><a href="#/lab/statistics">Practise all five in the interactive Statistics Lab →</a></p>` : "");
+      const links = (u.links || []).map(linkHtml).join("");
+      return `<div class="rm-links">${links || `<span class="rm-none">Not covered on this site yet</span>`}</div>`;
+    };
+    const total = RM.stages.reduce((n, st) => n + st.units.length, 0);
+    const covered = RM.stages.reduce((n, st) => n + st.units.filter(u => (u.skills && u.skills.length) || (u.links && u.links.length)).length, 0);
+    const panelHtml = () => {
+      if (!sel) return `<h3><span class="rm-dot"></span>Roadmap analysis</h3>
+        <p>Data science is the practice of turning data into decisions using statistics, programming and machine learning. A data scientist cleans and explores data, builds predictive models, designs experiments such as A/B tests, and explains the results clearly to people who must act on them.</p>
+        <p class="rm-note">${covered} of ${total} topics have lessons on this site. Select any topic to see what is taught.</p>
+        <button class="rm-btn" data-view="list">Read full overview</button>`;
+      const st = RM.stages[sel.si], u = st.units[sel.ui];
+      return `<h3><span class="rm-dot"></span>${esc(u.title)}</h3><p class="rm-note">${esc(st.title)} · ${esc(st.tagline)}</p>${unitDetail(u)}
+        <button class="rm-btn" data-clear="1">Back to analysis</button>`;
+    };
+    const flowHtml = () => `<div class="rm-flow">${RM.stages.map((st, si) => {
+      const card = `<div class="rm-card"><h2>${esc(st.title)}</h2><p>${esc(st.tagline)}</p></div>`;
+      const units = `<div class="rm-pills">${st.units.map((u, ui) => `<button class="rm-pill${sel && sel.si === si && sel.ui === ui ? " on" : ""}" data-si="${si}" data-ui="${ui}">${esc(u.title)}<span>&rarr;</span></button>`).join("")}</div>`;
+      return `<div class="rm-row ${si % 2 ? "flip" : ""}">${si % 2 ? units + card : card + units}</div>`;
+    }).join("")}</div>`;
+    const treeHtml = () => `<ul class="rm-tree">${RM.stages.map(st => `<li><strong>${esc(st.title)}</strong><ul>${st.units.map(u => `<li>${esc(u.title)}${u.skills || (u.links && u.links.length) ? "" : ` <span class="rm-none">not covered yet</span>`}</li>`).join("")}</ul></li>`).join("")}</ul>`;
+    const listHtml = () => `<ol class="rm-stages">${RM.stages.map((st, i) => `
         <li class="rm-stage"><div class="rm-stage-head"><span class="path-num">${i + 1}</span><div><h2>${esc(st.title)}</h2><p>${esc(st.tagline)}</p></div></div>
-          ${st.units.map(unitHtml).join("")}</li>`).join("")}
-      </ol>`;
+          ${st.units.map(unitHtml).join("")}</li>`).join("")}</ol>`;
+    const draw = () => {
+      const v = sessionStorage.getItem("rmView") || "flow";
+      const body = v === "list" ? listHtml() : v === "tree" ? treeHtml() : flowHtml();
+      main.innerHTML = `
+      <div class="crumbs"><a href="#/">Home</a> / Roadmap</div>
+      <div class="rm-top"><div><h1>Step-by-step ${esc(RM.title)}</h1>
+      <p class="lead">Follow the stages in order. Select any topic to see what to learn and which lessons teach it.</p></div>
+      <div class="rm-toggle" role="group" aria-label="View">${[["flow", "Flow view"], ["list", "List view"], ["tree", "Tree map"]].map(([k, t]) => `<button data-view="${k}" class="${v === k ? "on" : ""}">${t}</button>`).join("")}</div></div>
+      <div class="rm-layout${v === "flow" ? " with-panel" : ""}"><div>${body}</div>${v === "flow" ? `<aside class="rm-panel">${panelHtml()}</aside>` : ""}</div>
+      <p class="rm-source">Source: <a href="${RM.source.url}" target="_blank" rel="noopener">${esc(RM.source.label)}</a>. The stages and skill list come from that roadmap; the lessons are this site's own.</p>`;
+    };
+    draw();
+    main.onclick = e => {
+      const t = e.target.closest("[data-view],[data-si],[data-clear]");
+      if (!t || !main.querySelector(".rm-layout")) return;
+      if (t.dataset.view) sessionStorage.setItem("rmView", t.dataset.view);
+      else if (t.dataset.clear) sel = null;
+      else sel = { si: +t.dataset.si, ui: +t.dataset.ui };
+      draw();
+    };
     renderSidebar(null);
     document.title = "Roadmap · " + siteTitle();
   }

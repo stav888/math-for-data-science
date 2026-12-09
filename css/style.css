@@ -1021,3 +1021,33 @@ main:has(.dc) { max-width: 1280px; }
 
 /* charts drawn by Python cells */
 .nb-out img.nb-chart { display: block; max-width: 100%; height: auto; margin: 8px 0; background: #fff; border-radius: 6px; }
+
+/* roadmap: flow view */
+.rm-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+.rm-toggle { display: flex; gap: 4px; padding: 5px; border: 1px solid var(--rule); border-radius: 14px; background: var(--paper); }
+.rm-toggle button { border: 0; background: none; color: var(--ink-soft); padding: 8px 14px; border-radius: 10px; font: inherit; font-size: .88rem; cursor: pointer; }
+.rm-toggle button.on { background: var(--accent); color: #fff; font-weight: 600; }
+.rm-layout.with-panel { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; margin-top: 14px; }
+.rm-flow { display: flex; flex-direction: column; gap: 46px; padding: 6px 0 10px; }
+.rm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: center; position: relative; }
+.rm-row::after { content: ""; position: absolute; left: 50%; top: 100%; height: 46px; border-left: 2px dashed var(--rule-strong); }
+.rm-row:last-child::after { display: none; }
+.rm-card { padding: 22px 24px; border: 1px solid var(--rule); border-radius: 18px; background: var(--paper); box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+.rm-card h2 { margin: 0 0 6px; font-size: 1.2rem; }
+.rm-card p { margin: 0; color: var(--ink-soft); font-size: .92rem; }
+.rm-pills { display: flex; flex-direction: column; gap: 10px; }
+.rm-pill { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 13px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper); color: var(--ink); font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer; text-align: left; }
+.rm-pill:hover, .rm-pill.on { border-color: var(--accent); color: var(--accent); }
+.rm-pill span { color: var(--ink-faint); }
+.rm-panel { position: sticky; top: 76px; padding: 20px; border: 1px solid var(--rule); border-radius: 18px; background: var(--paper); box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+.rm-panel h3 { margin: 0 0 10px; font-size: 1.02rem; display: flex; align-items: center; gap: 10px; }
+.rm-panel p { font-size: .9rem; }
+.rm-dot { width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #8ec5ff); flex: none; }
+.rm-btn { display: block; width: 100%; margin-top: 12px; padding: 11px; border: 1px solid var(--rule-strong); border-radius: 12px; background: none; color: var(--ink); font: inherit; font-weight: 600; font-size: .9rem; cursor: pointer; }
+.rm-btn:hover { border-color: var(--accent); color: var(--accent); }
+.rm-tree, .rm-tree ul { list-style: none; margin: 0; padding-left: 22px; border-left: 2px solid var(--rule); }
+.rm-tree { border: 0; padding: 0; }
+.rm-tree li { margin: 8px 0; }
+@media (max-width: 900px) { .rm-layout.with-panel { grid-template-columns: 1fr; } .rm-panel { position: static; } .rm-row { grid-template-columns: 1fr; } .rm-row.flip .rm-pills { order: 2; } }
+
+.rm-card h2 { border: 0; padding: 0; }

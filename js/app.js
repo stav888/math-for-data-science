@@ -449,6 +449,7 @@
       <div class="crumbs"><a href="${TRACKS[track].home}">Home</a> / ${esc(m.title)}</div>
       <h1>${icon(m.icon)} ${esc(m.title)}</h1>
       <p class="lead">${esc(m.desc)}</p>
+      ${m.img ? `<figure class="topic-img"><img src="${m.img}" alt="${esc(m.title)} explained in one picture" loading="lazy"></figure>` : ""}
       ${window.LAB && window.LAB.forModule(m.id) ? `<a class="lab-promo" href="#/lab/${window.LAB.forModule(m.id)}"><b>Interactive lab</b><span>Visual challenges, real Python with instant checks, and problems from easy to hard.</span><span class="lab-go" aria-hidden="true">→</span></a>` : ""}
       ${NOTEBOOKS[m.id] ? `<p class="notebook-link"><a class="btn" href="#/nb/${m.id}">Python exercises</a> <a class="btn ghost" href="notebooks/${NOTEBOOKS[m.id]}" download>Download .ipynb</a> <span>Run the code here in the browser, or open the notebook in Jupyter or Colab.</span></p>` : ""}
       <div class="bar" style="width:100%;max-width:400px"><div style="width:${pct(m.lessons)}%"></div></div>
@@ -685,6 +686,7 @@
       <div class="crumbs"><a href="${TRACKS[track].home}">Home</a> / <a href="#/m/${l.module.id}">${esc(l.module.title)}</a> / Lesson ${l.index + 1}</div>
       <h1>${esc(l.title)}</h1>
       <p class="lead">${l.summary}</p>
+      ${l.module.img ? `<details class="topic-img-d" open><summary>Topic picture: ${esc(l.module.title)}</summary><figure class="topic-img"><img src="${l.module.img}" alt="${esc(l.module.title)} explained in one picture" loading="lazy"></figure></details>` : ""}
       ${level() === "beginner" && window.PLAIN && window.PLAIN[l.id] ? (() => {
         const p = window.PLAIN[l.id], pre = p.pre && byId(p.pre);
         return `<aside class="plain"><h2>In plain words</h2><p>${p.idea}</p>

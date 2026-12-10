@@ -106,6 +106,18 @@
         i.oninput = run; 
         i.onkeydown = e => {
           if (e.ctrlKey || e.metaKey || e.altKey) return;
+          if ((e.key === "ArrowUp" || e.key === "ArrowDown") && i.classList.contains("lst")) {
+            const val = i.value, pos = i.selectionStart, re = /-?\d+(?:\.\d+)?/g; let m, hit = null;
+            while ((m = re.exec(val))) { if (pos >= m.index && pos <= m.index + m[0].length) { hit = m; break; } if (m.index > pos) break; }
+            if (hit) {
+              e.preventDefault(); e.stopPropagation();
+              const dec = (hit[0].split(".")[1] || "").length, st = Math.pow(10, -dec) * (e.shiftKey ? 10 : 1);
+              const nv = String(+(Number(hit[0]) + (e.key === "ArrowUp" ? st : -st)).toFixed(dec + 1));
+              i.value = val.slice(0, hit.index) + nv + val.slice(hit.index + hit[0].length);
+              const c = hit.index + nv.length; i.setSelectionRange(c, c); run();
+              return;
+            }
+          }
           if ((e.key === "ArrowUp" || e.key === "ArrowDown") && i.classList.contains("lst") === false) {
             const txt = i.value.trim(), x = Number(txt);
             if (txt !== "" && isFinite(x)) {

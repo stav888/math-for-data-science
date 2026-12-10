@@ -1087,7 +1087,7 @@ main:has(.dc) { max-width: 1280px; }
 .lesson-demo { margin: 18px 0; border: 1px solid var(--rule); border-radius: 10px; background: var(--paper); padding: 4px 16px 14px; }
 .lesson-split.has-demo { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 0 36px; align-items: start; }
 main:has(.lesson-split.has-demo) { max-width: 1360px; }
-.lesson-side { position: sticky; top: 70px; }
+.lesson-side { position: sticky; top: 70px; max-height: calc(100vh - 86px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .lesson-side .lesson-demo { margin: 0; }
 .dm-lead { margin: 0 0 10px; font-size: .85rem; color: var(--ink-faint); }
 .dm-flow { overflow-x: auto; }
@@ -1138,7 +1138,7 @@ main:has(.lesson-split.has-demo) { max-width: 1360px; }
 .lesson-side .dm-mat td, .dm-mat td { padding: 0 2px; min-width: 0; }
 .dm-mat.in input, .lesson-side .dm-mat.in input { width: 2.9rem; padding: 2px 0; border: 0; border-bottom: 1px dashed transparent; border-radius: 3px; background: transparent; color: var(--ink); font: inherit; text-align: center; }
 .dm-mat.in input:hover { border-bottom-color: var(--ink-faint); background: rgba(120, 160, 255, .12); }
-.dm-mat.in input:focus { outline: none; border-bottom: 1px solid var(--accent); background: rgba(120, 160, 255, .22); }
+.dm-mat.in input:focus { outline: none; background: rgba(120, 160, 255, .22); }
 .dm-mat.in input.bad { border-bottom-color: var(--bad, #e5484d); background: rgba(229, 72, 77, .15); }
 .lesson-side .dm-in { flex-wrap: wrap; gap: 6px 14px; }
 .dm-x { font: 1.4rem KaTeX_Main, serif; }
@@ -1198,9 +1198,15 @@ main:has(.lesson-split.has-demo) { max-width: 1360px; }
 .dm-gnote { margin: 4px 0 0; font: .72rem var(--sans); color: var(--ink-faint); }
 
 .dm-exbody input.lst { max-width: 16em; text-align: left; }
-.dm-exbody { line-height: 2.3; }
+.dm-exbody { line-height: 1.5; }
 .dm-exbody input::selection { background: rgba(29, 78, 216, .55); color: var(--ink); -webkit-text-fill-color: var(--ink); }
 @media (prefers-color-scheme: dark) { .dm-exbody input::selection { background: rgba(138, 180, 255, .5); } }
 .dm-exbody input { caret-color: var(--accent); }
 .dm-exbody input:focus { background: rgba(29, 78, 216, .12); border-radius: 3px; }
 @media (prefers-color-scheme: dark) { .dm-exbody input:focus { background: rgba(138, 180, 255, .16); } }
+.dm-mat.in input { caret-color: var(--accent); }
+.dm-mat.in input::selection { background: rgba(29, 78, 216, .55); color: var(--ink); -webkit-text-fill-color: var(--ink); }
+@media (prefers-color-scheme: dark) { .dm-mat.in input::selection { background: rgba(138, 180, 255, .5); } }
+.dm-mat.in input:focus { background: rgba(29, 78, 216, .12); border-radius: 4px; }
+@media (prefers-color-scheme: dark) { .dm-mat.in input:focus { background: rgba(138, 180, 255, .16); } }
+.lesson-side .dm-svg { max-height: 220px; }

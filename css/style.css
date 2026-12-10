@@ -1078,3 +1078,7 @@ main:has(.dc) { max-width: 1280px; }
 .gr-kind { font-size: .72rem; color: var(--ink-faint, #99a); margin-top: 4px; }
 .gr-none { margin: 10px; color: var(--ink-soft, #667); }
 @media (max-width: 700px) { .gsearch { order: 9; flex: 1 1 100%; margin-left: 0; } #gresults { left: 0; right: 0; width: auto; } }
+
+/* Review-first card and backup note on the home pages */
+.resume.review { border-left: 4px solid var(--accent); }
+.backup-note { margin: 28px 0 8px; color: var(--ink-soft, #667); font-size: .9rem; }

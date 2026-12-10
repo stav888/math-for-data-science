@@ -62,7 +62,28 @@
       title: "Charts with Matplotlib and Seaborn",
       blurb: "Draw line, bar, histogram and scatter charts, here in the browser. Exercises are in the topic notebook.",
       modules: ["py-charts"],
-      courses: []
+      courses: [{
+        id: "viz-functions",
+        title: "Prepare the data for a chart",
+        module: "py-charts",
+        tasks: [
+          task("viz-bins", "Count per bin",
+            "Write bin_counts(values, edges). edges is a sorted list like [0, 10, 20]. Count how many values fall in each [low, high) bin and return the counts as a list. This is what a histogram draws.",
+            "def bin_counts(values, edges):\n    return None\n",
+            "assert bin_counts([1, 5, 12, 15, 19], [0, 10, 20]) == [2, 3]\nassert bin_counts([], [0, 5]) == [0]\nassert bin_counts([0, 9.9, 10], [0, 10, 20]) == [2, 1]\n",
+            "def bin_counts(values, edges):\n    counts = [0] * (len(edges) - 1)\n    for v in values:\n        for i in range(len(edges) - 1):\n            if edges[i] <= v < edges[i + 1]:\n                counts[i] += 1\n                break\n    return counts\n"),
+          task("viz-share", "Share of the total",
+            "Write shares(values). Return each value as a percentage of the total, rounded to 1 decimal. This is what a pie chart shows.",
+            "def shares(values):\n    return None\n",
+            "assert shares([1, 1, 2]) == [25.0, 25.0, 50.0]\nassert shares([5]) == [100.0]\n",
+            "def shares(values):\n    total = sum(values)\n    return [round(100 * v / total, 1) for v in values]\n"),
+          task("viz-sort", "Sort the bars",
+            "Write sorted_bars(names, values). Return the pairs (name, value) sorted from the biggest value to the smallest. Sorted bars are easier to read.",
+            "def sorted_bars(names, values):\n    return None\n",
+            "assert sorted_bars(['a', 'b', 'c'], [3, 9, 5]) == [('b', 9), ('c', 5), ('a', 3)]\nassert sorted_bars([], []) == []\n",
+            "def sorted_bars(names, values):\n    return sorted(zip(names, values), key=lambda p: p[1], reverse=True)\n")
+        ]
+      }]
     },
     {
       id: "sql",
@@ -70,7 +91,28 @@
       title: "SQL for Data Analysis",
       blurb: "Queries that filter, group and join, running on a small database in the browser.",
       modules: ["py-sql"],
-      courses: []
+      courses: [{
+        id: "sql-queries",
+        title: "Write the query",
+        module: "py-sql",
+        tasks: [
+          task("sql-count", "Count the rows",
+            "A SQLite connection conn has a table items(name, price). Write count_items(conn). Return how many rows the table has, as an int.",
+            "def count_items(conn):\n    return None\n",
+            "import sqlite3\n_c = sqlite3.connect(':memory:')\n_c.execute('CREATE TABLE items (name TEXT, price REAL)')\n_c.executemany('INSERT INTO items VALUES (?, ?)', [('a', 1), ('b', 2), ('c', 3)])\nassert count_items(_c) == 3\n",
+            "def count_items(conn):\n    return conn.execute('SELECT COUNT(*) FROM items').fetchone()[0]\n"),
+          task("sql-above", "Rows above a limit",
+            "A table items(name, price) is in conn. Write names_above(conn, limit). Return the names with price above limit, in alphabetical order, as a list of strings.",
+            "def names_above(conn, limit):\n    return None\n",
+            "import sqlite3\n_c = sqlite3.connect(':memory:')\n_c.execute('CREATE TABLE items (name TEXT, price REAL)')\n_c.executemany('INSERT INTO items VALUES (?, ?)', [('pen', 3), ('lamp', 22), ('book', 15)])\nassert names_above(_c, 10) == ['book', 'lamp']\nassert names_above(_c, 100) == []\n",
+            "def names_above(conn, limit):\n    rows = conn.execute('SELECT name FROM items WHERE price > ? ORDER BY name', (limit,)).fetchall()\n    return [r[0] for r in rows]\n"),
+          task("sql-avg", "Average per group",
+            "A table orders(city, amount) is in conn. Write avg_by_city(conn). Return a dict {city: average amount}.",
+            "def avg_by_city(conn):\n    return None\n",
+            "import sqlite3\n_c = sqlite3.connect(':memory:')\n_c.execute('CREATE TABLE orders (city TEXT, amount REAL)')\n_c.executemany('INSERT INTO orders VALUES (?, ?)', [('A', 10), ('A', 20), ('B', 5)])\nassert avg_by_city(_c) == {'A': 15.0, 'B': 5.0}\n",
+            "def avg_by_city(conn):\n    rows = conn.execute('SELECT city, AVG(amount) FROM orders GROUP BY city').fetchall()\n    return {c: a for c, a in rows}\n")
+        ]
+      }]
     },
     {
       id: "product",
@@ -78,7 +120,28 @@
       title: "Product Analytics",
       blurb: "Metrics, funnels, cohorts and A/B tests with pandas.",
       modules: ["py-product"],
-      courses: []
+      courses: [{
+        id: "product-metrics",
+        title: "Compute the metric",
+        module: "py-product",
+        tasks: [
+          task("pr-rate", "Conversion rate",
+            "Write conversion(visitors, buyers). Return buyers / visitors. If visitors is 0, return 0.0.",
+            "def conversion(visitors, buyers):\n    return None\n",
+            "assert conversion(200, 50) == 0.25\nassert conversion(0, 0) == 0.0\n",
+            "def conversion(visitors, buyers):\n    return buyers / visitors if visitors else 0.0\n"),
+          task("pr-lift", "Lift of B over A",
+            "Write lift(rate_a, rate_b). Return (rate_b - rate_a) / rate_a, rounded to 4 decimals.",
+            "def lift(rate_a, rate_b):\n    return None\n",
+            "assert lift(0.10, 0.12) == 0.2\nassert lift(0.2, 0.1) == -0.5\n",
+            "def lift(rate_a, rate_b):\n    return round((rate_b - rate_a) / rate_a, 4)\n"),
+          task("pr-retention", "Day-N retention",
+            "Write retention(first_seen, returned). first_seen and returned are sets of user ids. Return the share of first_seen users who are also in returned (0.0 if first_seen is empty).",
+            "def retention(first_seen, returned):\n    return None\n",
+            "assert retention({1, 2, 3, 4}, {2, 4, 9}) == 0.5\nassert retention(set(), {1}) == 0.0\n",
+            "def retention(first_seen, returned):\n    if not first_seen:\n        return 0.0\n    return len(first_seen & returned) / len(first_seen)\n")
+        ]
+      }]
     },
     {
       id: "sklearn",
@@ -86,7 +149,38 @@
       title: "Machine Learning with scikit-learn",
       blurb: "Real models: split, fit, measure, tune. Then a first neural network.",
       modules: ["py-ml", "py-nn"],
-      courses: []
+      courses: [{
+        id: "ml-metrics",
+        title: "Measure a model",
+        module: "py-ml",
+        tasks: [
+          task("mlp-acc", "Accuracy",
+            "Write accuracy(y_true, y_pred). Return the share of positions where the two lists are equal.",
+            "def accuracy(y_true, y_pred):\n    return None\n",
+            "assert accuracy([1, 0, 1, 1], [1, 0, 0, 1]) == 0.75\nassert accuracy([1], [1]) == 1.0\n",
+            "def accuracy(y_true, y_pred):\n    return sum(a == b for a, b in zip(y_true, y_pred)) / len(y_true)\n"),
+          task("ml-mse", "Mean squared error",
+            "Write mse(y_true, y_pred). Return the average of (true - predicted) squared.",
+            "def mse(y_true, y_pred):\n    return None\n",
+            "assert mse([1, 2, 3], [1, 2, 3]) == 0\nassert mse([0, 0], [1, 3]) == 5.0\n",
+            "def mse(y_true, y_pred):\n    return sum((a - b) ** 2 for a, b in zip(y_true, y_pred)) / len(y_true)\n"),
+          task("ml-split-fn", "A simple split",
+            "Write split(rows, test_share). Put the last int(len(rows) * test_share) rows in the test part and the rest in the train part. Return (train, test).",
+            "def split(rows, test_share):\n    return None\n",
+            "assert split([1, 2, 3, 4], 0.25) == ([1, 2, 3], [4])\nassert split([1, 2, 3, 4, 5, 6, 7, 8], 0.5) == ([1, 2, 3, 4], [5, 6, 7, 8])\n",
+            "def split(rows, test_share):\n    n = int(len(rows) * test_share)\n    cut = len(rows) - n\n    return rows[:cut], rows[cut:]\n"),
+          task("nn-sigmoid", "A sigmoid neuron",
+            "Write neuron(inputs, weights, bias). Return the sigmoid 1 / (1 + e^-z) of the weighted sum z (use math.exp; import math at the top).",
+            "import math\n\ndef neuron(inputs, weights, bias):\n    return None\n",
+            "assert abs(neuron([1, 2], [0.5, -0.25], 0) - 0.5) < 1e-9\nassert abs(neuron([0], [1], 0) - 0.5) < 1e-9\nassert neuron([10], [1], 0) > 0.99\n",
+            "import math\n\ndef neuron(inputs, weights, bias):\n    z = sum(x * w for x, w in zip(inputs, weights)) + bias\n    return 1 / (1 + math.exp(-z))\n"),
+          task("nn-step", "A gradient step",
+            "Write step(w, grad, lr). Return the new weight after one gradient descent step: w - lr * grad.",
+            "def step(w, grad, lr):\n    return None\n",
+            "assert abs(step(0.0, -6.0, 0.1) - 0.6) < 1e-9\nassert step(1.0, 0.0, 0.5) == 1.0\n",
+            "def step(w, grad, lr):\n    return w - lr * grad\n")
+        ]
+      }]
     },
     {
       id: "programs",

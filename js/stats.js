@@ -236,6 +236,22 @@
       <a class="mini-more" href="${statsHref}">Full analysis &rarr;</a>`;
   }
 
+  // The most recent guided question that is still not answered right (within 14 days), for the "Review first" card.
+  function reviewTarget(modules) {
+    try { db = JSON.parse(localStorage.getItem(KEY)) || db; } catch (e) { }
+    const ids = new Set(modules.map(m => m.id)), cutoff = Date.now() - 14 * 86400000;
+    let best = null;
+    Object.entries(db.q || {}).forEach(([key, q]) => {
+      if (q.s !== "g" || !q.l || !ids.has(q.m) || !q.h || !q.h.length) return;
+      const e = q.h[q.h.length - 1];
+      if (e[1] >= 1 || e[0] < cutoff) return;
+      const step = parseInt(key.split(":").pop(), 10);
+      if (!Number.isInteger(step)) return;
+      if (!best || e[0] > best.ts) best = { lesson: q.l, step, ts: e[0] };
+    });
+    return best;
+  }
+
   // Last score of one question (or -1 if never answered).
   function last(key) {
     try { db = JSON.parse(localStorage.getItem(KEY)) || db; } catch (e) { }
@@ -321,5 +337,5 @@
     if (lv != null) { btn.style.setProperty("--lc", levelColor(lv)); btn.title = (btn.title ? btn.title.replace(/ · level.*$/, "") + " · " : "") + "level " + lv + "/10"; }
   }
 
-  window.STATS = { record, analyze, render, mini, last, exportData, importData, tally, tallyShown, qlevel, levelColor, levelText, levelBadge, tallyHtml, paintLevel };
+  window.STATS = { record, reviewTarget, analyze, render, mini, last, exportData, importData, tally, tallyShown, qlevel, levelColor, levelText, levelBadge, tallyHtml, paintLevel };
 })();

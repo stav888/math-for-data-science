@@ -173,6 +173,27 @@
   }
 
   // ---------- views ----------
+  // "Review first": reopens the latest guided question the learner missed, before a new lesson.
+  function reviewHtml() {
+    const rv = window.STATS && window.STATS.reviewTarget ? window.STATS.reviewTarget(tModules()) : null;
+    const l = rv && byId(rv.lesson);
+    if (!l) return "";
+    return `<section class="resume review">
+        <div><h2>Review first</h2><p>You missed a question in ${esc(l.title)}. Fix it before the next lesson.</p></div>
+        <a class="btn" href="#/l/${l.id}/${rv.step}">Review question ${rv.step + 1}</a>
+      </section>`;
+  }
+
+  // Home pages: progress lives only in this browser, so offer a one-click backup and restore.
+  function addBackupNote() {
+    if (!window.STATS || !window.STATS.exportData) return;
+    main.insertAdjacentHTML("beforeend", `<p class="backup-note">Your progress is saved only in this browser. <button class="inline-link" type="button" data-backup="export">Back up my progress</button> or <button class="inline-link" type="button" data-backup="import">restore it from a backup file</button>. A restore does not reopen the page you were on.<input type="file" accept="application/json,.json" data-backup-file hidden></p>`);
+    const f = main.querySelector("[data-backup-file]");
+    main.querySelector('[data-backup="export"]').onclick = () => window.STATS.exportData();
+    main.querySelector('[data-backup="import"]').onclick = () => f.click();
+    f.onchange = () => { if (f.files[0]) window.STATS.importData(f.files[0]); };
+  }
+
   function resumeTarget() {
     return tAll().find(l => !isDone(l.id) && (gpos[l.id] || 0) > 0)
       || tAll().find(l => !isDone(l.id))
@@ -205,6 +226,7 @@
     main.innerHTML = `
       <h1 class="home-title">${esc(siteTitle())}</h1>
       <p class="home-progress">${doneN} of ${totalN} lessons done</p>
+      ${reviewHtml()}
       ${next}
       ${tModules().length === 1 ? singleModule(tModules()[0]) : `<details class="all-topics">
       <summary>All topics</summary>
@@ -276,6 +298,7 @@
         <div><strong>${totals.lessons}</strong><span>lessons</span></div>
         <div><strong>${totals.practices}</strong><span>coding practices</span></div>
       </div>
+      ${reviewHtml()}
       ${resume}
       ${window.MYTASKS ? `<section class="resume mt-promo">
         <div>
@@ -954,7 +977,9 @@
       const base = NOTEBOOKS[id].replace(/\.ipynb$/, "");
       window.NOTEBOOK.render(main, { slug: level() === "beginner" ? base + "-beginner" : base, title: m.title, moduleId: m.id, home: TRACKS[track].home, onLevel: () => { drawLevel(); route(); } });
     }
-    else home();
+    else { home(); addBackupNote(); }
+    // Start loading Python early on pages that run code, so the first Run does not wait.
+    if ((kind === "nb" || kind === "lab" || kind === "tasks" || kind === "pr" || kind === "path") && window.NOTEBOOK) window.NOTEBOOK.loadPython().catch(() => { });
     // Corner "Analysis" button: on the analysis page it becomes "Back" to the last place.
     const sl = document.getElementById("statsLink"), slText = sl && sl.querySelector("span");
     if (sl) {

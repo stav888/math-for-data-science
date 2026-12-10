@@ -54,18 +54,20 @@
     if (!index) build();
     const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
     items = search(q); active = items.length ? 0 : -1;
-    box.innerHTML = items.length ? items.map((x, i) => `<a role="option" id="gr${i}" class="gr${i === 0 ? " on" : ""}" href="${x.href}">
+    box.innerHTML = items.length ? items.map((x, i) => `<a role="option" id="gr${i}" class="gr${i === 0 ? " on" : ""}" aria-selected="${i === 0}" href="${x.href}">
         <span class="gr-badge ${x.cat === "Python" ? "py" : "mt"}">${x.cat}</span>
         <span class="gr-main"><b>${mark(x.title, terms)}</b>${x.mod ? `<i> in ${esc(x.mod)}</i>` : ""}<small>${mark(snippet(x, terms), terms)}</small></span>
         <span class="gr-kind">${x.kind}</span></a>`).join("")
       : `<p class="gr-none">No results for "${esc(q)}". Try a shorter word.</p>`;
     box.hidden = false; input.setAttribute("aria-expanded", "true");
+    input.setAttribute("aria-activedescendant", items.length ? "gr0" : "");
   }
-  function close() { box.hidden = true; box.innerHTML = ""; items = []; active = -1; input.setAttribute("aria-expanded", "false"); }
+  function close() { box.hidden = true; box.innerHTML = ""; items = []; active = -1; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); }
   function move(d) {
     if (!items.length) return;
     active = (active + d + items.length) % items.length;
-    box.querySelectorAll("a").forEach((a, i) => a.classList.toggle("on", i === active));
+    box.querySelectorAll("a").forEach((a, i) => { a.classList.toggle("on", i === active); a.setAttribute("aria-selected", i === active ? "true" : "false"); });
+    input.setAttribute("aria-activedescendant", "gr" + active);
     box.querySelectorAll("a")[active].scrollIntoView({ block: "nearest" });
   }
   function go() {

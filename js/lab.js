@@ -335,6 +335,23 @@ assert abs(float(sd_t) - _s.stdev(_m)) < 1e-6, "sd_t is not the sample standard 
       context: "A survey of 36 students has a mean score of 72 and a sample standard deviation of 12.",
       steps: ["Compute the standard error <code>se = s / √n</code>.", "Compute the interval <code>lo</code> and <code>hi</code> as mean ∓ 1.96 × se.", "Set <code>claim</code> to the letter of the correct statement: <b>\"A\"</b> 95% of the students scored between lo and hi, or <b>\"B\"</b> intervals built this way contain the true mean in about 95% of samples."],
       hint: "<code>math.sqrt(n)</code> gives √n. The interval describes the mean, not individual students.",
+      stepHints: [
+        ["The standard error says how much a sample mean wobbles from sample to sample. It uses <code>s</code> and <code>n</code>.",
+         "Standard error = s divided by the square root of n.",
+         "Python has a square root in the <code>math</code> module, which is already imported.",
+         "Use <code>math.sqrt(n)</code> for √n and divide <code>s</code> by it.",
+         "Replace <code>None</code> with: <code>se = s / math.sqrt(n)</code>"],
+        ["A 95% interval goes from the sample mean down and up by 1.96 standard errors.",
+         "You need two numbers: one below the mean and one above it.",
+         "The half-width of the interval is <code>1.96 * se</code>.",
+         "Subtract it from <code>mean</code> for the lower bound, add it for the upper bound.",
+         "Replace <code>None</code> with: <code>lo = mean - 1.96 * se</code> and <code>hi = mean + 1.96 * se</code>"],
+        ["Read both statements slowly. One talks about the students, the other about the method.",
+         "The interval is about the <i>mean</i> of all students, not about where individual scores fall.",
+         "Think of repeating the survey many times: each time you get a different interval.",
+         "About 95% of those intervals contain the true mean. That is the statement about the method.",
+         "Replace <code>None</code> with: <code>claim = \"B\"</code>"]
+      ],
       starter: `import math
 n, mean, s = 36, 72.0, 12.0
 
@@ -376,6 +393,23 @@ assert claim == "B", "Not A: the interval is about the mean, not about where 95%
       context: "Two checkout designs. You measured the time (seconds) to finish checkout for 10 users on each.",
       steps: ["Run an independent two-sample t-test with <code>stats.ttest_ind(old, new)</code> and store the result in <code>res</code>.", "Store its p-value in <code>p</code>.", "Set <code>significant</code> to <code>True</code> if p is below 0.05, else <code>False</code>."],
       hint: "<code>res.pvalue</code> holds the p-value. A comparison like <code>p &lt; 0.05</code> is already True or False.",
+      stepHints: [
+        ["You are comparing two separate groups of users, so the test is for <i>independent</i> samples.",
+         "The function lives in <code>scipy.stats</code>, which is imported as <code>stats</code>.",
+         "Its name starts with <code>ttest_</code> and ends with <code>ind</code>.",
+         "Call <code>stats.ttest_ind</code> with the two arrays: first <code>old</code>, then <code>new</code>.",
+         "Replace <code>None</code> with: <code>res = stats.ttest_ind(old, new)</code>"],
+        ["The result object from step 1 holds several numbers. One of them is the p-value.",
+         "Print <code>res</code> to see the names of its parts.",
+         "Attributes are read with a dot: <code>res.something</code>.",
+         "The attribute is called <code>pvalue</code>, all lowercase.",
+         "Replace <code>None</code> with: <code>p = res.pvalue</code>"],
+        ["Significant here means: the p-value is below 0.05.",
+         "A comparison such as <code>5 &lt; 10</code> already gives <code>True</code> or <code>False</code>.",
+         "Compare <code>p</code> with 0.05 using <code>&lt;</code>.",
+         "Wrap it in <code>bool(...)</code> so you store a plain True or False.",
+         "Replace <code>None</code> with: <code>significant = bool(p &lt; 0.05)</code>"]
+      ],
       starter: `import numpy as np
 from scipy import stats
 old = np.array([48, 52, 55, 47, 51, 53, 50, 49, 54, 52])
@@ -420,6 +454,23 @@ assert bool(significant) == bool(_r.pvalue < 0.05), "significant should be True 
       context: "Advertising spend (thousands) and sales (thousands of units) for 6 months.",
       steps: ["Fit a line with <code>stats.linregress(ad, sales)</code> and store it in <code>fit</code>.", "Store the slope in <code>slope</code> and R² (the squared <code>rvalue</code>) in <code>r2</code>.", "Compute the residuals <code>sales - (fit.intercept + fit.slope * ad)</code> and store them in <code>resid</code>."],
       hint: "linregress returns an object with <code>.slope</code>, <code>.intercept</code> and <code>.rvalue</code>. R² is <code>fit.rvalue ** 2</code>.",
+      stepHints: [
+        ["A regression fits the straight line that best follows the points. <code>scipy.stats</code> has a function for it.",
+         "The function name starts with <code>lin</code> and ends with <code>regress</code>.",
+         "Give it the x values first (<code>ad</code>), then the y values (<code>sales</code>).",
+         "Call <code>stats.linregress(ad, sales)</code>.",
+         "Replace <code>None</code> with: <code>fit = stats.linregress(ad, sales)</code>"],
+        ["The <code>fit</code> object has named parts: <code>.slope</code>, <code>.intercept</code> and <code>.rvalue</code>.",
+         "The slope is read directly: <code>fit.slope</code>.",
+         "<code>rvalue</code> is r, the correlation. R² is r squared, not r itself.",
+         "Square it with <code>** 2</code>.",
+         "Replace <code>None</code> with: <code>slope = fit.slope</code> and <code>r2 = fit.rvalue ** 2</code>"],
+        ["A residual is the actual value minus the value the line predicts.",
+         "The line predicts <code>fit.intercept + fit.slope * ad</code> for each month.",
+         "<code>ad</code> and <code>sales</code> are arrays, so you can do the whole subtraction in one expression.",
+         "Subtract the predicted values from <code>sales</code>.",
+         "Replace <code>None</code> with: <code>resid = sales - (fit.intercept + fit.slope * ad)</code>"]
+      ],
       starter: `import numpy as np
 from scipy import stats
 ad = np.array([1, 2, 3, 4, 5, 6])
@@ -467,6 +518,18 @@ assert np.allclose(np.asarray(resid, dtype=float), _e), "resid should be sales -
       context: "Group <code>a</code> is very consistent; group <code>b</code> varies a lot and is smaller. Student's t-test assumes equal variances.",
       steps: ["Test the equal-variance assumption with <code>stats.levene(a, b)</code> and store its p-value in <code>p_levene</code>.", "Because the spreads differ, run Welch's t-test: <code>stats.ttest_ind(a, b, equal_var=False)</code>. Store its p-value in <code>p_welch</code>."],
       hint: "Both functions return an object with <code>.pvalue</code>. Welch's version is the same function with <code>equal_var=False</code>.",
+      stepHints: [
+        ["Levene's test asks: do the two groups have the same spread? It is a function in <code>scipy.stats</code>.",
+         "Its name is the name of the test, in lowercase: <code>levene</code>.",
+         "Pass both groups: <code>stats.levene(a, b)</code>. The result has a <code>.pvalue</code>.",
+         "Take the p-value from the result with a dot.",
+         "Replace <code>None</code> with: <code>p_levene = stats.levene(a, b).pvalue</code>"],
+        ["Student's t-test assumes equal variances. Welch's version does not, and you turn it on with one option.",
+         "Use the same function as a normal two-sample t-test: <code>stats.ttest_ind</code>.",
+         "Add the option <code>equal_var=False</code> after the two groups.",
+         "Take <code>.pvalue</code> from the result.",
+         "Replace <code>None</code> with: <code>p_welch = stats.ttest_ind(a, b, equal_var=False).pvalue</code>"]
+      ],
       starter: `import numpy as np
 from scipy import stats
 a = np.array([10.2, 9.8, 10.5, 10.1, 9.9, 10.4, 10.0, 10.3])

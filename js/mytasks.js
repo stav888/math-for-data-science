@@ -759,6 +759,512 @@ print(fib(10))`,
 assert fib(80) == 23416728348467685, "fib(80) should be 23416728348467685 (and fast, thanks to memo)."`],
       "Without memo, fib(80) would take years; with it, about 80 steps."),
 
+    // ---------------- Charts ----------------
+    T("ch-line", ["py-charts"], "A line chart", "Monthly sales for one shop. Charts are drawn on an <code>ax</code> (the plot area).",
+      ["Draw the sales as a line on <code>ax</code> with <code>ax.plot(months, sales)</code>.", "Give the chart the title <code>\"Sales\"</code> and the y label <code>\"Units\"</code>."],
+      [["<code>ax.plot(x_values, y_values)</code> draws one line.", "The x values are <code>months</code>, the y values are <code>sales</code>.", "<code>ax.plot(months, sales)</code>"],
+       ["Titles and labels are set with methods on <code>ax</code>.", "<code>ax.set_title(...)</code> and <code>ax.set_ylabel(...)</code>.", "<code>ax.set_title(\"Sales\")</code><br><code>ax.set_ylabel(\"Units\")</code>"]],
+      R`import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+months = [1, 2, 3, 4, 5, 6]
+sales = [12, 15, 14, 20, 24, 23]
+fig, ax = plt.subplots()
+
+# Step 1: draw the line
+None
+# Step 2: title and y label
+None
+
+print(len(ax.lines), "line,", repr(ax.get_title()))`,
+      R`import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+months = [1, 2, 3, 4, 5, 6]
+sales = [12, 15, 14, 20, 24, 23]
+fig, ax = plt.subplots()
+
+# Step 1: draw the line
+ax.plot(months, sales)
+# Step 2: title and y label
+ax.set_title("Sales")
+ax.set_ylabel("Units")
+
+print(len(ax.lines), "line,", repr(ax.get_title()))`,
+      [R`assert len(ax.lines) == 1, "Call ax.plot(months, sales) once so the chart has one line."
+assert list(ax.lines[0].get_ydata()) == sales, "The line should plot the sales values on the y axis."`,
+       R`assert ax.get_title() == "Sales", "The title should be exactly Sales. Use ax.set_title(\"Sales\")."
+assert ax.get_ylabel() == "Units", "The y label should be exactly Units. Use ax.set_ylabel(\"Units\")."`],
+      "A line chart shows change over time. Pick it when the x axis is ordered, like months."),
+
+    T("ch-bar", ["py-charts"], "A bar chart", "Compare four products by units sold.",
+      ["Draw the bars with <code>ax.bar(names, units)</code>.", "Store the height of the tallest bar in <code>top</code> using <code>max(units)</code>."],
+      [["<code>ax.bar(categories, heights)</code> draws one bar per category.", "Categories are <code>names</code>, heights are <code>units</code>.", "<code>ax.bar(names, units)</code>"],
+       ["<code>max()</code> of a list gives its largest value.", "Pass <code>units</code> to it.", "<code>top = max(units)</code>"]],
+      R`import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+names = ["Pen", "Book", "Bag", "Lamp"]
+units = [40, 25, 60, 15]
+fig, ax = plt.subplots()
+
+# Step 1: one bar per product
+None
+# Step 2: the tallest bar
+top = None
+
+print(len(ax.patches), "bars, tallest:", top)`,
+      R`import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+names = ["Pen", "Book", "Bag", "Lamp"]
+units = [40, 25, 60, 15]
+fig, ax = plt.subplots()
+
+# Step 1: one bar per product
+ax.bar(names, units)
+# Step 2: the tallest bar
+top = max(units)
+
+print(len(ax.patches), "bars, tallest:", top)`,
+      [R`assert len(ax.patches) == 4, "The chart should have 4 bars: ax.bar(names, units)."
+assert sorted(p.get_height() for p in ax.patches) == sorted(units), "The bar heights should be the units values."`,
+       R`assert top is not None, "top is still None."
+assert top == 60, "The tallest bar is the largest value in units: max(units) is 60."`],
+      "Bar charts compare categories. Sorting the bars from tallest to shortest makes them easier to read."),
+
+    T("ch-hist", ["py-charts"], "A histogram", "Delivery times in minutes for 12 orders.",
+      ["Draw a histogram with 4 bins using <code>ax.hist(times, bins=4)</code>.", "Count how many orders took more than 30 minutes and store it in <code>slow</code>."],
+      [["<code>ax.hist(data, bins=n)</code> groups the values into n bins and draws bars.", "<code>bins=4</code> asks for four bars.", "<code>ax.hist(times, bins=4)</code>"],
+       ["Count the values above 30 with a loop or a comprehension.", "<code>sum(1 for t in times if t &gt; 30)</code>", "<code>slow = sum(1 for t in times if t &gt; 30)</code>"]],
+      R`import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+times = [22, 25, 19, 30, 24, 35, 21, 26, 41, 23, 28, 33]
+fig, ax = plt.subplots()
+
+# Step 1: histogram with 4 bins
+None
+# Step 2: how many took more than 30 minutes
+slow = None
+
+print(len(ax.patches), "bars,", slow, "slow orders")`,
+      R`import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+times = [22, 25, 19, 30, 24, 35, 21, 26, 41, 23, 28, 33]
+fig, ax = plt.subplots()
+
+# Step 1: histogram with 4 bins
+ax.hist(times, bins=4)
+# Step 2: how many took more than 30 minutes
+slow = sum(1 for t in times if t > 30)
+
+print(len(ax.patches), "bars,", slow, "slow orders")`,
+      [R`assert len(ax.patches) == 4, "Use ax.hist(times, bins=4) to get 4 bars."`,
+       R`assert slow is not None, "slow is still None."
+assert slow == 3, "Three orders took more than 30 minutes (35, 41 and 33)."`],
+      "A histogram shows how values are spread. The long right side here is the slow orders."),
+
+    // ---------------- SQL ----------------
+    T("sql-where", ["py-sql"], "Filter and sort rows", "A small <code>products</code> table lives in an in-memory SQLite database (<code>conn</code>).",
+      ["Write a query that returns the <code>name</code> of products with <code>price</code> above 10, cheapest first. Store the text in <code>query</code>.", "Run it with <code>conn.execute(query).fetchall()</code> and store the rows in <code>rows</code>."],
+      [["Start with <code>SELECT name FROM products</code>.", "Add <code>WHERE price &gt; 10</code> and <code>ORDER BY price</code>.", "<code>query = \"SELECT name FROM products WHERE price &gt; 10 ORDER BY price\"</code>"],
+       ["<code>conn.execute(sql)</code> runs the query, <code>.fetchall()</code> returns a list of rows.", "Each row is a tuple, like <code>('Pen',)</code>.", "<code>rows = conn.execute(query).fetchall()</code>"]],
+      R`import sqlite3
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE products (name TEXT, price REAL)")
+conn.executemany("INSERT INTO products VALUES (?, ?)",
+                 [("Pen", 3), ("Book", 15), ("Bag", 40), ("Lamp", 22)])
+
+# Step 1: the SQL text
+query = None
+# Step 2: run it and get all rows
+rows = None
+
+print(rows)`,
+      R`import sqlite3
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE products (name TEXT, price REAL)")
+conn.executemany("INSERT INTO products VALUES (?, ?)",
+                 [("Pen", 3), ("Book", 15), ("Bag", 40), ("Lamp", 22)])
+
+# Step 1: the SQL text
+query = "SELECT name FROM products WHERE price > 10 ORDER BY price"
+# Step 2: run it and get all rows
+rows = conn.execute(query).fetchall()
+
+print(rows)`,
+      [R`assert isinstance(query, str), "query should be a string with the SQL text."
+_q = query.upper()
+assert "SELECT" in _q and "WHERE" in _q and "ORDER BY" in _q, "Use SELECT ... FROM products WHERE ... ORDER BY ..."`,
+       R`assert rows is not None, "rows is still None."
+assert [r[0] for r in rows] == ["Book", "Lamp", "Bag"], "Expected Book, Lamp, Bag (price above 10, cheapest first)."`],
+      "WHERE filters rows, ORDER BY sorts them. Add DESC after price to flip the order."),
+
+    T("sql-group", ["py-sql"], "Totals per group", "An <code>orders</code> table with a city and an amount for each order.",
+      ["Write a query that returns each <code>city</code> and its total <code>amount</code> (use <code>SUM</code> and <code>GROUP BY</code>), biggest total first. Store it in <code>query</code>.", "Run it and store the rows in <code>rows</code>."],
+      [["Select the city and <code>SUM(amount)</code> from <code>orders</code>.", "<code>GROUP BY city</code> makes one row per city; <code>ORDER BY SUM(amount) DESC</code> puts the biggest first.", "<code>query = \"SELECT city, SUM(amount) FROM orders GROUP BY city ORDER BY SUM(amount) DESC\"</code>"],
+       ["Run the text with <code>conn.execute(query)</code>.", "Add <code>.fetchall()</code> to get the rows.", "<code>rows = conn.execute(query).fetchall()</code>"]],
+      R`import sqlite3
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE orders (city TEXT, amount REAL)")
+conn.executemany("INSERT INTO orders VALUES (?, ?)",
+                 [("Haifa", 120), ("Eilat", 80), ("Haifa", 150), ("Eilat", 90), ("Tel Aviv", 300)])
+
+# Step 1: total amount per city, biggest first
+query = None
+# Step 2: run it
+rows = None
+
+print(rows)`,
+      R`import sqlite3
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE orders (city TEXT, amount REAL)")
+conn.executemany("INSERT INTO orders VALUES (?, ?)",
+                 [("Haifa", 120), ("Eilat", 80), ("Haifa", 150), ("Eilat", 90), ("Tel Aviv", 300)])
+
+# Step 1: total amount per city, biggest first
+query = "SELECT city, SUM(amount) FROM orders GROUP BY city ORDER BY SUM(amount) DESC"
+# Step 2: run it
+rows = conn.execute(query).fetchall()
+
+print(rows)`,
+      [R`assert isinstance(query, str), "query should be a string."
+assert "GROUP BY" in query.upper() and "SUM" in query.upper(), "Use SUM(amount) and GROUP BY city."`,
+       R`assert rows is not None, "rows is still None."
+assert [(r[0], r[1]) for r in rows] == [("Tel Aviv", 300), ("Haifa", 270), ("Eilat", 170)], "Expected Tel Aviv 300, Haifa 270, Eilat 170."`],
+      "GROUP BY collapses many rows into one per group, and SUM adds up each group."),
+
+    T("sql-join", ["py-sql"], "Join two tables", "<code>customers</code> has names, <code>orders</code> has amounts. They share <code>cust_id</code>.",
+      ["Write a query that joins them and returns each customer <code>name</code> with the sum of their orders, sorted by name. Store it in <code>query</code>.", "Run it and store the rows in <code>rows</code>."],
+      [["Use <code>FROM customers JOIN orders ON customers.id = orders.cust_id</code>.", "Select <code>customers.name</code> and <code>SUM(orders.amount)</code>, then <code>GROUP BY customers.name</code> and <code>ORDER BY customers.name</code>.", "<code>query = \"SELECT customers.name, SUM(orders.amount) FROM customers JOIN orders ON customers.id = orders.cust_id GROUP BY customers.name ORDER BY customers.name\"</code>"],
+       ["<code>conn.execute(query).fetchall()</code>", "Store the result in <code>rows</code>.", "<code>rows = conn.execute(query).fetchall()</code>"]],
+      R`import sqlite3
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE customers (id INTEGER, name TEXT)")
+conn.execute("CREATE TABLE orders (cust_id INTEGER, amount REAL)")
+conn.executemany("INSERT INTO customers VALUES (?, ?)", [(1, "Avi"), (2, "Dana"), (3, "Noa")])
+conn.executemany("INSERT INTO orders VALUES (?, ?)", [(1, 20), (2, 70), (2, 50), (1, 5)])
+
+# Step 1: name with total amount, joined and grouped
+query = None
+# Step 2: run it
+rows = None
+
+print(rows)`,
+      R`import sqlite3
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE customers (id INTEGER, name TEXT)")
+conn.execute("CREATE TABLE orders (cust_id INTEGER, amount REAL)")
+conn.executemany("INSERT INTO customers VALUES (?, ?)", [(1, "Avi"), (2, "Dana"), (3, "Noa")])
+conn.executemany("INSERT INTO orders VALUES (?, ?)", [(1, 20), (2, 70), (2, 50), (1, 5)])
+
+# Step 1: name with total amount, joined and grouped
+query = "SELECT customers.name, SUM(orders.amount) FROM customers JOIN orders ON customers.id = orders.cust_id GROUP BY customers.name ORDER BY customers.name"
+# Step 2: run it
+rows = conn.execute(query).fetchall()
+
+print(rows)`,
+      [R`assert isinstance(query, str) and "JOIN" in query.upper(), "Use JOIN ... ON customers.id = orders.cust_id."`,
+       R`assert rows is not None, "rows is still None."
+assert [(r[0], r[1]) for r in rows] == [("Avi", 25), ("Dana", 120)], "Expected Avi 25 and Dana 120. Noa has no orders, so an inner JOIN leaves her out."`],
+      "An inner JOIN keeps only rows that match in both tables. Noa has no orders, so she is not in the result."),
+
+    // ---------------- Product Analytics ----------------
+    T("pa-funnel", ["py-product"], "A conversion funnel", "How many visitors become buyers? Each row is one visitor's furthest step.",
+      ["Count the visitors at each step: <code>visits</code> (all rows), <code>signups</code> (step is signup or buy) and <code>buyers</code> (step is buy).", "Store the sign-up to buy rate in <code>buy_rate</code> (as a fraction, e.g. 0.5)."],
+      [["Compare the <code>step</code> column with <code>isin([...])</code> or <code>==</code>.", "<code>len(df)</code> is all visitors. <code>df[\"step\"].isin([\"signup\", \"buy\"]).sum()</code> counts signups.", "<code>visits = len(df)</code><br><code>signups = df[\"step\"].isin([\"signup\", \"buy\"]).sum()</code><br><code>buyers = (df[\"step\"] == \"buy\").sum()</code>"],
+       ["A rate is a part divided by the whole.", "Here: buyers divided by signups.", "<code>buy_rate = buyers / signups</code>"]],
+      R`import pandas as pd
+df = pd.DataFrame({"step": ["visit"] * 6 + ["signup"] * 3 + ["buy"] * 3})
+
+# Step 1: counts at each step
+visits = None
+signups = None
+buyers = None
+# Step 2: sign-up to buy rate
+buy_rate = None
+
+print(visits, signups, buyers, buy_rate)`,
+      R`import pandas as pd
+df = pd.DataFrame({"step": ["visit"] * 6 + ["signup"] * 3 + ["buy"] * 3})
+
+# Step 1: counts at each step
+visits = len(df)
+signups = df["step"].isin(["signup", "buy"]).sum()
+buyers = (df["step"] == "buy").sum()
+# Step 2: sign-up to buy rate
+buy_rate = buyers / signups
+
+print(visits, signups, buyers, buy_rate)`,
+      [R`assert visits is not None and signups is not None and buyers is not None, "Fill in visits, signups and buyers."
+assert (int(visits), int(signups), int(buyers)) == (12, 6, 3), "Expected 12 visits, 6 signups (signup or buy) and 3 buyers."`,
+       R`assert buy_rate is not None, "buy_rate is still None."
+assert abs(float(buy_rate) - 0.5) < 1e-9, "buy_rate = buyers / signups = 3 / 6 = 0.5."`],
+      "A funnel shows where people drop off. Each step counts everyone who got at least that far."),
+
+    T("pa-retention", ["py-product"], "Day-1 retention", "Each row is a user and how many days after sign-up they came back (0 = signup day).",
+      ["Count the users in <code>total</code> (<code>df[\"user\"].nunique()</code>).", "Count the users who came back on day 1 in <code>back1</code>, and store <code>d1</code> = back1 / total."],
+      [["<code>nunique()</code> counts distinct values.", "Use it on the <code>user</code> column.", "<code>total = df[\"user\"].nunique()</code>"],
+       ["Filter rows with <code>day == 1</code> first, then count distinct users.", "<code>df[df[\"day\"] == 1][\"user\"].nunique()</code>", "<code>back1 = df[df[\"day\"] == 1][\"user\"].nunique()</code><br><code>d1 = back1 / total</code>"]],
+      R`import pandas as pd
+df = pd.DataFrame({
+    "user": ["a", "a", "a", "b", "b", "c", "d", "d", "e"],
+    "day":  [0, 1, 7, 0, 7, 0, 0, 1, 0],
+})
+
+# Step 1: all users
+total = None
+# Step 2: users back on day 1, and the day-1 retention rate
+back1 = None
+d1 = None
+
+print(total, back1, d1)`,
+      R`import pandas as pd
+df = pd.DataFrame({
+    "user": ["a", "a", "a", "b", "b", "c", "d", "d", "e"],
+    "day":  [0, 1, 7, 0, 7, 0, 0, 1, 0],
+})
+
+# Step 1: all users
+total = df["user"].nunique()
+# Step 2: users back on day 1, and the day-1 retention rate
+back1 = df[df["day"] == 1]["user"].nunique()
+d1 = back1 / total
+
+print(total, back1, d1)`,
+      [R`assert total is not None, "total is still None."
+assert int(total) == 5, "There are 5 different users (a, b, c, d, e)."`,
+       R`assert back1 is not None and d1 is not None, "Fill in back1 and d1."
+assert int(back1) == 2 and abs(float(d1) - 0.4) < 1e-9, "Users a and d came back on day 1: 2 of 5 = 0.4."`],
+      "Retention asks: of the people who started, how many came back? Day 1 and day 7 are the common checkpoints."),
+
+    T("pa-abtest", ["py-product"], "Compare two versions", "An A/B test: which button color converts better?",
+      ["Compute the conversion rate of each group: <code>rate_a</code> = conversions_a / users_a and <code>rate_b</code> likewise.", "Compute the relative lift of B over A in <code>lift</code> = (rate_b - rate_a) / rate_a."],
+      [["A rate is conversions divided by users.", "The numbers are already given as variables.", "<code>rate_a = conv_a / n_a</code><br><code>rate_b = conv_b / n_b</code>"],
+       ["Lift is the change relative to the starting rate.", "Subtract A from B, then divide by A.", "<code>lift = (rate_b - rate_a) / rate_a</code>"]],
+      R`n_a, conv_a = 1000, 100
+n_b, conv_b = 1000, 120
+
+# Step 1: conversion rates
+rate_a = None
+rate_b = None
+# Step 2: relative lift of B over A
+lift = None
+
+print(rate_a, rate_b, lift)`,
+      R`n_a, conv_a = 1000, 100
+n_b, conv_b = 1000, 120
+
+# Step 1: conversion rates
+rate_a = conv_a / n_a
+rate_b = conv_b / n_b
+# Step 2: relative lift of B over A
+lift = (rate_b - rate_a) / rate_a
+
+print(rate_a, rate_b, lift)`,
+      [R`assert rate_a is not None and rate_b is not None, "Fill in rate_a and rate_b."
+assert abs(rate_a - 0.10) < 1e-9 and abs(rate_b - 0.12) < 1e-9, "rate_a = 100 / 1000 = 0.10 and rate_b = 120 / 1000 = 0.12."`,
+       R`assert lift is not None, "lift is still None."
+assert abs(lift - 0.2) < 1e-9, "lift = (0.12 - 0.10) / 0.10 = 0.2, a 20% improvement."`],
+      "A 20% lift sounds big, but with a small sample it can be luck. A significance test tells you if the gap is real."),
+
+    // ---------------- Machine Learning ----------------
+    T("ml-split", ["py-ml"], "Split train and test", "Models must be tested on data they have not seen.",
+      ["Split <code>X</code> and <code>y</code> with <code>train_test_split(X, y, test_size=0.25, random_state=0)</code>. Store the four parts as <code>X_train, X_test, y_train, y_test</code>.", "Store the number of test rows in <code>n_test</code>."],
+      [["<code>train_test_split</code> returns four things, in this order: X_train, X_test, y_train, y_test.", "Unpack them on one line.", "<code>X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0)</code>"],
+       ["<code>len(X_test)</code> is the number of test rows.", "With 20 rows and test_size 0.25 you get 5.", "<code>n_test = len(X_test)</code>"]],
+      R`import numpy as np
+from sklearn.model_selection import train_test_split
+X = np.arange(40).reshape(20, 2)
+y = np.arange(20) % 2
+
+# Step 1: split (test_size=0.25, random_state=0)
+X_train, X_test, y_train, y_test = None, None, None, None
+# Step 2: number of test rows
+n_test = None
+
+print(n_test)`,
+      R`import numpy as np
+from sklearn.model_selection import train_test_split
+X = np.arange(40).reshape(20, 2)
+y = np.arange(20) % 2
+
+# Step 1: split (test_size=0.25, random_state=0)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0)
+# Step 2: number of test rows
+n_test = len(X_test)
+
+print(n_test)`,
+      [R`assert X_train is not None and X_test is not None, "Unpack the four parts of train_test_split."
+assert len(X_train) == 15 and len(X_test) == 5, "20 rows with test_size=0.25 gives 15 train and 5 test rows."
+assert len(y_train) == 15 and len(y_test) == 5, "y is split the same way as X."`,
+       R`assert n_test == 5, "n_test should be 5."`],
+      "random_state=0 makes the split repeatable, so you get the same rows every run."),
+
+    T("ml-fit", ["py-ml"], "Fit a model and predict", "Rooms in a house and its price (in thousands). The pattern is a straight line.",
+      ["Create <code>model = LinearRegression()</code> and train it with <code>model.fit(X, y)</code>.", "Predict the price of a 5-room house and store the single number in <code>price5</code>."],
+      [["A model is created first, then trained with <code>fit(X, y)</code>.", "<code>X</code> must be 2-D (rows, features), and it already is.", "<code>model = LinearRegression()</code><br><code>model.fit(X, y)</code>"],
+       ["<code>model.predict(new_X)</code> expects a 2-D input too: <code>[[5]]</code>.", "It returns an array. Take its first item with <code>[0]</code>.", "<code>price5 = model.predict([[5]])[0]</code>"]],
+      R`import numpy as np
+from sklearn.linear_model import LinearRegression
+X = np.array([[1], [2], [3], [4]])
+y = np.array([3, 5, 7, 9])
+
+# Step 1: create and train the model
+model = None
+# Step 2: predict the price of a 5-room house
+price5 = None
+
+print(price5)`,
+      R`import numpy as np
+from sklearn.linear_model import LinearRegression
+X = np.array([[1], [2], [3], [4]])
+y = np.array([3, 5, 7, 9])
+
+# Step 1: create and train the model
+model = LinearRegression()
+model.fit(X, y)
+# Step 2: predict the price of a 5-room house
+price5 = model.predict([[5]])[0]
+
+print(price5)`,
+      [R`assert model is not None, "model is still None."
+assert hasattr(model, "coef_"), "Train the model with model.fit(X, y)."`,
+       R`assert price5 is not None, "price5 is still None."
+assert abs(float(price5) - 11) < 1e-6, "The line is y = 2x + 1, so 5 rooms is 11."`],
+      "fit learns the numbers (here a slope of 2 and an intercept of 1), and predict applies them to new rows."),
+
+    T("ml-tree", ["py-ml"], "Classify and score", "Predict whether a customer buys from age and visits. Higher values mean buyers here.",
+      ["Train <code>DecisionTreeClassifier(random_state=0)</code> on the training data and store it in <code>clf</code>.", "Store the accuracy on the test data in <code>acc</code> using <code>clf.score(X_test, y_test)</code>."],
+      [["Create the classifier, then call <code>fit(X_train, y_train)</code>.", "<code>fit</code> returns the model itself, so you can chain it.", "<code>clf = DecisionTreeClassifier(random_state=0).fit(X_train, y_train)</code>"],
+       ["<code>score</code> on a classifier gives accuracy, a number from 0 to 1.", "Give it the test features and test labels.", "<code>acc = clf.score(X_test, y_test)</code>"]],
+      R`import numpy as np
+from sklearn.tree import DecisionTreeClassifier
+X_train = np.array([[20, 1], [22, 2], [25, 1], [40, 8], [45, 9], [50, 7]])
+y_train = np.array([0, 0, 0, 1, 1, 1])
+X_test = np.array([[21, 2], [48, 8], [24, 1], [42, 9]])
+y_test = np.array([0, 1, 0, 1])
+
+# Step 1: train the tree
+clf = None
+# Step 2: accuracy on the test data
+acc = None
+
+print(acc)`,
+      R`import numpy as np
+from sklearn.tree import DecisionTreeClassifier
+X_train = np.array([[20, 1], [22, 2], [25, 1], [40, 8], [45, 9], [50, 7]])
+y_train = np.array([0, 0, 0, 1, 1, 1])
+X_test = np.array([[21, 2], [48, 8], [24, 1], [42, 9]])
+y_test = np.array([0, 1, 0, 1])
+
+# Step 1: train the tree
+clf = DecisionTreeClassifier(random_state=0).fit(X_train, y_train)
+# Step 2: accuracy on the test data
+acc = clf.score(X_test, y_test)
+
+print(acc)`,
+      [R`assert clf is not None, "clf is still None."
+assert hasattr(clf, "tree_"), "Train the classifier with fit(X_train, y_train)."`,
+       R`assert acc is not None, "acc is still None."
+assert abs(float(acc) - 1.0) < 1e-9, "This data is easy to separate, so the accuracy should be 1.0."`],
+      "Accuracy is the share of correct predictions. Always measure it on data the model did not train on."),
+
+    // ---------------- Neural Networks ----------------
+    T("nn-neuron", ["py-nn"], "One neuron", "A neuron multiplies inputs by weights, adds a bias, and squeezes the result with an activation.",
+      ["Compute the weighted sum <code>z = w1 * x1 + w2 * x2 + b</code>.", "Apply the sigmoid <code>1 / (1 + exp(-z))</code> and store it in <code>out</code> (use <code>np.exp</code>)."],
+      [["Multiply each input by its weight and add the bias.", "All the numbers are already defined.", "<code>z = w1 * x1 + w2 * x2 + b</code>"],
+       ["<code>np.exp(-z)</code> is e to the power of −z.", "The sigmoid is 1 divided by (1 plus that).", "<code>out = 1 / (1 + np.exp(-z))</code>"]],
+      R`import numpy as np
+x1, x2 = 1.0, 2.0
+w1, w2, b = 0.5, -0.25, 0.0
+
+# Step 1: the weighted sum
+z = None
+# Step 2: the sigmoid activation
+out = None
+
+print(z, out)`,
+      R`import numpy as np
+x1, x2 = 1.0, 2.0
+w1, w2, b = 0.5, -0.25, 0.0
+
+# Step 1: the weighted sum
+z = w1 * x1 + w2 * x2 + b
+# Step 2: the sigmoid activation
+out = 1 / (1 + np.exp(-z))
+
+print(z, out)`,
+      [R`assert z is not None, "z is still None."
+assert abs(z - 0.0) < 1e-9, "z = 0.5 * 1 + (-0.25) * 2 + 0 = 0."`,
+       R`assert out is not None, "out is still None."
+assert abs(out - 0.5) < 1e-9, "sigmoid(0) = 0.5."`],
+      "The sigmoid turns any number into a value between 0 and 1. A weighted sum of 0 gives exactly 0.5."),
+
+    T("nn-gd", ["py-nn"], "One gradient descent step", "Learning means moving a weight downhill on the loss. Here the loss is (w − 3)², so the best weight is 3.",
+      ["Compute the gradient <code>grad = 2 * (w - 3)</code> at the current <code>w</code>.", "Take one step: <code>w_new = w - lr * grad</code>."],
+      [["The slope of (w − 3)² is 2 × (w − 3).", "Use the current value of <code>w</code>.", "<code>grad = 2 * (w - 3)</code>"],
+       ["Move against the gradient, scaled by the learning rate.", "<code>lr</code> is already defined.", "<code>w_new = w - lr * grad</code>"]],
+      R`w = 0.0
+lr = 0.1
+
+# Step 1: the gradient at w
+grad = None
+# Step 2: one gradient descent step
+w_new = None
+
+print(grad, w_new)`,
+      R`w = 0.0
+lr = 0.1
+
+# Step 1: the gradient at w
+grad = 2 * (w - 3)
+# Step 2: one gradient descent step
+w_new = w - lr * grad
+
+print(grad, w_new)`,
+      [R`assert grad is not None, "grad is still None."
+assert abs(grad - (-6.0)) < 1e-9, "grad = 2 * (0 - 3) = -6."`,
+       R`assert w_new is not None, "w_new is still None."
+assert abs(w_new - 0.6) < 1e-9, "w_new = 0 - 0.1 * (-6) = 0.6. The weight moved toward 3."`],
+      "Repeat the step many times and w walks toward 3. That is the whole idea of training."),
+
+    T("nn-forward", ["py-nn"], "A forward pass", "Two inputs go through a layer of two neurons (a matrix multiply) and a ReLU.",
+      ["Compute the layer output <code>z = x @ W + b</code>.", "Apply ReLU (negative values become 0) and store it in <code>a</code> with <code>np.maximum(0, z)</code>."],
+      [["<code>@</code> is matrix multiplication for NumPy arrays.", "x is a row of 2 numbers, W is 2×2, b has 2 numbers.", "<code>z = x @ W + b</code>"],
+       ["ReLU keeps positive numbers and turns negative ones into 0.", "<code>np.maximum(0, z)</code> does that element by element.", "<code>a = np.maximum(0, z)</code>"]],
+      R`import numpy as np
+x = np.array([1.0, 2.0])
+W = np.array([[1.0, -1.0],
+              [0.5, -2.0]])
+b = np.array([0.0, 1.0])
+
+# Step 1: the weighted sums of the layer
+z = None
+# Step 2: ReLU
+a = None
+
+print(z, a)`,
+      R`import numpy as np
+x = np.array([1.0, 2.0])
+W = np.array([[1.0, -1.0],
+              [0.5, -2.0]])
+b = np.array([0.0, 1.0])
+
+# Step 1: the weighted sums of the layer
+z = x @ W + b
+# Step 2: ReLU
+a = np.maximum(0, z)
+
+print(z, a)`,
+      [R`assert z is not None, "z is still None."
+assert np.allclose(z, [2.0, -4.0]), "z = x @ W + b should be [2, -4]."`,
+       R`assert a is not None, "a is still None."
+assert np.allclose(a, [2.0, 0.0]), "ReLU turns -4 into 0, so a should be [2, 0]."`],
+      "A whole layer is one matrix multiply. Without the activation, stacked layers would collapse into a single linear map."),
+
     // ---------------- Mixed topics ----------------
     T("mx-letters", ["python", "py-collections"], "Scores to letter grades", "Mix: if / elif and lists.",
       ["Build the list <code>letters</code> with one grade per score: A for 90+, B for 80+, C for 70+, otherwise D.", "Store how many A grades there are in <code>n_a</code>."],

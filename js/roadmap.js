@@ -10,6 +10,7 @@ window.ROADMAP = {
       title: "Foundations", tagline: "Programming, SQL and statistics.",
       units: [
         { title: "Programming", links: [{ href: "#/python", label: "Python for Data Science" }] },
+        { title: "SQL", links: [{ module: "py-sql" }] },
         {
           title: "Statistics", focus: true,
           source: "https://techsnap.in/roadmaps/ai-data-scientist/statistics",
@@ -32,21 +33,21 @@ window.ROADMAP = {
       title: "Data Wrangling and Exploration", tagline: "Know your data.",
       units: [
         { title: "Data Preparation", links: [{ module: "pandas" }] },
-        { title: "Exploratory Analysis", links: [{ module: "pandas" }, { lessons: ["descriptive-statistics", "correlation"] }] }
+        { title: "Exploratory Analysis", links: [{ module: "pandas" }, { module: "py-charts" }, { lessons: ["descriptive-statistics", "correlation"] }] }
       ]
     },
     {
       title: "Machine Learning", tagline: "Predict and explain.",
       units: [
-        { title: "Supervised Learning", links: [{ lessons: ["linear-regression", "gradient-descent", "linear-systems"] }] },
-        { title: "Unsupervised Learning", links: [{ lessons: ["eigen", "distances"] }] },
+        { title: "Supervised Learning", links: [{ module: "py-ml" }, { lessons: ["linear-regression", "gradient-descent", "linear-systems"] }] },
+        { title: "Unsupervised Learning", links: [{ lessons: ["ml-cluster", "eigen", "distances"] }] },
         { title: "Model Interpretation", links: [{ lessons: ["linear-regression"] }] }
       ]
     },
     {
       title: "Experimentation and Causal Thinking", tagline: "What actually works.",
       units: [
-        { title: "A/B Testing", links: [{ lessons: ["hypothesis-testing", "statistical-tests", "test-assumptions"] }] },
+        { title: "A/B Testing", links: [{ lessons: ["pa-abtest", "hypothesis-testing", "statistical-tests", "test-assumptions"] }] },
         { title: "Causal Inference", links: [] },
         { title: "Forecasting", links: [] }
       ]
@@ -54,13 +55,13 @@ window.ROADMAP = {
     {
       title: "Deep Learning and Generative AI", tagline: "Newer tools for analysts.",
       units: [
-        { title: "Deep Learning", links: [{ lessons: ["chain-rule", "gradient-descent"] }] },
+        { title: "Deep Learning", links: [{ module: "py-nn" }, { lessons: ["chain-rule", "gradient-descent"] }] },
         { title: "LLMs for Data Work", links: [] }
       ]
     },
     {
       title: "Data Products and Communication", tagline: "Impact over accuracy.",
-      units: [{ title: "Delivering", links: [] }, { title: "Communication", links: [] }]
+      units: [{ title: "Delivering", links: [{ module: "py-product" }] }, { title: "Communication", links: [{ module: "py-charts" }] }]
     },
     {
       title: "Capstone and Career", tagline: "Evidence of judgement.",

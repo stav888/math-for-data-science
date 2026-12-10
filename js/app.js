@@ -734,6 +734,7 @@
         ${quiz.map((q, qi) => `
           <div class="q" data-q="${qi}">
             <p>${qi + 1}. ${q.q}</p>
+            ${window.STATS ? `<p class="dc-tally q-tally corner" aria-live="polite">${window.STATS.tallyHtml("q:" + l.id + ":" + qi)}</p>` : ""}
             ${q.options.map((o, oi) => `<button class="opt" data-o="${oi}">${o}</button>`).join("")}
             <div class="explain">${q.explain || ""}</div>
           </div>`).join("")}
@@ -761,6 +762,7 @@
           ex.innerHTML = (o === q.answer ? "<b>Correct.</b> " : "<b>Not quite.</b> ") + why;
           ex.style.display = "block";
         }
+        if (window.STATS && window.STATS.tally) { window.STATS.tally("q:" + l.id + ":" + box.dataset.q, o === q.answer); const tl = box.querySelector(".q-tally"); if (tl) tl.innerHTML = window.STATS.tallyHtml("q:" + l.id + ":" + box.dataset.q); }
         if (window.STATS) window.STATS.record({ key: "q:" + l.id + ":" + box.dataset.q, module: l.module.id, lesson: l.id, src: "q", type: /<pre>/.test(q.q) ? "code" : "concept", score: o === q.answer ? 1 : 0 });
         const answered = main.querySelectorAll(".q.answered").length;
         if (o === q.answer) logActivity();

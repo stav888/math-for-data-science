@@ -371,8 +371,21 @@
         window.STATS.record({ key: "nb:" + opts.moduleId + ":" + slug + ":" + n, module: opts.moduleId, lesson: null, src: "nb", type: "code",
           score: v === "ok" ? (failed.has(n) ? 0.5 : 1) : 0, attempt: visit + "-" + n });
       }
+      if (v && window.STATS && window.STATS.tally && opts.moduleId && (v === "ok" || c.ta.value !== c.original)) {
+        window.STATS.tally(tkey(n), v === "ok");
+        paintNbTally(n);
+      }
       drawNav();
     }
+    // Level, checks, right and wrong above each exercise (same line as in the lessons).
+    function tkey(n) { return "nb:" + opts.moduleId + ":" + slug + ":" + n; }
+    function paintNbTally(n) {
+      const g = groups[n - 1]; if (!g || !window.STATS || !window.STATS.tallyHtml) return;
+      let p = g.el.querySelector(".nb-tally");
+      if (!p) { p = document.createElement("p"); p.className = "dc-tally nb-tally corner"; p.setAttribute("aria-live", "polite"); g.el.insertBefore(p, g.el.firstChild); }
+      p.innerHTML = window.STATS.tallyHtml(tkey(n));
+    }
+    if (opts.moduleId) groups.forEach((g, k) => paintNbTally(k + 1));
     if (groups.length) show(current, false);
 
     main.querySelectorAll("[data-lv]").forEach(b => b.onclick = () => {

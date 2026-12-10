@@ -684,7 +684,7 @@
       });
       api.onKey = e => {
         if (e.metaKey || e.ctrlKey || e.altKey) return;
-        const typing = e.target.matches("input, textarea");
+        const typing = e.target.matches("input, textarea, select, button") || !!e.target.closest(".lesson-side");
         if (!typing && a && a.type === "choice" && !solved && /^[1-9]$/.test(e.key)) {
           const b = box.querySelector(`.g-opt[data-o="${+e.key - 1}"]`);
           if (b) { b.click(); e.preventDefault(); }
@@ -703,6 +703,7 @@
     const list = tAll(), i = list.indexOf(l);
     const prev = list[i - 1], next = list[i + 1];
     const quiz = l.quiz || [];
+    const hasDemo = !!(window.DEMOS && window.DEMOS[l.id]);
     const hasGuided = !!(window.GUIDED && window.GUIDED[l.id]);
     const mode = hasGuided ? (forceMode || localStorage.getItem("m4ds-mode") || "guided") : "notes";
     main.innerHTML = `
@@ -716,6 +717,7 @@
           <p class="plain-eg"><b>Everyday example:</b> ${p.eg}</p>
           ${pre && !isDone(pre.id) ? `<p class="plain-pre">New to this? Start with the basics lesson <a href="#/l/${pre.id}">${esc(pre.title)}</a>.</p>` : ""}</aside>`;
       })() : ""}
+      <div class="lesson-split${hasDemo ? " has-demo" : ""}"><div class="lesson-col">
       ${hasGuided ? `<div class="tabs"><button data-mode="guided" class="${mode === "guided" ? "on" : ""}">Guided lesson</button><button data-mode="notes" class="${mode === "notes" ? "on" : ""}">Full notes, code &amp; quiz</button></div>` : ""}
       ${NOTEBOOKS[l.module.id] && mode !== "guided" ? `<p class="py-bar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg>
         <span>Practice in Python: ${mode === "guided" && hasGuided ? `the code in the <button class="inline-link" data-goto-notes>full notes</button> runs right on the page, and` : "press ▶ on any code below to run it here, or"} the ${esc(l.module.title)} notebook has exercises with answer checks.</span>
@@ -743,7 +745,7 @@
       <nav class="pager">
         ${prev ? `<a href="#/l/${prev.id}"><small>&larr; Previous</small>${esc(prev.title)}</a>` : "<span></span>"}
         ${next ? `<a class="next" href="#/l/${next.id}"><small>Next &rarr;</small>${esc(next.title)}</a>` : `<a class="next" href="${TRACKS[track].home}"><small>Finished!</small>Back to home</a>`}
-      </nav>`;
+      </nav></div>${hasDemo ? `<aside class="lesson-side"><details class="lesson-demo" open><summary>Try it yourself</summary><p class="dm-lead">Edit the numbers: the solution updates at once.</p><div class="demo-host"></div></details></aside>` : ""}</div>`;
 
     // quiz logic
     let correct = 0;
@@ -774,6 +776,7 @@
         }
       }));
     });
+    { const dh = main.querySelector(".demo-host"); if (dh && window.DEMOS && window.DEMOS[l.id]) window.DEMOS[l.id](dh); }
     bindComplete(l);
 
     main.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {

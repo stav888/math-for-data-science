@@ -307,7 +307,7 @@
         </div>
         <a class="btn" href="#/tasks">Start a task</a>
       </section>` : ""}
-      ${window.EXTCOURSES ? `<p class="all-links"><a href="#/courses/python">More courses: ${window.EXTCOURSES.count()} Codefinity tracks that continue these topics →</a></p>` : ""}
+      ${window.EXTCOURSES ? `<p class="all-links"><a href="#/courses/python">More courses: ${window.EXTCOURSES.count()} learning tracks built from these topics →</a></p>` : ""}
       <div class="path-filters" role="tablist" aria-label="Which paths">
         <button data-pfilter="progress" class="${filter === "progress" ? "on" : ""}" aria-pressed="${filter === "progress"}">In progress</button>
         <button data-pfilter="all" class="${filter === "all" ? "on" : ""}" aria-pressed="${filter === "all"}">All paths</button>

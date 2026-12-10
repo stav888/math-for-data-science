@@ -85,4 +85,4 @@ All lesson text is original. The topic outline follows common data-science math 
 
 ## More courses
 
-`#/courses` (js/courses.js) links to Codefinity tracks (external, paid) that match the site topics.
+`#/courses` (js/courses.js) groups the topics of this site into learning tracks; every link stays on this site.

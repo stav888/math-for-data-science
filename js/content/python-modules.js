@@ -57,8 +57,8 @@ mod("py-product", "Product Analytics", "funnel",
   ["pa-metrics", "pa-cohorts", "pa-abtest"]);
 
 mod("py-ml", "Machine Learning with scikit-learn", "dots",
-  "Train and test models: regression, classification, trees, pipelines, tuning and clustering.",
-  ["ml-first", "ml-regression", "ml-classify", "ml-trees", "ml-pipeline", "ml-cluster"]);
+  "Train and test models: regression and curves, classification, data preparation, trees, pipelines, tuning and clustering.",
+  ["ml-first", "ml-regression", "ml-curves", "ml-classify", "ml-features", "ml-trees", "ml-pipeline", "ml-cluster"]);
 
 mod("py-nn", "Neural Networks", "net",
   "From one neuron to a trained network: gradient descent, backpropagation and a first look at PyTorch.",

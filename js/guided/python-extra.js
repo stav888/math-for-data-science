@@ -130,6 +130,28 @@ Object.assign(GUIDED, {
   ask("<p>You picked the setting with the best <i>test</i> score.</p>",
     CQ("Why is that a problem?", ["it is slow", "the test set is no longer unseen, so the score is too optimistic", "pipelines forbid it", "it is not"], 1, "The choice used the test answers.", "What was the test set for?", ["It must stay untouched until the end."]))
 ],
+"ml-curves": [
+  ask("<p>A model of degree 1 scores 0.60 on train and 0.58 on test.</p>",
+    CQ("What is wrong?", ["underfitting, it is too simple", "overfitting", "nothing", "leakage"], 0, "Both scores are low.", "Is the model bad on training data too?", ["Low on both = underfitting."])),
+  ask("<p>A model of degree 15 scores 0.99 on train and 0.55 on test.</p>",
+    CQ("What is wrong?", ["underfitting", "overfitting, it chases the noise", "nothing", "too few rows"], 1, "Great on train, poor on new data.", "Compare the two scores.", ["Big gap = overfitting."])),
+  ask("<p>Polynomial features of degree 3 turn the single column <code>x</code> into the columns 1, x, x², x³.</p>",
+    Q("Counting the column of ones, how many columns are there?", 4, "1, x, x² and x³.", "List them.", ["Four items."])),
+  ask("<p>Ridge with <code>alpha</code> = 0 has no penalty. You raise it a little and the test score goes up.</p>",
+    CQ("Why?", ["the penalty calms the wild curve", "more data appeared", "the test set changed", "the model got deeper"], 0, "Smaller coefficients make a smoother curve.", "What does the penalty act on?", ["Large coefficients."])),
+  ask("<p>The data covers x from 0 to 6. You predict at x = 10 with a degree-9 curve.</p>",
+    CQ("How much should you trust it?", ["not much, it is extrapolation", "fully", "only on Mondays", "it is exact"], 0, "Curves go wild outside the data.", "Is 10 inside the range?", ["10 > 6."]))
+],
+"ml-features": [
+  ask("<p>Ages: 20, 30, 40 and one missing value. The gap is filled with the median.</p>",
+    Q("What number goes in the gap?", 30, "The middle of 20, 30, 40.", "Sort and take the middle.", ["Median = 30."])),
+  ask("<p>The column <code>city</code> has the values Haifa, Eilat and Tel Aviv. You one-hot encode it.</p>",
+    Q("How many new columns appear?", 3, "One per city.", "Count the different values.", ["3 cities, 3 columns."])),
+  ask("<p>One-hot row for Eilat when the columns are [Eilat, Haifa, Tel Aviv] is <code>[1, 0, 0]</code>.</p>",
+    CQ("What is the row for Tel Aviv?", ["[0, 0, 1]", "[1, 0, 0]", "[0, 1, 0]", "[1, 1, 1]"], 0, "Only Tel Aviv's column is 1.", "Which position is Tel Aviv?", ["Third position."])),
+  ask("<p>You fill gaps with the mean of the <i>whole</i> table, including the test rows, and only then split.</p>",
+    CQ("What is the problem?", ["test information leaked into the training", "nothing", "the mean is wrong", "it is too slow"], 0, "The test set must stay unseen.", "What data did the mean use?", ["Learn the fill value from training rows only."]))
+],
 "ml-cluster": [
   ask("<p>k-means gives each point to the nearest centre. Centres at 0 and 10.</p>",
     CQ("To which centre does the point 3 go?", ["0", "10", "both", "neither"], 0, "Distance 3 is smaller than 7.", "Measure both distances.", ["|3−0| = 3, |3−10| = 7."])),
@@ -333,6 +355,25 @@ print(int(round(z.sum())))`, 0, "Scaled values are centred on 0."),
   q("Which model type needs scaling the most?", ["one based on distances, like k nearest neighbours", "a decision tree", "a lookup table", "none ever"], "Large columns dominate distances."),
   q("Deploying a model means…", ["making it available to answer new requests", "deleting it", "training it twice", "drawing it"], "It is put to use."),
   p(R`print(len([3, 5, 11]) * 5)`, 15, "3 settings × 5 folds = 15 trainings.")
+],
+"ml-curves": [
+  p(R`degree = 3
+print(degree + 1)`, 4, "Degree 3 gives the columns 1, x, x², x³."),
+  q("A degree that is too high usually causes…", ["overfitting", "underfitting", "a faster model", "no change"], "The curve chases the noise."),
+  q("A stronger penalty (bigger <code>alpha</code>) makes the coefficients…", ["smaller", "bigger", "random", "negative"], "The curve gets flatter."),
+  q("Lasso differs from Ridge because it can…", ["set some coefficients to exactly zero", "add rows", "predict classes only", "skip the training"], "It removes columns."),
+  q("Best way to choose the degree:", ["compare test or cross-validation scores", "pick the highest train score", "pick the biggest number", "ask a friend"], "Train score always rewards complexity."),
+  q("Predicting outside the range of the data is called…", ["extrapolation", "interpolation", "pruning", "scaling"], "It is risky for curves.")
+],
+"ml-features": [
+  p(R`ages = [20, 30, 40]
+print(int(np.median(ages)))`, 30, "The median is the middle value."),
+  p(R`cities = ["Haifa", "Eilat", "Haifa", "Tel Aviv"]
+print(len(set(cities)))`, 3, "One-hot makes one column per different value."),
+  q("<code>handle_unknown=\"ignore\"</code> means a new city gets…", ["all zeros instead of an error", "a random column", "deleted from the table", "the median"], "The model keeps working."),
+  q("Which step belongs to numbers rather than words?", ["scaling", "one-hot encoding", "both", "neither"], "Words become 0 / 1 columns, numbers get scaled."),
+  q("Why does the preparation live inside the pipeline?", ["it is learned from training data only and reused for new rows", "it is shorter", "pandas needs it", "it removes the model"], "No leakage, same steps later."),
+  q("Median is often better than mean for filling gaps when…", ["there are extreme values", "the data is tiny", "all values are equal", "never"], "Extreme values pull the mean away.")
 ],
 "ml-cluster": [
   p(R`points = np.array([2, 4, 9])

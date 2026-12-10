@@ -492,6 +492,90 @@ print("information kept:", pca.explained_variance_ratio_.sum().round(2))</code><
 ["PCA is used to…", ["add rows", "reduce the number of columns while keeping most of the variation", "label data", "sort rows"], 1, "Dimensionality reduction."]
 ]),
 
+L("ml-curves", "Fitting Curves: Polynomials and Regularization", "A straight line is not always enough, and a very wiggly curve is worse. Find the middle.",
+["polynomial", "regularization", "ridge", "overfitting", "extrapolation"], R`
+<h2>When a line is too simple</h2>
+<p>If the data bends, a straight line <b>underfits</b>. <code>PolynomialFeatures</code> adds columns like <code>x²</code> and <code>x³</code>, so the same linear model can draw a curve.</p>
+<pre><code>import numpy as np
+from sklearn.linear_model import LinearRegression, Ridge
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures
+
+rng = np.random.default_rng(1)
+x = np.sort(rng.uniform(0, 6, 30))
+y = np.sin(x) * 3 + rng.normal(0, 0.5, 30)      # a wave plus noise
+X = x.reshape(-1, 1)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)
+
+for degree in [1, 3, 12]:
+    model = make_pipeline(PolynomialFeatures(degree), LinearRegression()).fit(X_train, y_train)
+    print(degree, "train", round(model.score(X_train, y_train), 2), "test", round(model.score(X_test, y_test), 2))</code></pre>
+<p>Degree 1 is too stiff. Degree 12 follows the noise: the train score is great and the test score drops. Degree 3 is the sweet spot. The best degree is the one with the best <i>test</i> (or cross-validation) score, not the best train score.</p>
+
+<h2>Regularization: a penalty for wild curves</h2>
+<p>A wiggly curve needs huge coefficients. <b>Ridge</b> regression adds a penalty on large coefficients, and <code>alpha</code> sets how strong the penalty is.</p>
+<pre><code>for alpha in [0.0001, 0.01, 1]:
+    model = make_pipeline(PolynomialFeatures(12), Ridge(alpha=alpha)).fit(X_train, y_train)
+    print(alpha, round(model.score(X_train, y_train), 2), round(model.score(X_test, y_test), 2))</code></pre>
+<p>A small penalty tames the wiggles, so the test score improves. A very large one flattens everything and the model underfits again. <b>Lasso</b> is a cousin that can push some coefficients to exactly zero, which removes columns.</p>
+
+<h2>Careful outside the data</h2>
+<pre><code>model = make_pipeline(PolynomialFeatures(3), LinearRegression()).fit(X, y)
+print(model.predict([[3.0]]).round(1))     # inside 0 to 6
+print(model.predict([[10.0]]).round(1))    # far outside what it has seen</code></pre>
+<p>Inside the range of the data (<i>interpolation</i>) the curve is usually reasonable. Far outside it (<i>extrapolation</i>) a polynomial shoots off to huge values. Never trust a curve beyond the data it was fitted on.</p>`, [
+["A straight line fitted to a clear curve is…", ["underfitting", "overfitting", "perfect", "regularized"], 0, "It is too simple for the pattern."],
+["Ridge regression adds…", ["a penalty on large coefficients", "more rows", "a new target", "random noise to the test set"], 0, "It keeps the curve calm."],
+["Predicting far outside the range of the training data is called…", ["extrapolation", "interpolation", "scaling", "clustering"], 0, "It is the risky kind of prediction."]
+]),
+
+L("ml-features", "Preparing Mixed Data for a Model", "Real tables mix numbers, words and gaps. Prepare each kind in its own way, inside one pipeline.",
+["features", "imputation", "one hot", "columntransformer", "preprocessing"], R`
+<h2>Different columns, different care</h2>
+<p>A model only understands numbers. A real table has gaps (<code>NaN</code>), words such as a city name, and numbers on very different scales. Each kind needs its own treatment:</p>
+<ul>
+<li><b>Numbers with gaps</b>: fill them (for example with the median), then scale them.</li>
+<li><b>Words (categories)</b>: <i>one-hot encoding</i> turns each city into its own 0 / 1 column.</li>
+</ul>
+<pre><code>import numpy as np
+import pandas as pd
+
+df = pd.DataFrame({
+    "age": [25, 32, np.nan, 41, 29, 52, 38, np.nan, 45, 23],
+    "city": ["Haifa", "Eilat", "Haifa", "Tel Aviv", "Eilat", "Tel Aviv", "Haifa", "Eilat", "Tel Aviv", "Haifa"],
+    "visits": [3, 8, 2, 10, 4, 12, 6, 9, 11, 1],
+    "bought": [0, 1, 0, 1, 0, 1, 1, 1, 1, 0]})
+X = df.drop(columns="bought")
+y = df["bought"]
+print(df["age"].median())</code></pre>
+
+<h2>One transformer for the whole table</h2>
+<p><code>ColumnTransformer</code> sends each group of columns through its own steps and glues the results together.</p>
+<pre><code>from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+prep = ColumnTransformer([
+    ("numbers", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), ["age", "visits"]),
+    ("labels", OneHotEncoder(handle_unknown="ignore"), ["city"])])
+
+print(prep.fit_transform(X).shape)            # 2 number columns + 3 city columns
+print(prep.get_feature_names_out())</code></pre>
+
+<h2>Put the model at the end</h2>
+<pre><code>model = make_pipeline(prep, LogisticRegression()).fit(X, y)
+
+new = pd.DataFrame({"age": [30], "city": ["Jerusalem"], "visits": [7]})
+print(model.predict(new))                     # an unseen city does not crash</code></pre>
+<p>Because the preparation lives inside the pipeline, the median, the scale and the list of cities are learned from the training data only, and the very same steps are applied to every new customer. <code>handle_unknown="ignore"</code> gives a new city all zeros instead of an error.</p>`, [
+["One-hot encoding turns a city column into…", ["one 0 / 1 column per city", "a single average", "the city's length", "a sorted list"], 0, "Each city gets its own column."],
+["Why fill gaps inside the pipeline and not on the whole table first?", ["the fill value is learned from training data only", "it is faster", "pipelines forbid pandas", "it is not important"], 0, "Otherwise test information leaks in."],
+["<code>ColumnTransformer</code> lets you…", ["treat different columns in different ways", "delete the test set", "draw a chart", "train two models at once"], 0, "Numbers and words get their own steps."]
+]),
+
 // ---------------------------------------------------------------- neural networks
 L("nn-neuron", "A Single Neuron", "Weights, a bias and an activation: the brick every neural network is built from.",
 ["neural network", "neuron", "activation", "sigmoid", "relu"], R`
@@ -747,6 +831,8 @@ window.PY_EXTRA_ABOUT = {
   "ml-classify": P("Guess which group something belongs to, and count the kinds of mistakes.", "A spam filter."),
   "ml-trees": P("A chain of yes / no questions. Too many questions and it only memorises.", "A game of twenty questions."),
   "ml-pipeline": P("Put the preparation and the model in one package that you can reuse.", "A recipe that includes washing the vegetables."),
+  "ml-curves": P("Bend the line to fit the data, but not so much that it chases the noise.", "Drawing a smooth road through GPS points instead of connecting every wobble."),
+  "ml-features": P("Get a messy table ready: fill gaps, turn words into numbers, put columns on the same scale.", "Packing different items for a trip: each one is wrapped its own way."),
   "ml-cluster": P("Find natural groups without being told what they are.", "Sorting a drawer of mixed screws by look."),
   "nn-neuron": P("A neuron weighs its inputs and decides how strongly to react.", "Deciding to take an umbrella from clouds and the forecast."),
   "nn-learning": P("Make a guess, see how wrong it is, and nudge the settings the right way.", "Adjusting the shower tap until the water is right."),

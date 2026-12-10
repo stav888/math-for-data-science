@@ -101,12 +101,12 @@
         drawG();
       };
       ins.forEach((i, n) => {
-        i.oninput = run; i.onfocus = () => i.select();
+        i.oninput = run; 
         i.onkeydown = e => {
           if (e.ctrlKey || e.metaKey || e.altKey) return;
           const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1, Enter: 1 }[e.key]; if (!d) return;
           if ((e.key === "ArrowLeft" && i.selectionStart > 0) || (e.key === "ArrowRight" && i.selectionEnd < i.value.length)) return;
-          const t = ins[n + d]; e.preventDefault(); e.stopPropagation(); if (t) { t.focus(); t.select(); }
+          const t = ins[n + d]; e.preventDefault(); e.stopPropagation(); if (t) { t.focus(); const L = t.value.length; t.setSelectionRange(L, L); }
         };
       });
       run();

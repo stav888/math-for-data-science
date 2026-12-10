@@ -1199,3 +1199,8 @@ main:has(.lesson-split.has-demo) { max-width: 1360px; }
 
 .dm-exbody input.lst { max-width: 16em; text-align: left; }
 .dm-exbody { line-height: 2.3; }
+.dm-exbody input::selection { background: rgba(29, 78, 216, .55); color: var(--ink); -webkit-text-fill-color: var(--ink); }
+@media (prefers-color-scheme: dark) { .dm-exbody input::selection { background: rgba(138, 180, 255, .5); } }
+.dm-exbody input { caret-color: var(--accent); }
+.dm-exbody input:focus { background: rgba(29, 78, 216, .12); border-radius: 3px; }
+@media (prefers-color-scheme: dark) { .dm-exbody input:focus { background: rgba(138, 180, 255, .16); } }

@@ -1058,3 +1058,23 @@ main:has(.dc) { max-width: 1280px; }
 .topic-img-d { margin: 10px 0 16px; }
 .topic-img-d summary { cursor: pointer; font-weight: 600; color: var(--muted, #667); }
 .topic-img-d .topic-img { margin-top: 10px; }
+
+/* Site-wide search */
+.gsearch { position: relative; margin-left: auto; flex: 0 1 280px; min-width: 150px; }
+.gsearch input { width: 100%; box-sizing: border-box; font: inherit; font-size: .9rem; padding: 6px 10px; border: 1px solid var(--rule-strong, #c9c5ba); border-radius: 6px; background: #fff; color: var(--ink); }
+.gsearch input:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
+#gresults { position: absolute; right: 0; top: calc(100% + 6px); width: min(520px, 92vw); max-height: 70vh; overflow-y: auto; background: #fff; border: 1px solid var(--rule-strong, #c9c5ba); border-radius: 10px; box-shadow: 0 12px 32px rgba(20, 30, 50, .18); z-index: 200; padding: 6px; }
+#gresults[hidden] { display: none; }
+#gresults a { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; text-decoration: none; color: var(--ink); }
+#gresults a.on, #gresults a:hover { background: var(--accent-tint); }
+.gr-main { flex: 1; min-width: 0; display: block; }
+.gr-main b { font-weight: 600; }
+.gr-main i { font-style: normal; color: var(--ink-soft, #667); font-size: .85rem; }
+.gr-main small { display: block; color: var(--ink-soft, #667); font-size: .82rem; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gr-main mark { background: #fde68a; color: inherit; border-radius: 2px; padding: 0 1px; }
+.gr-badge { font-size: .68rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; margin-top: 3px; }
+.gr-badge.py { background: #e0f5f1; color: #0d7a6d; }
+.gr-badge.mt { background: #e8eefc; color: #1d4ed8; }
+.gr-kind { font-size: .72rem; color: var(--ink-faint, #99a); margin-top: 4px; }
+.gr-none { margin: 10px; color: var(--ink-soft, #667); }
+@media (max-width: 700px) { .gsearch { order: 9; flex: 1 1 100%; margin-left: 0; } #gresults { left: 0; right: 0; width: auto; } }

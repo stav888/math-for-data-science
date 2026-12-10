@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@400;600&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <link rel="stylesheet" href="css/style.css?v=66">
+  <link rel="stylesheet" href="css/style.css?v=67">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 </head>
@@ -19,6 +19,7 @@
     <button class="menu-btn" id="menuBtn" aria-label="All topics" aria-expanded="false" aria-controls="sidebar">&#9776;<span>Topics</span></button>
     <a href="#/" class="brand" id="brand" aria-label="Home"><span class="logo" id="logo">M</span></a>
     <nav class="tracks" id="tracks" aria-label="Category"><a href="#/" data-track="math">Math for Data Science</a><a href="#/python" data-track="python">Python for Data Science</a></nav>
+    <div class="gsearch"><input type="search" id="gsearch" placeholder="Search the site  ( / )" aria-label="Search the site" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="gresults"><div id="gresults" role="listbox" hidden></div></div>
     <a class="stats-link" id="statsLink" href="#/stats/math" title="My analysis: strengths and weak spots" aria-label="My analysis: strengths and weak spots"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4"/></svg><span>Analysis</span></a>
   </header>
   <div class="layout">
@@ -70,5 +71,6 @@
   <script src="js/stats.js?v=36"></script>
   <script src="js/notebook.js?v=35"></script>
   <script defer src="js/app.js?v=48"></script>
+  <script defer src="js/search.js?v=1"></script>
 </body>
 </html>

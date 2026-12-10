@@ -1210,3 +1210,5 @@ main:has(.lesson-split.has-demo) { max-width: 1360px; }
 .dm-mat.in input:focus { background: rgba(29, 78, 216, .12); border-radius: 4px; }
 @media (prefers-color-scheme: dark) { .dm-mat.in input:focus { background: rgba(138, 180, 255, .16); } }
 .lesson-side .dm-svg { max-height: 220px; }
+.dm-exbody input[data-opt]:placeholder-shown { min-width: 1.2em; }
+.dm-exbody input::placeholder { color: var(--accent); opacity: .6; }

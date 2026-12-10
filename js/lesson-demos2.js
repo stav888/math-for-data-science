@@ -82,7 +82,7 @@
   const KEEP = (window.TRYKEEP = window.TRYKEEP || {});
   function mk(id, spec) {
     T[id] = function (host) {
-      const inp = f => `<input type="text" inputmode="text" autocomplete="off" spellcheck="false" data-k="${f.k}" value="${f.v}" aria-label="${f.label}"${f.kind === "l" ? ' class="lst"' : ""}>`;
+      const inp = f => `<input type="text" inputmode="text" autocomplete="off" spellcheck="false" data-k="${f.k}" value="${f.v}" aria-label="${f.label}"${f.opt ? ' placeholder="–" data-opt="1"' : ""}${f.kind === "l" ? ' class="lst"' : ""}>`;
       const flowOk = spec.exprF && spec.exprF.replace(/<[^>]+>/g, "").replace(/\{(\w+)\}/g, (m, k) => ((spec.fields.find(f => f.k === k) || {}).v || "  ").padEnd(3, " ")).length <= 125;
       const exSrc = flowOk ? spec.exprF : spec.expr;
       const top = spec.expr ? `<div class="dm-expr"><span class="dm-exlab">Exercise</span><div class="dm-exbody">${exSrc.replace(/\{(\w+)\}/g, (m, k) => inp(spec.fields.find(f => f.k === k)))}</div></div>` : `<div class="dm-fields">${spec.fields.map(f => `<label class="dm-f${f.kind === "l" ? " wide" : ""}"><span>${f.label}</span><input type="text" inputmode="text" autocomplete="off" spellcheck="false" data-k="${f.k}" value="${f.v}"></label>`).join("")}</div>`;
@@ -95,7 +95,7 @@
       const run = () => {
         KEEP[id] = Object.assign(Object.fromEntries(ins.map(i => [i.dataset.k, i.value])), { __g: gOn });
         const v = {}; let bad = false;
-        ins.forEach(i => { const f = spec.fields.find(x => x.k === i.dataset.k); const val = f.kind === "l" ? lst(i.value) : num(i.value); v[f.k] = val; const b = (f.kind === "l" ? !val : isNaN(val)); i.classList.toggle("bad", b && i.value.trim() !== ""); if (b) bad = true; });
+        ins.forEach(i => { const f = spec.fields.find(x => x.k === i.dataset.k); if (f.opt && i.value.trim() === "") { v[f.k] = null; i.classList.remove("bad"); return; } const val = f.kind === "l" ? lst(i.value) : num(i.value); v[f.k] = val; const b = (f.kind === "l" ? !val : isNaN(val)); i.classList.toggle("bad", b && i.value.trim() !== ""); if (b) bad = true; });
         if (bad) { flow.innerHTML = '<p class="dm-wait">Fill in every box with numbers (like 3, -2, 0.5 or 1/2; lists like 4, 8, 6) and the solution appears here.</p>'; lastV = null; if (gb) drawG(); return; }
         lastV = v;
         let out; try { out = spec.solve(v); } catch (e) { out = "These numbers don't work here. Try other values."; }
@@ -138,26 +138,46 @@
   const n = (k, label, v) => ({ k, label, v: String(v), kind: "n" }), l = (k, label, v) => ({ k, label, v, kind: "l" });
 
   // ================= Foundations =================
-  mk("arithmetic", { exprF: `Take <span class="dm-math">a = {a}</span>, <span class="dm-math">b = {b}</span> and <span class="dm-math">c = {c}</span>: work out a + b, a − b, a × b, a ÷ b and <span class="dm-math">a + b × c</span>`, expr: `Work out a + b, a − b, a × b, a ÷ b and a + b × c<br><span class="dm-math">a = {a}</span><br><span class="dm-math">b = {b}</span><br><span class="dm-math">c = {c}</span>`, fields: [n("a", "a", 12), n("b", "b", 5), n("c", "c", 3)], solve: ({ a, b, c }) => [
-    ["Basic operations", `${R(a)} + ${neg(b)} = <b>${R(a + b)}</b>; ${R(a)} − ${neg(b)} = <b>${R(a - b)}</b>; ${R(a)} × ${neg(b)} = <b>${R(a * b)}</b>; ${R(a)} ÷ ${neg(b)} = <b>${b === 0 ? "not allowed (dividing by 0)" : R(a / b)}</b>`],
-    ["Order matters", `Multiply before you add: ${R(a)} + ${R(b)} × ${R(c)} = ${R(a)} + ${R(b * c)} = <b>${R(a + b * c)}</b>`],
-    ["Brackets first", `(${R(a)} + ${R(b)}) × ${R(c)} = ${R(a + b)} × ${R(c)} = <b>${R((a + b) * c)}</b>`]] });
-
-  mk("fractions-percent", { exprF: `Add <span class="dm-math">{n1}/{d1} + {n2}/{d2}</span>, then find <span class="dm-math">{p}%</span> of <span class="dm-math">{of}</span>`, expr: `Add the fractions, then find a percentage<br><span class="dm-math">{n1}/{d1} + {n2}/{d2}</span><br>Find <span class="dm-math">{p}%</span> of <span class="dm-math">{of}</span>`, fields: [n("n1", "top 1", 1), n("d1", "bottom 1", 2), n("n2", "top 2", 1), n("d2", "bottom 2", 3), n("p", "percent %", 15), n("of", "of", 80)], solve: ({ n1, d1, n2, d2, p, of }) => {
-    if (![n1, d1, n2, d2].every(Number.isInteger)) return "Use whole numbers for the fractions.";
-    if (!d1 || !d2) return "A bottom number can't be 0.";
-    let den = d1 * d2, top = n1 * d2 + n2 * d1; if (den < 0) { den = -den; top = -top; } const g = gcd(top, den) || 1;
-    return [["Common bottom", `${n1}/${d1} + ${n2}/${d2}: use ${d1}×${d2} = ${den} as the bottom.`],
-      ["Add the tops", `${n1}×${d2} + ${n2}×${d1} = ${top}, so the sum is ${top}/${den}.`],
-      ["Simplify", g > 1 ? `Divide both by ${g}: <b>${top / g}/${den / g}</b> = ${R(top / den)}` : `Already in lowest terms: <b>${top}/${den}</b> = ${R(top / den)}`],
-      ["Percent", `${R(p)}% of ${R(of)} = ${R(p)}/100 × ${R(of)} = <b>${R(p / 100 * of)}</b>`]];
+  mk("arithmetic", { exprF: `Take <span class="dm-math">a = {a}</span>, <span class="dm-math">b = {b}</span> and <span class="dm-math">c = {c}</span>: work out a + b, a − b, a × b, a ÷ b and <span class="dm-math">a + b × c</span>`, expr: `Work out a + b, a − b, a × b, a ÷ b and a + b × c<br><span class="dm-math">a = {a}</span><br><span class="dm-math">b = {b}</span><br><span class="dm-math">c = {c}</span>`, fields: [n("a", "a", 12), n("b", "b", 5), Object.assign(n("c", "c", 3), { opt: 1 })], solve: ({ a, b, c }) => {
+    const out = [
+    ["Basic operations", `${R(a)} + ${neg(b)} = <b>${R(a + b)}</b>; ${R(a)} − ${neg(b)} = <b>${R(a - b)}</b>; ${R(a)} × ${neg(b)} = <b>${R(a * b)}</b>; ${R(a)} ÷ ${neg(b)} = <b>${b === 0 ? "not allowed (dividing by 0)" : R(a / b)}</b>`]];
+    if (c === null) return out;
+    out.push(["Order matters", `Multiply before you add: ${R(a)} + ${R(b)} × ${R(c)} = ${R(a)} + ${R(b * c)} = <b>${R(a + b * c)}</b>`],
+      ["Brackets first", `(${R(a)} + ${R(b)}) × ${R(c)} = ${R(a + b)} × ${R(c)} = <b>${R((a + b) * c)}</b>`]);
+    return out;
   } });
 
-  mk("powers-roots", { exprF: `Compute <span class="dm-math">{b}<sup>{e}</sup></span> and the square root of <span class="dm-math">{r}</span>`, expr: `Compute a power and a square root<br><span class="dm-math">{b}<sup>{e}</sup></span><br>Square root of <span class="dm-math">{r}</span>`, fields: [n("b", "base", 2), n("e", "exponent", 5), n("r", "root of", 49)], solve: ({ b, e, r }) => {
-    const out = [];
-    if (Number.isInteger(e) && e >= 1 && e <= 8) out.push(["Power", `${neg(b)}<sup>${e}</sup> = ${Array(e).fill(neg(b)).join(" × ")} = <b>${R(b ** e)}</b>`]);
+  mk("fractions-percent", { exprF: `Add <span class="dm-math">{n1}/{d1} + {n2}/{d2}</span>, then find <span class="dm-math">{p}%</span> of <span class="dm-math">{of}</span>`, expr: `Add the fractions, then find a percentage<br><span class="dm-math">{n1}/{d1} + {n2}/{d2}</span><br>Find <span class="dm-math">{p}%</span> of <span class="dm-math">{of}</span>`, fields: [Object.assign(n("n1", "top 1", 1), { opt: 1 }), Object.assign(n("d1", "bottom 1", 2), { opt: 1 }), Object.assign(n("n2", "top 2", 1), { opt: 1 }), Object.assign(n("d2", "bottom 2", 3), { opt: 1 }), Object.assign(n("p", "percent %", 15), { opt: 1 }), Object.assign(n("of", "of", 80), { opt: 1 })], solve: ({ n1, d1, n2, d2, p, of }) => {
+    const has = x => x !== null && x !== undefined, f1 = has(n1) || has(d1), f2 = has(n2) || has(d2), pc = has(p) || has(of), out = [];
+    if (!f1 && !f2 && !pc) return "Fill in a fraction, two fractions, or a percent and a number, and the solution appears here.";
+    if (f1 && !(has(n1) && has(d1))) return "Fill in both the top and the bottom of the first fraction.";
+    if (f2 && !(has(n2) && has(d2))) return "Fill in both the top and the bottom of the second fraction.";
+    if (pc && !(has(p) && has(of))) return "Fill in both the percent and the number to find a percent of.";
+    if (f2 && !f1) return "Fill in the first fraction too.";
+    const fr = (a, b) => { let dn = b, tp = a; if (dn < 0) { dn = -dn; tp = -tp; } const g = gcd(tp, dn) || 1; return g > 1 ? `Divide both by ${g}: <b>${tp / g}/${dn / g}</b> = ${R(tp / dn)}` : `Already in lowest terms: <b>${tp}/${dn}</b> = ${R(tp / dn)}`; };
+    if (f1 && !f2) {
+      if (![n1, d1].every(Number.isInteger)) return "Use whole numbers for the fraction.";
+      if (!d1) return "A bottom number can't be 0.";
+      out.push(["Fraction", fr(n1, d1)]);
+    } else if (f1 && f2) {
+      if (![n1, d1, n2, d2].every(Number.isInteger)) return "Use whole numbers for the fractions.";
+      if (!d1 || !d2) return "A bottom number can't be 0.";
+      let den = d1 * d2, top = n1 * d2 + n2 * d1; if (den < 0) { den = -den; top = -top; }
+      out.push(["Common bottom", `${n1}/${d1} + ${n2}/${d2}: use ${d1}×${d2} = ${den} as the bottom.`], ["Add the tops", `${n1}×${d2} + ${n2}×${d1} = ${top}, so the sum is ${top}/${den}.`], ["Simplify", fr(top, den)]);
+    }
+    if (pc) out.push(["Percent", `${R(p)}% of ${R(of)} = ${R(p)}/100 × ${R(of)} = <b>${R(p / 100 * of)}</b>`]);
+    return out;
+  } });
+
+  mk("powers-roots", { exprF: `Compute <span class="dm-math">{b}<sup>{e}</sup></span> and the square root of <span class="dm-math">{r}</span>`, expr: `Compute a power and a square root<br><span class="dm-math">{b}<sup>{e}</sup></span><br>Square root of <span class="dm-math">{r}</span>`, fields: [Object.assign(n("b", "base", 2), { opt: 1 }), Object.assign(n("e", "exponent", 5), { opt: 1 }), Object.assign(n("r", "root of", 49), { opt: 1 })], solve: ({ b, e, r }) => {
+    const out = [], hasP = b !== null || e !== null;
+    if (!hasP && r === null) return "Fill in a base and an exponent, a number to take the square root of, or both.";
+    if (hasP && (b === null || e === null)) return "Fill in both the base and the exponent.";
+    if (!hasP) { /* root only */ }
+    else if (Number.isInteger(e) && e >= 1 && e <= 8) out.push(["Power", `${neg(b)}<sup>${e}</sup> = ${Array(e).fill(neg(b)).join(" × ")} = <b>${R(b ** e)}</b>`]);
     else if (Number.isInteger(e) && e < 0 && e >= -8) out.push(["Power", `${neg(b)}<sup>${e}</sup> = 1 ÷ ${neg(b)}<sup>${-e}</sup> = 1 ÷ ${R(b ** -e)} = <b>${R(b ** e)}</b>`]);
     else out.push(["Power", `${neg(b)}<sup>${R(e)}</sup> = <b>${R(b ** e)}</b>`]);
+    if (r === null) return out;
     if (r < 0) out.push(["Square root", "Negative numbers have no real square root."]);
     else { const s = Math.sqrt(r); out.push(["Square root", Number.isInteger(s) ? `√${R(r)} = <b>${R(s)}</b>, because ${R(s)} × ${R(s)} = ${R(r)} (a perfect square)` : `√${R(r)} ≈ <b>${R(s)}</b> (not a whole number; ${R(s)} × ${R(s)} is close to ${R(r)})`]); }
     if (r >= 0) out.push(["Link", `A root is a power: √x = x<sup>1/2</sup>, so ${R(r)}<sup>1/2</sup> = ${R(Math.sqrt(r))}`]);
@@ -196,8 +216,8 @@
 
   // ================= Linear algebra =================
   const same = (u, v) => u.length === v.length ? null : "The two lists need the same length.";
-  mk("vectors", { graph: ({ u, v }) => { if (!(u && v && u.length === 2 && v.length === 2)) return null; const w = [u[0] + v[0], u[1] + v[1]], r = sq([...u, ...v, ...w]); return { xr: r, yr: r, segs: [[0, 0, u[0], u[1], "#4a90ff", true], [0, 0, v[0], v[1], "#22b8a6", true], [0, 0, w[0], w[1], "#f56565", true]], note: "Blue: u. Green: v. Red: u + v. (The graph needs vectors with 2 numbers.)" }; }, exprF: `Take <span class="dm-math">u = ({u})</span>, <span class="dm-math">v = ({v})</span> and <span class="dm-math">k = {k}</span>: add, subtract and scale them`, expr: `Add, subtract and scale the vectors<br><span class="dm-math">u = ({u})</span><br><span class="dm-math">v = ({v})</span><br><span class="dm-math">k = {k}</span>`, fields: [l("u", "u", "1, 2"), l("v", "v", "4, -1"), n("k", "k", 2)], solve: ({ u, v, k }) => same(u, v) || [
-    ["Add", `u + v = ${V(u.map((a, i) => a + v[i]))}`], ["Subtract", `u − v = ${V(u.map((a, i) => a - v[i]))}`], ["Scale", `${R(k)}·u = ${V(u.map(a => k * a))}`],
+  mk("vectors", { graph: ({ u, v }) => { if (!(u && v && u.length === 2 && v.length === 2)) return null; const w = [u[0] + v[0], u[1] + v[1]], r = sq([...u, ...v, ...w]); return { xr: r, yr: r, segs: [[0, 0, u[0], u[1], "#4a90ff", true], [0, 0, v[0], v[1], "#22b8a6", true], [0, 0, w[0], w[1], "#f56565", true]], note: "Blue: u. Green: v. Red: u + v. (The graph needs vectors with 2 numbers.)" }; }, exprF: `Take <span class="dm-math">u = ({u})</span>, <span class="dm-math">v = ({v})</span> and <span class="dm-math">k = {k}</span>: add, subtract and scale them`, expr: `Add, subtract and scale the vectors<br><span class="dm-math">u = ({u})</span><br><span class="dm-math">v = ({v})</span><br><span class="dm-math">k = {k}</span>`, fields: [l("u", "u", "1, 2"), l("v", "v", "4, -1"), Object.assign(n("k", "k", 2), { opt: 1 })], solve: ({ u, v, k }) => same(u, v) || [
+    ["Add", `u + v = ${V(u.map((a, i) => a + v[i]))}`], ["Subtract", `u − v = ${V(u.map((a, i) => a - v[i]))}`], ...(k === null ? [] : [["Scale", `${R(k)}·u = ${V(u.map(a => k * a))}`]]),
     ["Length of u", `|u| = √(${u.map(a => R(a * a)).join(" + ")}) = <b>${R(Math.sqrt(sum(u.map(a => a * a))))}</b>`]] });
 
   mk("linear-combinations", { graph: ({ a, b, v1, v2 }) => { if (!(v1 && v2 && v1.length === 2 && v2.length === 2)) return null; const w = [a * v1[0] + b * v2[0], a * v1[1] + b * v2[1]], r = sq([...v1, ...v2, ...w]); return { xr: r, yr: r, segs: [[0, 0, v1[0], v1[1], "#4a90ff", true], [0, 0, v2[0], v2[1], "#22b8a6", true], [0, 0, w[0], w[1], "#f56565", true]], note: "Blue: v₁. Green: v₂. Red: a·v₁ + b·v₂. (The graph needs vectors with 2 numbers.)" }; }, exprF: `Compute <span class="dm-math">{a}·v₁ + {b}·v₂</span> where <span class="dm-math">v₁ = ({v1})</span> and <span class="dm-math">v₂ = ({v2})</span>`, expr: `Compute the linear combination<br><span class="dm-math">{a}·v₁ + {b}·v₂</span><br>where <span class="dm-math">v₁ = ({v1})</span><br>and <span class="dm-math">v₂ = ({v2})</span>`, fields: [n("a", "a", 2), n("b", "b", -1), l("v1", "v₁", "1, 2"), l("v2", "v₂", "3, 1")], solve: ({ a, b, v1, v2 }) => same(v1, v2) || [
@@ -324,11 +344,18 @@
       ["Mutually exclusive?", AB === 0 ? "Yes: they never happen together." : "No: they can happen together."], ["Independent?", `P(A)·P(B) = ${R(pA * pB)} vs P(A and B) = ${R(pAB)} → <b>${ind ? "independent" : "not independent"}</b>`]];
   } });
 
-  mk("probability-rules", { exprF: `<span class="dm-math">P(A) = {pA}</span>, <span class="dm-math">P(B) = {pB}</span>, <span class="dm-math">P(A and B) = {pAB}</span>. A try succeeds with chance <span class="dm-math">{p}</span>, repeated <span class="dm-math">{k}</span> times`, expr: `Use the probabilities<br><span class="dm-math">P(A) = {pA}</span><br><span class="dm-math">P(B) = {pB}</span><br><span class="dm-math">P(A and B) = {pAB}</span><br>A try succeeds with chance <span class="dm-math">{p}</span><br>repeated <span class="dm-math">{k}</span> times`, fields: [n("pA", "P(A)", 0.4), n("pB", "P(B)", 0.3), n("pAB", "P(A and B)", 0.1), n("p", "chance per try", 0.1), n("k", "tries", 5)], solve: ({ pA, pB, pAB, p, k }) => {
-    if ([pA, pB, pAB, p].some(v => v < 0 || v > 1) || pAB > Math.min(pA, pB) || pA + pB - pAB > 1) return "Probabilities must be between 0 and 1, P(A and B) can't exceed P(A) or P(B), and P(A or B) can't pass 1.";
-    if (!Number.isInteger(k) || k < 1) return "Tries must be a whole number, 1 or more.";
-    return [["Addition rule", `P(A or B) = ${R(pA)} + ${R(pB)} − ${R(pAB)} = <b>${R(pA + pB - pAB)}</b>`], ["Complement", `P(not A) = 1 − ${R(pA)} = <b>${R(1 - pA)}</b>`],
-      ["Multiplication (independent)", `${k} tries in a row all succeed: ${R(p)}<sup>${k}</sup> = <b>${R(p ** k, 6)}</b>`], ["At least one success", `1 − (1 − ${R(p)})<sup>${k}</sup> = 1 − ${R((1 - p) ** k, 6)} = <b>${R(1 - (1 - p) ** k, 6)}</b>`]];
+  mk("probability-rules", { exprF: `<span class="dm-math">P(A) = {pA}</span>, <span class="dm-math">P(B) = {pB}</span>, <span class="dm-math">P(A and B) = {pAB}</span>. A try succeeds with chance <span class="dm-math">{p}</span>, repeated <span class="dm-math">{k}</span> times`, expr: `Use the probabilities<br><span class="dm-math">P(A) = {pA}</span><br><span class="dm-math">P(B) = {pB}</span><br><span class="dm-math">P(A and B) = {pAB}</span><br>A try succeeds with chance <span class="dm-math">{p}</span><br>repeated <span class="dm-math">{k}</span> times`, fields: [Object.assign(n("pA", "P(A)", 0.4), { opt: 1 }), Object.assign(n("pB", "P(B)", 0.3), { opt: 1 }), Object.assign(n("pAB", "P(A and B)", 0.1), { opt: 1 }), Object.assign(n("p", "chance per try", 0.1), { opt: 1 }), Object.assign(n("k", "tries", 5), { opt: 1 })], solve: ({ pA, pB, pAB, p, k }) => {
+    const g1 = [pA, pB, pAB].some(v => v !== null), g2 = p !== null || k !== null;
+    if (!g1 && !g2) return "Fill in P(A), P(B) and P(A and B), or a chance per try and a number of tries, or both.";
+    if (g1 && [pA, pB, pAB].some(v => v === null)) return "Fill in P(A), P(B) and P(A and B).";
+    if (g2 && (p === null || k === null)) return "Fill in both the chance per try and the number of tries.";
+    if (g1 && ([pA, pB, pAB].some(v => v < 0 || v > 1) || pAB > Math.min(pA, pB) || pA + pB - pAB > 1)) return "Probabilities must be between 0 and 1, P(A and B) can't exceed P(A) or P(B), and P(A or B) can't pass 1.";
+    if (g2 && (p < 0 || p > 1)) return "The chance per try must be between 0 and 1.";
+    if (g2 && (!Number.isInteger(k) || k < 1)) return "Tries must be a whole number, 1 or more.";
+    const out = [];
+    if (g1) out.push(["Addition rule", `P(A or B) = ${R(pA)} + ${R(pB)} − ${R(pAB)} = <b>${R(pA + pB - pAB)}</b>`], ["Complement", `P(not A) = 1 − ${R(pA)} = <b>${R(1 - pA)}</b>`]);
+    if (g2) out.push(["Multiplication (independent)", `${k} tries in a row all succeed: ${R(p)}<sup>${k}</sup> = <b>${R(p ** k, 6)}</b>`], ["At least one success", `1 − (1 − ${R(p)})<sup>${k}</sup> = 1 − ${R((1 - p) ** k, 6)} = <b>${R(1 - (1 - p) ** k, 6)}</b>`]);
+    return out;
   } });
 
   mk("conditional-probability", { exprF: `Out of <span class="dm-math">{N}</span> outcomes, A has <span class="dm-math">{A}</span>, B has <span class="dm-math">{B}</span>, and <span class="dm-math">{AB}</span> are in both`, expr: `Count the outcomes<br><span class="dm-math">total = {N}</span><br><span class="dm-math">A = {A}</span><br><span class="dm-math">B = {B}</span><br><span class="dm-math">both = {AB}</span>`, fields: [n("N", "all", 100), n("A", "in A", 25), n("B", "in B", 40), n("AB", "in both", 10)], solve: ({ N, A, B, AB }) => {
@@ -409,20 +436,23 @@
       ["Meaning", `${a > .7 ? "strong" : a > .4 ? "moderate" : "weak"} ${r >= 0 ? "positive" : "negative"} link; r² = ${R(r * r)} of the change in y goes with x.`]];
   } });
 
-  mk("linear-regression", { exprF: `Fit a line to <span class="dm-math">x = ({x})</span> and <span class="dm-math">y = ({y})</span>, then predict at <span class="dm-math">x = {x0}</span>`, expr: `Fit a line<br><span class="dm-math">x = ({x})</span><br><span class="dm-math">y = ({y})</span><br>then predict at <span class="dm-math">x = {x0}</span>`, graph: ({ x, y }) => { if (!x || !y || x.length !== y.length || x.length < 2) return null; const mx = mean(x), my = mean(y), sxx = sum(x.map(u => (u - mx) ** 2)), sxy = sum(x.map((u, i) => (u - mx) * (y[i] - my))); const b = sxx ? sxy / sxx : 0, a = my - b * mx, lo = Math.min(...x), hi = Math.max(...x), w = (hi - lo) || 1; return { xr: [lo - w * .15, hi + w * .15], fn: sxx ? [{ f: u => a + b * u, c: "#f56565" }] : [], pts: x.map((u, i) => [u, y[i], "#4a90ff"]), note: "Blue dots: your data. Red: the best straight line." }; }, fields: [l("x", "x values", "1, 2, 3, 4, 5"), l("y", "y values", "2, 4, 5, 4, 6"), n("x0", "predict at x", 6)], solve: ({ x, y, x0 }) => {
+  mk("linear-regression", { exprF: `Fit a line to <span class="dm-math">x = ({x})</span> and <span class="dm-math">y = ({y})</span>, then predict at <span class="dm-math">x = {x0}</span>`, expr: `Fit a line<br><span class="dm-math">x = ({x})</span><br><span class="dm-math">y = ({y})</span><br>then predict at <span class="dm-math">x = {x0}</span>`, graph: ({ x, y }) => { if (!x || !y || x.length !== y.length || x.length < 2) return null; const mx = mean(x), my = mean(y), sxx = sum(x.map(u => (u - mx) ** 2)), sxy = sum(x.map((u, i) => (u - mx) * (y[i] - my))); const b = sxx ? sxy / sxx : 0, a = my - b * mx, lo = Math.min(...x), hi = Math.max(...x), w = (hi - lo) || 1; return { xr: [lo - w * .15, hi + w * .15], fn: sxx ? [{ f: u => a + b * u, c: "#f56565" }] : [], pts: x.map((u, i) => [u, y[i], "#4a90ff"]), note: "Blue dots: your data. Red: the best straight line." }; }, fields: [l("x", "x values", "1, 2, 3, 4, 5"), l("y", "y values", "2, 4, 5, 4, 6"), Object.assign(n("x0", "predict at x", 6), { opt: 1 })], solve: ({ x, y, x0 }) => {
     const e = xy(x, y); if (e) return e;
     const mx = mean(x), my = mean(y), sxy = sum(x.map((a, i) => (a - mx) * (y[i] - my))), sxx = sum(x.map(a => (a - mx) ** 2));
     if (!sxx) return "The x values must not all be equal.";
     const b1 = sxy / sxx, b0 = my - b1 * mx, ss = sum(y.map((b, i) => (b - (b0 + b1 * x[i])) ** 2)), st = sum(y.map(b => (b - my) ** 2));
     return [["Means", `x̄ = ${R(mx)}, ȳ = ${R(my)}`], ["Slope", `b₁ = Σ(x−x̄)(y−ȳ) ÷ Σ(x−x̄)² = ${R(sxy)} ÷ ${R(sxx)} = <b>${R(b1)}</b>`], ["Intercept", `b₀ = ȳ − b₁·x̄ = <b>${R(b0)}</b>`],
-      ["Line", `ŷ = ${R(b0)} ${b1 < 0 ? "−" : "+"} ${R(Math.abs(b1))}·x`], ["Fit", `R² = ${st ? R(1 - ss / st) : "undefined"}`], ["Prediction", `x = ${R(x0)} → ŷ = <b>${R(b0 + b1 * x0)}</b>`]];
+      ["Line", `ŷ = ${R(b0)} ${b1 < 0 ? "−" : "+"} ${R(Math.abs(b1))}·x`], ["Fit", `R² = ${st ? R(1 - ss / st) : "undefined"}`], ...(x0 === null ? [] : [["Prediction", `x = ${R(x0)} → ŷ = <b>${R(b0 + b1 * x0)}</b>`]])];
   } });
 
-  mk("sampling", { exprF: `Population sd <span class="dm-math">σ = {sd}</span>. With <span class="dm-math">n = {n}</span> and <span class="dm-math">{cl}%</span> confidence, what is the margin? What n gives a margin of <span class="dm-math">{me}</span>?`, expr: `Estimate a margin of error<br><span class="dm-math">σ = {sd}</span><br><span class="dm-math">n = {n}</span><br>confidence <span class="dm-math">{cl}%</span><br>Which n gives a margin of <span class="dm-math">{me}</span>?`, fields: [n("sd", "population sd σ", 15), n("n", "sample size n", 36), n("me", "wanted margin", 2.5), n("cl", "confidence %", 95)], solve: ({ sd, n: sn, me, cl }) => {
-    if (sd <= 0 || sn < 1 || me <= 0 || cl <= 50 || cl >= 99.99) return "Use σ > 0, n ≥ 1, margin > 0 and confidence between 50 and 99.99.";
-    const z = invNorm(1 - (1 - cl / 100) / 2), need = Math.ceil((z * sd / me) ** 2);
-    return [["Standard error", `σ ÷ √n = ${R(sd)} ÷ √${R(sn)} = <b>${R(sd / Math.sqrt(sn))}</b> (spread of sample means)`], ["Quadruple n", `n = ${R(sn * 4)} halves it: ${R(sd / Math.sqrt(sn * 4))}`], ["Critical z", `${R(cl)}% → z = ${R(z, 3)}`],
-      ["Sample needed", `n = (z·σ ÷ margin)² = (${R(z, 3)}·${R(sd)} ÷ ${R(me)})² → <b>${need}</b> people`]];
+  mk("sampling", { exprF: `Population sd <span class="dm-math">σ = {sd}</span>. With <span class="dm-math">n = {n}</span> and <span class="dm-math">{cl}%</span> confidence, what is the margin? What n gives a margin of <span class="dm-math">{me}</span>?`, expr: `Estimate a margin of error<br><span class="dm-math">σ = {sd}</span><br><span class="dm-math">n = {n}</span><br>confidence <span class="dm-math">{cl}%</span><br>Which n gives a margin of <span class="dm-math">{me}</span>?`, fields: [n("sd", "population sd σ", 15), Object.assign(n("n", "sample size n", 36), { opt: 1 }), Object.assign(n("me", "wanted margin", 2.5), { opt: 1 }), n("cl", "confidence %", 95)], solve: ({ sd, n: sn, me, cl }) => {
+    if (sn === null && me === null) return "Fill in the sample size n, the wanted margin, or both.";
+    if (sd <= 0 || (sn !== null && sn < 1) || (me !== null && me <= 0) || cl <= 50 || cl >= 99.99) return "Use σ > 0, n ≥ 1, margin > 0 and confidence between 50 and 99.99.";
+    const z = invNorm(1 - (1 - cl / 100) / 2), out = [];
+    if (sn !== null) out.push(["Standard error", `σ ÷ √n = ${R(sd)} ÷ √${R(sn)} = <b>${R(sd / Math.sqrt(sn))}</b> (spread of sample means)`], ["Margin of error", `${R(cl)}% → z = ${R(z, 3)}, margin = z × σ ÷ √n = <b>${R(z * sd / Math.sqrt(sn))}</b>`], ["Quadruple n", `n = ${R(sn * 4)} halves it: ${R(sd / Math.sqrt(sn * 4))}`]);
+    if (me !== null) { const need = Math.ceil((z * sd / me) ** 2); out.push(["Critical z", `${R(cl)}% → z = ${R(z, 3)}`],
+      ["Sample needed", `n = (z·σ ÷ margin)² = (${R(z, 3)}·${R(sd)} ÷ ${R(me)})² → <b>${need}</b> people`]); }
+    return out;
   } });
 
   mk("test-assumptions", { graph: ({ x }) => { if (!x || !x.length) return null; const m = mean(x); return { xr: rngOf(x.concat([m])), pts: dots(x, "#4a90ff"), segs: [[m, 0, m, 0.4, "#f56565", true]], note: "Look for a long tail or a far-away point. Red: the mean." }; }, exprF: `Check the assumptions for the sample <span class="dm-math">{x}</span>`, expr: `Check the assumptions for the sample <span class="dm-math">{x}</span>`, fields: [l("x", "sample", "12, 14, 15, 15, 16, 17, 18, 19, 21, 35")], solve: ({ x }) => {

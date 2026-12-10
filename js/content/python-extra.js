@@ -525,9 +525,9 @@ for degree in [1, 3, 12]:
 print(model.predict([[3.0]]).round(1))     # inside 0 to 6
 print(model.predict([[10.0]]).round(1))    # far outside what it has seen</code></pre>
 <p>Inside the range of the data (<i>interpolation</i>) the curve is usually reasonable. Far outside it (<i>extrapolation</i>) a polynomial shoots off to huge values. Never trust a curve beyond the data it was fitted on.</p>`, [
-["A straight line fitted to a clear curve is…", ["underfitting", "overfitting", "perfect", "regularized"], 0, "It is too simple for the pattern."],
-["Ridge regression adds…", ["a penalty on large coefficients", "more rows", "a new target", "random noise to the test set"], 0, "It keeps the curve calm."],
-["Predicting far outside the range of the training data is called…", ["extrapolation", "interpolation", "scaling", "clustering"], 0, "It is the risky kind of prediction."]
+["A straight line fitted to a clear curve is…", ["overfitting", "underfitting", "perfect", "regularized"], 1, "It is too simple for the pattern."],
+["Ridge regression adds…", ["more rows", "a new target", "a penalty on large coefficients", "random noise to the test set"], 2, "It shrinks the coefficients, so the curve is smoother."],
+["Predicting far outside the range of the training data is called…", ["interpolation", "scaling", "clustering", "extrapolation"], 3, "It is the risky kind of prediction."]
 ]),
 
 L("ml-features", "Preparing Mixed Data for a Model", "Real tables mix numbers, words and gaps. Prepare each kind in its own way, inside one pipeline.",
@@ -571,9 +571,9 @@ print(prep.get_feature_names_out())</code></pre>
 new = pd.DataFrame({"age": [30], "city": ["Jerusalem"], "visits": [7]})
 print(model.predict(new))                     # an unseen city does not crash</code></pre>
 <p>Because the preparation lives inside the pipeline, the median, the scale and the list of cities are learned from the training data only, and the very same steps are applied to every new customer. <code>handle_unknown="ignore"</code> gives a new city all zeros instead of an error.</p>`, [
-["One-hot encoding turns a city column into…", ["one 0 / 1 column per city", "a single average", "the city's length", "a sorted list"], 0, "Each city gets its own column."],
-["Why fill gaps inside the pipeline and not on the whole table first?", ["the fill value is learned from training data only", "it is faster", "pipelines forbid pandas", "it is not important"], 0, "Otherwise test information leaks in."],
-["<code>ColumnTransformer</code> lets you…", ["treat different columns in different ways", "delete the test set", "draw a chart", "train two models at once"], 0, "Numbers and words get their own steps."]
+["One-hot encoding turns a city column into…", ["a single average", "one 0 / 1 column per city", "the city's length", "a sorted list"], 1, "Each city gets its own column."],
+["Why fill gaps inside the pipeline and not on the whole table first?", ["it is faster", "pandas cannot fill gaps", "it makes the data smaller", "the fill value is learned from training data only, so no test information leaks in"], 3, "Information from the test rows must not influence the preparation."],
+["<code>ColumnTransformer</code> lets you…", ["train two models at once", "merge two tables by a key", "treat different columns in different ways", "choose the best model"], 2, "Numbers and words get their own steps."]
 ]),
 
 // ---------------------------------------------------------------- neural networks

@@ -1,14 +1,14 @@
 // Live demos shown above a lesson: edit the numbers, the worked solution below updates at once.
 (function () {
   "use strict";
-  const D = window.DEMOS = window.DEMOS || {};
+  const D = window.TRYDEMOS = window.TRYDEMOS || {};
   const fmt = v => isNaN(v) ? "" : Number.isInteger(v) ? String(v) : String(Math.round(v * 1e6) / 1e6);
   const grid = (M, cls = "", mark = null) => `<table class="dm-mat ${cls}">${M.map((r, i) => `<tr>${r.map((v, j) => `<td class="${mark && mark.r === i && mark.c === j ? "hit" : ""}">${fmt(v)}</td>`).join("")}</tr>`).join("")}</table>`;
 
   // Plain text field like the exercises: delete the value and type a new one. Accepts -3, 2.5, 1/2. Empty or half-typed = NaN (the solution waits).
   const num = t => { t = String(t).trim().replace(/,/g, "."); if (/^-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/.test(t)) { const [a, b] = t.split("/"); return +b ? +a / +b : NaN; } return /^-?(\d+\.?\d*|\.\d+)$/.test(t) ? parseFloat(t) : NaN; };
   D.matrices = function (host) {
-    const st = { m: 2, n: 3, p: 2, op: "mul", A: [[1, 2, 0], [3, -1, 4], [2, 0, 1]], B: [[2, 1, 0], [0, 3, 1], [1, 0, 2]] };
+    const st = (window.TRYKEEP = window.TRYKEEP || {}).matrices = (window.TRYKEEP || {}).matrices || { m: 2, n: 3, p: 2, op: "mul", A: [[1, 2, 0], [3, -1, 4], [2, 0, 1]], B: [[2, 1, 0], [0, 3, 1], [1, 0, 2]] };
     // Segmented buttons instead of native dropdowns: always visible, one click, no popup to fail.
     const seg = (id, vals) => `<span class="dm-seg" role="group" aria-label="${id}" data-dm="${id}">${vals.map(([v, lab]) => `<button type="button" data-v="${v}" aria-pressed="false">${lab || v}</button>`).join("")}</span>`;
     host.innerHTML = `

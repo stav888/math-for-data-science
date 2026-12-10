@@ -228,7 +228,7 @@
       <p class="home-progress">${doneN} of ${totalN} lessons done</p>
       ${reviewHtml()}
       ${next}
-      ${tModules().length === 1 ? singleModule(tModules()[0]) : `<details class="all-topics">
+      ${tModules().length === 1 ? singleModule(tModules()[0]) : `<details class="all-topics" open>
       <summary>All topics</summary>
       ${track === "math" && window.ROADMAP ? `<p class="all-links"><a href="#/lab/statistics">Statistics Lab (interactive)</a> · ${window.LAB && window.LAB.topics.includes("algebra") ? `<a href="#/lab/algebra">Algebra Lab (interactive)</a> · ` : ""}<a href="#/roadmap">Data Science Roadmap</a> · ${window.EXTCOURSES ? `<a href="#/courses">More courses</a> · ` : ""}<a href="#/stats/${track}">My analysis</a></p>` : ""}
       <ol class="path">
@@ -703,7 +703,7 @@
     const list = tAll(), i = list.indexOf(l);
     const prev = list[i - 1], next = list[i + 1];
     const quiz = l.quiz || [];
-    const hasDemo = !!(window.DEMOS && window.DEMOS[l.id]);
+    const hasDemo = !!(window.TRYDEMOS && window.TRYDEMOS[l.id]);
     const hasGuided = !!(window.GUIDED && window.GUIDED[l.id]);
     const mode = hasGuided ? (forceMode || localStorage.getItem("m4ds-mode") || "guided") : "notes";
     main.innerHTML = `
@@ -776,7 +776,7 @@
         }
       }));
     });
-    { const dh = main.querySelector(".demo-host"); if (dh && window.DEMOS && window.DEMOS[l.id]) window.DEMOS[l.id](dh); }
+    { const dh = main.querySelector(".demo-host"); if (dh && window.TRYDEMOS && window.TRYDEMOS[l.id]) window.TRYDEMOS[l.id](dh); }
     bindComplete(l);
 
     main.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {

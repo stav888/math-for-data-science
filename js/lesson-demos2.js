@@ -349,10 +349,18 @@
     if (!g1 && !g2) return "Fill in P(A), P(B) and P(A and B), or a chance per try and a number of tries, or both.";
     if (g1 && [pA, pB, pAB].some(v => v === null)) return "Fill in P(A), P(B) and P(A and B).";
     if (g2 && (p === null || k === null)) return "Fill in both the chance per try and the number of tries.";
-    if (g1 && ([pA, pB, pAB].some(v => v < 0 || v > 1) || pAB > Math.min(pA, pB) || pA + pB - pAB > 1)) return "Probabilities must be between 0 and 1, P(A and B) can't exceed P(A) or P(B), and P(A or B) can't pass 1.";
-    if (g2 && (p < 0 || p > 1)) return "The chance per try must be between 0 and 1.";
+    // A whole number above 1 is a percent, so 60 from the lesson means 60%, same as 0.6.
+    const asChance = v => (v > 1 && v <= 100) ? v / 100 : v;
+    const read = [];
+    const take = (name, v) => { if (v !== null && v > 1 && v <= 100) read.push(`${name} = ${R(v, 2)} means ${R(v, 2)}%`); return asChance(v); };
+    if (g1) { pA = take("P(A)", pA); pB = take("P(B)", pB); pAB = take("P(A and B)", pAB); }
+    if (p !== null) p = take("chance per try", p);
+    const badChance = "Type a chance from 0 to 1 (like 0.6) or a whole percent (like 60). P(A and B) can't exceed P(A) or P(B), and P(A or B) can't pass 1.";
+    if (g1 && ([pA, pB, pAB].some(v => v < 0 || v > 1) || pAB > Math.min(pA, pB) || pA + pB - pAB > 1)) return badChance;
+    if (g2 && (p < 0 || p > 1)) return "The chance per try must be from 0 to 1 (like 0.3) or a whole percent (like 30).";
     if (g2 && (!Number.isInteger(k) || k < 1)) return "Tries must be a whole number, 1 or more.";
     const out = [];
+    if (read.length) out.push(["Your numbers", read.join("; ") + "."]);
     if (g1) out.push(["Addition rule", `P(A or B) = ${R(pA)} + ${R(pB)} − ${R(pAB)} = <b>${R(pA + pB - pAB)}</b>`], ["Complement", `P(not A) = 1 − ${R(pA)} = <b>${R(1 - pA)}</b>`]);
     if (g2) out.push(["Multiplication (independent)", `${k} tries in a row all succeed: ${R(p)}<sup>${k}</sup> = <b>${R(p ** k, 6)}</b>`], ["At least one success", `1 − (1 − ${R(p)})<sup>${k}</sup> = 1 − ${R((1 - p) ** k, 6)} = <b>${R(1 - (1 - p) ** k, 6)}</b>`]);
     return out;

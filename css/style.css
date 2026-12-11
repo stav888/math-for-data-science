@@ -545,6 +545,9 @@ pre code { line-height: 1.75; }
 .ex-sq.no { background: var(--bad-tint); border-color: var(--bad); color: var(--bad); }
 .ex-sq.cur { border-color: var(--accent); background: var(--accent); color: var(--paper); box-shadow: 0 0 0 3px var(--accent-tint); }
 .g-squares { margin: 22px 0 14px; }
+.g-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 22px 0 14px; }
+.g-top .g-squares { margin: 0; }
+.g-shuffle { margin-left: auto; }
 .ex-nav { margin: 18px 0 4px; }
 .ex-nav-head { display: flex; align-items: baseline; gap: 14px; font-size: .9rem; color: var(--ink-soft); }
 .ex-nav-head b { color: var(--ink); font-size: 1rem; }

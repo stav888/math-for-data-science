@@ -204,7 +204,8 @@
     if (track === "python" && window.PY_PATHS) { pythonHome(); return; }
     const l = resumeTarget();
     const steps = l && window.GUIDED && window.GUIDED[l.id];
-    const at = l ? Math.min(gpos[l.id] || 0, steps ? steps.length - 1 : 0) : 0;
+    const askIdx = steps ? steps.map((s, k) => s.ask ? k : -1).filter(k => k >= 0).slice(0, 10) : [];
+    const at = l ? Math.min(gpos[l.id] || 0, askIdx.length ? Math.min(4, askIdx.length - 1) : 0) : 0;
     const resumed = !!(l && (gpos[l.id] || 0) > 0);
     // One clear next step (big card); everything else waits behind "All topics".
     const doneN = tAll().filter(x => isDone(x.id)).length, totalN = tAll().length;
@@ -213,8 +214,8 @@
       <section class="next-step" aria-labelledby="nextTitle">
         <p class="next-kicker">${resumed ? "Continue where you stopped" : doneN ? "Your next lesson" : "Start here"}</p>
         <h2 id="nextTitle">${esc(l.title)}</h2>
-        <p class="next-meta">${esc(l.module.title)} · lesson ${l.index + 1} of ${l.module.lessons.length}${steps ? ` · ${steps.length} short questions` : ""}</p>
-        ${steps ? `<div class="next-steps" aria-label="${stepsDone} of ${steps.length} steps done">${steps.map((_, k) => `<span class="${(gdone[l.id] || []).includes(k) ? "on" : ""}"></span>`).join("")}</div>` : ""}
+        <p class="next-meta">${esc(l.module.title)} · lesson ${l.index + 1} of ${l.module.lessons.length}${askIdx.length ? ` · 5 of ${askIdx.length} questions, a new mix each visit` : ""}</p>
+        ${askIdx.length ? `<div class="next-steps" aria-label="${stepsDone} of ${askIdx.length} questions done">${askIdx.map(k => `<span class="${(gdone[l.id] || []).includes(k) ? "on" : ""}"></span>`).join("")}</div>` : ""}
         <a class="btn big" href="#/l/${l.id}">${resumed ? "Continue" : "Start"} <span aria-hidden="true">→</span></a>
       </section>` : `
       <section class="next-step">
@@ -530,9 +531,33 @@
     return Number(s);
   }
 
-  function guidedView(l, box, onFinish) {
+  function guidedView(l, box, onFinish, focusSrc) {
     const steps = window.GUIDED[l.id];
-    let i = Math.max(0, Math.min(gpos[l.id] | 0, steps.length - 1));
+    const bank = [];
+    steps.forEach((st, idx) => { if (st.ask) bank.push(idx); });
+    bank.splice(10);
+    const mix = a => {
+      const b = a.slice();
+      for (let k = b.length - 1; k > 0; k--) {
+        const j = Math.floor(Math.random() * (k + 1));
+        const t = b[k]; b[k] = b[j]; b[j] = t;
+      }
+      return b;
+    };
+    // Five exercises, and not the five that are on screen now. A fresh visit gets a new mix.
+    const drawFive = (current, must) => {
+      const n = Math.min(5, bank.length);
+      const cur = new Set(current || []);
+      const force = must != null && bank.indexOf(must) >= 0 ? must : null;
+      const need = n - (force == null ? 0 : 1);
+      const fresh = mix(bank.filter(x => x !== force && !cur.has(x)));
+      const old = mix(bank.filter(x => x !== force && cur.has(x)));
+      const take = fresh.concat(old).slice(0, need);
+      return mix(force == null ? take : take.concat(force));
+    };
+    let shown = drawFive(null, focusSrc);
+    let i = 0;
+    if (focusSrc != null) { const at = shown.indexOf(focusSrc); if (at >= 0) i = at; }
     let dir = 0;
     const api = {};
     function onKey(e) {
@@ -542,17 +567,20 @@
     window.addEventListener("keydown", onKey);
 
     function render() {
-      const s = steps[i], a = s.ask;
+      const src = shown[i], s = steps[src], a = s.ask;
       const motion = dir > 0 ? "slide-next" : dir < 0 ? "slide-prev" : "enter";
       gpos[l.id] = i; localStorage.setItem(GKEY, JSON.stringify(gpos));
       box.innerHTML = `
-        <nav class="ex-squares g-squares" aria-label="Choose a step">${steps.map((st, k) => {
-          const done = isStepDone(l.id, k);
+        <div class="g-top">
+        <nav class="ex-squares g-squares" aria-label="Choose an exercise">${shown.map((srcK, k) => {
+          const done = isStepDone(l.id, srcK);
           return `<button class="ex-sq${done ? " ok" : ""}${k === i ? " cur" : ""}" data-sq="${k}" ${k === i ? 'aria-current="step"' : ""}
-            title="${st.ask ? "Question" : "Reading"} ${k + 1}${done ? " (done)" : ""}" aria-label="${st.ask ? "Question" : "Reading"} ${k + 1}${done ? ", done" : ""}">${k + 1}</button>`;
+            title="Exercise ${k + 1}${done ? " (done)" : ""}" aria-label="Exercise ${k + 1}${done ? ", done" : ""}">${k + 1}</button>`;
         }).join("")}</nav>
+        ${bank.length > 5 ? `<button type="button" class="btn ghost small g-shuffle" data-shuffle>Shuffle</button>` : ""}
+        </div>
         <div class="g-card ${motion}">
-          ${a && window.STATS ? `<p class="dc-tally g-tally corner" aria-live="polite">${window.STATS.tallyHtml("g:" + l.id + ":" + i)}</p>` : ""}
+          ${a && window.STATS ? `<p class="dc-tally g-tally corner" aria-live="polite">${window.STATS.tallyHtml("g:" + l.id + ":" + src)}</p>` : ""}
           <div class="g-text">${s.t}</div>
           ${s.demo ? `<div data-demo="${s.demo}"></div>` : ""}
           ${a ? `<div class="g-ask"><p class="g-q">${a.q}</p>${level() === "beginner" && (a.hint || (a.route && a.route.length > 1)) ? `<p class="g-tip"><b>${a.hint ? "Tip" : "Start here"}:</b> ${a.hint || a.route[0]}</p>` : ""}${a.type === "choice"
@@ -567,7 +595,7 @@
             ${a && a.example ? `<button class="btn ghost" data-example>Worked example</button>` : ""}
             ${a && a.route ? `<button class="btn ghost" data-route>Show the way</button>` : ""}
             ${a ? `<button class="btn ghost" data-reveal hidden>Show answer</button><button class="btn" data-check disabled>Check</button>` : ""}
-            <button class="btn" data-next ${a ? "hidden" : ""}>${i === steps.length - 1 ? "Finish lesson" : "Continue &rarr;"}</button>
+            <button class="btn" data-next ${a ? "hidden" : ""}>${i === shown.length - 1 ? "Finish lesson" : "Continue &rarr;"}</button>
           </div>
         </div>`;
       const $ = sel => box.querySelector(sel);
@@ -576,15 +604,15 @@
       const examplePanel = $("[data-example]") ? $(".g-example") : null;
       let chosen = null, tries = 0, solved = false, solvedAt = 0;
       // Learning analysis: one record per visit to this question (wrong tries, then the result).
-      const attempt = Date.now() + "-" + i;
+      const attempt = Date.now() + "-" + src;
       const qtype = /<pre>/.test(s.t) ? "code" : a && a.type === "number" ? "number" : "concept";
-      const already = isStepDone(l.id, i);
+      const already = isStepDone(l.id, src);
       // A finished question is recorded again only while it still needs review (last score below 1),
       // so "Practise again" can raise the score without re-counting questions already mastered.
-      const review = already && window.STATS && window.STATS.last && window.STATS.last("g:" + l.id + ":" + i) < 1;
-      const rec = score => { if (a && (!already || review) && window.STATS)window.STATS.record({ key: "g:" + l.id + ":" + i, module: l.module.id, lesson: l.id, src: "g", type: qtype, score, attempt }); };
+      const review = already && window.STATS && window.STATS.last && window.STATS.last("g:" + l.id + ":" + src) < 1;
+      const rec = score => { if (a && (!already || review) && window.STATS)window.STATS.record({ key: "g:" + l.id + ":" + src, module: l.module.id, lesson: l.id, src: "g", type: qtype, score, attempt }); };
       // Checks, right / wrong and the 1-10 level for this question (shown above it and on its number).
-      const tkey = "g:" + l.id + ":" + i;
+      const tkey = "g:" + l.id + ":" + src;
       const paintTally = () => {
         if (!window.STATS) return;
         const el = $(".g-tally"); if (el) el.innerHTML = window.STATS.tallyHtml(tkey);
@@ -618,7 +646,7 @@
 
       function succeed(msg, shown) {
         solved = true; solvedAt = Date.now();
-        if (!shown) { markDone(l.id, i); const sq = box.querySelector(`[data-sq="${i}"]`); if (sq) sq.classList.add("ok"); }
+        if (!shown) { markDone(l.id, src); const sq = box.querySelector(`[data-sq="${i}"]`); if (sq) sq.classList.add("ok"); }
         fb.className = "g-feedback " + (shown ? "shown" : "ok");
         fb.innerHTML = `<b>${msg}</b> ${a.explain || ""}`;
         check.hidden = true; reveal.hidden = true; next.hidden = false;
@@ -668,18 +696,20 @@
           succeed("Shown, not solved yet. Answer: " + (a.type === "choice" ? a.options[a.answer] : a.answer) + ". Come back to it later.", true);
         });
       }
-      if (window.STATS && window.STATS.paintLevel) box.querySelectorAll("[data-sq]").forEach(b => { if (steps[+b.dataset.sq].ask) window.STATS.paintLevel(b, "g:" + l.id + ":" + b.dataset.sq); });
+      if (window.STATS && window.STATS.paintLevel) box.querySelectorAll("[data-sq]").forEach(b => window.STATS.paintLevel(b, "g:" + l.id + ":" + shown[+b.dataset.sq]));
       $("[data-back]").addEventListener("click", () => { dir = -1; i--; render(); });
       box.querySelectorAll("[data-sq]").forEach(b => b.addEventListener("click", () => {
         const k = +b.dataset.sq;
         if (k === i) return;
         dir = k > i ? 1 : -1; i = k; render();
       }));
+      const shuf = $("[data-shuffle]");
+      if (shuf) shuf.addEventListener("click", () => { shown = drawFive(shown); dir = 0; i = 0; render(); });
       next.addEventListener("click", e => {
         // Ignore the same Enter key that checked the answer (keyboard click right after solving).
         if (a && e.detail === 0 && Date.now() - solvedAt < 800) return;
-        if (!a) markDone(l.id, i);
-        if (i < steps.length - 1) { dir = 1; i++; render(); box.scrollIntoView({ block: "start", behavior: "smooth" }); }
+        if (!a) markDone(l.id, src);
+        if (i < shown.length - 1) { dir = 1; i++; render(); box.scrollIntoView({ block: "start", behavior: "smooth" }); }
         else { gpos[l.id] = 0; localStorage.setItem(GKEY, JSON.stringify(gpos)); onFinish(); }
       });
       api.onKey = e => {
@@ -699,7 +729,7 @@
     render();
   }
 
-  function lessonView(l, forceMode) {
+  function lessonView(l, forceMode, focusStep) {
     const list = tAll(), i = list.indexOf(l);
     const prev = list[i - 1], next = list[i + 1];
     const quiz = l.quiz || [];
@@ -800,7 +830,7 @@
           </div></div>`;
         box.querySelector("[data-notes]").onclick = () => { localStorage.setItem("m4ds-mode", "notes"); lessonView(l, "notes"); };
         box.querySelector("[data-again]").onclick = () => lessonView(l, "guided");
-      });
+      }, focusStep);
     } else {
       runDemos(main);
       typeset(main);
@@ -943,10 +973,8 @@
       history.replaceState(null, "", "#/l/" + id);
       if (extra === "notes") lessonView(byId(id), "notes");
       else {
-        const n = parseInt(extra, 10), len = (window.GUIDED[id] || []).length;
-        gpos[id] = Number.isInteger(n) && n >= 0 ? Math.min(n, Math.max(len - 1, 0)) : 0;
-        localStorage.setItem(GKEY, JSON.stringify(gpos));
-        lessonView(byId(id), "guided");
+        const n = parseInt(extra, 10);
+        lessonView(byId(id), "guided", Number.isInteger(n) ? n : null);
       }
     }
     else if (kind === "stats" && window.STATS) {

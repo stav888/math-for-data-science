@@ -89,8 +89,7 @@
       s += `<path d="M${cx},${cy} L${p0[0].toFixed(1)},${p0[1].toFixed(1)} A${r.toFixed(1)},${r.toFixed(1)} 0 0 1 ${p1[0].toFixed(1)},${p1[1].toFixed(1)} Z" fill="${COLORS[level(x.score)]}" class="radar-slice"/>`;
     });
     mods.forEach((x, i) => { const [x2, y2] = pt(i, R); s += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="radar-axis"/>`; });
-    const poly = mods.map((x, i) => pt(i, R * (x.score || 0) / 100).map(v => v.toFixed(1)).join(",")).join(" ");
-    s += `<polygon points="${poly}" class="radar-poly"/>`;
+    // no outline: the coloured slices and the dots show the scores
     mods.forEach((x, i) => {
       const [px, py] = pt(i, R * (x.score || 0) / 100);
       s += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${small ? 3.5 : 5}" fill="${COLORS[level(x.score)]}" class="radar-dot"/>`;

@@ -3,6 +3,9 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-15", title: "Analysis chart without the outline", items: [
+      "My analysis strength chart now shows only the coloured slices and dots, without the blue outline line."
+    ] },
     { date: "2026-12-15", title: "Guided lessons: cursor in the answer box", items: [
       "In guided lessons, after Continue, Back, an exercise number or Shuffle, the cursor goes straight to the answer box."
     ] },

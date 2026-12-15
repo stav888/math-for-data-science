@@ -3,6 +3,10 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-15", title: "Playground shows the last value, like Jupyter", items: [
+      "In the Python Playground, the last line is shown when it is a value: a number, text, or a pandas table (DataFrame) appears as a table, with no print needed.",
+      "Error line numbers now point to the right line of your code."
+    ] },
     { date: "2026-12-15", title: "Compact SQL result tables", items: [
       "In SQL result tables, each column now takes only the width it needs, and the rest of the table is open space."
     ] },

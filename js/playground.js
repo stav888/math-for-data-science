@@ -72,6 +72,38 @@ def _pg_sql(query):
     else:
         db.commit()
         print("Done. This query did not return rows.")
+
+import ast, sys
+def _pg_show(v):
+    if v is None: return
+    pd = sys.modules.get("pandas")
+    if pd is not None and isinstance(v, (pd.DataFrame, pd.Series)):
+        df = v.to_frame() if isinstance(v, pd.Series) else v
+        df = df.head(1000)
+        def cell(x):
+            if hasattr(x, "item"):
+                try: x = x.item()
+                except Exception: pass
+            if x is None or isinstance(x, (bool, int)): return x
+            if isinstance(x, float): return None if x != x else x
+            return str(x)
+        cols = [str(c) for c in df.columns]
+        types = [str(t) for t in df.dtypes]
+        rows = [[cell(x) for x in r] for r in df.itertuples(index=False, name=None)]
+        if not isinstance(df.index, pd.RangeIndex):
+            cols.insert(0, str(df.index.name or "index")); types.insert(0, str(df.index.dtype))
+            for r, i in zip(rows, df.index): r.insert(0, cell(i))
+        print("${MARK}" + json.dumps({"cols": cols, "types": types, "rows": rows}))
+    else:
+        print(repr(v))
+def _pg_run(src):
+    tree = ast.parse(src, "<exec>")
+    last = None
+    if tree.body and isinstance(tree.body[-1], ast.Expr):
+        last = ast.Expression(tree.body.pop().value)
+    exec(compile(tree, "<exec>", "exec"), globals())
+    if last is not None:
+        _pg_show(eval(compile(last, "<exec>", "eval"), globals()))
 `;
 
   // The language is guessed from the first statement, so there is nothing to switch.
@@ -100,8 +132,8 @@ def _pg_sql(query):
     const last = (lines.filter(l => l.trim()).pop() || "Error").trim();
     const m = last.match(/^([A-Za-z_][\w.]*(?:Error|Exception|Warning|Exit|Interrupt))\s*:?\s*(.*)$/);
     const type = m ? m[1] : "Error", detail = m ? m[2] : last;
-    const frame = text.match(/File "<exec>", line (\d+)/);
-    const n = frame ? +frame[1] : 0;
+    const frames = [...text.matchAll(/File "<exec>", line (\d+)/g)];
+    const n = frames.length ? +frames[frames.length - 1][1] : 0;
     const src = String(source || "").split("\n");
     let trace = "";
     if (n && n <= src.length) {
@@ -256,9 +288,9 @@ ${rows.join("\n")}
         const buf = [];
         py.setStdout({ batched: s => buf.push(s) });
         py.setStderr({ batched: s => buf.push(s) });
-        const source = sql ? "_pg_sql(" + JSON.stringify(ta.value) + ")" : ta.value;
+        const source = sql ? "_pg_sql(" + JSON.stringify(ta.value) + ")" : "_pg_run(" + JSON.stringify(ta.value) + ")";
         try {
-          if (!sql) await py.loadPackagesFromImports(source, { messageCallback: () => {}, errorCallback: m => buf.push(m) });
+          if (!sql) await py.loadPackagesFromImports(ta.value, { messageCallback: () => {}, errorCallback: m => buf.push(m) });
           await py.runPythonAsync(source, { globals: ns });
           const text = buf.join("\n").replace(/\n+$/, "");
           const sqlError = sql && /^SQL error:/m.test(text);
@@ -268,11 +300,9 @@ ${rows.join("\n")}
             showError(out, "SQLError: " + body.trim(), "", runNo);
             const tip = text.split("\n").find(l => l.startsWith("Tip:"));
             if (tip) out.insertAdjacentHTML("beforeend", `<p class="err-tip">${esc(tip)}</p>`);
-          } else if (!sql) {
-            out.textContent = text || "(The code ran and printed nothing.)";
           } else {
             const plain = [];
-            text.split("\n").forEach(line => {
+            (text ? text.split("\n") : []).forEach(line => {
               if (line.startsWith(MARK)) {
                 try { window.NOTEBOOK.renderQueryTable(out, JSON.parse(line.slice(MARK.length))); return; }
                 catch (e) { /* show the raw line below */ }
@@ -285,7 +315,7 @@ ${rows.join("\n")}
               pr.textContent = plain.join("\n");
               out.appendChild(pr);
             }
-            if (!out.childElementCount) out.textContent = "(The query ran and printed nothing.)";
+            if (!out.childElementCount) out.textContent = sql ? "(The query ran and printed nothing.)" : "(The code ran and printed nothing.)";
           }
         } catch (e) {
           showError(out, e && e.message || e, sql ? "" : ta.value, runNo);

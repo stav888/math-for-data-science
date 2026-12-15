@@ -9,7 +9,7 @@ window.ROADMAP = {
     {
       title: "Foundations", tagline: "Programming, SQL and statistics.",
       units: [
-        { title: "Programming", links: [{ href: "#/python", label: "Python for Data Science" }] },
+        { title: "Programming", links: [{ href: "#/python", label: "Python" }] },
         { title: "SQL", links: [{ module: "py-sql" }] },
         {
           title: "Statistics", focus: true,

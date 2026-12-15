@@ -36,11 +36,11 @@
 
   // ---------- categories (tracks): each has its own home, sidebar and progress ----------
   const TRACKS = {
-    math: { title: "Math for Data Science", logo: "M", home: "#/",
+    math: { title: "Math", logo: "M", home: "#/",
       lead: "The math you actually need for data science and machine learning, from scratch: a question at each step, then the formulas and Python." },
-    python: { title: "Python for Data Science", logo: "P", home: "#/python",
+    python: { title: "Python", logo: "P", home: "#/python",
       lead: "Learn to code in Python from zero: one small idea per lesson, code that runs right on the page, and exercises that check your answers." },
-    sql: { title: "SQL for Data Science", logo: "S", home: "#/sql",
+    sql: { title: "SQL", logo: "S", home: "#/sql",
       lead: "Ask a database questions: filter, group, join tables, and build reports." }
   };
   modules.forEach(m => { m.track = m.track || "math"; });
@@ -341,7 +341,7 @@
       </section>` : "";
     main.innerHTML = `<div class="python-home">
       <section class="py-home-hero" aria-labelledby="pyHomeTitle">
-        <div class="py-home-copy"><p class="py-eyebrow">Python for Data Science</p>
+        <div class="py-home-copy"><p class="py-eyebrow">Python</p>
           <h1 id="pyHomeTitle">My learning</h1>
           <p>Choose a path, learn one topic at a time, and practise by writing code.</p>
         </div>

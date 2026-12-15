@@ -96,30 +96,73 @@ def _sc_check(user, sol, ordered, verify):
   const ex = (id, title, body, task, start, sol, hint, o) => Object.assign({ id, title, body, task, start, sol, hint, kind: "ex" }, o || {});
 
   const COURSE = [
-    S("tables", "Tables and columns", "What a database is and how to look at a table.", [
+    S("tables", "A little bit on databases", "What a database is and how to look at a table.", [
+      "Introduction",
       read("what", "What is a database?", `<p>A <b>database</b> keeps information in <b>tables</b>. A table is a grid: each <b>column</b> is one kind of fact (a title, a price) and each <b>row</b> is one thing (one book).</p>
         <p><b>SQL</b> is the language you use to ask a database questions. This course uses a small library with four tables. Open the <b>Database</b> tab on the right to look at them: <code>author</code>, <code>book</code>, <code>member</code> and <code>loan</code>.</p>
         <p>Click <b>Next</b> when you are ready for the first query.</p>`),
+      read("keys", "Keys and links between tables", `<p>Every table has a column that tells rows apart, usually <code>id</code>. It is the <b>primary key</b>. A column that holds the <code>id</code> of a row in another table is a <b>foreign key</b>: <code>book.author_id</code> points to <code>author.id</code>, and <code>loan</code> links members to books.</p>
+        <p>Look at the four tables in the <b>Database</b> tab and find these links. One book (<i>Untitled draft</i>) has no author: its <code>author_id</code> is <code>NULL</code>, an empty value.</p>`)
+    ]),
+    S("filter", "Selecting from one table", "Choose columns, keep the rows you need, and put them in order.", [
+      "See the whole table",
       ex("all", "Read a whole table", `<p>The word <code>SELECT</code> says what to show, <code>FROM</code> says which table. The star <code>*</code> means "every column".</p><pre><code>SELECT *\nFROM author;</code></pre><p>Run it with the <b>Run</b> button, then look at the result.</p>`,
         `Show every column and every row of the <code>book</code> table.`, "", "SELECT * FROM book", `Use SELECT * FROM and the table name.`),
+      ex("all2", "Another table", `<p>Only the table name changes. Look at the <b>Database</b> tab if you forget a name.</p>`,
+        `Show everything in the <code>member</code> table.`, "", "SELECT * FROM member", `SELECT * FROM member`),
+      "Select some columns",
       ex("cols", "Choose columns", `<p>Instead of <code>*</code> you can list the columns you want, separated by commas.</p><pre><code>SELECT name, country\nFROM author;</code></pre>`,
-        `Show only the <code>title</code> and the <code>price</code> of every book.`, "", "SELECT title, price FROM book", `SELECT title, price FROM ...`)
-    ]),
-    S("filter", "Filtering and sorting", "Keep only the rows you need, and put them in order.", [
+        `Show only the <code>title</code> and the <code>price</code> of every book.`, "", "SELECT title, price FROM book", `SELECT title, price FROM ...`),
+      ex("alias1", "Rename a column", `<p><code>AS</code> gives a column a new name in the result.</p><pre><code>SELECT name AS author_name\nFROM author;</code></pre>`,
+        `Show the book <code>title</code> as <code>name</code> and the <code>pages</code> as <code>length</code>.`, "", "SELECT title AS name, pages AS length FROM book", `title AS name, pages AS length`),
+      ex("expr", "Calculate a new column", `<p>You can calculate with <code>+ - * /</code> inside <code>SELECT</code>.</p><pre><code>SELECT title, price * 2 AS double_price\nFROM book;</code></pre>`,
+        `Show the <code>title</code> and the price with 17% tax, as a column named <code>with_tax</code> (<code>price * 1.17</code>).`, "", "SELECT title, price * 1.17 AS with_tax FROM book", `price * 1.17 AS with_tax`),
+      ex("distinct", "Remove duplicates", `<p><code>DISTINCT</code> shows each different value only once.</p><pre><code>SELECT DISTINCT country\nFROM author;</code></pre>`,
+        `Show every different <code>genre</code> once.`, "", "SELECT DISTINCT genre FROM book", `SELECT DISTINCT genre ...`),
+      "Filtering rows",
       ex("where", "WHERE", `<p><code>WHERE</code> keeps only the rows that pass a test. Text goes in single quotes, numbers do not.</p><pre><code>SELECT name FROM author\nWHERE country = 'UK';</code></pre><p>You can compare with <code>=</code>, <code>&lt;&gt;</code> (not equal), <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code> and <code>&gt;=</code>.</p>`,
         `Show the <code>title</code> of books that cost less than 40.`, "", "SELECT title FROM book WHERE price < 40", `WHERE price < 40`),
+      ex("text", "Compare text", `<p>Text must be written exactly, in single quotes.</p>`,
+        `Show the <code>name</code> of authors from <code>'USA'</code>.`, "", "SELECT name FROM author WHERE country = 'USA'", `WHERE country = 'USA'`),
+      ex("notequal", "Not equal", `<p>Use <code>&lt;&gt;</code> (or <code>!=</code>) for "is not".</p>`,
+        `Show the <code>title</code> of books whose genre is not <code>'classic'</code>.`, "", "SELECT title FROM book WHERE genre <> 'classic'", `genre <> 'classic'`),
       ex("andor", "AND, OR, NOT", `<p>Join tests with <code>AND</code> (both true), <code>OR</code> (at least one true) and <code>NOT</code> (reverse).</p><pre><code>SELECT title FROM book\nWHERE genre = 'classic' AND year &lt; 1816;</code></pre>`,
         `Show the <code>title</code> of books whose genre is <code>'scifi'</code> and whose price is below 55.`, "", "SELECT title FROM book WHERE genre = 'scifi' AND price < 55", `Two tests joined by AND.`),
+      ex("or", "OR", `<p>With <code>OR</code> a row passes when at least one test is true.</p>`,
+        `Show the <code>title</code> of books that are <code>'fantasy'</code> or that have more than 600 pages.`, "", "SELECT title FROM book WHERE genre = 'fantasy' OR pages > 600", `genre = 'fantasy' OR pages > 600`),
       ex("range", "BETWEEN and IN", `<p><code>BETWEEN a AND b</code> includes both ends. <code>IN (...)</code> checks a list.</p><pre><code>SELECT title FROM book\nWHERE genre IN ('scifi', 'fantasy');</code></pre>`,
         `Show the <code>title</code> and <code>year</code> of books published from 1900 to 1970, both years included.`, "", "SELECT title, year FROM book WHERE year BETWEEN 1900 AND 1970", `year BETWEEN 1900 AND 1970`),
+      ex("in", "IN a list", `<p>A list is shorter than many <code>OR</code>s.</p>`,
+        `Show the <code>name</code> of members who live in <code>'Haifa'</code> or <code>'Eilat'</code>, using <code>IN</code>.`, "", "SELECT name FROM member WHERE city IN ('Haifa', 'Eilat')", `city IN ('Haifa', 'Eilat')`),
       ex("like", "LIKE", `<p><code>LIKE</code> matches a pattern. <code>%</code> stands for any number of characters and <code>_</code> for exactly one.</p><pre><code>SELECT name FROM member\nWHERE name LIKE 'D%';</code></pre>`,
         `Show the <code>title</code> of books whose title starts with <code>The</code> followed by a space.`, "", "SELECT title FROM book WHERE title LIKE 'The %'", `LIKE 'The %'`),
+      ex("like2", "LIKE in the middle", `<p>Put <code>%</code> on both sides to look for a word anywhere.</p>`,
+        `Show the <code>title</code> of books with the letters <code>an</code> anywhere in the title.`, "", "SELECT title FROM book WHERE title LIKE '%an%'", `LIKE '%an%'`),
       ex("null", "Empty values: NULL", `<p>A missing value is <code>NULL</code>. It is not zero and not an empty text. You cannot test it with <code>=</code>. Use <code>IS NULL</code> or <code>IS NOT NULL</code>.</p><pre><code>SELECT title FROM book\nWHERE author_id IS NULL;</code></pre>`,
         `Show the <code>title</code> of books that have no <code>price</code> yet.`, "", "SELECT title FROM book WHERE price IS NULL", `price IS NULL`),
+      ex("notnull", "IS NOT NULL", `<p>Use <code>IS NOT NULL</code> to keep only rows that have a value.</p>`,
+        `Show the <code>title</code> and <code>price</code> of books that do have a price.`, "", "SELECT title, price FROM book WHERE price IS NOT NULL", `price IS NOT NULL`),
+      "Sorting and limiting",
       ex("order", "ORDER BY and LIMIT", `<p><code>ORDER BY</code> sorts, <code>ASC</code> is smallest first (the default) and <code>DESC</code> is largest first. <code>LIMIT n</code> keeps only the first n rows.</p><pre><code>SELECT name FROM author\nORDER BY name\nLIMIT 2;</code></pre>`,
-        `Show the <code>title</code> and <code>price</code> of the 3 most expensive books, the most expensive first.`, "", "SELECT title, price FROM book ORDER BY price DESC LIMIT 3", `ORDER BY price DESC, then LIMIT 3.`, { ordered: true })
+        `Show the <code>title</code> and <code>price</code> of the 3 most expensive books, the most expensive first.`, "", "SELECT title, price FROM book ORDER BY price DESC LIMIT 3", `ORDER BY price DESC, then LIMIT 3.`, { ordered: true }),
+      ex("order2", "Sort by two columns", `<p>List several columns after <code>ORDER BY</code>. The second one breaks ties of the first.</p><pre><code>ORDER BY genre, price DESC</code></pre>`,
+        `Show the <code>genre</code>, <code>title</code> and <code>price</code> of all books with a price, sorted by genre (A to Z) and inside a genre by price, highest first.`, "", "SELECT genre, title, price FROM book WHERE price IS NOT NULL ORDER BY genre, price DESC", `WHERE price IS NOT NULL ORDER BY genre, price DESC`, { ordered: true }),
+      ex("offset", "Skip rows with OFFSET", `<p><code>OFFSET n</code> skips the first n rows. It is used with <code>LIMIT</code> to read a table page by page.</p>`,
+        `Sort the books by <code>id</code>, skip the first 3 and show the next 4 (<code>id</code> and <code>title</code>).`, "", "SELECT id, title FROM book ORDER BY id LIMIT 4 OFFSET 3", `ORDER BY id LIMIT 4 OFFSET 3`, { ordered: true }),
+      "Functions and CASE",
+      ex("textfn", "Text functions", `<p>Functions change a value. <code>UPPER</code>, <code>LOWER</code> and <code>LENGTH</code> work on text. Join texts with <code>||</code>.</p><pre><code>SELECT UPPER(name) FROM author;</code></pre>`,
+        `Show every author <code>name</code> in capital letters and the number of letters in it (<code>LENGTH</code>).`, "", "SELECT UPPER(name), LENGTH(name) FROM author", `SELECT UPPER(name), LENGTH(name) FROM author`),
+      ex("concat", "Join texts", `<p><code>||</code> glues texts together.</p><pre><code>SELECT name || ' lives in ' || city FROM member;</code></pre>`,
+        `Show one column with the author name, then a space, then the country in brackets, for example <code>George Orwell (UK)</code>.`, "", "SELECT name || ' (' || country || ')' FROM author", `name || ' (' || country || ')'`),
+      ex("coalesce", "Replace NULL with COALESCE", `<p><code>COALESCE(a, b)</code> gives <code>a</code>, or <code>b</code> when <code>a</code> is <code>NULL</code>.</p>`,
+        `Show the <code>title</code> and the <code>price</code> of every book, with <code>0</code> instead of an empty price.`, "", "SELECT title, COALESCE(price, 0) FROM book", `COALESCE(price, 0)`),
+      ex("round", "ROUND", `<p><code>ROUND(x, n)</code> rounds to n decimals.</p>`,
+        `Show the <code>title</code> and the price with 17% tax, rounded to 1 decimal place (<code>ROUND(price * 1.17, 1)</code>).`, "", "SELECT title, ROUND(price * 1.17, 1) FROM book", `ROUND(price * 1.17, 1)`),
+      ex("case", "CASE", `<p><code>CASE</code> is an if-else inside a query.</p><pre><code>SELECT title,\n  CASE WHEN pages &gt; 400 THEN 'long' ELSE 'short' END AS size\nFROM book;</code></pre>`,
+        `Show the <code>title</code> and a column <code>level</code> that says <code>'expensive'</code> when the price is 50 or more, and <code>'cheap'</code> otherwise.`, "", "SELECT title, CASE WHEN price >= 50 THEN 'expensive' ELSE 'cheap' END AS level FROM book", `CASE WHEN price >= 50 THEN 'expensive' ELSE 'cheap' END AS level`)
     ]),
-    S("join", "Several tables: JOIN", "Information is split between tables. A join puts it back together.", [
+    S("join", "Querying more than one table", "Information is split between tables. A join puts it back together.", [
+      "Inner joins",
       read("why", "Why more than one table?", `<p>The book table stores only <code>author_id</code>, a number. The author's name lives once in the <code>author</code> table. This avoids typing the same name on many rows.</p>
         <p>A column that points to a row in another table is a <b>foreign key</b>. <code>book.author_id</code> points to <code>author.id</code>. A <b>JOIN</b> follows that pointer:</p>
         <pre><code>SELECT book.title, author.name\nFROM book\nJOIN author ON book.author_id = author.id;</code></pre>
@@ -128,47 +171,159 @@ def _sc_check(user, sol, ordered, verify):
         `Show every book <code>title</code> together with its author's <code>name</code>.`, "SELECT \nFROM book\nJOIN author ON ", "SELECT book.title, author.name FROM book JOIN author ON book.author_id = author.id", `Join book and author with ON book.author_id = author.id.`),
       ex("alias", "Short names (aliases)", `<p>Give a table a short name after it, and use it everywhere in the query.</p><pre><code>SELECT b.title, a.name\nFROM book AS b\nJOIN author AS a ON a.id = b.author_id;</code></pre>`,
         `Show the <code>title</code> of books written by authors from <code>'UK'</code>.`, "", "SELECT b.title FROM book b JOIN author a ON a.id = b.author_id WHERE a.country = 'UK'", `After the join, add WHERE a.country = 'UK'.`),
+      ex("joinorder", "Join, filter and sort", `<p>A join is just the <code>FROM</code> part. <code>WHERE</code> and <code>ORDER BY</code> work as before.</p>`,
+        `Show the author <code>name</code> and book <code>title</code> of books that cost more than 40, sorted by price, highest first.`, "", "SELECT a.name, b.title FROM book b JOIN author a ON a.id = b.author_id WHERE b.price > 40 ORDER BY b.price DESC", `Join, WHERE b.price > 40, ORDER BY b.price DESC`, { ordered: true }),
+      ex("three", "Three tables", `<p>Add one more JOIN for every extra table. The <code>loan</code> table links members to books.</p>`,
+        `Show the member <code>name</code> and the book <code>title</code> for every loan.`, "", "SELECT m.name, b.title FROM loan l JOIN member m ON m.id = l.member_id JOIN book b ON b.id = l.book_id", `loan joins member on member_id, and book on book_id.`),
+      ex("four", "Four tables", `<p>You can chain as many joins as you need.</p>`,
+        `Show the member <code>name</code>, the book <code>title</code> and the author <code>name</code> for every loan.`, "", "SELECT m.name, b.title, a.name FROM loan l JOIN member m ON m.id = l.member_id JOIN book b ON b.id = l.book_id JOIN author a ON a.id = b.author_id", `loan to member, book, then book to author.`),
+      "Outer joins",
       ex("left", "LEFT JOIN", `<p>An inner join drops rows without a match. A <b>LEFT JOIN</b> keeps every row of the left table and fills the missing side with <code>NULL</code>.</p>`,
         `Show every book <code>title</code> with its author <code>name</code>, including books that have no author.`, "", "SELECT b.title, a.name FROM book b LEFT JOIN author a ON a.id = b.author_id", `Use LEFT JOIN with book on the left.`),
-      ex("three", "Three tables", `<p>Add one more JOIN for every extra table. The <code>loan</code> table links members to books.</p>`,
-        `Show the member <code>name</code> and the book <code>title</code> for every loan.`, "", "SELECT m.name, b.title FROM loan l JOIN member m ON m.id = l.member_id JOIN book b ON b.id = l.book_id", `loan joins member on member_id, and book on book_id.`)
+      ex("leftnull", "Find rows without a match", `<p>After a <code>LEFT JOIN</code>, a row with <code>NULL</code> on the right had no match. Test it with <code>IS NULL</code>.</p>`,
+        `Show the <code>title</code> of books that were never loaned. Use a LEFT JOIN with <code>loan</code>.`, "", "SELECT b.title FROM book b LEFT JOIN loan l ON l.book_id = b.id WHERE l.id IS NULL", `LEFT JOIN loan, then WHERE l.id IS NULL`),
+      ex("leftnull2", "Authors without books", `<p>Put the table you want to keep on the left.</p>`,
+        `Show the <code>name</code> of authors who have no books in the <code>book</code> table.`, "", "SELECT a.name FROM author a LEFT JOIN book b ON b.author_id = a.id WHERE b.id IS NULL", `author LEFT JOIN book, WHERE b.id IS NULL`),
+      "Other joins",
+      ex("cross", "CROSS JOIN: every pair", `<p><code>CROSS JOIN</code> pairs every row of one table with every row of the other. It has no <code>ON</code>.</p>`,
+        `Show every combination of a member <code>name</code> and an author <code>country</code>, only for members who live in <code>'Eilat'</code> and authors whose country is <code>'Italy'</code> or <code>'Russia'</code>.`, "", "SELECT m.name, a.country FROM member m CROSS JOIN author a WHERE m.city = 'Eilat' AND a.country IN ('Italy', 'Russia')", `member CROSS JOIN author, then WHERE ...`),
+      ex("selfjoin", "Join a table to itself", `<p>Use two different aliases for the same table to compare its rows.</p><pre><code>FROM member a JOIN member b ON a.city = b.city</code></pre>`,
+        `Show pairs of different members who live in the same city: the two names (<code>a.name</code>, <code>b.name</code>), each pair once (<code>a.id &lt; b.id</code>).`, "", "SELECT a.name, b.name FROM member a JOIN member b ON a.city = b.city AND a.id < b.id", `JOIN member b ON a.city = b.city AND a.id < b.id`)
     ]),
-    S("group", "Counting and grouping", "Turn many rows into one number, or one number per group.", [
+    S("group", "Aggregation and grouping", "Turn many rows into one number, or one number per group.", [
+      "Aggregate functions",
       ex("agg", "COUNT, SUM, AVG", `<p>Aggregate functions turn many rows into one value: <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code>. They ignore <code>NULL</code> values, except <code>COUNT(*)</code> which counts rows.</p><pre><code>SELECT COUNT(*), AVG(price)\nFROM book;</code></pre>`,
         `Show the average <code>price</code> of all books, and nothing else.`, "", "SELECT AVG(price) FROM book", `SELECT AVG(price) FROM book`),
+      ex("minmax", "MIN and MAX", `<p><code>MIN</code> and <code>MAX</code> find the smallest and the largest value.</p>`,
+        `Show the oldest and the newest <code>year</code> of the books, in this order.`, "", "SELECT MIN(year), MAX(year) FROM book", `SELECT MIN(year), MAX(year) FROM book`),
+      ex("countcol", "COUNT(*) and COUNT(column)", `<p><code>COUNT(*)</code> counts rows. <code>COUNT(column)</code> counts only rows where the column is not <code>NULL</code>.</p>`,
+        `Show the number of books and the number of books that have a price, in this order.`, "", "SELECT COUNT(*), COUNT(price) FROM book", `SELECT COUNT(*), COUNT(price) FROM book`),
+      ex("sum", "SUM with a filter", `<p>Add <code>WHERE</code> before the aggregate is calculated.</p>`,
+        `Show the total number of <code>pages</code> of all <code>'classic'</code> books.`, "", "SELECT SUM(pages) FROM book WHERE genre = 'classic'", `SUM(pages) ... WHERE genre = 'classic'`),
+      "Grouping",
       ex("group1", "GROUP BY", `<p><code>GROUP BY</code> makes one result row for each different value. You may select the grouped column and aggregates.</p><pre><code>SELECT country, COUNT(*) AS authors\nFROM author\nGROUP BY country;</code></pre>`,
         `For each <code>genre</code>, show the genre and how many books it has.`, "", "SELECT genre, COUNT(*) FROM book GROUP BY genre", `SELECT genre, COUNT(*) ... GROUP BY genre`),
+      ex("group2", "Several aggregates", `<p>Calculate as many aggregates per group as you need.</p>`,
+        `For each <code>genre</code>, show the genre, the lowest price and the highest price.`, "", "SELECT genre, MIN(price), MAX(price) FROM book GROUP BY genre", `MIN(price), MAX(price) ... GROUP BY genre`),
+      ex("group3", "Group and sort", `<p>Put <code>ORDER BY</code> after <code>GROUP BY</code>. You can sort by an aggregate.</p>`,
+        `For each <code>genre</code>, show the genre and the total <code>pages</code>, with the biggest total first.`, "", "SELECT genre, SUM(pages) FROM book GROUP BY genre ORDER BY SUM(pages) DESC", `ORDER BY SUM(pages) DESC`, { ordered: true }),
+      ex("group4", "Two grouping columns", `<p>List both columns in <code>GROUP BY</code>. Each different pair is one group.</p>`,
+        `For each pair of <code>genre</code> and <code>author_id</code>, show the genre, the author id and the number of books. Skip books without an author.`, "", "SELECT genre, author_id, COUNT(*) FROM book WHERE author_id IS NOT NULL GROUP BY genre, author_id", `WHERE author_id IS NOT NULL ... GROUP BY genre, author_id`),
+      "Filtering groups",
       ex("having", "HAVING", `<p><code>WHERE</code> filters rows <i>before</i> grouping. <code>HAVING</code> filters the groups <i>after</i>.</p><pre><code>SELECT country, COUNT(*)\nFROM author\nGROUP BY country\nHAVING COUNT(*) &gt; 1;</code></pre>`,
         `Show the genres that have more than one book, with the number of books.`, "", "SELECT genre, COUNT(*) FROM book GROUP BY genre HAVING COUNT(*) > 1", `Add HAVING COUNT(*) > 1 after GROUP BY.`),
+      ex("having2", "WHERE and HAVING together", `<p>Use both: first <code>WHERE</code> removes rows, then groups are made, then <code>HAVING</code> removes groups.</p>`,
+        `Looking only at books published after 1900, show each <code>genre</code> whose average price is above 40, with that average.`, "", "SELECT genre, AVG(price) FROM book WHERE year > 1900 GROUP BY genre HAVING AVG(price) > 40", `WHERE year > 1900 ... HAVING AVG(price) > 40`),
+      "Grouping with joins",
       ex("joingroup", "Join, then group", `<p>You can group the result of a join, for example to count related rows.</p>`,
-        `Show each member <code>name</code> and how many loans they made. Members with no loans can be left out.`, "", "SELECT m.name, COUNT(*) FROM loan l JOIN member m ON m.id = l.member_id GROUP BY m.id, m.name", `Join loan and member, then GROUP BY the member.`)
+        `Show each member <code>name</code> and how many loans they made. Members with no loans can be left out.`, "", "SELECT m.name, COUNT(*) FROM loan l JOIN member m ON m.id = l.member_id GROUP BY m.id, m.name", `Join loan and member, then GROUP BY the member.`),
+      ex("joingroup2", "Count with zero", `<p>To keep groups with no rows, use a <code>LEFT JOIN</code> and count a column of the right table: <code>COUNT(l.id)</code> gives 0 when there is no match.</p>`,
+        `Show every member <code>name</code> with the number of loans, including members with 0 loans.`, "", "SELECT m.name, COUNT(l.id) FROM member m LEFT JOIN loan l ON l.member_id = m.id GROUP BY m.id, m.name", `member LEFT JOIN loan, COUNT(l.id)`),
+      ex("joingroup3", "Total per author", `<p>Join first, then group by the author.</p>`,
+        `Show each author <code>name</code> with the number of books they wrote, but only authors with at least 2 books.`, "", "SELECT a.name, COUNT(*) FROM author a JOIN book b ON b.author_id = a.id GROUP BY a.id, a.name HAVING COUNT(*) >= 2", `GROUP BY a.id, a.name HAVING COUNT(*) >= 2`)
     ]),
     S("sub", "Subqueries", "A query inside another query.", [
+      "Very simple subqueries",
       ex("sub1", "A subquery gives a value", `<p>Put a query in parentheses and use its answer like a number.</p><pre><code>SELECT name FROM author\nWHERE id = (SELECT MAX(id) FROM author);</code></pre>`,
         `Show the <code>title</code> of books that cost more than the average price of all books.`, "", "SELECT title FROM book WHERE price > (SELECT AVG(price) FROM book)", `WHERE price > (SELECT AVG(price) FROM book)`),
-      ex("sub2", "A subquery gives a list", `<p>A subquery can return a column of values to use with <code>IN</code> or <code>NOT IN</code>.</p><pre><code>SELECT name FROM member\nWHERE id IN (SELECT member_id FROM loan);</code></pre>`,
-        `Show the <code>title</code> of books that were never borrowed (their id is not in <code>loan.book_id</code>).`, "", "SELECT title FROM book WHERE id NOT IN (SELECT book_id FROM loan)", `WHERE id NOT IN (SELECT book_id FROM loan)`)
+      ex("sub1b", "Subquery with MAX", `<p>The inner query runs first and gives one value.</p>`,
+        `Show the <code>title</code> of the book with the most <code>pages</code>.`, "", "SELECT title FROM book WHERE pages = (SELECT MAX(pages) FROM book)", `WHERE pages = (SELECT MAX(pages) FROM book)`),
+      ex("sub1c", "Subquery for a name", `<p>The inner query can use another table.</p>`,
+        `Show the <code>title</code> of books written by <code>'Frank Herbert'</code>, using a subquery to find his id.`, "", "SELECT title FROM book WHERE author_id = (SELECT id FROM author WHERE name = 'Frank Herbert')", `author_id = (SELECT id FROM author WHERE name = ...)`),
+      "Subqueries with several results",
+      ex("sub2", "NOT IN with a subquery", `<p>A subquery can return a column of values to use with <code>IN</code> or <code>NOT IN</code>.</p><pre><code>SELECT name FROM member\nWHERE id IN (SELECT member_id FROM loan);</code></pre>`,
+        `Show the <code>title</code> of books that were never borrowed (their id is not in <code>loan.book_id</code>).`, "", "SELECT title FROM book WHERE id NOT IN (SELECT book_id FROM loan)", `WHERE id NOT IN (SELECT book_id FROM loan)`),
+      ex("subin", "IN with a subquery", `<p>The list in <code>IN</code> can come from a query.</p>`,
+        `Show the <code>name</code> of authors who wrote a book with more than 500 pages.`, "", "SELECT name FROM author WHERE id IN (SELECT author_id FROM book WHERE pages > 500)", `id IN (SELECT author_id FROM book WHERE pages > 500)`),
+      ex("suball", "Bigger than all (ALL)", `<p>Some databases have <code>&gt; ALL (...)</code>. SQLite does not, but you get the same result by comparing with <code>MAX</code>: bigger than all values means bigger than the largest one.</p>`,
+        `Show the <code>title</code> of books that cost more than every <code>'classic'</code> book.`, "", "SELECT title FROM book WHERE price > (SELECT MAX(price) FROM book WHERE genre = 'classic')", `price > (SELECT MAX(price) ... WHERE genre = 'classic')`),
+      ex("subany", "Bigger than any (ANY)", `<p><code>&gt; ANY (...)</code> means bigger than at least one value, which is the same as bigger than the smallest one: compare with <code>MIN</code>.</p>`,
+        `Show the <code>title</code> of books that are longer (<code>pages</code>) than at least one <code>'scifi'</code> book.`, "", "SELECT title FROM book WHERE pages > (SELECT MIN(pages) FROM book WHERE genre = 'scifi')", `pages > (SELECT MIN(pages) ... WHERE genre = 'scifi')`),
+      "Correlated subqueries",
+      ex("corr", "A subquery that uses the outer row", `<p>A <b>correlated</b> subquery refers to the row of the outer query, so it runs again for every row.</p><pre><code>SELECT title FROM book b\nWHERE price &gt; (SELECT AVG(price) FROM book WHERE genre = b.genre);</code></pre>`,
+        `Show the <code>title</code> of books that cost more than the average price of their own genre.`, "SELECT title\nFROM book b\nWHERE ", "SELECT title FROM book b WHERE price > (SELECT AVG(price) FROM book WHERE genre = b.genre)", `Inside the subquery compare genre = b.genre.`),
+      ex("exists", "EXISTS", `<p><code>EXISTS (subquery)</code> is true when the subquery returns at least one row.</p><pre><code>SELECT name FROM member m\nWHERE EXISTS (SELECT 1 FROM loan WHERE member_id = m.id);</code></pre>`,
+        `Show the <code>name</code> of members who made at least one loan, using <code>EXISTS</code>.`, "", "SELECT name FROM member m WHERE EXISTS (SELECT 1 FROM loan WHERE member_id = m.id)", `WHERE EXISTS (SELECT 1 FROM loan WHERE member_id = m.id)`),
+      ex("notexists", "NOT EXISTS", `<p><code>NOT EXISTS</code> finds rows with nothing related. It is safe even with <code>NULL</code> values.</p>`,
+        `Show the <code>name</code> of members who never made a loan, using <code>NOT EXISTS</code>.`, "", "SELECT name FROM member m WHERE NOT EXISTS (SELECT 1 FROM loan WHERE member_id = m.id)", `WHERE NOT EXISTS (SELECT 1 FROM loan WHERE member_id = m.id)`),
+      "Other subqueries",
+      ex("subfrom", "A subquery in FROM", `<p>A subquery can act as a table. Give it a name.</p><pre><code>SELECT * FROM (SELECT genre, COUNT(*) AS n FROM book GROUP BY genre) AS t\nWHERE n &gt; 1;</code></pre>`,
+        `First calculate the average price per <code>genre</code> (call it <code>avg_price</code>) in a subquery. Then show the genre and <code>avg_price</code> only for genres where it is above 40.`, "", "SELECT genre, avg_price FROM (SELECT genre, AVG(price) AS avg_price FROM book GROUP BY genre) AS t WHERE avg_price > 40", `SELECT genre, avg_price FROM (SELECT ...) AS t WHERE ...`),
+      ex("subselect", "A subquery in SELECT", `<p>A subquery that gives one value can also be a column.</p>`,
+        `Show each member <code>name</code> and the number of their loans as a column <code>loans</code>, using a subquery in <code>SELECT</code>.`, "", "SELECT name, (SELECT COUNT(*) FROM loan WHERE member_id = m.id) AS loans FROM member m", `(SELECT COUNT(*) FROM loan WHERE member_id = m.id) AS loans`)
     ]),
-    S("sets", "Combining results", "Put the rows of two queries together.", [
+    S("sets", "Set operations", "Put the rows of two queries together, or compare them.", [
+      "Combining queries",
       ex("union", "UNION", `<p><code>UNION</code> stacks the rows of two queries and removes duplicates. Both queries need the same number of columns. <code>UNION ALL</code> keeps duplicates.</p><pre><code>SELECT name FROM author\nUNION\nSELECT name FROM member;</code></pre>`,
         `Show one list of all different places: the <code>country</code> of authors together with the <code>city</code> of members.`, "", "SELECT country FROM author UNION SELECT city FROM member", `SELECT country FROM author UNION SELECT city FROM member`),
-      ex("except", "EXCEPT and INTERSECT", `<p><code>EXCEPT</code> keeps rows of the first query that are missing from the second. <code>INTERSECT</code> keeps rows that appear in both.</p>`,
-        `Show the <code>id</code> of books that were never loaned, using <code>EXCEPT</code>: all book ids except the ones in <code>loan.book_id</code>.`, "", "SELECT id FROM book EXCEPT SELECT book_id FROM loan", `SELECT id FROM book EXCEPT SELECT book_id FROM loan`)
+      ex("unionall", "UNION ALL", `<p><code>UNION ALL</code> is faster and keeps every row, also duplicates.</p>`,
+        `Show the <code>country</code> of every author followed by the <code>city</code> of every member, keeping duplicates.`, "", "SELECT country FROM author UNION ALL SELECT city FROM member", `UNION ALL`),
+      "Comparing queries",
+      ex("except", "EXCEPT", `<p><code>EXCEPT</code> keeps rows of the first query that are missing from the second.</p>`,
+        `Show the <code>id</code> of books that were never loaned, using <code>EXCEPT</code>: all book ids except the ones in <code>loan.book_id</code>.`, "", "SELECT id FROM book EXCEPT SELECT book_id FROM loan", `SELECT id FROM book EXCEPT SELECT book_id FROM loan`),
+      ex("intersect", "INTERSECT", `<p><code>INTERSECT</code> keeps rows that appear in both queries.</p>`,
+        `Show the <code>genre</code> values that have a book costing 50 or more <b>and</b> a book published before 1970 (they may be different books). Use <code>INTERSECT</code>.`, "", "SELECT genre FROM book WHERE price >= 50 INTERSECT SELECT genre FROM book WHERE year < 1970", `Two SELECTs joined by INTERSECT.`)
     ]),
-    S("change", "Changing data", "Add, change and remove rows, and create tables.", [
+    S("change", "Changing data", "Add, change and remove rows.", [
+      "Introduction",
       read("safe", "Safe to experiment", `<p>Until now you only read data. Now you will change it. The database is rebuilt every time you press Run, so you can never break the lesson. The <b>Database</b> tab shows the tables after your change.</p>`),
+      "INSERT",
       ex("insert", "INSERT", `<p><code>INSERT INTO</code> adds a row. List the values in the order of the columns.</p><pre><code>INSERT INTO author VALUES (7, 'Jorge Borges', 'Argentina');</code></pre>`,
         `Add a new member with id <code>5</code>, name <code>'Maya'</code> and city <code>'Haifa'</code>.`, "", "INSERT INTO member VALUES (5, 'Maya', 'Haifa')", `INSERT INTO member VALUES (5, 'Maya', 'Haifa')`, { verify: "SELECT * FROM member" }),
+      ex("insert2", "Name the columns", `<p>You can name the columns, in any order. Columns you leave out become <code>NULL</code>.</p><pre><code>INSERT INTO author (name, id) VALUES ('X', 8);</code></pre>`,
+        `Add a book with only these values: <code>id</code> 11, <code>title</code> <code>'Short stories'</code> and <code>genre</code> <code>'fiction'</code>. Name the columns.`, "", "INSERT INTO book (id, title, genre) VALUES (11, 'Short stories', 'fiction')", `INSERT INTO book (id, title, genre) VALUES (...)`, { verify: "SELECT * FROM book" }),
+      ex("insert3", "Several rows at once", `<p>Put many value lists after <code>VALUES</code>, separated by commas.</p>`,
+        `Add two authors in one statement: <code>(7, 'Jorge Borges', 'Argentina')</code> and <code>(8, 'Toni Morrison', 'USA')</code>.`, "", "INSERT INTO author VALUES (7, 'Jorge Borges', 'Argentina'), (8, 'Toni Morrison', 'USA')", `INSERT INTO author VALUES (...), (...)`, { verify: "SELECT * FROM author" }),
+      ex("insert4", "INSERT from a query", `<p>Instead of <code>VALUES</code> you can use a <code>SELECT</code>. Its rows are inserted.</p>`,
+        `Add every author from <code>'UK'</code> as a member: use <code>id + 10</code> as the member id, the author <code>name</code>, and the <code>country</code> as the city. Name the columns of <code>member</code>.`, "", "INSERT INTO member (id, name, city) SELECT id + 10, name, country FROM author WHERE country = 'UK'", `INSERT INTO member (id, name, city) SELECT ...`, { verify: "SELECT * FROM member" }),
+      "UPDATE",
       ex("update", "UPDATE", `<p><code>UPDATE</code> changes existing rows. Always add <code>WHERE</code>, or every row changes.</p><pre><code>UPDATE member SET city = 'Haifa'\nWHERE id = 4;</code></pre>`,
         `Raise the <code>price</code> of every <code>'scifi'</code> book by 10.`, "", "UPDATE book SET price = price + 10 WHERE genre = 'scifi'", `UPDATE book SET price = price + 10 WHERE ...`, { verify: "SELECT id, price FROM book" }),
+      ex("update2", "Change several columns", `<p>Separate the changes with commas.</p>`,
+        `For the book with id <code>10</code>, set the <code>price</code> to 25 and the <code>author_id</code> to 5.`, "", "UPDATE book SET price = 25, author_id = 5 WHERE id = 10", `SET price = 25, author_id = 5 WHERE id = 10`, { verify: "SELECT * FROM book" }),
+      ex("update3", "UPDATE with a subquery", `<p>The new value can come from a subquery.</p>`,
+        `Set the <code>price</code> of all books that have no price to the average price of all books.`, "", "UPDATE book SET price = (SELECT AVG(price) FROM book) WHERE price IS NULL", `SET price = (SELECT AVG(price) FROM book) WHERE price IS NULL`, { verify: "SELECT id, price FROM book" }),
+      "DELETE",
       ex("delete", "DELETE", `<p><code>DELETE FROM</code> removes rows. Again, without <code>WHERE</code> it removes all of them.</p>`,
         `Delete the loans made on or before day <code>2</code>.`, "", "DELETE FROM loan WHERE day <= 2", `DELETE FROM loan WHERE day <= 2`, { verify: "SELECT * FROM loan" }),
+      ex("delete2", "DELETE with a subquery", `<p>A subquery in <code>WHERE</code> can decide which rows go.</p>`,
+        `Delete the books that were never loaned (their <code>id</code> is not in <code>loan.book_id</code>).`, "", "DELETE FROM book WHERE id NOT IN (SELECT book_id FROM loan)", `DELETE FROM book WHERE id NOT IN (SELECT book_id FROM loan)`, { verify: "SELECT * FROM book" })
+    ]),
+    S("create", "Creating tables", "Design your own tables, change them and remove them.", [
+      "CREATE TABLE",
       ex("create", "CREATE TABLE", `<p><code>CREATE TABLE</code> makes a new table. Name each column and give it a type: <code>INTEGER</code>, <code>REAL</code> (decimal numbers) or <code>TEXT</code>.</p><pre><code>CREATE TABLE shelf (id INTEGER, room TEXT);</code></pre>`,
-        `Create a table <code>review</code> with the columns <code>id</code> (INTEGER), <code>book_id</code> (INTEGER) and <code>stars</code> (INTEGER), in this order.`, "", "CREATE TABLE review (id INTEGER, book_id INTEGER, stars INTEGER)", `CREATE TABLE review (id INTEGER, ...)`, { verify: "SELECT name, type FROM pragma_table_info('review') ORDER BY cid" })
+        `Create a table <code>review</code> with the columns <code>id</code> (INTEGER), <code>book_id</code> (INTEGER) and <code>stars</code> (INTEGER), in this order.`, "", "CREATE TABLE review (id INTEGER, book_id INTEGER, stars INTEGER)", `CREATE TABLE review (id INTEGER, ...)`, { verify: "SELECT name, type FROM pragma_table_info('review') ORDER BY cid" }),
+      ex("pk", "Primary key and NOT NULL", `<p><code>PRIMARY KEY</code> marks the column that identifies each row, and its values cannot repeat. <code>NOT NULL</code> forbids an empty value.</p><pre><code>CREATE TABLE room (id INTEGER PRIMARY KEY, name TEXT NOT NULL);</code></pre>`,
+        `Create a table <code>shelf</code> with <code>id</code> (INTEGER, primary key) and <code>room</code> (TEXT, not null).`, "", "CREATE TABLE shelf (id INTEGER PRIMARY KEY, room TEXT NOT NULL)", `id INTEGER PRIMARY KEY, room TEXT NOT NULL`, { verify: "SELECT name, type, \"notnull\", pk FROM pragma_table_info('shelf') ORDER BY cid" }),
+      ex("default", "DEFAULT and UNIQUE", `<p><code>DEFAULT value</code> fills a column when you do not give it. <code>UNIQUE</code> forbids two rows with the same value.</p>`,
+        `Create a table <code>tag</code> with <code>id</code> (INTEGER, primary key), <code>label</code> (TEXT, unique) and <code>uses</code> (INTEGER, default <code>0</code>).`, "", "CREATE TABLE tag (id INTEGER PRIMARY KEY, label TEXT UNIQUE, uses INTEGER DEFAULT 0)", `label TEXT UNIQUE, uses INTEGER DEFAULT 0`, { verify: "SELECT name, type, dflt_value, pk FROM pragma_table_info('tag') ORDER BY cid" }),
+      "Changing and removing tables",
+      ex("alter", "ALTER TABLE: add a column", `<p><code>ALTER TABLE ... ADD COLUMN</code> adds a column to a table that already exists.</p><pre><code>ALTER TABLE author ADD COLUMN born INTEGER;</code></pre>`,
+        `Add a column <code>email</code> of type TEXT to the <code>member</code> table.`, "", "ALTER TABLE member ADD COLUMN email TEXT", `ALTER TABLE member ADD COLUMN email TEXT`, { verify: "SELECT name, type FROM pragma_table_info('member') ORDER BY cid" }),
+      ex("rename", "Rename a table", `<p><code>ALTER TABLE old RENAME TO new</code> changes the name.</p>`,
+        `Rename the table <code>loan</code> to <code>borrowing</code>.`, "", "ALTER TABLE loan RENAME TO borrowing", `ALTER TABLE loan RENAME TO borrowing`, { verify: "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name" }),
+      ex("drop", "DROP TABLE", `<p><code>DROP TABLE</code> deletes a whole table with its data. Be careful in a real database: there is no undo.</p>`,
+        `Remove the table <code>loan</code>.`, "", "DROP TABLE loan", `DROP TABLE loan`, { verify: "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name" }),
+      "Views",
+      ex("view", "CREATE VIEW", `<p>A <b>view</b> is a saved query that you can read like a table. It stores no data of its own.</p><pre><code>CREATE VIEW uk_authors AS\nSELECT * FROM author WHERE country = 'UK';</code></pre>`,
+        `Create a view <code>cheap_books</code> with the <code>title</code> and <code>price</code> of books that cost less than 40.`, "", "CREATE VIEW cheap_books AS SELECT title, price FROM book WHERE price < 40", `CREATE VIEW cheap_books AS SELECT ...`, { verify: "SELECT * FROM cheap_books" })
+    ]),
+    S("quiz", "Quiz", "Mixed questions. Use everything you learned.", [
+      "Mixed questions",
+      ex("q1", "Most borrowed book", `<p>Think about which tables you need and what to count.</p>`,
+        `Show the <code>title</code> of the book that was loaned the most times, and the number of loans (<code>loans</code>). If two books tie, show only the one with the smaller <code>id</code>.`, "", "SELECT b.title, COUNT(*) AS loans FROM loan l JOIN book b ON b.id = l.book_id GROUP BY b.id, b.title ORDER BY loans DESC, b.id LIMIT 1", `JOIN, GROUP BY book, ORDER BY the count, LIMIT 1.`, { ordered: true }),
+      ex("q2", "Members and their cities", `<p>Count first, then filter the groups.</p>`,
+        `Show each <code>city</code> with the number of members who live there, but only cities with more than one member.`, "", "SELECT city, COUNT(*) FROM member GROUP BY city HAVING COUNT(*) > 1", `GROUP BY city HAVING COUNT(*) > 1`),
+      ex("q3", "Authors and loans", `<p>Follow the links: loan, book, author.</p>`,
+        `Show the <code>name</code> of every author whose books were loaned at least once, each name once.`, "", "SELECT DISTINCT a.name FROM loan l JOIN book b ON b.id = l.book_id JOIN author a ON a.id = b.author_id", `loan JOIN book JOIN author, and DISTINCT.`),
+      ex("q4", "Cheaper than the average of the genre", `<p>This one needs a correlated subquery or a grouped subquery.</p>`,
+        `Show the <code>title</code>, the <code>genre</code> and the <code>price</code> of books that cost less than the average price of their genre.`, "", "SELECT title, genre, price FROM book b WHERE price < (SELECT AVG(price) FROM book WHERE genre = b.genre)", `Correlated subquery on genre.`),
+      ex("q5", "Report with CASE", `<p>Group by a <code>CASE</code> expression.</p>`,
+        `Show a column <code>size</code> and the number of books in it (<code>n</code>): <code>'long'</code> when <code>pages</code> is above 400, otherwise <code>'short'</code>.`, "", "SELECT CASE WHEN pages > 400 THEN 'long' ELSE 'short' END AS size, COUNT(*) AS n FROM book GROUP BY size", `GROUP BY the CASE column.`)
     ])
   ];
   const STEPS = [];
-  COURSE.forEach(sec => sec.steps.forEach(st => { st.sec = sec; STEPS.push(st); }));
+  COURSE.forEach(sec => { let grp = ""; const kept = []; sec.steps.forEach(st => { if (typeof st === "string") { grp = st; return; } st.sec = sec; st.group = grp; STEPS.push(st); kept.push(st); }); sec.steps = kept; });
 
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   function store(st) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* private mode */ } }
@@ -261,10 +416,19 @@ def _sc_check(user, sol, ordered, verify):
       $("[data-count]").textContent = n + " of " + STEPS.length + " steps done";
     }
     function tocList() {
-      $("[data-toclist]").innerHTML = COURSE.map(sec => `<h4>${esc(sec.title)}</h4>` + sec.steps.map(st => {
-        const i = STEPS.indexOf(st);
-        return `<button class="sqc-toc-item${i === pos ? " on" : ""}" data-go="${i}"><span class="${state.done[st.id] ? "ok" : ""}">${state.done[st.id] ? "&#10003;" : "&#9675;"}</span>${esc(st.title)}</button>`;
-      }).join("")).join("");
+      let n = 0;
+      $("[data-toclist]").innerHTML = COURSE.map((sec, si) => {
+        const done = sec.steps.filter(st => state.done[st.id]).length;
+        let last = null;
+        const items = sec.steps.map(st => {
+          const i = STEPS.indexOf(st);
+          let head = "";
+          if (st.group && st.group !== last) head = `<h5>${esc(st.group)}</h5>`;
+          last = st.group;
+          return head + `<button class="sqc-toc-item${i === pos ? " on" : ""}" data-go="${i}"><span class="${state.done[st.id] ? "ok" : ""}">${state.done[st.id] ? "&#10003;" : "&#9675;"}</span><em>${i + 1}.</em> ${esc(st.title)}</button>`;
+        }).join("");
+        return `<h4>${si + 1}. ${esc(sec.title)} <small>${done}/${sec.steps.length}</small></h4>` + items;
+      }).join("");
       main.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { go(+b.dataset.go); });
       const on = main.querySelector(".sqc-toc-item.on"), box = $("[data-toclist]").closest(".sqc-side");
       if (on && box && (on.offsetTop < box.scrollTop || on.offsetTop + on.offsetHeight > box.scrollTop + box.clientHeight - 20)) box.scrollTop = Math.max(0, on.offsetTop - 120);
@@ -272,7 +436,7 @@ def _sc_check(user, sol, ordered, verify):
 
     function showStep(msg) {
       const st = step();
-      let h = `<p class="sqc-sec">${esc(st.sec.title)}</p><h2>${esc(st.title)}</h2>${st.body}`;
+      let h = `<p class="sqc-sec">${esc(st.sec.title)}${st.group ? " &rsaquo; " + esc(st.group) : ""}</p><h2>${esc(st.title)}</h2>${st.body}`;
       if (st.kind === "ex") {
         h += `<h3>Exercise</h3><p class="sqc-task">${st.task}</p>
           <p><button class="btn ghost small" data-hint>Hint</button> <button class="btn ghost small" data-sol hidden>Show the answer</button></p>

@@ -1499,10 +1499,23 @@ main:has(.sqc) { max-width: none; }
 .sqc-actions .btn.ghost:disabled { color: var(--ink); }
 .sqc-pre-wrap { position: relative; }
 .sqc-pre-wrap pre { padding-top: 30px; }
-/* SQL course: one light colour per chapter */
-.sqc-toc-list h4 { color: var(--ink); background: color-mix(in srgb, var(--sc, transparent) 38%, transparent); border-left: 5px solid var(--sc, transparent); padding: 5px 8px; border-radius: 0 6px 6px 0; opacity: 1; font-weight: 800; }
+/* SQL course: one light colour per chapter (numbered chapter titles only) */
+.sqc-toc-list h4 { color: color-mix(in srgb, var(--sc, var(--ink)) 70%, var(--ink)); font-weight: 800; opacity: 1; }
 .sqc-toc-list h4 small { opacity: .8; }
-.sqc-toc-item { border-left: 3px solid var(--sc, transparent); border-radius: 0 4px 4px 0; }
-.sqc-toc-item:hover, .sqc-toc-item.on { background: color-mix(in srgb, var(--sc, var(--accent)) 30%, transparent); }
 .sqc-toc-item.on { font-weight: 600; }
-.sqc-sec { display: inline-block; color: var(--ink); background: color-mix(in srgb, var(--sc, transparent) 38%, transparent); border-left: 5px solid var(--sc, transparent); padding: 3px 10px; border-radius: 0 6px 6px 0; font-weight: 700; }
+
+/* SQL course: exercise tabs of the same group, right side */
+.sqc-ed-head { flex-wrap: wrap; }
+.sqc-grp { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px; max-width: 100%; }
+.sqc-grp-n { font-size: .78rem; color: var(--ink-faint); margin-right: 6px; }
+.sqc-grp-t { min-width: 28px; height: 28px; border: 1px solid var(--rule); border-radius: 6px; background: transparent; color: var(--ink); font: 600 .82rem var(--sans, inherit); cursor: pointer; }
+.sqc-grp-t:hover { background: var(--accent-tint); }
+.sqc-grp-t.ok { border-color: #2f9e6b; }
+.sqc-grp-t.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.sqc-toc-list h4[data-go], .sqc-toc-list h5[data-go] { cursor: pointer; }
+.sqc-result { margin: 8px 0; padding: 10px 14px; border-radius: 6px; font-weight: 700; border-left: 5px solid; }
+.sqc-result.ok { background: color-mix(in srgb, #2f9e6b 22%, transparent); border-color: #2f9e6b; }
+.sqc-result.no { background: color-mix(in srgb, #e0525e 22%, transparent); border-color: #e0525e; }
+.sqc-tbl { margin: -4px 0 10px; font-size: .86rem; color: var(--ink-faint); }
+.sqc-st.good { color: #2f9e6b; font-weight: 700; }
+.sqc-st.bad { color: #e0525e; font-weight: 700; }

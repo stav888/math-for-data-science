@@ -334,6 +334,22 @@ def _sc_check(user, sol, ordered, verify, name="library"):
   });
   const STEPS = [];
   COURSE.forEach(sec => { let grp = ""; const kept = []; sec.steps.forEach(st => { if (typeof st === "string") { grp = st; return; } st.sec = sec; st.group = grp; STEPS.push(st); kept.push(st); }); sec.steps = kept; });
+  // Inside each group of every chapter, exercises go from easy to hard.
+  (function () {
+    const hard = st => { const q = String(st.sol || "").replace(/\s+/g, " "); return q.length + 30 * ((q.match(/\bjoin\b/gi) || []).length + (q.match(/\(\s*select\b/gi) || []).length) + 12 * (q.match(/\b(group by|having|case|union|exists|over)\b/gi) || []).length; };
+    COURSE.forEach((sec, si) => {
+      const practice = g => si === 1 || si === 6 || /^More /.test(g || "");
+      const out = []; let i = 0;
+      while (i < sec.steps.length) {
+        let j = i; while (j < sec.steps.length && sec.steps[j].group === sec.steps[i].group) j++;
+        const part = sec.steps.slice(i, j), ex = !practice(sec.steps[i].group) ? part.filter(x => x.kind === "ex") : part.filter(x => x.kind === "ex").sort((x, y) => hard(x) - hard(y));
+        let k = 0; part.forEach(x => out.push(x.kind === "ex" ? ex[k++] : x));
+        i = j;
+      }
+      sec.steps = out;
+    });
+    STEPS.length = 0; COURSE.forEach(sec => sec.steps.forEach(st => STEPS.push(st)));
+  })();
 
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   function store(st) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* private mode */ } }
@@ -379,9 +395,11 @@ def _sc_check(user, sol, ordered, verify, name="library"):
         <section class="sqc-right" aria-label="Editor">
           <div class="sqc-ed-head">
             <span class="sqc-tab on">Code editor</span>
+            <div class="sqc-grp" data-grp></div>
             <label class="sqc-switch"><input type="checkbox" data-ac ${aiOn ? "checked" : ""}><span class="sqc-slider"></span> code auto-completion</label>
           </div>
           <div class="pg-code sqc-code"></div>
+          <div class="sqc-result" data-result hidden></div>
           <div class="dc-bar sqc-actions">
             <button class="btn" data-run>Run</button>
             <button class="btn ghost" data-submit>Submit</button>
@@ -425,7 +443,8 @@ def _sc_check(user, sol, ordered, verify, name="library"):
       $("[data-bar]").style.width = (100 * n / STEPS.length) + "%";
       $("[data-count]").textContent = n + " of " + STEPS.length + " steps done";
     }
-    function secColor(si) { return "hsl(" + ((si * 37 + 215) % 360) + " 70% 78%)"; }
+    const TAB_SECS = [1];
+    function secColor(si) { const n = Math.max(1, COURSE.length - 1), t = Math.min(1, si / n); return "hsl(" + Math.round(210 - 160 * t) + " " + Math.round(45 + 45 * t) + "% " + Math.round(66 - 20 * t) + "%)"; }
     function tocList() {
       let n = 0;
       $("[data-toclist]").innerHTML = COURSE.map((sec, si) => {
@@ -435,11 +454,11 @@ def _sc_check(user, sol, ordered, verify, name="library"):
         const items = sec.steps.map(st => {
           const i = STEPS.indexOf(st);
           let head = "";
-          if (st.group && st.group !== last) head = `<h5>${esc(st.group)}</h5>`;
+          if (st.group && st.group !== last) head = `<h5 data-go="${i}">${esc(st.group)}</h5>`;
           last = st.group;
           return head + `<button class="sqc-toc-item${i === pos ? " on" : ""}" style="--sc:${sc}" data-go="${i}"><span class="${state.done[st.id] ? "ok" : ""}">${state.done[st.id] ? "&#10003;" : "&#9675;"}</span><em>${i + 1}.</em> ${esc(st.title)}</button>`;
         }).join("");
-        return `<h4 style="--sc:${sc}">${si + 1}. ${esc(sec.title)} <small>${done}/${sec.steps.length}</small></h4>` + items;
+        return `<h4 style="--sc:${sc}" data-go="${STEPS.indexOf(sec.steps[0])}">${si + 1}. ${esc(sec.title)} <small>${done}/${sec.steps.length}</small></h4>` + items;
       }).join("");
       main.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { go(+b.dataset.go); });
       const on = main.querySelector(".sqc-toc-item.on"), box = $("[data-toclist]").closest(".sqc-side");
@@ -450,7 +469,8 @@ def _sc_check(user, sol, ordered, verify, name="library"):
       const st = step();
       let h = `<p class="sqc-sec" style="--sc:${secColor(COURSE.indexOf(st.sec))}">${esc(st.sec.title)}${st.group ? " &rsaquo; " + esc(st.group) : ""}</p><h2>${esc(st.title)}</h2>${st.body}`;
       if (st.kind === "ex") {
-        h += `<h3>Exercise</h3><p class="sqc-task">${st.task}</p>
+        const tbls = [...new Set((String(st.sol || "").match(/\b(?:from|join|into|update|table|view)\s+(?:if\s+(?:not\s+)?exists\s+)?([a-z_]\w*)/gi) || []).map(x => x.split(/\s+/).pop()))].filter(t => !/^(select|exists|if|not)$/i.test(t));
+        h += `<h3>Exercise</h3><p class="sqc-task">${st.task}</p>${tbls.length ? `<p class="sqc-tbl">Table${tbls.length > 1 ? "s" : ""}: ${tbls.map(t => "<code>" + esc(t) + "</code>").join(", ")}</p>` : ""}
           <p><button class="btn ghost small" data-hint>Hint</button> <button class="btn ghost small" data-sol hidden>Show the answer</button></p>
           <div class="sqc-hint" data-hintbox hidden></div>`;
       }
@@ -459,6 +479,13 @@ def _sc_check(user, sol, ordered, verify, name="library"):
       else if (state.done[st.id]) h += `<p><button class="btn" data-continue>Next exercise</button></p>`;
       if (pos === STEPS.length - 1 && state.done[st.id]) h += `<p class="sqc-end"><b>Course complete.</b> Try your own queries in the <a href="#/playground/sql">Playground</a>.</p>`;
       text.innerHTML = h;
+      (function () {
+        const g = main.querySelector("[data-grp]"); if (!g) return;
+        const mates = st.group ? STEPS.map((x, i) => ({ x, i })).filter(o => o.x.sec === st.sec && o.x.group === st.group) : [];
+        if (mates.length < 2 || !TAB_SECS.includes(COURSE.indexOf(st.sec))) { g.innerHTML = ""; return; }
+        g.innerHTML = `<span class="sqc-grp-n">${mates.length} exercises to solve</span>` + mates.map((o, k) => `<button type="button" class="sqc-grp-t${o.i === pos ? " on" : ""}${state.done[o.x.id] ? " ok" : ""}" data-gt="${o.i}" title="${esc(o.x.title)}">${k + 1}</button>`).join("");
+        g.querySelectorAll("[data-gt]").forEach(b => b.onclick = () => go(+b.dataset.gt));
+      })();
       text.querySelectorAll('pre').forEach(function (pre) {
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'sqc-copy'; b.textContent = 'Copy';
@@ -494,13 +521,14 @@ def _sc_check(user, sol, ordered, verify, name="library"):
     }
 
     function go(i) {
+      { const rs = main.querySelector("[data-result]"); if (rs) rs.hidden = true; }
       pos = i; state.pos = i; store(state);
       history.replaceState(null, "", "#/sqlcourse/" + step().id);
       const st = step();
       ta.value = state.code[st.id] != null ? state.code[st.id] : (st.start || "");
       ta._hl(); fit();
       pane.innerHTML = ""; lastResult = null; hintOn = false; tab = "results"; setTab();
-      status.textContent = "Shift+Enter runs the query";
+      setStatus("Shift+Enter runs the query", "");
       showStep();
       ensure().then(async () => {
         if (!busy) await py.runPythonAsync("_fresh(" + JSON.stringify(st.db || "library") + ")", { globals: ns });
@@ -553,34 +581,41 @@ def _sc_check(user, sol, ordered, verify, name="library"):
       try {
         await ensure();
         lastResult = await call("_sc_run(" + JSON.stringify(ta.value) + ")");
-        status.textContent = lastResult.error ? "Error" : "Done";
+        setStatus(lastResult.error ? "\u2717 Error" : "\u2713 Done", lastResult.error ? "bad" : "good");
         await dumpDb();
         if (tab === "db" && !lastResult.error && lastResult.done != null) paintDb();
         else if (tab === "results") paintResult();
         else if (lastResult.error) { tab = "results"; setTab(); paintResult(); }
         return lastResult;
       } catch (e) {
-        status.textContent = "Error";
+        setStatus("\u2717 Error", "bad");
         pane.innerHTML = `<div class="sqc-err"><b>Could not run</b><pre>${esc(e && e.message || e)}</pre></div>`;
         return null;
       } finally {
         busy = false; $("[data-run]").disabled = false; $("[data-submit]").disabled = false;
       }
     }
+    function setStatus(t, c) { status.textContent = t; status.className = c ? "sqc-st " + c : ""; }
+    function showResult(ok, msg) {
+      setStatus(ok ? "\u2713 Correct" : "\u2717 Wrong answer", ok ? "good" : "bad");
+      const el = main.querySelector("[data-result]"); if (!el) return;
+      el.hidden = false; el.className = "sqc-result " + (ok ? "ok" : "no"); el.textContent = (ok ? "\u2713 " : "\u2717 ") + msg;
+    }
     async function submit() {
       const st = step();
       if (!ta.value.trim()) { status.textContent = "Write a query first"; return; }
       const r = await run();
       if (!r) return;
-      if (r.error) { showStep(`<span class="bad">Not yet.</span> The query has an error. Read the message under the editor and try again.`); return; }
+      if (r.error) { showResult(false, "Not solved: the query has an error."); showStep(`<span class="bad">Not yet.</span> The query has an error. Read the message under the editor and try again.`); return; }
       busy = true;
       try {
         const res = await call(`_sc_check(${JSON.stringify(ta.value)}, ${JSON.stringify(st.sol)}, ${st.ordered ? "True" : "False"}, ${JSON.stringify(st.verify || "")}, ${JSON.stringify(st.db || "library")})`);
         if (res.ok) {
           state.done[st.id] = 1; store(state);
+          showResult(true, "Solved! Your query gives the expected result.");
           showStep(`<span class="good">Correct!</span> Your query gives the expected result.`);
           const c = text.querySelector("[data-continue]"); if (c) c.focus();
-        } else showStep(`<span class="bad">Not yet.</span> ${esc(res.msg)}`);
+        } else { showResult(false, "Not solved yet. " + res.msg); showStep(`<span class="bad">Not yet.</span> ${esc(res.msg)}`); }
       } catch (e) {
         showStep(`<span class="bad">Could not check:</span> ${esc(e && e.message || e)}`);
       } finally { busy = false; }

@@ -3,6 +3,12 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-15", title: "SQL Course: exercise tabs and clearer answers", items: [
+      ["Chapter titles have a colour from soft blue to strong green and yellow, and clicking a chapter or group title opens its first exercise.", "#/sqlcourse"],
+      "Chapter 2 shows numbered tabs (1, 2, 3...) to switch between the exercises of the same group, ordered from easy to hard. Practice groups in other chapters are ordered from easy to hard too.",
+      "Each exercise shows the table it uses.",
+      "After Run or Submit the status is green (Done, Correct) or red (Error, Wrong answer), with a clear message above the buttons."
+    ] },
     { date: "2026-12-15", title: "SQL Course: a colour for each chapter", items: [
       ["Every chapter has its own light colour in the contents list and above each step, so it is easy to see where you are.", "#/sqlcourse"]
     ] },

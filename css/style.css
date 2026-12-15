@@ -1404,3 +1404,4 @@ main:has(.dc) { max-width: 1760px; padding-left: clamp(16px, 3vw, 48px); padding
 /* Columns take only the width they need; the rest of the table is open space. */
 .nb-table th:not(.fill), .nb-table td:not(.fill) { width: 1%; }
 .nb-table th.fill, .nb-table td.fill { width: auto; padding: 0; }
+.dc.pg { grid-template-columns: minmax(0, 1fr); }

@@ -176,17 +176,6 @@ ${rows.join("\n")}
       <h1>Playground</h1>
       <p class="lead">Write Python or SQL, press Run, and see what happens. The language is detected for you. Your code stays in this browser.</p>
       <div class="dc pg">
-        <div class="dc-left">
-          <h2>Tables</h2>
-          <p>Ready to use in SQL. In Python they are reachable as <code>db</code>.</p>
-          <div class="pg-schema" aria-label="Tables you can query">
-            <p><button class="pg-tbl" data-ins="products">products</button> <span>id, name, kind, price</span></p>
-            <p><button class="pg-tbl" data-ins="orders">orders</button> <span>id, product_id, qty, day</span></p>
-            <p class="pg-hint">Click a name to add it to your code.</p>
-          </div>
-          <p class="pg-tip">Shortcuts: <b>Tab</b> indents. <b>Shift+Enter</b> runs the code.</p>
-          ${examples.length ? `<button class="inline-link" data-reset>Reset to this exercise</button>` : ""}
-        </div>
         <div class="dc-right">
           <div class="dc-file">playground <span class="pg-lang" data-lang>Python</span></div>
           <div class="pg-code"></div>
@@ -208,7 +197,15 @@ ${rows.join("\n")}
     ta.setAttribute("aria-label", "Python or SQL code");
     main.querySelector(".pg-code").appendChild(ta);
     if (window.NOTEBOOK && window.NOTEBOOK.attachHighlight) window.NOTEBOOK.attachHighlight(ta, { lines: true });
-    const fit = () => { ta.style.height = "auto"; ta.style.height = Math.max(150, ta.scrollHeight + 2) + "px"; };
+    const fit = () => {
+      // Hold the box height while it is measured, so the page does not jump.
+      const wrap = ta.parentNode, y = window.scrollY;
+      wrap.style.minHeight = wrap.offsetHeight + "px";
+      ta.style.height = "auto";
+      ta.style.height = Math.max(150, ta.scrollHeight + 2) + "px";
+      wrap.style.minHeight = "";
+      if (window.scrollY !== y) window.scrollTo(window.scrollX, y);
+    };
     const out = main.querySelector("[data-out]");
     const status = main.querySelector("[data-status]");
     const runBtn = main.querySelector("[data-run]");

@@ -3,6 +3,11 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-15", title: "Playgrounds, and clearer SQL result tables", items: [
+      ["New Python playground: write code, run it in the browser, and start from a few short examples.", "#/playground/python"],
+      ["New SQL playground: query ready-made products and orders tables, with results in the same table view as the notebooks.", "#/playground/sql"],
+      "In the SQL notebooks, the result table now says Rows per page, shows a pointer on the selector, and says All rows shown when every row fits on one page."
+    ] },
     { date: "2026-12-15", title: "Clearer navigation for all study options", items: [
       ["Home pages now group labs, roadmap, tasks, tracks and analysis in a clean Study options section, separate from the numbered topic list.", "#/"],
       "The sidebar groups Practice & tools above the course topics."

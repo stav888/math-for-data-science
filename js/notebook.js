@@ -48,13 +48,16 @@
   // ---------- Python syntax colors for the editable cells ----------
   // A colored <pre> sits under a transparent <textarea>, so typing still works normally.
   const TOKENS = /(#[^\n]*)|((?:[rRfFbB]{1,2})?(?:"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'))|(\b\d+(?:\.\d+)?(?:e-?\d+)?\b)|(\b(?:import|from|as|def|return|if|elif|else|for|while|in|not|is|and|or|lambda|try|except|with|pass|break|continue|class|yield|None|True|False)\b)|(\b[A-Za-z_]\w*(?=\())/g;
-  function highlight(code) {
+  const SQLKW = /\b(SELECT|FROM|WHERE|AND|OR|NOT|IN|LIKE|BETWEEN|IS|NULL|AS|ON|JOIN|LEFT|RIGHT|INNER|OUTER|GROUP|BY|ORDER|ASC|DESC|HAVING|LIMIT|OFFSET|DISTINCT|COUNT|SUM|AVG|MIN|MAX|ROUND|CASE|WHEN|THEN|ELSE|END|UNION|ALL|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|INTEGER|TEXT|REAL|WITH|OVER|PARTITION)\b/g;
+  function highlight(code, sql) {
     let html = "", last = 0;
     code.replace(TOKENS, (m, com, str, num, kw, fn, at) => {
       html += esc(code.slice(last, at));
       const cls = com ? (/^#\s*(Given|Your turn|Answer|Check)\b/.test(com) ? "hl-head" : "hl-com")
         : str ? "hl-str" : num ? "hl-num" : kw ? "hl-kw" : "hl-fn";
-      html += `<span class="${cls}">${esc(m)}</span>`;
+      // In SQL notebooks, color the SQL words inside Python strings too.
+      const inner = sql && str ? esc(m).replace(SQLKW, '<span class="hl-sql">$1</span>') : esc(m);
+      html += `<span class="${cls}">${inner}</span>`;
       last = at + m.length;
       return m;
     });
@@ -138,7 +141,8 @@
     });
   }
 
-  function attachHighlight(ta) {
+  function attachHighlight(ta, o) {
+    o = o || {};
     attachEditing(ta);
     const wrap = document.createElement("div");
     wrap.className = "code-wrap";
@@ -147,7 +151,19 @@
     pre.setAttribute("aria-hidden", "true");
     ta.parentNode.insertBefore(wrap, ta);
     wrap.append(pre, ta);
-    ta._hl = () => { pre.innerHTML = highlight(ta.value); };
+    let ln = null;
+    if (o.lines) {
+      // Line numbers in a fixed column on the left, like Jupyter.
+      wrap.classList.add("ln-on");
+      ln = document.createElement("div");
+      ln.className = "ln";
+      ln.setAttribute("aria-hidden", "true");
+      wrap.appendChild(ln);
+    }
+    ta._hl = () => {
+      pre.innerHTML = highlight(ta.value, o.sql);
+      if (ln) ln.textContent = ta.value.split("\n").map((_, i) => i + 1).join("\n");
+    };
     ta.addEventListener("input", ta._hl);
     ta.addEventListener("scroll", () => { pre.scrollLeft = ta.scrollLeft; });
     ta._hl();
@@ -184,6 +200,7 @@
 
     const colab = `https://colab.research.google.com/github/${REPO}/blob/main/notebooks/${slug}.ipynb`;
     const beginner = slug.endsWith("-beginner");
+    const SQL = /^py-sql/.test(slug);   // trial: Jupyter-style cells only in the SQL notebooks for now
     main.innerHTML = `
       <div class="crumbs"><a href="${opts.home || "#/"}">Home</a> / <a href="#/m/${moduleId}">${esc(title)}</a> / Python notebook</div>
       <h1>${esc(title)}: Python ${beginner ? "for beginners" : "exercises"}</h1>
@@ -220,6 +237,7 @@
     const codeCells = [];
     const box = $("[data-cells]");
     box.innerHTML = "";
+    if (SQL) box.classList.add("nb-sql");
     let lastCode = null;
     let setupCell = null, setupDone = false;
 
@@ -282,7 +300,7 @@
         };
         c.count = count;
         ta.value = edits[cell.id] != null ? edits[cell.id] : src;
-        attachHighlight(ta);
+        attachHighlight(ta, { lines: SQL, sql: SQL });
         ta.addEventListener("input", () => { fit(); if (ta.value === original) delete edits[cell.id]; else edits[cell.id] = ta.value; saveEdits(); });
         ta.addEventListener("keydown", e => {
           if (e.key === "Enter" && (e.shiftKey || e.ctrlKey || e.metaKey)) {
@@ -452,6 +470,7 @@
         c.el.classList.remove("running");
         showOutput(c, buf.join("\n"), !ok);
         addCharts(c.out, takeCharts(py));
+        if (SQL && ok && /\bquery\b/.test(code)) addQueryTable(py, c.out, ns);
         grade(c, buf.join("\n"), ok);
         return ok;
       });
@@ -533,6 +552,112 @@ _charts()
       out.appendChild(img);
     });
     if (charts.length) out.hidden = false;
+  }
+
+  // ---------- SQL result table (Jupyter-style) ----------
+  // Runs the notebook's `query` on its `db` and shows the rows, with a size line and pages.
+  const QUERY_ROWS = `
+import json
+def _q(ns):
+    q, d = ns.get("query"), ns.get("db")
+    if not isinstance(q, str) or not q.strip() or d is None:
+        return ""
+    try:
+        cur = d.execute(q)
+        cols = [c[0] for c in (cur.description or [])]
+        rows = [[v if v is None or isinstance(v, (int, float)) else str(v) for v in r] for r in cur.fetchmany(1000)]
+        def kind(i):
+            for r in rows:
+                v = r[i]
+                if v is None: continue
+                return "int" if isinstance(v, bool) or isinstance(v, int) else "real" if isinstance(v, float) else "text"
+            return "null"
+        return json.dumps({"cols": cols, "types": [kind(i) for i in range(len(cols))], "rows": rows})
+    except Exception as e:
+        return json.dumps({"error": str(e)})
+_q(ns)
+`;
+  const SIZES = [5, 10, 25, 50];
+  const ICON = {
+    first: '<path d="M17 17l-5-5 5-5M11 17l-5-5 5-5"/>', prev: '<path d="M14 17l-5-5 5-5"/>',
+    next: '<path d="M10 17l5-5-5-5"/>', last: '<path d="M7 17l5-5-5-5M13 17l5-5-5-5"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+    save: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'
+  };
+  const svg = k => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+  function addQueryTable(py, out, ns) {
+    const space = py.globals.get("dict")();
+    let data;
+    try {
+      space.set("ns", ns);
+      const s = py.runPython(QUERY_ROWS, { globals: space });
+      if (!s) return;
+      data = JSON.parse(s);
+    } catch (e) { return; } finally { space.destroy(); }
+    renderQueryTable(out, data);
+  }
+  function renderQueryTable(out, data) {
+    const box = document.createElement("div");
+    box.className = "nb-table";
+    out.appendChild(box);
+    out.hidden = false;
+    if (data.error) {
+      box.innerHTML = `<p class="nb-table-err">SQL error: ${esc(data.error)}</p>`;
+      return;
+    }
+    const { cols, types, rows } = data;
+    let size = +localStorage.getItem("m4ds-nb-rows") || 10;
+    if (!SIZES.includes(size)) size = 10;
+    let page = 0;
+    const csv = sep => [cols].concat(rows).map(r => r.map(v => {
+      const t = v === null ? "" : String(v);
+      return sep === "," && /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+    }).join(sep)).join("\n");
+    const cell = v => v === null ? '<td class="null">NULL</td>' : typeof v === "number" ? `<td class="num">${v}</td>` : `<td>${esc(v)}</td>`;
+    function draw() {
+      const pages = Math.max(1, Math.ceil(rows.length / size));
+      page = Math.min(page, pages - 1);
+      const part = rows.slice(page * size, page * size + size);
+      const nav = (k, to, off, label) => `<button class="ic" data-go="${to}" ${off ? "disabled" : ""} aria-label="${label}" title="${label}">${svg(k)}</button>`;
+      const pager = !rows.length ? "" : pages === 1
+        ? '<span class="nb-pg all">All rows shown</span>'
+        : `<span class="nb-pg">
+            ${nav("first", 0, page === 0, "First page")}${nav("prev", page - 1, page === 0, "Previous page")}
+            <span>Page ${page + 1} of ${pages}</span>
+            ${nav("next", page + 1, page >= pages - 1, "Next page")}${nav("last", pages - 1, page >= pages - 1, "Last page")}
+          </span>`;
+      box.innerHTML = `
+        <div class="nb-table-scroll"><table>
+          <thead><tr><th class="idx" aria-label="Row"></th>${cols.map((c, i) => `<th><span class="col">${esc(c)}</span><span class="type">${types[i]}</span></th>`).join("")}</tr></thead>
+          <tbody>${part.length ? part.map((r, i) => `<tr><th class="idx">${page * size + i}</th>${r.map(cell).join("")}</tr>`).join("")
+            : `<tr><td class="empty" colspan="${cols.length + 1}">The query returned no rows</td></tr>`}</tbody>
+        </table></div>
+        <div class="nb-table-foot">
+          <span class="size">${rows.length}${rows.length >= 1000 ? "+" : ""} row${rows.length === 1 ? "" : "s"}, ${cols.length} col${cols.length === 1 ? "" : "s"}</span>
+          <label class="per">Rows per page: <select aria-label="Rows per page" title="Rows per page">${SIZES.map(n => `<option${n === size ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+          ${pager}
+          <span class="tools">
+            <button class="ic" data-copy aria-label="Copy the table" title="Copy the table">${svg("copy")}</button>
+            <button class="ic" data-csv aria-label="Download as CSV" title="Download as CSV">${svg("save")}</button>
+          </span>
+        </div>`;
+      box.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { page = +b.dataset.go; draw(); });
+      box.querySelector("select").onchange = e => { size = +e.target.value; localStorage.setItem("m4ds-nb-rows", size); page = 0; draw(); };
+      box.querySelector("[data-copy]").onclick = e => {
+        const b = e.currentTarget;
+        (navigator.clipboard ? navigator.clipboard.writeText(csv("\t")) : Promise.reject()).then(() => {
+          b.classList.add("done"); b.title = "Copied"; setTimeout(() => { b.classList.remove("done"); b.title = "Copy the table"; }, 1400);
+        }).catch(() => {});
+      };
+      box.querySelector("[data-csv]").onclick = () => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([csv(",")], { type: "text/csv" }));
+        a.download = "query-result.csv";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      };
+    }
+    draw();
   }
 
   // ---------- runnable code blocks inside lessons ----------
@@ -627,5 +752,5 @@ _charts()
     });
   }
 
-  window.NOTEBOOK = { render, loadPython, enhanceCodeBlocks, attachHighlight };
+  window.NOTEBOOK = { render, loadPython, enhanceCodeBlocks, attachHighlight, renderQueryTable };
 })();

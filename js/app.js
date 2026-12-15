@@ -156,10 +156,12 @@
       if (window.EXTCOURSES) items.push({ href: "#/courses", title: "More courses", desc: "Focused study tracks by goal" });
       items.push({ href: "#/stats/math", title: "My analysis", desc: "Strengths, weak spots & review" });
     } else if (track === "python") {
+      if (window.PLAYGROUND) items.push({ href: "#/playground/python", title: "Playground", desc: "Write Python and run it in the browser" });
       if (window.MYTASKS) items.push({ href: "#/tasks", title: "Tasks for me", desc: `${window.MYTASKS.count()} mixed tasks, weakest topics first` });
       if (window.EXTCOURSES) items.push({ href: "#/courses/python", title: "More courses", desc: `${window.EXTCOURSES.count()} tracks built from these topics` });
       items.push({ href: "#/stats/python", title: "My analysis", desc: "Strengths, weak spots & review" });
     } else if (track === "sql") {
+      if (window.PLAYGROUND) items.push({ href: "#/playground/sql", title: "Playground", desc: "Try queries on ready-made tables" });
       if (window.EXTCOURSES) items.push({ href: "#/courses", title: "More courses", desc: "See how SQL fits into data tracks" });
       items.push({ href: "#/stats/sql", title: "My analysis", desc: "Strengths, weak spots & review" });
     }
@@ -185,9 +187,11 @@
       if (window.LAB && window.LAB.topics.includes("algebra")) toolLinks.push({ href: "#/lab/algebra", label: "Algebra Lab", on: location.hash.startsWith("#/lab/algebra") });
       if (window.EXTCOURSES) toolLinks.push({ href: "#/courses", label: "More courses", on: location.hash.startsWith("#/courses") });
     } else if (track === "python") {
+      if (window.PLAYGROUND) toolLinks.push({ href: "#/playground/python", label: "Playground", on: location.hash.startsWith("#/playground/python") });
       if (window.MYTASKS) toolLinks.push({ href: "#/tasks", label: "Tasks for me", on: location.hash.startsWith("#/tasks") });
       if (window.EXTCOURSES) toolLinks.push({ href: "#/courses/python", label: "More courses", on: location.hash.startsWith("#/courses") });
     } else if (track === "sql") {
+      if (window.PLAYGROUND) toolLinks.push({ href: "#/playground/sql", label: "Playground", on: location.hash.startsWith("#/playground/sql") });
       if (window.EXTCOURSES) toolLinks.push({ href: "#/courses", label: "More courses", on: location.hash.startsWith("#/courses") });
     }
     toolLinks.push({ href: "#/stats/" + track, label: "My analysis", on: location.hash.startsWith("#/stats/" + track) });
@@ -1039,8 +1043,8 @@
     setMenu(false);
     // The page decides the category: a lesson or module belongs to one; "#/python" is the Python home.
     const pageModule = kind === "l" && byId(id) ? byId(id).module : (kind === "m" || kind === "nb") && modById(id) ? modById(id) : null;
-    const pythonPage = kind === "python" || kind === "path" || kind === "pr" || kind === "tasks" || (kind === "stats" && id === "python") || (kind === "courses" && id === "python");
-    const sqlPage = kind === "sql" || (kind === "stats" && id === "sql");
+    const pythonPage = kind === "python" || kind === "path" || kind === "pr" || kind === "tasks" || (kind === "stats" && id === "python") || (kind === "courses" && id === "python") || (kind === "playground" && id === "python");
+    const sqlPage = kind === "sql" || (kind === "stats" && id === "sql") || (kind === "playground" && id === "sql");
     setTrack(pageModule ? pageModule.track : pythonPage ? "python" : sqlPage ? "sql" : "math");
     if (kind === "l" && byId(id) && extra != null) {
       // From "My analysis": open a lesson at a given guided question, or at the quiz.
@@ -1078,6 +1082,11 @@
       document.title = "Tasks for me · " + siteTitle();
       window.MYTASKS.render(main, { modules: tModules(), isDone, esc, typeset });
     }
+    else if (kind === "playground" && (id === "python" || id === "sql") && window.PLAYGROUND) {
+      renderSidebar(null);
+      document.title = (id === "sql" ? "SQL" : "Python") + " playground · " + siteTitle();
+      window.PLAYGROUND.render(main, { kind: id, home: TRACKS[track].home });
+    }
     else if (kind === "l" && byId(id)) lessonView(byId(id));
     else if (kind === "path" && pathById(id)) pathView(pathById(id));
     else if (kind === "pr" && findTask(id)) practiceView(findTask(id));
@@ -1091,7 +1100,7 @@
     }
     else { home(); addBackupNote(); }
     // Start loading Python early on pages that run code, so the first Run does not wait.
-    if ((kind === "nb" || kind === "lab" || kind === "tasks" || kind === "pr" || kind === "path") && window.NOTEBOOK) window.NOTEBOOK.loadPython().catch(() => { });
+    if ((kind === "nb" || kind === "lab" || kind === "tasks" || kind === "pr" || kind === "path" || kind === "playground") && window.NOTEBOOK) window.NOTEBOOK.loadPython().catch(() => { });
     // Corner "Analysis" button: on the analysis page it becomes "Back" to the last place.
     const cl = document.getElementById("clLink"); if (cl) cl.classList.toggle("on", kind === "changelog");
     const sl = document.getElementById("statsLink"), slText = sl && sl.querySelector("span");

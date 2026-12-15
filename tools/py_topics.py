@@ -270,7 +270,7 @@ NEW_B["pandas"] = [
 ]
 
 
-# ---- topics added after comparing with the "Learn X in Y minutes" Python page (js/content/python-lxm.js)
+# ---- extra Python exercises (lessons in js/content/python-lxm.js)
 NEW_F["python"] += [
     ex("Hours and minutes", "Turn 135 minutes into whole hours and the minutes that are left, using `//` and `%`.",
        "minutes = 135", "hours = None\nleft = None", "hours = minutes // 60\nleft = minutes % 60",

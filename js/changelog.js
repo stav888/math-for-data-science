@@ -3,7 +3,7 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
-    { date: "2026-12-15", title: "Python topics improved (Learn X in Y minutes)", items: [
+    { date: "2026-12-15", title: "Python: 8 new lessons and exercises", items: [
       ["Operators and Conditions in Detail: floor division, modulo, chained comparisons, is vs ==, the one-line if.", "#/l/py-operators"],
       ["Choosing with match: match / case with patterns for values and lists.", "#/l/py-match"],
       ["Slicing and Editing Lists: step slices, safe copies, insert / remove / index, unpacking.", "#/l/py-slicing"],

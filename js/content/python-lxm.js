@@ -1,7 +1,6 @@
 (function () {
 const R = String.raw;
-// Extra Python lessons that fill the gaps found when the Python topics were compared with the
-// "Learn X in Y minutes" Python page: operators, match, slicing, dict and set methods, iterators,
+// Extra Python lessons: operators, match, slicing, dict and set methods, iterators,
 // closures and decorators, class features, and the with statement.
 // Grouped into the existing modules by js/content/python-modules.js. All text, data and code are this site's own.
 const L = (id, title, summary, tags, body, quiz) => ({

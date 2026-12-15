@@ -3,6 +3,9 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-15", title: "SQL Course: a colour for each chapter", items: [
+      ["Every chapter has its own light colour in the contents list and above each step, so it is easy to see where you are.", "#/sqlcourse"]
+    ] },
     { date: "2026-12-15", title: "SQL Course: 25 rows per page", items: [
       ["Query results and the Database tab now show 25 rows per page by default. You can still change it.", "#/sqlcourse"]
     ] },

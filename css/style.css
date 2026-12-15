@@ -1499,3 +1499,10 @@ main:has(.sqc) { max-width: none; }
 .sqc-actions .btn.ghost:disabled { color: var(--ink); }
 .sqc-pre-wrap { position: relative; }
 .sqc-pre-wrap pre { padding-top: 30px; }
+/* SQL course: one light colour per chapter */
+.sqc-toc-list h4 { color: var(--ink); background: color-mix(in srgb, var(--sc, transparent) 38%, transparent); border-left: 5px solid var(--sc, transparent); padding: 5px 8px; border-radius: 0 6px 6px 0; opacity: 1; font-weight: 800; }
+.sqc-toc-list h4 small { opacity: .8; }
+.sqc-toc-item { border-left: 3px solid var(--sc, transparent); border-radius: 0 4px 4px 0; }
+.sqc-toc-item:hover, .sqc-toc-item.on { background: color-mix(in srgb, var(--sc, var(--accent)) 30%, transparent); }
+.sqc-toc-item.on { font-weight: 600; }
+.sqc-sec { display: inline-block; color: var(--ink); background: color-mix(in srgb, var(--sc, transparent) 38%, transparent); border-left: 5px solid var(--sc, transparent); padding: 3px 10px; border-radius: 0 6px 6px 0; font-weight: 700; }

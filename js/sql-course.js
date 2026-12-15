@@ -425,19 +425,21 @@ def _sc_check(user, sol, ordered, verify, name="library"):
       $("[data-bar]").style.width = (100 * n / STEPS.length) + "%";
       $("[data-count]").textContent = n + " of " + STEPS.length + " steps done";
     }
+    function secColor(si) { return "hsl(" + ((si * 37 + 215) % 360) + " 70% 78%)"; }
     function tocList() {
       let n = 0;
       $("[data-toclist]").innerHTML = COURSE.map((sec, si) => {
         const done = sec.steps.filter(st => state.done[st.id]).length;
+        const sc = secColor(si);
         let last = null;
         const items = sec.steps.map(st => {
           const i = STEPS.indexOf(st);
           let head = "";
           if (st.group && st.group !== last) head = `<h5>${esc(st.group)}</h5>`;
           last = st.group;
-          return head + `<button class="sqc-toc-item${i === pos ? " on" : ""}" data-go="${i}"><span class="${state.done[st.id] ? "ok" : ""}">${state.done[st.id] ? "&#10003;" : "&#9675;"}</span><em>${i + 1}.</em> ${esc(st.title)}</button>`;
+          return head + `<button class="sqc-toc-item${i === pos ? " on" : ""}" style="--sc:${sc}" data-go="${i}"><span class="${state.done[st.id] ? "ok" : ""}">${state.done[st.id] ? "&#10003;" : "&#9675;"}</span><em>${i + 1}.</em> ${esc(st.title)}</button>`;
         }).join("");
-        return `<h4>${si + 1}. ${esc(sec.title)} <small>${done}/${sec.steps.length}</small></h4>` + items;
+        return `<h4 style="--sc:${sc}">${si + 1}. ${esc(sec.title)} <small>${done}/${sec.steps.length}</small></h4>` + items;
       }).join("");
       main.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { go(+b.dataset.go); });
       const on = main.querySelector(".sqc-toc-item.on"), box = $("[data-toclist]").closest(".sqc-side");
@@ -446,7 +448,7 @@ def _sc_check(user, sol, ordered, verify, name="library"):
 
     function showStep(msg) {
       const st = step();
-      let h = `<p class="sqc-sec">${esc(st.sec.title)}${st.group ? " &rsaquo; " + esc(st.group) : ""}</p><h2>${esc(st.title)}</h2>${st.body}`;
+      let h = `<p class="sqc-sec" style="--sc:${secColor(COURSE.indexOf(st.sec))}">${esc(st.sec.title)}${st.group ? " &rsaquo; " + esc(st.group) : ""}</p><h2>${esc(st.title)}</h2>${st.body}`;
       if (st.kind === "ex") {
         h += `<h3>Exercise</h3><p class="sqc-task">${st.task}</p>
           <p><button class="btn ghost small" data-hint>Hint</button> <button class="btn ghost small" data-sol hidden>Show the answer</button></p>

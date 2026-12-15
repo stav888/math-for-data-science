@@ -559,6 +559,7 @@
     let shown = drawFive(null, focusSrc);
     let i = 0;
     if (focusSrc != null) { const at = shown.indexOf(focusSrc); if (at >= 0) i = at; }
+    const keepScroll = () => { const y = window.scrollY; render(); window.scrollTo(0, y); requestAnimationFrame(() => window.scrollTo(0, y)); };
     let dir = 0, moved = false;   // moved: the learner just changed question, so put the cursor in the answer box
     const api = {};
     function onKey(e) {
@@ -724,11 +725,11 @@
         });
       }
       if (window.STATS && window.STATS.paintLevel) box.querySelectorAll("[data-sq]").forEach(b => window.STATS.paintLevel(b, "g:" + l.id + ":" + shown[+b.dataset.sq]));
-      $("[data-back]").addEventListener("click", () => { dir = -1; i--; moved = true; render(); });
+      $("[data-back]").addEventListener("click", () => { dir = -1; i--; moved = true; keepScroll(); });
       box.querySelectorAll("[data-sq]").forEach(b => b.addEventListener("click", () => {
         const k = +b.dataset.sq;
         if (k === i) return;
-        dir = k > i ? 1 : -1; i = k; moved = true; render();
+        dir = k > i ? 1 : -1; i = k; moved = true; keepScroll();
       }));
       const shuf = $("[data-shuffle]");
       if (shuf) shuf.addEventListener("click", () => { shown = drawFive(shown); dir = 0; i = 0; moved = true; render(); });

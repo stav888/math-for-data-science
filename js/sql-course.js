@@ -117,13 +117,13 @@ def _sc_check(user, sol, ordered, verify, name="library"):
         `Show everything in the <code>member</code> table.`, "", "SELECT * FROM member", `SELECT * FROM member`),
       "Select some columns",
       ex("cols", "Choose columns", `<p>Instead of <code>*</code> you can list the columns you want, separated by commas.</p><pre><code>SELECT name, country\nFROM author;</code></pre>`,
-        `Show only the <code>title</code> and the <code>price</code> of every book.`, "", "SELECT title, price FROM book", `SELECT title, price FROM ...`),
+        `Show only the <code>title</code> and the <code>price</code> of every book.`, "", "SELECT title, price FROM book", `SELECT title, price FROM ...`, { more: [{ task: `Show the <code>name</code> and the <code>country</code> of every author.`, sol: "SELECT name, country FROM author", hint: `SELECT name, country FROM ...` }, { task: `Show the <code>name</code> and the <code>city</code> of every member.`, sol: "SELECT name, city FROM member", hint: `SELECT name, city FROM ...` }, { task: `Show the <code>title</code>, the <code>genre</code> and the <code>year</code> of every book, in this order.`, sol: "SELECT title, genre, year FROM book", hint: `SELECT title, genre, year FROM ...` }] }),
       ex("alias1", "Rename a column", `<p><code>AS</code> gives a column a new name in the result.</p><pre><code>SELECT name AS author_name\nFROM author;</code></pre>`,
-        `Show the book <code>title</code> as <code>name</code> and the <code>pages</code> as <code>length</code>.`, "", "SELECT title AS name, pages AS length FROM book", `title AS name, pages AS length`),
+        `Show the book <code>title</code> as <code>name</code> and the <code>pages</code> as <code>length</code>.`, "", "SELECT title AS name, pages AS length FROM book", `title AS name, pages AS length`, { more: [{ task: `Show the member <code>name</code> as <code>member_name</code> and the <code>city</code> as <code>home</code>.`, sol: "SELECT name AS member_name, city AS home FROM member", hint: `name AS member_name, city AS home` }, { task: `Show the book <code>price</code> as <code>cost</code> and the <code>year</code> as <code>published</code>.`, sol: "SELECT price AS cost, year AS published FROM book", hint: `price AS cost, year AS published` }, { task: `Show the author <code>name</code> as <code>writer</code> and the <code>country</code> as <code>origin</code>.`, sol: "SELECT name AS writer, country AS origin FROM author", hint: `name AS writer, country AS origin` }] }),
       ex("expr", "Calculate a new column", `<p>You can calculate with <code>+ - * /</code> inside <code>SELECT</code>.</p><pre><code>SELECT title, price * 2 AS double_price\nFROM book;</code></pre>`,
-        `Show the <code>title</code> and the price with 17% tax, as a column named <code>with_tax</code> (<code>price * 1.17</code>).`, "", "SELECT title, price * 1.17 AS with_tax FROM book", `price * 1.17 AS with_tax`),
+        `Show the <code>title</code> and the price with 17% tax, as a column named <code>with_tax</code> (<code>price * 1.17</code>).`, "", "SELECT title, price * 1.17 AS with_tax FROM book", `price * 1.17 AS with_tax`, { more: [{ task: `Show the <code>title</code> and the price with a 10% discount, as <code>discounted</code> (<code>price * 0.9</code>).`, sol: "SELECT title, price * 0.9 AS discounted FROM book", hint: `price * 0.9 AS discounted` }, { task: `Show the <code>title</code> and half of the <code>pages</code>, as <code>half_pages</code> (<code>pages / 2</code>).`, sol: "SELECT title, pages / 2 AS half_pages FROM book", hint: `pages / 2 AS half_pages` }, { task: `Show the <code>title</code> and the age of the book in 2025, as <code>age</code> (<code>2025 - year</code>).`, sol: "SELECT title, 2025 - year AS age FROM book", hint: `2025 - year AS age` }] }),
       ex("distinct", "Remove duplicates", `<p><code>DISTINCT</code> shows each different value only once.</p><pre><code>SELECT DISTINCT country\nFROM author;</code></pre>`,
-        `Show every different <code>genre</code> once.`, "", "SELECT DISTINCT genre FROM book", `SELECT DISTINCT genre ...`),
+        `Show every different <code>genre</code> once.`, "", "SELECT DISTINCT genre FROM book", `SELECT DISTINCT genre ...`, { more: [{ task: `Show every different <code>country</code> of the authors once.`, sol: "SELECT DISTINCT country FROM author", hint: `SELECT DISTINCT country ...` }, { task: `Show every different <code>city</code> of the members once.`, sol: "SELECT DISTINCT city FROM member", hint: `SELECT DISTINCT city ...` }, { task: `Show every different <code>year</code> in which books were published, once.`, sol: "SELECT DISTINCT year FROM book", hint: `SELECT DISTINCT year ...` }] }),
       "Filtering rows",
       ex("where", "WHERE", `<p><code>WHERE</code> keeps only the rows that pass a test. Text goes in single quotes, numbers do not.</p><pre><code>SELECT name FROM author\nWHERE country = 'UK';</code></pre><p>You can compare with <code>=</code>, <code>&lt;&gt;</code> (not equal), <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code> and <code>&gt;=</code>.</p>`,
         `Show the <code>title</code> of books that cost less than 40.`, "", "SELECT title FROM book WHERE price < 40", `WHERE price < 40`),
@@ -334,6 +334,7 @@ def _sc_check(user, sol, ordered, verify, name="library"):
   });
   const STEPS = [];
   COURSE.forEach(sec => { let grp = ""; const kept = []; sec.steps.forEach(st => { if (typeof st === "string") { grp = st; return; } st.sec = sec; st.group = grp; STEPS.push(st); kept.push(st); }); sec.steps = kept; });
+  STEPS.forEach(st => { if (st.more) { st.subs = [{ task: st.task, sol: st.sol, hint: st.hint }].concat(st.more); } });
   // Inside each group of every chapter, exercises go from easy to hard.
   (function () {
     const hard = st => { const q = String(st.sol || "").replace(/\s+/g, " "); return q.length + 30 * ((q.match(/\bjoin\b/gi) || []).length + (q.match(/\(\s*select\b/gi) || []).length) + 12 * (q.match(/\b(group by|having|case|union|exists|over)\b/gi) || []).length; };
@@ -426,8 +427,11 @@ def _sc_check(user, sol, ordered, verify, name="library"):
     $("[data-ac]").onchange = e => { aiOn = e.target.checked; state.ac = aiOn ? 1 : 0; store(state); };
 
     const fit = () => { ta.style.height = "auto"; ta.style.height = Math.max(150, ta.scrollHeight + 2) + "px"; };
-    const step = () => STEPS[pos];
-    const saveCode = () => { state.code[step().id] = ta.value; store(state); };
+    let sub = 0;
+    const step = () => { const b = STEPS[pos]; return b.subs ? Object.assign({}, b, b.subs[sub], { _key: sub ? b.id + "#" + sub : b.id }) : b; };
+    state.sub = state.sub || {};
+    const subDone = (b, k) => !!(state.sub[k ? b.id + "#" + k : b.id] || (k === 0 && state.done[b.id]));
+    const saveCode = () => { const c = step(); state.code[c._key || c.id] = ta.value; store(state); };
     ta.addEventListener("input", () => { ta._hl(); fit(); saveCode(); });
     ta.addEventListener("keydown", e => {
       if (e.key === "Enter" && (e.shiftKey || e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); return; }
@@ -481,10 +485,10 @@ def _sc_check(user, sol, ordered, verify, name="library"):
       text.innerHTML = h;
       (function () {
         const g = main.querySelector("[data-grp]"); if (!g) return;
-        const mates = st.group ? STEPS.map((x, i) => ({ x, i })).filter(o => o.x.sec === st.sec && o.x.group === st.group) : [];
-        if (mates.length < 2 || !TAB_SECS.includes(COURSE.indexOf(st.sec))) { g.innerHTML = ""; return; }
-        g.innerHTML = `<span class="sqc-grp-n">${mates.length} exercises to solve</span>` + mates.map((o, k) => `<button type="button" class="sqc-grp-t${o.i === pos ? " on" : ""}${state.done[o.x.id] ? " ok" : ""}" data-gt="${o.i}" title="${esc(o.x.title)}">${k + 1}</button>`).join("");
-        g.querySelectorAll("[data-gt]").forEach(b => b.onclick = () => go(+b.dataset.gt));
+        const b = STEPS[pos];
+        if (!b.subs) { g.innerHTML = ""; return; }
+        g.innerHTML = `<span class="sqc-grp-n">${b.subs.length} tasks in this exercise</span>` + b.subs.map((o, k) => `<button type="button" class="sqc-grp-t${k === sub ? " on" : ""}${subDone(b, k) ? " ok" : ""}" data-gt="${k}">${k + 1}</button>`).join("");
+        g.querySelectorAll("[data-gt]").forEach(x => x.onclick = () => go(pos, +x.dataset.gt));
       })();
       text.querySelectorAll('pre').forEach(function (pre) {
         var b = document.createElement('button');
@@ -520,12 +524,13 @@ def _sc_check(user, sol, ordered, verify, name="library"):
       $("[data-submit]").hidden = st.kind !== "ex";
     }
 
-    function go(i) {
+    function go(i, k) {
+      sub = k || 0;
       { const rs = main.querySelector("[data-result]"); if (rs) rs.hidden = true; }
       pos = i; state.pos = i; store(state);
       history.replaceState(null, "", "#/sqlcourse/" + step().id);
       const st = step();
-      ta.value = state.code[st.id] != null ? state.code[st.id] : (st.start || "");
+      { const ck = st._key || st.id; ta.value = state.code[ck] != null ? state.code[ck] : (st.start || ""); }
       ta._hl(); fit();
       pane.innerHTML = ""; lastResult = null; hintOn = false; tab = "results"; setTab();
       setStatus("Shift+Enter runs the query", "");
@@ -611,8 +616,13 @@ def _sc_check(user, sol, ordered, verify, name="library"):
       try {
         const res = await call(`_sc_check(${JSON.stringify(ta.value)}, ${JSON.stringify(st.sol)}, ${st.ordered ? "True" : "False"}, ${JSON.stringify(st.verify || "")}, ${JSON.stringify(st.db || "library")})`);
         if (res.ok) {
-          state.done[st.id] = 1; store(state);
-          showResult(true, "Solved! Your query gives the expected result.");
+          if (st.subs) {
+            state.sub[st._key || st.id] = 1;
+            const bb = STEPS[pos];
+            if (bb.subs.every((x, k) => subDone(bb, k))) state.done[st.id] = 1;
+          } else state.done[st.id] = 1;
+          store(state);
+          showResult(true, st.subs && !state.done[st.id] ? "Solved! Now try the next task (tabs above the editor)." : "Solved! Your query gives the expected result.");
           showStep(`<span class="good">Correct!</span> Your query gives the expected result.`);
           const c = text.querySelector("[data-continue]"); if (c) c.focus();
         } else { showResult(false, "Not solved yet. " + res.msg); showStep(`<span class="bad">Not yet.</span> ${esc(res.msg)}`); }

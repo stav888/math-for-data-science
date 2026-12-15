@@ -1215,3 +1215,12 @@ main:has(.lesson-split.has-demo) { max-width: 1360px; }
 .lesson-side .dm-svg { max-height: 220px; }
 .dm-exbody input[data-opt]:placeholder-shown { min-width: 1.2em; }
 .dm-exbody input::placeholder { color: var(--accent); opacity: .6; }
+
+/* Changelog */
+#clLink.on { color: var(--ink); background: var(--accent-tint); }
+.cl-entry { margin: 0 0 26px; }
+.cl-entry h2 { font-size: 1.15rem; margin: 0 0 8px; }
+.cl-date { font-family: var(--sans); font-size: .85rem; font-weight: 500; color: var(--ink-soft); background: var(--accent-tint); padding: 2px 8px; border-radius: 3px; margin-right: 8px; }
+.cl-entry ul { margin: 0; padding-left: 22px; }
+.cl-entry li { margin: 4px 0; }
+@media (max-width: 760px) { #clLink span { display: none; } #clLink.on span { display: inline; } }

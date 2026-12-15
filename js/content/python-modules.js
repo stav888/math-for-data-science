@@ -63,6 +63,10 @@ mod("py-ml", "Machine Learning with scikit-learn", "dots",
 mod("py-nn", "Neural Networks", "net",
   "From one neuron to a trained network: gradient descent, backpropagation and a first look at PyTorch.",
   ["nn-neuron", "nn-learning", "nn-train"]);
+
+mod("py-rl", "Reinforcement Learning", "dots",
+  "Learn by trial and reward, from zero: bandits, returns, Q-learning, policy gradients, PPO and RL for language models.",
+  ["rl-intro", "rl-bandit", "rl-mdp", "rl-values", "rl-qlearning", "rl-deep", "rl-policy", "rl-ppo", "rl-grpo"]);
 // Explanation image for each Python topic (made by tools/make_topic_images.py).
 COURSE.modules.forEach(m => { if (m.track === "python") m.img = "images/topic-" + m.id + ".png"; });
 })();

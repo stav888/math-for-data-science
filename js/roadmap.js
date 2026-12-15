@@ -56,6 +56,7 @@ window.ROADMAP = {
       title: "Deep Learning and Generative AI", tagline: "Newer tools for analysts.",
       units: [
         { title: "Deep Learning", links: [{ module: "py-nn" }, { lessons: ["chain-rule", "gradient-descent"] }] },
+        { title: "Reinforcement Learning", links: [{ module: "py-rl" }] },
         { title: "LLMs for Data Work", links: [] }
       ]
     },

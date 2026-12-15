@@ -563,6 +563,9 @@ BEGINNER.update(PY_BEGINNER)
 from py_extra import EXTRA_FULL, EXTRA_BEGINNER  # noqa: E402
 NOTEBOOKS.update(EXTRA_FULL)
 BEGINNER.update(EXTRA_BEGINNER)
+from py_rl import RL_FULL, RL_BEGINNER  # noqa: E402
+NOTEBOOKS.update(RL_FULL)
+BEGINNER.update(RL_BEGINNER)
 
 ALL = dict(NOTEBOOKS)
 ALL.update({f"{k}-beginner": v for k, v in BEGINNER.items()})

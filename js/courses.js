@@ -30,7 +30,10 @@
         prep: ["py-ml", "py-nn", "linear-algebra", "calculus", "statistics", "numpy"] },
       { name: "Deep learning",
         about: "Neural networks and backpropagation, with the calculus, linear algebra and probability they need.",
-        prep: ["py-nn", "calculus", "linear-algebra", "probability", "numpy"] }
+        prep: ["py-nn", "calculus", "linear-algebra", "probability", "numpy"] },
+      { name: "Reinforcement learning",
+        about: "Learning from rewards, from your first agent to Q-learning, policy gradients, PPO and RL for language models.",
+        prep: ["python", "numpy", "probability", "py-nn", "py-rl"] }
     ] }
   ];
 

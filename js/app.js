@@ -21,6 +21,7 @@
     "py-product": "py-product.ipynb",
     "py-ml": "py-ml.ipynb",
     "py-nn": "py-nn.ipynb",
+    "py-rl": "py-rl.ipynb",
     "linear-algebra": "linear-algebra.ipynb",
     "probability": "probability.ipynb",
     "statistics": "statistics.ipynb",
@@ -984,6 +985,11 @@
         onBack: () => { const p = readLast(); if (p) { p.restore = 1; writeLast(p); } } });
     }
     else if (kind === "roadmap" && window.ROADMAP) roadmapView();
+    else if (kind === "changelog" && window.CHANGELOG) {
+      renderSidebar(null);
+      document.title = "Changelog · " + siteTitle();
+      window.CHANGELOG.render(main, { home: TRACKS[track].home, esc });
+    }
     else if (kind === "courses" && window.EXTCOURSES) {
       renderSidebar(null);
       document.title = "More courses · " + siteTitle();
@@ -1014,6 +1020,7 @@
     // Start loading Python early on pages that run code, so the first Run does not wait.
     if ((kind === "nb" || kind === "lab" || kind === "tasks" || kind === "pr" || kind === "path") && window.NOTEBOOK) window.NOTEBOOK.loadPython().catch(() => { });
     // Corner "Analysis" button: on the analysis page it becomes "Back" to the last place.
+    const cl = document.getElementById("clLink"); if (cl) cl.classList.toggle("on", kind === "changelog");
     const sl = document.getElementById("statsLink"), slText = sl && sl.querySelector("span");
     if (sl) {
       const last = kind === "stats" ? readLast() : null;

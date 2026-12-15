@@ -1,0 +1,78 @@
+// CHANGELOG: what is new or changed on the site. Newest first.
+// To add an update: put a new object at the TOP of ENTRIES (date, title, items).
+(function () {
+  const ENTRIES = [
+    { date: "2026-12-15", title: "Changelog and Reinforcement Learning", items: [
+      "New clock button in the top bar: this changelog page.",
+      "New Python topic: Reinforcement Learning, 9 lessons from your first agent to Q-learning, policy gradients, PPO and GRPO for language models.",
+      "Reinforcement Learning has guided exercises, quizzes, a beginner and a full notebook, a topic picture, a track in More courses and a unit in the Roadmap."
+    ] },
+    { date: "2026-12-11", title: "Guided lessons and TRY", items: [
+      "Every guided lesson now keeps 10 exercises and shows 5 at a time, with a Shuffle button for a new set.",
+      "TRY panels in Probability Rules accept a whole number above 1 as a percent."
+    ] },
+    { date: "2026-12-10", title: "Interactive TRY panels, search and more courses", items: [
+      "Interactive Try it yourself panels for all Math lessons: editable numbers, up/down arrow keys, optional parts, graphs and a live solution flow.",
+      "Visible text selection and a blinking caret in TRY fields, in light and dark mode.",
+      "A Matrices lesson with editable matrices and keyboard navigation.",
+      "More courses page now links only to topics of this site.",
+      "New Machine Learning lessons: fitting curves and preparing mixed data, with varied quiz answers.",
+      "Site-wide search across topics and lessons in both categories.",
+      "An explanation picture for each Python topic.",
+      "Level, checked, right and wrong counts on lesson quizzes and notebook exercises.",
+      "More Statistics hints, 15 new tasks, 4 new practice paths, Roadmap links and a Review-first card."
+    ] },
+    { date: "2026-12-09", title: "Roadmap views", items: [
+      "Data Science Roadmap in three views: flow, list and tree map, with a detail panel for the selected topic."
+    ] },
+    { date: "2026-12-08", title: "New Python topics", items: [
+      "Charts, SQL and Databases, Product Analytics, Machine Learning and Neural Networks.",
+      "More courses page with learning tracks."
+    ] },
+    { date: "2026-12-07", title: "Algebra Lab, tasks and knowledge levels", items: [
+      "Algebra Lab: 8 visual challenges, 10 Python exercises and 60 practice problems.",
+      "Tasks for me: small Python tasks from the topics you already studied, with submit counts.",
+      "A 1 to 10 knowledge level per exercise, from green to red, with checks and right/wrong counts, also on Math questions.",
+      "Guided questions stay on the page after a correct answer until you press Continue.",
+      "My analysis: Back button returns to the same page and scroll position."
+    ] },
+    { date: "2026-12-06", title: "Statistics Lab and Roadmap", items: [
+      "Interactive Statistics Lab with Explore, Code and Practice tabs.",
+      "Lab code editor with syntax colors, auto-indent and bracket pairs; per-step Submit results, hints in a Help card (up to 5 per step) and error help.",
+      "Data Science Roadmap page and new Statistics skills.",
+      "A simpler home page: one next step, with topics in a drawer."
+    ] },
+    { date: "2026-12-03", title: "Python learning paths and My analysis fixes", items: [
+      "Python My Learning with path cards and coding practices.",
+      "Always-visible strength chart; accuracy fixes in scoring, routes and accessibility; better phone layout."
+    ] },
+    { date: "2026-12-02", title: "Python category and My analysis", items: [
+      "Python for Data Science became its own category with tabs, home page, sidebar and progress.",
+      "Topic areas (NumPy, pandas and more), topic explanations, 10 or more questions per lesson and 10 or more exercises per topic.",
+      "My analysis: tracks every answer, a strength chart per topic, patterns and practice suggestions.",
+      "A basics module and plain-words explanations for beginners; a beginner level for notebooks.",
+      "Notebooks run in the browser with syntax colors and auto-closing brackets; code in lessons can be run on the page."
+    ] },
+    { date: "2026-12-01", title: "The first version", items: [
+      "Math for Data Science course with guided questions, worked examples and solve paths.",
+      "Jupyter exercise notebooks for each module.",
+      "A restrained textbook design."
+    ] }
+  ];
+
+  function render(main, o) {
+    const esc = o.esc;
+    main.innerHTML = `
+      <p class="crumbs"><a href="${o.home}">&larr; Home</a></p>
+      <h1>Changelog</h1>
+      <p class="lead">What is new and what changed on the site, newest first.</p>
+      ${ENTRIES.map(e => `
+        <section class="cl-entry">
+          <h2><span class="cl-date">${esc(e.date)}</span> ${esc(e.title)}</h2>
+          <ul>${e.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>
+        </section>`).join("")}`;
+    main.focus && main.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+  window.CHANGELOG = { render, latest: () => ENTRIES[0].date };
+})();

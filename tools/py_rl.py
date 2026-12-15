@@ -1,0 +1,63 @@
+"""Exercise notebooks for the reinforcement learning module. 10 exercises per level."""
+from py_notebooks import ex
+from py_extra import _add, one
+
+RL_FULL, RL_BEGINNER = {}, {}
+
+_add(RL_BEGINNER, "py-rl", "Reinforcement Learning", [
+    one("Total reward", "Add up the rewards of one episode.", "rewards = [-1, -1, -1, 10]", "total", "sum(rewards)", "sum(rewards)",
+        'check("total", total, 7)'),
+    one("Stay on the line", "The squares are 0 to 4. From square 4 the agent moves right. Where is it?", "state, action = 4, 1", "new_state",
+        "min(4, max(0, state + action))", "min(4, max(0, state + action))", 'check("square", new_state, 4)'),
+    one("Best button", "Which position has the largest estimate?", "value = np.array([0.2, 0.8, 0.5])", "best", "np.argmax(value)",
+        "np.argmax(value)", 'check("button", best, 1)'),
+    one("Update an average", "The estimate is 2 after two presses, the third pays 5.", "value, reward, count = 2.0, 5.0, 3", "new_value",
+        "value + (reward - value) / count", "value + (reward - value) / count", 'check("new value", new_value, 3)'),
+    one("Discounted return", "Return of rewards 4 then 10 with gamma 0.5.", "r1, r2, gamma = 4, 10, 0.5", "G", "r1 + gamma * r2",
+        "r1 + gamma * r2", 'check("return", G, 9)'),
+    one("TD target", "Reward plus discounted best next value.", "reward, gamma = -1, 0.9\nnext_q = np.array([2.0, 10.0])", "target",
+        "reward + gamma * next_q.max()", "reward + gamma * next_q.max()", 'check("target", target, 8)'),
+    one("Q update", "Move q towards the target with step alpha.", "q, target, alpha = 2.0, 8.0, 0.5", "new_q", "q + alpha * (target - q)",
+        "q + alpha * (target - q)", 'check("new q", new_q, 5)'),
+    one("Advantage", "How much better than the baseline?", "reward, baseline = 1.0, 0.4", "advantage", "reward - baseline",
+        "reward - baseline", 'check("advantage", advantage, 0.6)'),
+    one("Clip", "Keep the ratio between 0.8 and 1.2.", "ratio = 1.7", "clipped", "np.clip(ratio, 0.8, 1.2)", "np.clip(ratio, 0.8, 1.2)",
+        'check("clipped", clipped, 1.2)'),
+    one("Group mean", "The average reward of a group of answers.", "rewards = np.array([1.0, 0.0, 1.0, 0.0])", "mean", "rewards.mean()",
+        "rewards.mean()", 'check("mean", mean, 0.5)'),
+])
+
+_add(RL_FULL, "py-rl", "Reinforcement Learning", [
+    ex("A step function", "Write `step(state, action)` for the squares 0 to 4. Return the new state and the reward: 10 on square 4, else -1.", "",
+       "def step(state, action):\n    return None",
+       "def step(state, action):\n    s = min(4, max(0, state + action))\n    return s, 10 if s == 4 else -1",
+       'check("to the goal", step(3, 1), [4, 10])\ncheck("into the wall", step(0, -1), [0, -1])'),
+    ex("Running average", "Compute the average of the rewards with the update `value += (reward - value) / count`.", "rewards = [1, 0, 1, 1]",
+       "value = None", "value, count = 0.0, 0\nfor reward in rewards:\n    count += 1\n    value += (reward - value) / count",
+       'check("value", value, 0.75)'),
+    ex("Epsilon-greedy", "Write `choose(value, eps, coin)`: if `coin < eps` return -1 (meaning explore), otherwise the position of the best value.", "",
+       "def choose(value, eps, coin):\n    return None",
+       "def choose(value, eps, coin):\n    if coin < eps:\n        return -1\n    return int(np.argmax(value))",
+       'check("explore", choose([1, 2], 0.1, 0.05), -1)\ncheck("exploit", choose([1, 3, 2], 0.1, 0.5), 1)'),
+    ex("All the returns", "Compute the return of every step, working backwards, with gamma 0.5.", "rewards = [2, 2, 2]", "returns = None",
+       "G, returns = 0, []\nfor r in reversed(rewards):\n    G = r + 0.5 * G\n    returns.append(G)\nreturns = returns[::-1]",
+       'check("returns", returns, [3.5, 3, 2])'),
+    ex("Value iteration on a line", "Squares 0 to 3, the exit is square 3, each move costs 1. Find the best value of each square.",
+       "V = np.zeros(4)", "values = None",
+       "for sweep in range(10):\n    for s in range(3):\n        V[s] = max(-1 + V[max(0, s - 1)], -1 + V[s + 1])\nvalues = V",
+       'check("values", values, [-3, -2, -1, 0])'),
+    ex("One Q-learning update", "Update `Q[s, a]` in the table and report it.",
+       "Q = np.zeros((3, 2))\nQ[1] = [0.0, 4.0]\ns, a, r, s2 = 0, 1, 1.0, 1\nalpha, gamma = 0.5, 0.5", "new_value = None",
+       "Q[s, a] += alpha * (r + gamma * Q[s2].max() - Q[s, a])\nnew_value = Q[s, a]", 'check("Q[0, 1]", new_value, 1.5)'),
+    ex("Softmax", "Turn the scores into probabilities.", "scores = np.array([0.0, 0.0])", "probs = None",
+       "e = np.exp(scores)\nprobs = e / e.sum()", 'check("probabilities", probs, [0.5, 0.5])'),
+    ex("Policy gradient step", "Action 0 was chosen and had advantage 2. Update `theta` with rate 0.1.",
+       "theta = np.zeros(2)\np = np.array([0.5, 0.5])\nadvantage = 2.0", "new_theta = None",
+       "grad = -p\ngrad[0] += 1\nnew_theta = theta + 0.1 * advantage * grad", 'check("theta", new_theta, [0.1, -0.1])'),
+    ex("The PPO gain", "Write `gain(ratio, adv)`: the smaller of `ratio * adv` and the clipped ratio (0.8 to 1.2) times `adv`.", "",
+       "def gain(ratio, adv):\n    return None",
+       "def gain(ratio, adv):\n    return min(ratio * adv, np.clip(ratio, 0.8, 1.2) * adv)",
+       'check("good action", gain(2.0, 1.0), 1.2)\ncheck("bad action", gain(0.5, -1.0), -0.8)'),
+    ex("GRPO advantages", "Subtract the group mean and divide by the standard deviation.", "r = np.array([1.0, 1.0, 0.0, 0.0])",
+       "advantage = None", "advantage = (r - r.mean()) / r.std()", 'check("advantages", advantage, [1, 1, -1, -1])'),
+])

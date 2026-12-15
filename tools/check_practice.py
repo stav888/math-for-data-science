@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 JS = r"""
 global.window = global;
 require('./js/course.js');
-for (const f of ['foundations', 'python', 'python-more', 'python-extra', 'python-practice']) require('./js/guided/' + f + '.js');
+for (const f of ['foundations', 'python', 'python-more', 'python-extra', 'python-rl', 'python-practice']) require('./js/guided/' + f + '.js');
 const ids = """ + "%s" + r""";
 const counts = Object.fromEntries(ids.map(i => [i, (GUIDED[i] || []).length]));
 process.stdout.write(JSON.stringify({ practice: PY_PRACTICE, counts }));
@@ -29,7 +29,7 @@ def main():
         "py-numpy", "np-arrays", "np-broadcast", "py-pandas", "pd-select", "pd-clean", "pd-transform",
         "pd-groupby", "pd-merge", "pd-text-dates", "algo-bigo", "algo-hashing", "algo-search", "algo-sort",
         "algo-recursion", "algo-stack-queue", "algo-linked-list", "algo-trees", "algo-graphs",
-        "viz-first", "viz-dist", "viz-seaborn", "sql-select", "sql-group", "sql-join", "sql-more", "ml-first", "ml-regression", "ml-classify", "ml-trees", "ml-pipeline", "ml-cluster", "nn-neuron", "nn-learning", "nn-train", "pa-metrics", "pa-cohorts", "pa-abtest"])
+        "viz-first", "viz-dist", "viz-seaborn", "sql-select", "sql-group", "sql-join", "sql-more", "ml-first", "ml-regression", "ml-classify", "ml-trees", "ml-pipeline", "ml-cluster", "nn-neuron", "nn-learning", "nn-train", "rl-intro", "rl-bandit", "rl-mdp", "rl-values", "rl-qlearning", "rl-deep", "rl-policy", "rl-ppo", "rl-grpo", "pa-metrics", "pa-cohorts", "pa-abtest"])
     out = subprocess.run(["node", "-e", JS % ids], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
     if out.returncode:
         sys.exit(out.stderr)

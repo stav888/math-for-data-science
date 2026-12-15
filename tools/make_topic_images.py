@@ -276,6 +276,21 @@ def nn():
     save(fig, "py-nn")
 
 
-for f in (basics, text, collections, funcs, oop, io, numpy_, pandas_, algo, charts, sql, product, ml, nn):
+def rl():
+    fig, ax = canvas("Reinforcement Learning", "Act, get a reward, get better: from a first try to PPO and GRPO")
+    box(ax, 0.6, 2.7, 2.4, 1.0, "Agent", ec=BLUE, bold=True, fs=18)
+    box(ax, 4.6, 2.7, 2.4, 1.0, "Environment", ec=TEAL, bold=True, fs=16)
+    arrow(ax, (1.8, 3.75), (5.8, 3.75), color=BLUE, rad=-0.35)
+    arrow(ax, (5.8, 2.65), (1.8, 2.65), color=CORAL, rad=-0.35)
+    ax.text(3.8, 4.55, "action", ha="center", fontsize=15, color=BLUE)
+    ax.text(3.8, 1.75, "state + reward", ha="center", fontsize=15, color=CORAL)
+    steps = ["bandits", "returns", "Q-learning", "policy gradient", "PPO", "GRPO"]
+    for i, name in enumerate(steps):
+        y = 0.5 + i * 0.68
+        box(ax, 8.2 + i * 0.22, y, 2.3, 0.52, name, ec=COLORS[i % 4], fs=14)
+    save(fig, "py-rl")
+
+
+for f in (basics, text, collections, funcs, oop, io, numpy_, pandas_, algo, charts, sql, product, ml, nn, rl):
     f()
 print(sorted(os.listdir(OUT)))

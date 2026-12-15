@@ -193,7 +193,7 @@ def _sc_check(user, sol, ordered, verify):
     let pos = Math.min(Math.max(+state.pos || 0, 0), STEPS.length - 1);
     const start = (location.hash.split("/")[2] || "");
     if (start) { const i = STEPS.findIndex(s => s.id === start); if (i >= 0) pos = i; }
-    let py = null, ns = null, busy = false, lastOk = false, tab = "results", dbData = null, dbTable = 0, aiOn = state.ac !== 0;
+    let lastResult = null, hintOn = false, py = null, ns = null, busy = false, lastOk = false, tab = "results", dbData = null, dbTable = 0, aiOn = state.ac !== 0;
 
     main.innerHTML = `
       <div class="crumbs"><a href="${home}">Home</a> / SQL Course</div>
@@ -266,6 +266,8 @@ def _sc_check(user, sol, ordered, verify):
         return `<button class="sqc-toc-item${i === pos ? " on" : ""}" data-go="${i}"><span class="${state.done[st.id] ? "ok" : ""}">${state.done[st.id] ? "&#10003;" : "&#9675;"}</span>${esc(st.title)}</button>`;
       }).join("")).join("");
       main.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { go(+b.dataset.go); });
+      const on = main.querySelector(".sqc-toc-item.on"), box = $("[data-toclist]").closest(".sqc-side");
+      if (on && box && (on.offsetTop < box.scrollTop || on.offsetTop + on.offsetHeight > box.scrollTop + box.clientHeight - 20)) box.scrollTop = Math.max(0, on.offsetTop - 120);
     }
 
     function showStep(msg) {
@@ -282,10 +284,14 @@ def _sc_check(user, sol, ordered, verify):
       if (pos === STEPS.length - 1 && state.done[st.id]) h += `<p class="sqc-end"><b>Course complete.</b> Try your own queries in the <a href="#/playground/sql">Playground</a>.</p>`;
       text.innerHTML = h;
       text.scrollTop = 0;
+      if (st.kind === "ex" && hintOn) {
+        const box = text.querySelector("[data-hintbox]"); box.hidden = false; box.innerHTML = esc(st.hint);
+        text.querySelector("[data-sol]").hidden = false; text.querySelector("[data-hint]").hidden = true;
+      }
       const c = text.querySelector("[data-continue]"); if (c) c.onclick = () => { if (st.kind === "read") { state.done[st.id] = 1; store(state); } go(Math.min(pos + 1, STEPS.length - 1)); };
       const hb = text.querySelector("[data-hint]");
       if (hb) hb.onclick = () => {
-        const box = text.querySelector("[data-hintbox]"); box.hidden = false; box.innerHTML = esc(st.hint);
+        hintOn = true; const box = text.querySelector("[data-hintbox]"); box.hidden = false; box.innerHTML = esc(st.hint);
         text.querySelector("[data-sol]").hidden = false; hb.hidden = true;
       };
       const sb = text.querySelector("[data-sol]");
@@ -301,13 +307,13 @@ def _sc_check(user, sol, ordered, verify):
       const st = step();
       ta.value = state.code[st.id] != null ? state.code[st.id] : (st.start || "");
       ta._hl(); fit();
-      pane.innerHTML = ""; tab = "results"; setTab();
+      pane.innerHTML = ""; lastResult = null; hintOn = false; tab = "results"; setTab();
       status.textContent = "Shift+Enter runs the query";
       showStep();
       ensure().then(async () => {
-        await py.runPythonAsync("_fresh()", { globals: ns });
+        if (!busy) await py.runPythonAsync("_fresh()", { globals: ns });
         dumpDb(); showEmpty();
-      }).catch(() => { });
+      }).catch(e => { status.textContent = "Could not start SQL. Reload the page and try again."; });
     }
     function showEmpty() { if (tab === "results" && !pane.childElementCount) pane.innerHTML = `<p class="sqc-empty">Press <b>Run</b> to see the result here.</p>`; }
 
@@ -325,8 +331,7 @@ def _sc_check(user, sol, ordered, verify):
       tab = b.dataset.tab; setTab();
       if (tab === "db") paintDb(); else paintResult();
     });
-    let lastResult = null;
-    function paintResult() {
+        function paintResult() {
       pane.innerHTML = "";
       if (!lastResult) return showEmpty();
       if (lastResult.error) { pane.innerHTML = `<div class="sqc-err"><b>SQL error</b><pre>${esc(lastResult.error)}</pre></div>`; return; }

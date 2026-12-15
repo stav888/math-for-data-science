@@ -206,6 +206,16 @@ ${rows.join("\n")}
             <li>Shift+Enter runs the code. Tab accepts the grey prediction. Ctrl+Right Arrow takes one word.</li>
             <li>Errors open in a box with Show details.</li>
           </ul>
+          <details class="pg-libs">
+            <summary>Python libraries you can run</summary>
+            <p class="pg-libs-note">Just <code>import</code> them. The first import downloads the library, so it takes a few seconds. Each list goes from the best known to the least known.</p>
+            <details open><summary>Data and math</summary><p>numpy, pandas, scipy, statsmodels, sympy, polars, duckdb, pyarrow</p></details>
+            <details><summary>Charts</summary><p>matplotlib, seaborn (installed from PyPI on first use), altair, bokeh</p></details>
+            <details><summary>Machine learning</summary><p>scikit-learn, xgboost, lightgbm</p></details>
+            <details><summary>Text and the web</summary><p>nltk (its data files are downloaded on first use and need the internet), beautifulsoup4, regex, lxml</p></details>
+            <details><summary>More</summary><p>pillow, networkx, opencv-python, scikit-image, sqlalchemy, shapely, joblib, pytz and the Python standard library</p></details>
+            <details><summary>Not supported</summary><p>PyTorch, TensorFlow, transformers, spaCy and gensim do not run in the browser.</p></details>
+          </details>
         </div>
         <div class="dc-right">
           <div class="dc-file">playground <span class="pg-lang" data-lang>Python</span></div>
@@ -230,7 +240,7 @@ ${rows.join("\n")}
     if (window.NOTEBOOK && window.NOTEBOOK.attachHighlight) window.NOTEBOOK.attachHighlight(ta, { lines: true });
     const ensureNs = async () => {
       py = await window.NOTEBOOK.loadPython();
-      if (!ns) { ns = py.globals.get("dict")(); await py.runPythonAsync(SETUP, { globals: ns }); }
+      if (!ns) { ns = window.NOTEBOOK.newNamespace(py); await py.runPythonAsync(SETUP, { globals: ns }); }
       return py;
     };
     let acReady = null;
@@ -335,7 +345,7 @@ ${rows.join("\n")}
       status.textContent = py ? "Running..." : "Starting Python in your browser (first run after opening the page takes a few seconds)...";
       try {
         py = await window.NOTEBOOK.loadPython();
-        if (!ns) { ns = py.globals.get("dict")(); await py.runPythonAsync(SETUP, { globals: ns }); }
+        if (!ns) { ns = window.NOTEBOOK.newNamespace(py); await py.runPythonAsync(SETUP, { globals: ns }); }
         const buf = [];
         py.setStdout({ batched: s => buf.push(s) });
         py.setStderr({ batched: s => buf.push(s) });
@@ -343,6 +353,7 @@ ${rows.join("\n")}
         try {
           if (!sql) await window.NOTEBOOK.loadImports(py, ta.value, m => buf.push(m));
           await py.runPythonAsync(source, { globals: ns });
+          window.NOTEBOOK.flushOut(py, buf);
           const text = buf.join("\n").replace(/\n+$/, "");
           const sqlError = sql && /^SQL error:/m.test(text);
           status.textContent = (sqlError ? "Error" : "Done") + " in " + ((performance.now() - t0) / 1000).toFixed(1) + " s";
@@ -352,26 +363,18 @@ ${rows.join("\n")}
             const tip = text.split("\n").find(l => l.startsWith("Tip:"));
             if (tip) out.insertAdjacentHTML("beforeend", `<p class="err-tip">${esc(tip)}</p>`);
           } else {
-            const plain = [];
-            (text ? text.split("\n") : []).forEach(line => {
-              if (line.startsWith(MARK)) {
-                try { window.NOTEBOOK.renderQueryTable(out, JSON.parse(line.slice(MARK.length))); return; }
-                catch (e) { /* show the raw line below */ }
-              }
-              plain.push(line);
-            });
-            if (plain.length) {
-              const pr = document.createElement("pre");
-              pr.className = "pg-print";
-              pr.textContent = plain.join("\n");
-              out.appendChild(pr);
-            }
+            printTo(out, text);
             if (!sql) window.NOTEBOOK.addCharts(out, window.NOTEBOOK.takeCharts(py));
             if (!out.childElementCount) out.textContent = "Done.";
           }
         } catch (e) {
           if (!sql) { try { window.NOTEBOOK.takeCharts(py); } catch (x) { /* ignore */ } }
+          window.NOTEBOOK.flushOut(py, buf);
           showError(out, e && e.message || e, sql ? "" : ta.value, runNo);
+          // Keep what the code printed before the error, above the error box (like Jupyter).
+          const printed = document.createElement("div");
+          printTo(printed, buf.join("\n").replace(/\n+$/, ""));
+          out.prepend(...printed.childNodes);
           status.textContent = "Error";
         }
       } catch (e) {
@@ -381,6 +384,23 @@ ${rows.join("\n")}
       } finally {
         busy = false;
         runBtn.disabled = false;
+      }
+    }
+    // Printed text as a <pre>; lines carrying a table marker become tables.
+    function printTo(el, text) {
+      const plain = [];
+      (text ? text.split("\n") : []).forEach(line => {
+        if (line.startsWith(MARK)) {
+          try { window.NOTEBOOK.renderQueryTable(el, JSON.parse(line.slice(MARK.length))); return; }
+          catch (e) { /* show the raw line below */ }
+        }
+        plain.push(line);
+      });
+      if (plain.length) {
+        const pr = document.createElement("pre");
+        pr.className = "pg-print";
+        pr.textContent = plain.join("\n");
+        el.appendChild(pr);
       }
     }
     runBtn.onclick = run;

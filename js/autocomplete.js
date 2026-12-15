@@ -285,7 +285,7 @@
     const ghost = document.createElement("div");
     ghost.className = "ac-ghost"; ghost.setAttribute("aria-hidden", "true"); ghost.hidden = true;
     ta.parentNode.appendChild(ghost);
-    let ghostRest = "", chain = null;
+    let ghostRest = "", ghostAt = -1, chain = null;
     function hideGhost() { ghost.hidden = true; ghostRest = ""; }
     function showGhost() {
       if (opts.enabled && !opts.enabled()) return hideGhost();
@@ -295,7 +295,7 @@
       else { chain = null; g = ghostFor(ta, opts.isSql ? opts.isSql() : false); }
       if (!g) return hideGhost();
       const cs = getComputedStyle(ta), p = caretXY(ta);
-      ghostRest = g.rest;
+      ghostRest = g.rest; ghostAt = ta.selectionStart;
       ghost.style.font = cs.font; ghost.style.lineHeight = cs.lineHeight; ghost.style.letterSpacing = cs.letterSpacing;
       ghost.innerHTML = "";
       const a = document.createElement("span"); a.className = "g1"; a.textContent = g.rest;
@@ -315,6 +315,10 @@
     ta.addEventListener("click", close);
     window.addEventListener("scroll", close, true);
     ta.addEventListener("keydown", e => {
+      // The caret moved (arrows, Home, End) since the suggestion was made: drop it, so Enter/Tab act normally.
+      const caret = ta.selectionStart, single = ta.selectionEnd === caret;
+      if (ghostRest && (!single || caret !== ghostAt)) hideGhost();
+      if (state && !pop.hidden && (!single || caret !== state.start + state.word.length)) close();
       if (ghostRest && e.key === "Tab" && !e.shiftKey) {
         e.preventDefault(); e.stopImmediatePropagation();
         ta.setRangeText(ghostRest, ta.selectionStart, ta.selectionStart, "end"); hideGhost();

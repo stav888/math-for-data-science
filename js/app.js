@@ -795,7 +795,8 @@
       });
       api.onKey = e => {
         if (e.metaKey || e.ctrlKey || e.altKey) return;
-        const typing = e.target.matches("input, textarea, select, button") || !!e.target.closest(".lesson-side");
+        // Focused links and other controls keep their own Enter behaviour.
+        const typing = e.target.matches("input, textarea, select, button, a[href], summary") || !!e.target.closest(".lesson-side");
         if (!typing && a && a.type === "choice" && !solved && /^[1-9]$/.test(e.key)) {
           const b = box.querySelector(`.g-opt[data-o="${+e.key - 1}"]`);
           if (b) { b.click(); e.preventDefault(); }

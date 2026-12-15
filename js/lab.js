@@ -32,7 +32,8 @@
     return read;
   }
   const svg = (w, h, inner, label) => `<svg class="lab-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${inner}</svg>`;
-  const parseNum = s => { s = String(s).trim().replace(/,/g, ""); if (!s) return NaN; if (/%$/.test(s)) return parseFloat(s) / 100; if (/^-?\d+(\.\d+)?\/\d+(\.\d+)?$/.test(s)) { const [a, b] = s.split("/"); return +a / +b; } return Number(s); };
+  // "8%" may mean 0.08 or 8 (when the question asks for a percent): take the reading closer to the answer.
+  const parseNum = (s, ans) => { s = String(s).trim().replace(/,/g, ""); if (!s) return NaN; if (/%$/.test(s)) { const x = parseFloat(s); return ans != null && Math.abs(x - ans) < Math.abs(x / 100 - ans) ? x : x / 100; } if (/^-?\d+(\.\d+)?\/\d+(\.\d+)?$/.test(s)) { const [a, b] = s.split("/"); return +a / +b; } return Number(s); };
   // mods: an exercise that mixes topics counts once for each of its modules in My analysis.
   function record(key, type, score, attempt, mods) {
     if (!window.STATS) return;
@@ -673,7 +674,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
       const chk = body.querySelector("[data-check]");
       if (chk) chk.onclick = () => {
         if (c.ask.type === "num") {
-          const v = parseNum(body.querySelector(".lab-num input").value);
+          const v = parseNum(body.querySelector(".lab-num input").value, c.ask.answer);
           if (isNaN(v)) { fb.className = "lab-fb"; fb.textContent = "Type a number first."; return; }
           Math.abs(v - c.ask.answer) <= (c.ask.tol || 1e-9) ? win() : lose(v > c.ask.answer ? (c.ask.tooHigh || "Too high.") : (c.ask.tooLow || "Too low."));
         } else {
@@ -1054,7 +1055,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
         li.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { li.querySelectorAll("[data-o]").forEach(x => x.classList.remove("wrong")); if (+b.dataset.o === p.answer) { b.classList.add("right"); win(); } else { b.classList.add("wrong"); lose(); } });
         const chk = li.querySelector("[data-check]");
         if (chk) {
-          chk.onclick = () => { const v = parseNum(li.querySelector("input").value); if (isNaN(v)) { fb.className = "lab-fb"; fb.textContent = "Type a number first."; return; } Math.abs(v - p.answer) <= (p.tol || 1e-9) ? win() : lose(); };
+          chk.onclick = () => { const v = parseNum(li.querySelector("input").value, p.answer); if (isNaN(v)) { fb.className = "lab-fb"; fb.textContent = "Type a number first."; return; } Math.abs(v - p.answer) <= (p.tol || 1e-9) ? win() : lose(); };
           li.querySelector("input").addEventListener("keydown", e => { if (e.key === "Enter") chk.click(); });
         }
         li.querySelector("[data-show]").onclick = () => { if (!get("p:" + p.id) && !shown) record("p:" + p.id, "concept", 0, attempt); shown = true; if (!get("p:" + p.id) && window.STATS && window.STATS.tallyShown) { window.STATS.tallyShown(qkey(pk)); repaint(); } openSol(); };

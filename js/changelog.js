@@ -3,6 +3,15 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-15", title: "Bug fixes and a list of Python libraries", items: [
+      ["The Playground side now has a folding list of the Python libraries you can run, from the best known to the least known.", "#/playground"],
+      "The \"way to the answer\" steps in the math lessons now belong to the right question (for example the matrices and dot product lessons).",
+      "Tasks for me no longer crashes when you tick \"Include topics I have not studied yet\".",
+      "Pressing Enter on a link in a guided lesson opens the link instead of checking the answer.",
+      "The Playground shows what your code printed before an error. print with end=\"\" no longer leaks into the next run, and __name__ is \"__main__\".",
+      "A comment that mentions nltk no longer breaks a cell. Autocomplete no longer garbles code after you move the cursor.",
+      "Two SQL exercises (members without loans, bigger than all fantasy books) no longer accept an empty result."
+    ] },
     { date: "2026-12-15", title: "SQL Course: 4 tasks in each exercise", items: [
       ["Choose columns, Rename a column, Calculate a new column and Remove duplicates now have 4 small tasks each. Use the tabs 1 to 4 above the editor to switch between them.", "#/sqlcourse/cols"],
       "The exercise is marked done when all 4 tasks are solved."

@@ -1684,9 +1684,10 @@ assert digit_sum(999999) == 54, "digit_sum(999999) should be 54."`]
       info[x.m.id] = { m: x.m, score: x.score, n: x.n, lessons, learned: lessons > 0 || x.n > 0 };
     });
     const learned = pyMods.filter(m => info[m.id].learned);
-    const ok = id => F.untried || (info[id] && info[id].learned);
+    // Only modules this page knows about (tasks may name modules from other tracks, e.g. py-sql).
+    const ok = id => !!info[id] && (F.untried || info[id].learned);
     const solved = t => window.LAB.solved(PREFIX, t.id);
-    const weak = t => Math.min(...t.mods.map(id => info[id] && info[id].score != null ? info[id].score : 101));
+    const weak = t => Math.min(...t.mods.map(id => info[id].score != null ? info[id].score : 101));
     if (F.topic !== "all" && !ok(F.topic)) F.topic = "all";
     let list = TASKS.filter(t => t.mods.every(ok))
       .filter(t => F.topic === "all" || t.mods.includes(F.topic))

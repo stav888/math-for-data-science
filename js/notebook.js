@@ -32,6 +32,25 @@
     return pyPromise;
   }
 
+  // A fresh namespace that behaves like a Jupyter kernel: __name__ is "__main__".
+  function newNamespace(py) {
+    const ns = py.globals.get("dict")();
+    ns.set("__name__", "__main__");
+    return ns;
+  }
+  // Text printed without a newline (print(..., end="")) waits in the line-batched output and
+  // flush() does not release it. Writing a newline does; an empty line that only this produced is dropped.
+  function flushOut(py, buf) {
+    const sys = py.pyimport("sys");
+    try {
+      for (const name of ["stdout", "stderr"]) {
+        const n = buf.length, stream = sys[name];
+        stream.write("\n"); stream.flush(); stream.destroy();
+        if (buf.length === n + 1 && buf[n] === "") buf.pop();
+      }
+    } finally { sys.destroy(); }
+  }
+
   // Only one cell runs at a time, across the whole page.
   let queue = Promise.resolve();
   const enqueue = job => (queue = queue.then(job, job));
@@ -437,7 +456,7 @@
           c.el.classList.remove("running");
           return false;
         }
-        if (!ns) ns = py.globals.get("dict")();
+        if (!ns) ns = newNamespace(py);
         if (setupCell && !setupDone && c !== setupCell) {
           // Run the hidden setup code first, so check() exists.
           const s = await execute(py, setupCell.ta.value, ns);
@@ -456,6 +475,7 @@
           setStatus("Running...", "busy");
           await loadImports(py, code, m => buf.push(m));
           const r = await py.runPythonAsync(code, { globals: ns });
+          flushOut(py, buf);
           if (r !== undefined && r !== null && !/matplotlib|seaborn/.test(code)) {
             if (typeof r === "object" && r.toString) { buf.push(py.globals.get("repr")(r)); if (r.destroy) r.destroy(); }
             else buf.push(typeof r === "boolean" ? (r ? "True" : "False") : String(r));
@@ -463,6 +483,7 @@
           setStatus("Python ready. Shift+Enter runs a cell and moves to the next one.", "ready");
         } catch (e) {
           ok = false;
+          flushOut(py, buf);
           buf.push(cleanTraceback(e.message));
           setStatus("The cell stopped with an error. Read the last line of the red output.", "bad");
         }
@@ -534,7 +555,7 @@
       py.runPython("import os, warnings\nos.environ['MPLBACKEND'] = 'Agg'\nwarnings.filterwarnings('ignore', message='.*non-interactive.*')\nwarnings.filterwarnings('ignore', message='.*as_object_map.*')");
     }
     await py.loadPackagesFromImports(code, { messageCallback: () => {}, errorCallback: onError });
-    if (uses("nltk") || /\bnltk\b/.test(code)) await prepareNltk(py, code, onError);
+    if (uses("nltk")) await prepareNltk(py, code, onError);
     if (seaborn) {
       await py.loadPackage(["micropip", "matplotlib", "pandas"], { messageCallback: () => {} });
       await py.pyimport("micropip").install("seaborn");
@@ -722,12 +743,14 @@ _q(ns)
     try {
       await loadImports(py, code, m => buf.push(m));
       const r = await py.runPythonAsync(code, { globals: ns });
+      flushOut(py, buf);
       if (r !== undefined && r !== null && !/matplotlib|seaborn/.test(code)) {
         if (typeof r === "object" && r.toString) { buf.push(py.globals.get("repr")(r)); if (r.destroy) r.destroy(); }
         else buf.push(typeof r === "boolean" ? (r ? "True" : "False") : String(r));
       }
       return { text: buf.join("\n"), ok: true, charts: takeCharts(py) };
     } catch (e) {
+      flushOut(py, buf);
       buf.push(cleanTraceback(e.message));
       return { text: buf.join("\n"), ok: false, charts: takeCharts(py) };
     }
@@ -787,7 +810,7 @@ _q(ns)
             el.classList.remove("running"); count.textContent = "[ ]";
             out.className = "nb-out err"; out.textContent = e.message; return;
           }
-          if (!ns) ns = py.globals.get("dict")();
+          if (!ns) ns = newNamespace(py);
           if (!document.body.contains(el)) return;
           // Lesson helper q(): in the browser, show its rows as a table (same code still prints text in Jupyter).
           const Q_PRINT = "print(pd.read_sql(sql, db).to_string(index=False))";
@@ -817,5 +840,5 @@ _q(ns)
     });
   }
 
-  window.NOTEBOOK = { render, loadPython, enhanceCodeBlocks, attachHighlight, renderQueryTable, loadImports, takeCharts, addCharts, notInBrowser };
+  window.NOTEBOOK = { render, loadPython, newNamespace, flushOut, enhanceCodeBlocks, attachHighlight, renderQueryTable, loadImports, takeCharts, addCharts, notInBrowser };
 })();

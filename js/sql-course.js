@@ -447,6 +447,22 @@ def _sc_check(user, sol, ordered, verify):
       else if (state.done[st.id]) h += `<p><button class="btn" data-continue>Next exercise</button></p>`;
       if (pos === STEPS.length - 1 && state.done[st.id]) h += `<p class="sqc-end"><b>Course complete.</b> Try your own queries in the <a href="#/playground/sql">Playground</a>.</p>`;
       text.innerHTML = h;
+      text.querySelectorAll('pre').forEach(function (pre) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'sqc-copy'; b.textContent = 'Copy';
+        b.addEventListener('click', function () {
+          var code = (pre.querySelector('code') || pre).textContent.replace(/\s+$/, '');
+          var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); };
+          var fb = function () {
+            var t = document.createElement('textarea'); t.value = code;
+            t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t);
+            t.select(); try { document.execCommand('copy'); } catch (e) {} t.remove(); done();
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, fb); else fb();
+        });
+        var w = document.createElement('div'); w.className = 'sqc-pre-wrap';
+        pre.parentNode.insertBefore(w, pre); w.appendChild(pre); w.appendChild(b);
+      });
       text.scrollTop = 0;
       if (st.kind === "ex" && hintOn) {
         const box = text.querySelector("[data-hintbox]"); box.hidden = false; box.innerHTML = esc(st.hint);

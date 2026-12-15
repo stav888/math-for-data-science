@@ -3,6 +3,10 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-15", title: "SQL Course: Copy button", items: [
+      ["Every code example in the lessons has a Copy button.", "#/sqlcourse"],
+      "Submit and Reset are now easy to read in light and dark mode."
+    ] },
     { date: "2026-12-15", title: "SQL Course: much bigger", items: [
       ["The course now has 89 steps (85 exercises) in 9 sections, with sub-headings and numbered steps: databases, selecting, joins, grouping, subqueries, set operations, changing data, creating tables and a quiz.", "#/sqlcourse"],
       "New topics: CASE, text functions, OFFSET, outer and cross joins, EXISTS, correlated subqueries, views, ALTER TABLE and more.",

@@ -1,0 +1,8 @@
+tensorflow-cpu
+numpy
+pandas
+matplotlib
+seaborn
+scikit-learn
+scipy
+statsmodels

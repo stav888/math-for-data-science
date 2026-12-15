@@ -646,9 +646,9 @@ _q(ns)
         ${view === "code"
           ? `<pre class="nb-codeview" aria-label="Query result as text">${esc(plain())}</pre>`
           : `<div class="nb-table-scroll"><table>
-          <thead><tr><th class="idx" aria-label="Row"></th>${cols.map((c, i) => `<th><span class="col">${esc(c)}</span><span class="type">${types[i]}</span></th>`).join("")}</tr></thead>
-          <tbody>${part.length ? part.map((r, i) => `<tr><th class="idx">${page * size + i}</th>${r.map(cell).join("")}</tr>`).join("")
-            : `<tr><td class="empty" colspan="${cols.length + 1}">The query returned no rows</td></tr>`}</tbody>
+          <thead><tr><th class="idx" aria-label="Row"></th>${cols.map((c, i) => `<th><span class="col">${esc(c)}</span><span class="type">${types[i]}</span></th>`).join("")}<th class="fill" aria-hidden="true"></th></tr></thead>
+          <tbody>${part.length ? part.map((r, i) => `<tr><th class="idx">${page * size + i}</th>${r.map(cell).join("")}<td class="fill"></td></tr>`).join("")
+            : `<tr><td class="empty" colspan="${cols.length + 2}">The query returned no rows</td></tr>`}</tbody>
         </table></div>`}
         <div class="nb-table-foot">
           <span class="size">${rows.length}${rows.length >= 1000 ? "+" : ""} row${rows.length === 1 ? "" : "s"}, ${cols.length} col${cols.length === 1 ? "" : "s"}</span>

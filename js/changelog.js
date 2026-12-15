@@ -3,6 +3,9 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-15", title: "Compact SQL result tables", items: [
+      "In SQL result tables, each column now takes only the width it needs, and the rest of the table is open space."
+    ] },
     { date: "2026-12-15", title: "Readable SQL results in Code view", items: [
       "In light mode, the Code view of SQL results had dark text on a dark box. It is now light text on dark, as in other code blocks."
     ] },

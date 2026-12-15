@@ -3,6 +3,12 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-15", title: "Playground: code completion like Colab", items: [
+      "Suggestions appear while you type, with real functions and methods from numpy, pandas, matplotlib and more. Use the arrow keys and Enter or Tab.",
+      "Grey text in the line predicts the rest, for example import numpy as np. Press Tab to accept it.",
+      "A comment such as # plot a histogram predicts the code on the next line.",
+      "Fixed: Enter added two new lines instead of one."
+    ] },
     { date: "2026-12-15", title: "Clear message for libraries that need Colab", items: [
       "TensorFlow, Keras, JAX, PyTorch and Transformers cannot run in a browser. The Playground now says so and points to Colab or Jupyter instead of failing.",
       "Libraries load only when your code imports them. Lines like import scipy, sklearn, seaborn now load every library they name."

@@ -1410,3 +1410,12 @@ main:has(.dc) { max-width: 1760px; padding-left: clamp(16px, 3vw, 48px); padding
 .pg-how li { margin: 8px 0; }
 @media (max-width: 860px) { .dc.pg { grid-template-columns: minmax(0, 1fr); } }
 .pg .dc-out img.nb-chart { display: block; max-width: 100%; height: auto; margin: 8px 0; background: #fff; border-radius: 6px; }
+
+.ac-pop { position: fixed; z-index: 1000; min-width: 200px; max-width: 360px; max-height: 240px; overflow-y: auto; background: var(--code-bg); color: var(--code-fg); border: 1px solid #3b3c45; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.45); padding: 4px; font: 13px/1.4 var(--mono); }
+.ac-item { padding: 4px 8px; border-radius: 5px; cursor: pointer; white-space: nowrap; color: var(--code-fg); }
+.ac-item b { color: #8fb4ff; font-weight: 700; }
+.ac-type { float: right; margin-left: 18px; color: #9a9a92; font-size: 11px; }
+.ac-item.on, .ac-item:hover { background: #2c3a63; }
+
+.ac-ghost { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; }
+.ac-ghost span { position: absolute; white-space: pre; font-style: italic; color: var(--ink-faint); opacity: .8; }

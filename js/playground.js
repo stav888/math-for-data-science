@@ -5,6 +5,27 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const MARK = "__PGSQL__";
 
+  // Real code completion for Python, using Jedi (loaded only after the first time the user types code).
+  const COMPLETE = `
+def _pg_complete(code, line, col):
+    import jedi
+    try:
+        comps = jedi.Interpreter(code, [globals()]).complete(line, col)
+    except Exception:
+        return []
+    out, seen = [], set()
+    for c in comps:
+        if c.name.startswith("_") and not code.rstrip().endswith("._"):
+            continue
+        if c.name in seen:
+            continue
+        seen.add(c.name)
+        out.append([c.name, c.type])
+        if len(out) >= 60:
+            break
+    return out
+`;
+
   const PY = [
     { title: "Numbers and text", code: `name = "Maya"
 price = 12.5
@@ -205,6 +226,29 @@ ${rows.join("\n")}
     ta.setAttribute("aria-label", "Python or SQL code");
     main.querySelector(".pg-code").appendChild(ta);
     if (window.NOTEBOOK && window.NOTEBOOK.attachHighlight) window.NOTEBOOK.attachHighlight(ta, { lines: true });
+    const ensureNs = async () => {
+      py = await window.NOTEBOOK.loadPython();
+      if (!ns) { ns = py.globals.get("dict")(); await py.runPythonAsync(SETUP, { globals: ns }); }
+      return py;
+    };
+    let acReady = null;
+    const acInit = () => acReady || (acReady = (async () => {
+      await ensureNs();
+      await py.loadPackage("jedi", { messageCallback: () => {} });
+      await py.runPythonAsync(COMPLETE, { globals: ns });
+    })().catch(e => { acReady = null; throw e; }));
+    if (window.AUTOCOMPLETE) window.AUTOCOMPLETE.attach(ta, {
+      isSql: () => isSqlCode(ta.value),
+      remote: async (code, line, col) => {
+        if (busy) return [];
+        await acInit();
+        // Load only the libraries this code imports, so that their members can be listed.
+        try { await window.NOTEBOOK.loadImports(py, code, () => {}); } catch (e) { /* ignore */ }
+        const res = ns.get("_pg_complete")(code, line, col);
+        const out = res.toJs(); res.destroy();
+        return out.map(r => ({ n: r[0], t: r[1] }));
+      }
+    });
     const fit = () => {
       // Hold the box height while it is measured, so the page does not jump.
       const wrap = ta.parentNode, y = window.scrollY;
@@ -265,15 +309,7 @@ ${rows.join("\n")}
         ta.dispatchEvent(new Event("input", { bubbles: true }));
         return;
       }
-      if (e.key === "Enter" && !e.shiftKey && ta.selectionStart === ta.selectionEnd) {
-        const before = ta.value.slice(0, ta.selectionStart);
-        const line = before.slice(before.lastIndexOf("\n") + 1);
-        let pad = (line.match(/^ */) || [""])[0];
-        if (!isSqlCode(ta.value) && /:\s*$/.test(line)) pad += "    ";
-        e.preventDefault();
-        ta.setRangeText("\n" + pad, ta.selectionStart, ta.selectionEnd, "end");
-        ta.dispatchEvent(new Event("input", { bubbles: true }));
-      }
+      // Enter keeps the indentation: handled by the shared editor (attachEditing).
     });
 
     async function run() {

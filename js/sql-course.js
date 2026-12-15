@@ -25,14 +25,19 @@ CREATE TABLE loan (id INTEGER, book_id INTEGER, member_id INTEGER, day INTEGER);
 INSERT INTO loan VALUES (1,1,1,1), (2,3,1,2), (3,3,2,2), (4,6,3,3), (5,9,2,4), (6,1,3,5), (7,5,1,6);
 `;
 
+  const MORE = window.SQLCOURSE_MORE || { schemas: {}, sections: [] };
+  const SCHEMAS = Object.assign({ library: SCHEMA }, MORE.schemas);
+
   const SETUP = `
 import sqlite3, json
-SCHEMA = ${JSON.stringify(SCHEMA)}
+SCHEMAS = ${JSON.stringify(SCHEMAS)}
+CUR = "library"
 db = None
-def _fresh():
-    global db
+def _fresh(name=None):
+    global db, CUR
+    if name: CUR = name
     db = sqlite3.connect(":memory:")
-    db.executescript(SCHEMA)
+    db.executescript(SCHEMAS[CUR])
 def _cell(v):
     return v if v is None or isinstance(v, (int, float)) else str(v)
 def _pack(cur, n=500):
@@ -61,9 +66,9 @@ def _sc_dump():
     for (name,) in db.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY rowid").fetchall():
         out.append(dict(_pack(db.execute('SELECT * FROM "%s"' % name), 200), name=name))
     return json.dumps(out)
-def _sc_check(user, sol, ordered, verify):
+def _sc_check(user, sol, ordered, verify, name="library"):
     def get(q):
-        d = sqlite3.connect(":memory:"); d.executescript(SCHEMA)
+        d = sqlite3.connect(":memory:"); d.executescript(SCHEMAS[name])
         cur = d.execute(q)
         if cur.description:
             return "select", [c[0] for c in cur.description], cur.fetchall()
@@ -322,6 +327,11 @@ def _sc_check(user, sol, ordered, verify):
         `Show a column <code>size</code> and the number of books in it (<code>n</code>): <code>'long'</code> when <code>pages</code> is above 400, otherwise <code>'short'</code>.`, "", "SELECT CASE WHEN pages > 400 THEN 'long' ELSE 'short' END AS size, COUNT(*) AS n FROM book GROUP BY size", `GROUP BY the CASE column.`)
     ])
   ];
+  MORE.sections.forEach(m => {
+    if (m.into) { const t = COURSE.find(x => x.id === m.into); if (t) t.steps.push(...m.steps); return; }
+    const i = COURSE.findIndex(x => x.id === m.after);
+    COURSE.splice(i < 0 ? COURSE.length : i + 1, 0, S(m.id, m.title, m.intro, m.steps));
+  });
   const STEPS = [];
   COURSE.forEach(sec => { let grp = ""; const kept = []; sec.steps.forEach(st => { if (typeof st === "string") { grp = st; return; } st.sec = sec; st.group = grp; STEPS.push(st); kept.push(st); }); sec.steps = kept; });
 
@@ -491,7 +501,7 @@ def _sc_check(user, sol, ordered, verify):
       status.textContent = "Shift+Enter runs the query";
       showStep();
       ensure().then(async () => {
-        if (!busy) await py.runPythonAsync("_fresh()", { globals: ns });
+        if (!busy) await py.runPythonAsync("_fresh(" + JSON.stringify(st.db || "library") + ")", { globals: ns });
         dumpDb(); showEmpty();
       }).catch(e => { status.textContent = "Could not start SQL. Reload the page and try again."; });
     }
@@ -563,7 +573,7 @@ def _sc_check(user, sol, ordered, verify):
       if (r.error) { showStep(`<span class="bad">Not yet.</span> The query has an error. Read the message under the editor and try again.`); return; }
       busy = true;
       try {
-        const res = await call(`_sc_check(${JSON.stringify(ta.value)}, ${JSON.stringify(st.sol)}, ${st.ordered ? "True" : "False"}, ${JSON.stringify(st.verify || "")})`);
+        const res = await call(`_sc_check(${JSON.stringify(ta.value)}, ${JSON.stringify(st.sol)}, ${st.ordered ? "True" : "False"}, ${JSON.stringify(st.verify || "")}, ${JSON.stringify(st.db || "library")})`);
         if (res.ok) {
           state.done[st.id] = 1; store(state);
           showStep(`<span class="good">Correct!</span> Your query gives the expected result.`);

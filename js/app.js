@@ -587,8 +587,8 @@
           ${s.demo ? `<div data-demo="${s.demo}"></div>` : ""}
           ${a ? `<div class="g-ask"><p class="g-q">${a.q}</p>${level() === "beginner" && (a.hint || (a.route && a.route.length > 1)) ? `<p class="g-tip"><b>${a.hint ? "Tip" : "Start here"}:</b> ${a.hint || a.route[0]}</p>` : ""}${a.type === "build"
             ? `<div class="g-build"><pre class="g-code"><code>${(() => { let n = 0; return esc(a.template).replace(/___/g, () => `<button type="button" class="g-slot" data-slot="${n++}" aria-label="Gap ${n}"></button>`); })()}</code></pre>
-              <div class="g-build-bar"><button type="button" class="g-tool" data-undo aria-label="Remove the last piece" title="Remove the last piece">&#9003;</button><button type="button" class="g-tool" data-reset aria-label="Start again" title="Start again">&#8634;</button></div>
-              <div class="g-bank">${a.tokens.map((t, k) => `<button type="button" class="g-chip" data-t="${k}">${esc(t)}</button>`).join("")}</div></div>`
+              
+              <div class="g-bank">${a.tokens.map((t, k) => `<button type="button" class="g-chip" data-t="${k}">${esc(t)}</button>`).join("")}</div><div class="g-build-bar"><button type="button" class="g-tool" data-undo>Undo</button><button type="button" class="g-tool" data-reset>Reset</button></div></div>`
             : a.type === "choice"
             ? `<div class="g-opts">${a.options.map((o, k) => `<button class="g-opt" data-o="${k}"><span class="g-key">${k + 1}</span><span>${o}</span></button>`).join("")}</div>`
             : `<input class="g-input" type="text" inputmode="decimal" placeholder="Your answer (e.g. 0.25, 1/4, 25%)" autocomplete="off">`}</div>` : ""}

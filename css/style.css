@@ -1226,23 +1226,22 @@ main:has(.lesson-split.has-demo) { max-width: 1360px; }
 @media (max-width: 760px) { #clLink span { display: none; } #clLink.on span { display: inline; } }
 .cl-link { font-family: var(--sans); font-size: .85rem; white-space: nowrap; margin-left: 4px; }
 
-/* Build the code: tap the pieces to fill the gaps (own look: paper card, underline blanks, pill tray) */
-.g-build { margin-top: 12px; display: flex; flex-direction: column; gap: 14px; }
-.g-code { order: 2; margin: 0; padding: 16px 18px 16px 22px; border-radius: 4px 14px 14px 4px; background: #f6f1e4; color: #2b2a33; border-left: 6px solid #22b8a6; box-shadow: 0 2px 0 rgba(0,0,0,.25); font-size: .95rem; line-height: 2.1; white-space: pre-wrap; overflow-x: auto; }
-.g-code code { background: none; color: inherit; padding: 0; }
-.g-slot { display: inline-block; min-width: 3.4em; min-height: 1.5em; vertical-align: baseline; margin: 0 3px; padding: 0 6px; font: inherit; font-weight: 700; color: #0b5c52; border: 0; border-bottom: 3px solid #d79a1c; border-radius: 3px 3px 0 0; background: rgba(215, 154, 28, .12); cursor: pointer; }
-.g-slot.full { border-bottom-color: #22b8a6; background: #c9efe8; }
-.g-slot.next { background: rgba(215, 154, 28, .3); }
-.g-slot.wrong { border-bottom-color: #e0463c; background: #f9d2cf; color: #8a1f17; animation: shake .3s; }
+/* Build the code: tap the pieces to fill the gaps */
+.g-build { margin-top: 12px; }
+.g-code { margin: 0; line-height: 2; white-space: pre-wrap; }
+.g-code code { background: none; color: inherit; padding: 0; line-height: inherit; }
+.g-slot { display: inline-block; min-width: 3em; line-height: 1.45; vertical-align: baseline; margin: 0 2px; padding: 0 6px; font: inherit; color: var(--code-fg); border: 0; border-bottom: 2px solid var(--rule-strong); border-radius: 0; background: rgba(255, 255, 255, .05); cursor: pointer; }
+.g-slot.full { border-bottom-color: var(--accent); color: var(--accent); background: transparent; }
+.g-slot.next { border-bottom-color: var(--accent); }
+.g-slot.wrong { border-bottom-color: #e5484d; color: #ff8b8f; animation: shake .3s; }
 .g-slot:disabled { cursor: default; }
-.g-build-bar { order: 1; display: flex; align-items: center; gap: 6px; }
-.g-build-bar::before { content: "Python \00B7\0020 tap the pieces in order"; margin-right: auto; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted, #9aa4c7); }
-.g-tool { border: 1px solid var(--rule); background: var(--accent-tint); color: var(--ink); border-radius: 999px; padding: 2px 12px; font-size: .95rem; cursor: pointer; }
-.g-tool:hover:not(:disabled) { border-color: var(--accent); }
-.g-tool:disabled { opacity: .4; cursor: default; }
-.g-bank { order: 3; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; padding: 12px; border: 1px dashed var(--rule); border-radius: 14px; }
-.g-chip { padding: 6px 16px; font: inherit; font-family: ui-monospace, Consolas, monospace; font-weight: 600; border: 2px solid #d79a1c; border-radius: 999px; background: #3a2f12; color: #ffd98a; cursor: pointer; transition: transform .1s; }
-.g-chip:hover:not(:disabled) { transform: translateY(-2px); }
-.g-chip.used { opacity: .25; transform: none; }
+.g-bank { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.g-chip { padding: 5px 12px; font-family: var(--mono); font-size: .88rem; border: 1px solid var(--rule-strong); border-radius: 4px; background: transparent; color: var(--ink); cursor: pointer; }
+.g-chip:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.g-chip.used { opacity: .3; }
 .g-chip:disabled { cursor: default; }
-@media (prefers-reduced-motion: reduce) { .g-slot.wrong { animation: none; } .g-chip { transition: none; } }
+.g-build-bar { display: flex; gap: 16px; margin-top: 10px; }
+.g-tool { padding: 0; border: 0; background: none; color: var(--ink-faint); font-size: .85rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.g-tool:hover:not(:disabled) { color: var(--ink); }
+.g-tool:disabled { opacity: .4; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .g-slot.wrong { animation: none; } }

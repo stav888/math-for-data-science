@@ -137,7 +137,7 @@ ${rows.join("\n")}
   }
 
   function render(main, opts) {
-    const examples = opts.kind === "sql" ? SQL.map(e => Object.assign({ lang: "SQL" }, e)) : opts.kind === "python" ? PY.map(e => Object.assign({ lang: "Python" }, e)) : [];
+    const examples = [];
     const home = opts.home || "#/";
     main.innerHTML = `
       <div class="crumbs"><a href="${home}">Home</a> / Playground</div>
@@ -145,18 +145,14 @@ ${rows.join("\n")}
       <p class="lead">Write Python or SQL, press Run, and see what happens. The language is detected for you. Your code stays in this browser.</p>
       <div class="dc pg">
         <div class="dc-left">
-          <h2>${examples.length ? "Exercises" : "Free editor"}</h2>
-          <p>${examples.length ? "Pick an exercise, change it, or write your own." : "An empty editor for anything you want to try."} The <b>products</b> and <b>orders</b> tables are ready for SQL, and Python can reach them as <code>db</code>.</p>
-          ${examples.length ? `<div class="pg-examples">
-            ${examples.map((e, i) => `<button class="btn ghost pg-ex" data-ex="${i}">${esc(e.title)}</button>`).join("")}
-          </div>` : ""}
+          <h2>Tables</h2>
+          <p>Ready to use in SQL. In Python they are reachable as <code>db</code>.</p>
           <div class="pg-schema" aria-label="Tables you can query">
-            <h3>Tables</h3>
             <p><button class="pg-tbl" data-ins="products">products</button> <span>id, name, kind, price</span></p>
             <p><button class="pg-tbl" data-ins="orders">orders</button> <span>id, product_id, qty, day</span></p>
             <p class="pg-hint">Click a name to add it to your code.</p>
           </div>
-          <p class="pg-tip">Shortcuts: <b>Tab</b> indents. <b>Shift+Enter</b> runs the code. Nothing is graded here, so break things on purpose.</p>
+          <p class="pg-tip">Shortcuts: <b>Tab</b> indents. <b>Shift+Enter</b> runs the code.</p>
           ${examples.length ? `<button class="inline-link" data-reset>Reset to this exercise</button>` : ""}
         </div>
         <div class="dc-right">
@@ -186,7 +182,7 @@ ${rows.join("\n")}
     const runBtn = main.querySelector("[data-run]");
     const badge = main.querySelector("[data-lang]");
     const KEY = "m4ds-pg";
-    const save = () => { if (opts.kind) return; try { localStorage.setItem(KEY, ta.value); } catch (e) { /* private mode */ } };
+    const save = () => { try { localStorage.setItem(KEY, ta.value); } catch (e) { /* private mode */ } };
     let current = 0, py = null, ns = null, busy = false, runNo = 0;
 
     const pyHl = ta._hl;
@@ -308,7 +304,7 @@ ${rows.join("\n")}
     let saved = null;
     try { saved = localStorage.getItem(KEY); } catch (e) { /* ignore */ }
     if (examples.length) main.querySelectorAll("[data-ex]")[0].classList.add("on");
-    setCode(opts.kind ? examples[0].code : (saved || ""));
+    setCode(saved || "");
   }
 
   window.PLAYGROUND = { render };

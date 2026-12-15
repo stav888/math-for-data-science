@@ -3,6 +3,10 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-15", title: "A cleaner Playground", items: [
+      "The Playground is now one general place to try code: no exercises, from any link, and your last code is kept.",
+      "Error details no longer create a small scroll box, and on narrow screens the Playground stacks into one column so the editor is no longer cut off."
+    ] },
     { date: "2026-12-15", title: "One Playground for Python and SQL", items: [
       ["The Playground next to the search runs both Python and SQL in one editor: the language is detected for you, and Python can reach the tables as db.", "#/playground"],
       "Errors now look like Jupyter: an Execution error box with the message, and a Show details / Hide details button for the traceback.",

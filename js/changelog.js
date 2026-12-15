@@ -3,6 +3,11 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-15", title: "Smarter code predictions", items: [
+      "Grey predictions now use the names in your own code: after # Reset the index it suggests df_reset = df.reset_index(), and df_reset = predicts the right side.",
+      "While you write a comment, the grey text finishes the sentence.",
+      "Predictions now also work in lesson code boxes and notebook cells, not only in the Playground."
+    ] },
     { date: "2026-12-15", title: "Shorter category names", items: [
       "The categories are now called Math, Python and SQL, without \"for Data Science\"."
     ] },

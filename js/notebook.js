@@ -301,6 +301,7 @@
         c.count = count;
         ta.value = edits[cell.id] != null ? edits[cell.id] : src;
         attachHighlight(ta, { lines: SQL, sql: SQL });
+        if (window.AUTOCOMPLETE) window.AUTOCOMPLETE.attach(ta, { isSql: () => SQL });
         ta.addEventListener("input", () => { fit(); if (ta.value === original) delete edits[cell.id]; else edits[cell.id] = ta.value; saveEdits(); });
         ta.addEventListener("keydown", e => {
           if (e.key === "Enter" && (e.shiftKey || e.ctrlKey || e.metaKey)) {
@@ -762,6 +763,7 @@ _q(ns)
       const fit = () => { if (ta._hl) ta._hl(); ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; };
       ta.value = original;
       attachHighlight(ta);
+      if (window.AUTOCOMPLETE) window.AUTOCOMPLETE.attach(ta, { isSql: () => false });
       requestAnimationFrame(fit);
       ta.addEventListener("input", () => { fit(); resetBtn.hidden = ta.value === original; });
       resetBtn.onclick = () => { ta.value = original; fit(); resetBtn.hidden = true; };

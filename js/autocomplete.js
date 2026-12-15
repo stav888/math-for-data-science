@@ -97,16 +97,94 @@
     [/connect.*(db|database)|sqlite/, 'conn = sqlite3.connect(":memory:")'],
     [/print|hello/, 'print("Hello, world!")']
   ];
+  // While you write a comment, the grey text finishes the sentence.
+  const COMMENT_PHRASES = [
+    "read a csv file into a dataframe", "load the data", "plot a histogram of the data", "plot a scatter plot of x and y",
+    "plot a bar chart", "plot a line chart", "plot a heatmap of the correlations", "split the data into train and test sets",
+    "train a linear regression model", "train a model on the training data", "predict on the test data", "evaluate the model",
+    "cluster the data with kmeans", "count the missing values", "drop rows with missing values", "fill missing values with the mean",
+    "group by a column and compute the mean", "sort the values", "compute the correlation between the columns",
+    "show a summary of the data", "calculate the mean of the data", "calculate the standard deviation", "create a random array",
+    "loop over the items", "define a function that returns", "connect to the database", "print the result", "import the libraries",
+    "create a dataframe", "select the columns", "filter the rows", "merge two dataframes", "add a new column", "show the first rows"
+  ];
+  function commentTextGhost(typed) {
+    const body = typed.replace(/^#+\s*/, "");
+    if (body.length < 2) return null;
+    const low = body.toLowerCase();
+    const hit = COMMENT_PHRASES.find(p => p.startsWith(low) && p.length > low.length);
+    return hit ? { rest: hit.slice(low.length), extra: "" } : null;
+  }
+  // Rules that use the variable names found in the code itself ($ = the DataFrame variable).
+  const DF_RULES = [
+    [/sort|order by/, '$ = $.sort_values("column")'],
+    [/new column|add.*column|create.*column/, '$["new_column"] = 0'],
+    [/filter|select.*rows|where/, '$[$["column"] > 0]'],
+    [/select.*column/, '$[["column"]]'],
+    [/mean|average/, '$["column"].mean()'],
+    [/group/, '$.groupby("column").mean()'],
+    [/describe|summary|statistics/, "$.describe()"],
+    [/reset.*index/, "$_reset = $.reset_index()"],
+    [/set.*index/, '$_indexed = $.set_index("column")'],
+    [/rename/, '$ = $.rename(columns={"old": "new"})'],
+    [/duplicate/, "$ = $.drop_duplicates()"],
+    [/drop.*(column|col)/, '$ = $.drop(columns=["column"])'],
+    [/drop.*(missing|null|nan|na)\b/, "$ = $.dropna()"],
+    [/fill.*(missing|null|nan|na)\b/, "$ = $.fillna(0)"],
+    [/first.*rows|head|top rows|last.*rows|tail/, "$.head()"],
+    [/info|dtypes|data types/, "$.info()"],
+    [/shape|how many rows|size/, "$.shape"],
+    [/unique|value counts|count each/, '$["column"].value_counts()'],
+    [/transpose/, "$.T"],
+    [/pivot/, '$.pivot_table(index="column", values="value", aggfunc="mean")'],
+    [/melt|unpivot/, "$.melt()"],
+    [/apply/, '$["column"] = $["column"].apply(lambda x: x)'],
+    [/merge|join/, '$ = $.merge(other, on="key")'],
+    [/concat|append|stack/, "$ = pd.concat([$, other])"],
+    [/save|export|to csv/, '$.to_csv("output.csv", index=False)'],
+    [/flatten|columns.*multi|multi.*level/, "$.columns = [\"_\".join(map(str, c)) for c in $.columns]"]
+  ];
+  // The DataFrame variable of this code: the last name assigned from pandas, else df.
+  function dfVar(v) {
+    const re = /^(\w+)\s*=\s*(?:pd\.|pandas\.)\w+/gm; let m, last = "";
+    while ((m = re.exec(v))) last = m[1];
+    if (!last) { const m2 = v.match(/^(\w+)\s*=\s*\1\.\w+\(/m); last = m2 ? m2[1] : ""; }
+    return last || "df";
+  }
   function commentGhost(v, pos) {
     const lineStart = v.lastIndexOf("\n", pos - 1) + 1;
     if (lineStart === 0 || v.slice(lineStart, pos).trim() !== "") return null;
     const prevStart = v.lastIndexOf("\n", lineStart - 2) + 1, prev = v.slice(prevStart, lineStart - 1).trim();
     if (!prev.startsWith("#")) return null;
     const text = prev.replace(/^#+\s*/, "").toLowerCase();
-    const hit = COMMENT_RULES.find(r => r[0].test(text));
+    const name = dfVar(v);
+    const dyn = /\bpd\.|pandas|\bdf\b/.test(v) ? DF_RULES.find(r => r[0].test(text)) : null;
+    const hit = dyn ? [0, dyn[1].split("$").join(name)] : COMMENT_RULES.find(r => r[0].test(text));
     if (!hit) return null;
+    const code = dyn ? hit[1] : hit[1].replace(/\bdf\b/g, name);
     const indent = v.slice(lineStart, pos);
-    return { rest: hit[1].split("\n").join("\n" + indent), extra: "" };
+    return { rest: code.split("\n").join("\n" + indent), extra: "" };
+  }
+  // "df_reset =" predicts the right side from the variable name and the DataFrame in the code.
+  const NAME_HINTS = {
+    reset: "reset_index()", indexed: 'set_index("column")', sorted: 'sort_values("column")', sort: 'sort_values("column")',
+    clean: "dropna()", cleaned: "dropna()", dropped: "dropna()", filled: "fillna(0)", unique: "drop_duplicates()",
+    dedup: "drop_duplicates()", grouped: 'groupby("column").mean()', group: 'groupby("column").mean()',
+    copy: "copy()", renamed: 'rename(columns={"old": "new"})', pivot: 'pivot_table(index="column", values="value", aggfunc="mean")',
+    melted: "melt()", head: "head()", tail: "tail()", desc: "describe()", summary: "describe()", corr: "corr()", t: "T"
+  };
+  function assignGhost(typed, v) {
+    const m = typed.match(/^(\w+)\s*=\s*(\S*)$/);
+    if (!m) return null;
+    const base = dfVar(v), name = m[1];
+    const parts = name.split("_");
+    if (parts.length < 2 || !NAME_HINTS[parts[parts.length - 1]]) return null;
+    if (!(name.startsWith(base + "_") || /\bpd\.|\bdf\b/.test(v))) return null;
+    const expr = base + (parts[parts.length - 1] === "t" ? "." : ".") + NAME_HINTS[parts[parts.length - 1]];
+    const rhs = m[2];
+    if (!expr.startsWith(rhs) || expr === rhs) return null;
+    const gap = /=\s$/.test(typed) || rhs ? "" : (/=$/.test(typed) ? " " : "");
+    return { rest: gap + expr.slice(rhs.length), extra: "" };
   }
   function ghostFor(ta, sql) {
     if (sql || ta.selectionStart !== ta.selectionEnd) return null;
@@ -115,6 +193,8 @@
     const lineStart = v.lastIndexOf("\n", pos - 1) + 1, line = v.slice(lineStart, pos);
     const typed = line.trimStart();
     if (typed === "") return commentGhost(v, pos);
+    if (typed.startsWith("#")) return commentTextGhost(typed);
+    const ag = assignGhost(typed, v); if (ag) return ag;
     if (typed.length < 3) return null;
     const have = new Set(v.split("\n").map(l => l.trim()));
     const hits = SNIPPETS.filter(sn => sn.startsWith(typed) && sn.length > typed.length && !have.has(sn));

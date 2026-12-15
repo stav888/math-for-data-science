@@ -128,7 +128,8 @@ def _pg_run(src):
 `;
 
   // The language is guessed from the first statement, so there is nothing to switch.
-  const SQL_START = /^(select|with\s+\w+\s+as\s*\(|insert\s+into|update\s+\w+\s+set|delete\s+from|create\s+(table|view|index)|drop\s+(table|view|index)|alter\s+table|pragma|explain|values\s*\()/i;
+  // `select` is SQL only when it is not a Python name: `select = 1` and `select()` stay Python.
+  const SQL_START = /^(select(?!\s*[=(])|with\s+(recursive\s+)?\w+\s+as\s*\(|insert\s+into|update\s+\w+\s+set|delete\s+from|create\s+(table|view|index)|drop\s+(table|view|index)|alter\s+table|pragma|explain|values\s*\()/i;
   function isSqlCode(code) {
     const t = String(code).replace(/^(\s|--[^\n]*\n|\/\*[\s\S]*?\*\/)*/, "");
     return SQL_START.test(t);
@@ -202,6 +203,7 @@ ${rows.join("\n")}
           <ul class="pg-how">
             <li>Write Python or SQL. The language is detected for you.</li>
             <li>The last line shows its value, like in Jupyter.</li>
+            <li>Shift+Enter runs the code. Tab accepts the grey prediction. Ctrl+Right Arrow takes one word.</li>
             <li>Errors open in a box with Show details.</li>
           </ul>
         </div>
@@ -365,7 +367,7 @@ ${rows.join("\n")}
               out.appendChild(pr);
             }
             if (!sql) window.NOTEBOOK.addCharts(out, window.NOTEBOOK.takeCharts(py));
-            if (!out.childElementCount) out.textContent = sql ? "(The query ran and printed nothing.)" : "(The code ran and printed nothing.)";
+            if (!out.childElementCount) out.textContent = "Done.";
           }
         } catch (e) {
           if (!sql) { try { window.NOTEBOOK.takeCharts(py); } catch (x) { /* ignore */ } }

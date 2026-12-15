@@ -3,6 +3,11 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-15", title: "Playground: Python names stay Python", items: [
+      ["A line such as select = 5 is Python again. Only a real SQL statement is treated as SQL.", "#/playground"],
+      "A run that prints nothing now says Done.",
+      "How it works lists Shift+Enter, Tab and Ctrl+Right Arrow."
+    ] },
     { date: "2026-12-15", title: "Playground: no old names in suggestions", items: [
       "Suggestions no longer offer variables from a previous run that are not in your current code."
     ] },

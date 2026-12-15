@@ -584,7 +584,11 @@
           ${a && window.STATS ? `<p class="dc-tally g-tally corner" aria-live="polite">${window.STATS.tallyHtml("g:" + l.id + ":" + src)}</p>` : ""}
           <div class="g-text">${s.t}</div>
           ${s.demo ? `<div data-demo="${s.demo}"></div>` : ""}
-          ${a ? `<div class="g-ask"><p class="g-q">${a.q}</p>${level() === "beginner" && (a.hint || (a.route && a.route.length > 1)) ? `<p class="g-tip"><b>${a.hint ? "Tip" : "Start here"}:</b> ${a.hint || a.route[0]}</p>` : ""}${a.type === "choice"
+          ${a ? `<div class="g-ask"><p class="g-q">${a.q}</p>${level() === "beginner" && (a.hint || (a.route && a.route.length > 1)) ? `<p class="g-tip"><b>${a.hint ? "Tip" : "Start here"}:</b> ${a.hint || a.route[0]}</p>` : ""}${a.type === "build"
+            ? `<div class="g-build"><pre class="g-code"><code>${(() => { let n = 0; return esc(a.template).replace(/___/g, () => `<button type="button" class="g-slot" data-slot="${n++}" aria-label="Gap ${n}"></button>`); })()}</code></pre>
+              <div class="g-build-bar"><button type="button" class="g-tool" data-undo aria-label="Remove the last piece" title="Remove the last piece">&#9003;</button><button type="button" class="g-tool" data-reset aria-label="Start again" title="Start again">&#8634;</button></div>
+              <div class="g-bank">${a.tokens.map((t, k) => `<button type="button" class="g-chip" data-t="${k}">${esc(t)}</button>`).join("")}</div></div>`
+            : a.type === "choice"
             ? `<div class="g-opts">${a.options.map((o, k) => `<button class="g-opt" data-o="${k}"><span class="g-key">${k + 1}</span><span>${o}</span></button>`).join("")}</div>`
             : `<input class="g-input" type="text" inputmode="decimal" placeholder="Your answer (e.g. 0.25, 1/4, 25%)" autocomplete="off">`}</div>` : ""}
           <div class="g-feedback" aria-live="polite"></div>
@@ -606,7 +610,7 @@
       let chosen = null, tries = 0, solved = false, solvedAt = 0;
       // Learning analysis: one record per visit to this question (wrong tries, then the result).
       const attempt = Date.now() + "-" + src;
-      const qtype = /<pre>/.test(s.t) ? "code" : a && a.type === "number" ? "number" : "concept";
+      const qtype = /<pre>/.test(s.t) || (a && a.type === "build") ? "code" : a && a.type === "number" ? "number" : "concept";
       const already = isStepDone(l.id, src);
       // A finished question is recorded again only while it still needs review (last score below 1),
       // so "Practise again" can raise the score without re-counting questions already mastered.
@@ -653,12 +657,31 @@
         check.hidden = true; reveal.hidden = true; next.hidden = false;
         box.querySelectorAll(".g-opt").forEach(b => { b.disabled = true; if (+b.dataset.o === a.answer) b.classList.add("right"); });
         const inp = $(".g-input"); if (inp) inp.disabled = true;
+        box.querySelectorAll(".g-chip, .g-tool").forEach(b => { b.disabled = true; });
+        box.querySelectorAll(".g-slot").forEach(b => { b.classList.remove("wrong", "next"); b.disabled = true; });
         typeset(fb);
         if (routePanel) showRoute();
         logActivity();   // stay on this question: the learner moves on with "Continue" when ready
       }
       if (a) {
-        if (a.type === "choice") {
+        if (a.type === "build") {
+          const slots = [...box.querySelectorAll(".g-slot")], chips = [...box.querySelectorAll(".g-chip")];
+          const fill = [];   // chip numbers placed in the gaps, in order
+          const paint = () => {
+            slots.forEach((sl, k) => { const t = fill[k]; sl.textContent = t == null ? "" : a.tokens[t]; sl.classList.toggle("full", t != null); sl.classList.toggle("next", t == null && k === fill.length && !solved); });
+            chips.forEach((c, k) => { c.disabled = solved || fill.includes(k); c.classList.toggle("used", fill.includes(k)); });
+            check.disabled = fill.length < slots.length;
+            slots.forEach(sl => sl.classList.remove("wrong"));
+          };
+          chips.forEach((c, k) => c.addEventListener("click", () => { if (solved || fill.length >= slots.length) return; fill.push(k); paint(); }));
+          slots.forEach((sl, k) => sl.addEventListener("click", () => { if (solved || k >= fill.length) return; fill.splice(k); paint(); }));
+          $("[data-undo]").addEventListener("click", () => { if (!solved) { fill.pop(); paint(); } });
+          $("[data-reset]").addEventListener("click", () => { if (!solved) { fill.length = 0; paint(); } });
+          a._get = () => fill.map(t => a.tokens[t]);
+          a._show = () => { fill.length = 0; a.answer.forEach(t => fill.push(a.tokens.findIndex((x, k) => x === t && !fill.includes(k)))); paint(); };
+          a._mark = () => slots.forEach(sl => sl.classList.add("wrong"));
+          paint();
+        } else if (a.type === "choice") {
           box.querySelectorAll(".g-opt").forEach(b => b.addEventListener("click", () => {
             if (solved) return;
             box.querySelectorAll(".g-opt").forEach(x => x.classList.remove("sel", "wrong"));
@@ -671,7 +694,8 @@
         }
         check.addEventListener("click", () => {
           let ok;
-          if (a.type === "choice") ok = chosen === a.answer;
+          if (a.type === "build") ok = a._get().join("\u0001") === a.answer.join("\u0001");
+          else if (a.type === "choice") ok = chosen === a.answer;
           else { const v = parseNum($(".g-input").value); const tol = a.tol != null ? a.tol : Math.max(1e-9, Math.abs(a.answer) * 0.01); ok = Math.abs(v - a.answer) <= tol;
             // "20%" for an answer of 20: the question wants the plain percent number.
             const raw = $(".g-input").value.trim();
@@ -680,7 +704,8 @@
           if (ok) { rec(tries === 0 ? 1 : tries === 1 ? 0.5 : 0.25); return succeed(tries === 0 ? "Correct!" : "Got it!"); }
           tries++;
           if (tries === 1) rec(0);
-          if (a.type === "choice") box.querySelector(`.g-opt[data-o="${chosen}"]`).classList.add("wrong");
+          if (a.type === "build") a._mark();
+          else if (a.type === "choice") box.querySelector(`.g-opt[data-o="${chosen}"]`).classList.add("wrong");
           fb.className = "g-feedback bad";
           const tipShown = level() === "beginner";
           const why = a.explain ? ` <span class="g-why"><b>Why:</b> ${a.explain}</span>` : "";
@@ -694,7 +719,8 @@
           rec(0);
           if (window.STATS && window.STATS.tallyShown) { window.STATS.tallyShown(tkey); paintTally(); }
           if (a.type === "number") $(".g-input").value = a.answer;
-          succeed("Shown, not solved yet. Answer: " + (a.type === "choice" ? a.options[a.answer] : a.answer) + ". Come back to it later.", true);
+          if (a.type === "build") a._show();
+          succeed("Shown, not solved yet. Answer: " + (a.type === "choice" ? a.options[a.answer] : a.type === "build" ? a.answer.join(" ") : a.answer) + ". Come back to it later.", true);
         });
       }
       if (window.STATS && window.STATS.paintLevel) box.querySelectorAll("[data-sq]").forEach(b => window.STATS.paintLevel(b, "g:" + l.id + ":" + shown[+b.dataset.sq]));

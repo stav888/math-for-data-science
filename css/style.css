@@ -1225,3 +1225,23 @@ main:has(.lesson-split.has-demo) { max-width: 1360px; }
 .cl-entry li { margin: 4px 0; }
 @media (max-width: 760px) { #clLink span { display: none; } #clLink.on span { display: inline; } }
 .cl-link { font-family: var(--sans); font-size: .85rem; white-space: nowrap; margin-left: 4px; }
+
+/* Build the code: tap the pieces to fill the gaps */
+.g-build { margin-top: 12px; }
+.g-code { margin: 0; padding: 14px 16px; border-radius: 8px 8px 0 0; background: #151a33; color: #dfe6ff; font-size: .95rem; line-height: 1.9; white-space: pre-wrap; overflow-x: auto; }
+.g-code code { background: none; color: inherit; padding: 0; }
+.g-slot { display: inline-block; min-width: 3.2em; min-height: 1.6em; vertical-align: middle; margin: 0 2px; padding: 0 8px; font: inherit; color: #fff; border: 1.5px dashed #6b76b8; border-radius: 6px; background: transparent; cursor: pointer; }
+.g-slot.full { border-style: solid; border-color: #4a63d8; background: #3a4a9a; }
+.g-slot.next { border-color: #9db0ff; background: rgba(157, 176, 255, .12); }
+.g-slot.wrong { border-color: #f56565; background: rgba(245, 101, 101, .25); animation: shake .3s; }
+.g-slot:disabled { cursor: default; }
+.g-build-bar { display: flex; gap: 6px; padding: 8px 12px; background: #1c2243; border-radius: 0 0 8px 8px; }
+.g-tool { border: 1px solid #3a4272; background: transparent; color: #cfd6ff; border-radius: 6px; padding: 2px 10px; font-size: 1rem; cursor: pointer; }
+.g-tool:hover:not(:disabled) { background: #2a3262; }
+.g-tool:disabled { opacity: .4; cursor: default; }
+.g-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
+.g-chip { padding: 8px 14px; font: inherit; font-family: ui-monospace, Consolas, monospace; border: 1px solid var(--rule); border-radius: 8px; background: var(--accent-tint); color: var(--ink); cursor: pointer; }
+.g-chip:hover:not(:disabled) { border-color: var(--accent); }
+.g-chip.used { opacity: .25; }
+.g-chip:disabled { cursor: default; }
+@media (prefers-reduced-motion: reduce) { .g-slot.wrong { animation: none; } }

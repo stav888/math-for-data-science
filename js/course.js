@@ -13,5 +13,8 @@ window.G = {
   choice: (q, options, answer, explain, hint, route, example) =>
     ({ type: "choice", q, options, answer, explain, hint, route, example }),
   num: (q, answer, explain, hint, tol, route, example) =>
-    ({ type: "number", q, answer, explain, hint, tol, route, example })
+    ({ type: "number", q, answer, explain, hint, tol, route, example }),
+  // Build the code: `template` is code with ___ gaps, `tokens` the pieces to pick from, `answer` the tokens that fill the gaps in order.
+  build: (q, template, tokens, answer, explain, hint, route, example) =>
+    ({ type: "build", q, template, tokens, answer, explain, hint, route, example })
 };

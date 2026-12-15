@@ -1012,7 +1012,7 @@ Object.keys(window.PY_PRACTICE).forEach(id => {
   }
   // Still short? Use the lesson's own guided questions, with their code.
   (own[id] || []).forEach((s, k) => {
-    if (l.quiz.length >= 10 || !s.ask) return;
+    if (l.quiz.length >= 10 || !s.ask || s.ask.type === "build") return;
     const a = s.ask, pre = (s.t.match(/<pre>[\s\S]*?<\/pre>/) || [""])[0];
     if (a.type === "choice") l.quiz.push({ q: a.q + pre, options: a.options, answer: a.answer, explain: a.explain });
     else {

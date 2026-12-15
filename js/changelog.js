@@ -3,6 +3,10 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-15", title: "Python: build the code by tapping", items: [
+      ["New exercise type: the code has gaps and you tap the pieces (keywords, names, symbols) to fill them in the right order. Tap a filled gap to take a piece back, with undo and reset buttons. Some pieces are decoys.", "#/l/py-operators"],
+      "24 build exercises in 16 Python lessons (basics, if, loops, lists, dictionaries, functions, comprehensions, strings and the new lessons). They appear among the practice exercises; use Shuffle to see them."
+    ] },
     { date: "2026-12-15", title: "Python: 8 new lessons and exercises", items: [
       ["Operators and Conditions in Detail: floor division, modulo, chained comparisons, is vs ==, the one-line if.", "#/l/py-operators"],
       ["Choosing with match: match / case with patterns for values and lists.", "#/l/py-match"],

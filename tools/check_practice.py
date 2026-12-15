@@ -14,10 +14,12 @@ ROOT = Path(__file__).resolve().parent.parent
 JS = r"""
 global.window = global;
 require('./js/course.js');
-for (const f of ['foundations', 'python', 'python-more', 'python-extra', 'python-rl', 'python-lxm', 'python-practice']) require('./js/guided/' + f + '.js');
+for (const f of ['foundations', 'python', 'python-more', 'python-extra', 'python-rl', 'python-lxm', 'python-build', 'python-practice']) require('./js/guided/' + f + '.js');
 const ids = """ + "%s" + r""";
 const counts = Object.fromEntries(ids.map(i => [i, (GUIDED[i] || []).length]));
-process.stdout.write(JSON.stringify({ practice: PY_PRACTICE, counts }));
+const builds = [];
+Object.keys(GUIDED).forEach(id => GUIDED[id].forEach(s => { if (s.ask && s.ask.type === 'build') builds.push({ id, a: s.ask }); }));
+process.stdout.write(JSON.stringify({ practice: PY_PRACTICE, counts, builds }));
 """
 
 
@@ -64,6 +66,20 @@ def main():
                 ok = got == want
             if not ok:
                 print(f"WRONG {lesson} #{k}: printed {got!r}, answer {want!r}"); bad += 1
+    for b in data["builds"]:
+        a = b["a"]; n += 1
+        parts = a["template"].split("___")
+        if len(parts) - 1 != len(a["answer"]) or any(t not in a["tokens"] for t in a["answer"]) or len(set(a["tokens"])) != len(a["tokens"]):
+            print(f"BAD BUILD {b['id']}: {a['template'][:40]!r}"); bad += 1; continue
+        code = parts[0] + "".join(t + p for t, p in zip(a["answer"], parts[1:]))
+        buf = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(buf):
+                exec(code, {})
+        except Exception as e:
+            print(f"ERROR build {b['id']}: {type(e).__name__}: {e}"); bad += 1; continue
+        if buf.getvalue().strip() != a["out"].strip():
+            print(f"WRONG build {b['id']}: printed {buf.getvalue()!r}, expected {a['out']!r}"); bad += 1
     short = {k: v for k, v in data["counts"].items() if v < 10}
     print(f"checked {n} code questions, {bad} problems; lessons under 10 questions: {short or 'none'}")
     sys.exit(1 if bad or short else 0)

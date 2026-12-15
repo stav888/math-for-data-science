@@ -20,6 +20,8 @@ Every lesson has two modes:
 
 Progress, the position inside guided lessons, and a daily learning streak are stored in the browser (localStorage).
 
+**Build the code** exercises (Python): the code has gaps and you tap pieces from a bank to fill them (`G.build` in `js/course.js`, exercises in `js/guided/python-build.js`, checked by `tools/check_practice.py`, which runs every filled-in program).
+
 **My analysis** (`#/stats/math`, `#/stats/python`, the *Analysis* link in the top bar; `js/stats.js`) learns from every answer: guided questions, Check yourself quizzes and notebook exercises. Each question gets a mastery score (right first time 1, right on the second try 0.5, later 0.25, wrong or answer shown 0), with recent answers counting more, so practising again raises it. The page shows a round chart with one slice per topic, strengths (80%+) and topics that need work, patterns in the answers (second-try slips, reading code vs ideas, guided vs quiz vs notebook), and buttons that reopen a weak lesson at the first missed question, its quiz, or its notebook. The history stays in the browser.
 
 **Data Science Roadmap** (`#/roadmap`, linked from the Math home page and the sidebar; data in `js/roadmap.js`) follows the 7 stages of an outside data-science roadmap and links each unit to the lessons here that teach it. The Statistics unit lists its five skills, each with its lessons and the notebook, and shows a check when all of a skill's lessons are done. Units the site does not cover yet say so.

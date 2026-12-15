@@ -286,6 +286,14 @@ ${rows.join("\n")}
       out.hidden = false;
       out.innerHTML = "";
       out.className = "dc-out";
+      const missing = !sql && window.NOTEBOOK.notInBrowser(ta.value);
+      if (missing) {
+        out.className = "dc-out";
+        out.textContent = `${missing} cannot run inside a browser. Copy this code into Google Colab or Jupyter, where it is installed. NumPy, pandas, SciPy, scikit-learn, statsmodels, matplotlib, seaborn, SymPy and nltk all work here.`;
+        status.textContent = "Not available in the browser";
+        busy = false; runBtn.disabled = false;
+        return;
+      }
       status.textContent = py ? "Running..." : "Starting Python in your browser (first run after opening the page takes a few seconds)...";
       try {
         py = await window.NOTEBOOK.loadPython();

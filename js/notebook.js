@@ -526,7 +526,7 @@
 
   // Load what the code imports. Seaborn is not part of Pyodide, so it comes from PyPI.
   async function loadImports(py, code, onError) {
-    const uses = m => new RegExp(`^\\s*(import|from)\\s+${m}\\b`, "m").test(code);
+    const uses = m => new RegExp(`^\\s*(import|from)\\s+(?:[\\w.]+(?:\\s+as\\s+\\w+)?\\s*,\\s*)*${m}\\b`, "m").test(code);
     const seaborn = uses("seaborn");
     if (seaborn || uses("matplotlib") || uses("sklearn")) {
       // Draw off screen; the pictures are shown under the cell afterwards.
@@ -731,7 +731,12 @@ _q(ns)
   }
 
   // Libraries that cannot run in the browser.
-  const NOT_IN_BROWSER = { torch: "PyTorch" };
+  const NOT_IN_BROWSER = { torch: "PyTorch", tensorflow: "TensorFlow", keras: "Keras", jax: "JAX", transformers: "Hugging Face Transformers" };
+  // Returns the friendly name of the first library in the code that cannot run in a browser.
+  function notInBrowser(code) {
+    const m = Object.keys(NOT_IN_BROWSER).find(k => new RegExp(`^\\s*(import|from)\\s+${k}\\b`, "m").test(code));
+    return m ? NOT_IN_BROWSER[m] : "";
+  }
 
   // Turn every <pre><code> inside root into an editable cell with a Run button.
   function enhanceCodeBlocks(root, opts) {
@@ -802,5 +807,5 @@ _q(ns)
     });
   }
 
-  window.NOTEBOOK = { render, loadPython, enhanceCodeBlocks, attachHighlight, renderQueryTable, loadImports, takeCharts, addCharts };
+  window.NOTEBOOK = { render, loadPython, enhanceCodeBlocks, attachHighlight, renderQueryTable, loadImports, takeCharts, addCharts, notInBrowser };
 })();

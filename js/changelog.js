@@ -3,6 +3,10 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-15", title: "Clear message for libraries that need Colab", items: [
+      "TensorFlow, Keras, JAX, PyTorch and Transformers cannot run in a browser. The Playground now says so and points to Colab or Jupyter instead of failing.",
+      "Libraries load only when your code imports them. Lines like import scipy, sklearn, seaborn now load every library they name."
+    ] },
     { date: "2026-12-15", title: "nltk works in the browser", items: [
       "Code that calls nltk.download (for example punkt) now runs in the Playground and in the notebooks: the data files are fetched for you.",
       "The first run after opening the page says that Python is starting, so the wait is clear."

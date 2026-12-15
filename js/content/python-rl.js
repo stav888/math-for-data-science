@@ -107,7 +107,7 @@ L("rl-mdp", "States, Returns and Discounting", "Actions have consequences later.
 
 <h2>The return</h2>
 <p>The agent does not want the biggest reward <i>now</i>. It wants the biggest <b>return</b>: the sum of all the rewards still to come. A <b>discount</b> γ (gamma) between 0 and 1 makes later rewards count less:</p>
-<p style="text-align:center"><code>G = r1 + γ·r2 + γ²·r3 + …</code></p>
+$$G = r_1 + \gamma\, r_2 + \gamma^2\, r_3 + \cdots$$
 <pre><code>def discounted_return(rewards, gamma):
     total = 0
     for k, r in enumerate(rewards):
@@ -138,7 +138,7 @@ L("rl-values", "Values and the Bellman Equation", "How good is it to be here? Co
 ["value function", "bellman", "dynamic programming", "gridworld"], R`
 <h2>The value of a state</h2>
 <p>The <b>value</b> V(s) is the return you can expect when you start in state s and follow your policy. The <b>Bellman equation</b> says:</p>
-<p style="text-align:center"><code>value here = average of (reward + γ × value of the next square)</code></p>
+$$V(s) = \text{average of } \big(r + \gamma \cdot V(s')\big)$$
 
 <h2>A 3 × 3 room</h2>
 <p>The exit is the bottom-right square. Every move costs 1. Walking into a wall keeps you in place. Start with all values 0 and apply the equation again and again. This is <b>policy evaluation</b>, a kind of <b>dynamic programming</b>.</p>
@@ -188,7 +188,7 @@ L("rl-qlearning", "Q-Learning", "Learn a score for every move in every state, ju
 
 <h2>Learn from one step at a time</h2>
 <p><b>Monte Carlo</b> methods wait until the episode ends and use the real return. <b>Temporal difference</b> (TD) methods learn right away: the reward plus the current guess for the next state is the <b>target</b>.</p>
-<p style="text-align:center"><code>Q(s,a) ← Q(s,a) + α · (r + γ · max Q(s', ·) − Q(s,a))</code></p>
+$$Q(s,a) \leftarrow Q(s,a) + \alpha \Big( r + \gamma \max_{a'} Q(s',a') - Q(s,a) \Big)$$
 <p>α (alpha) is the learning rate: how far to move towards the target.</p>
 <pre><code>q_old, reward, best_next = 2.0, -1, 8.0
 alpha, gamma = 0.5, 0.9
@@ -325,7 +325,7 @@ print(round(advantage, 2))        # positive: better than expected</code></pre>
 
 <h2>The problem of big steps</h2>
 <p>One lucky batch can change the policy so much that it never recovers. <b>PPO</b> (Proximal Policy Optimization) compares the new policy with the old one:</p>
-<p style="text-align:center"><code>ratio = new probability / old probability</code></p>
+$$\text{ratio} = \frac{\text{new probability}}{\text{old probability}}$$
 <p>and stops giving credit once the ratio leaves the range 1 − ε to 1 + ε. With ε = 0.2 that is 0.8 to 1.2.</p>
 <pre><code>import numpy as np
 
@@ -372,7 +372,7 @@ print(rewards)</code></pre>
 
 <h2>Grade the group</h2>
 <p><b>GRPO</b> (Group Relative Policy Optimization) asks the model for several answers to the same question and compares each one with the group. It needs no critic network.</p>
-<p style="text-align:center"><code>advantage = (reward − group mean) / group standard deviation</code></p>
+$$\text{advantage} = \frac{\text{reward} - \text{group mean}}{\text{group standard deviation}}$$
 <pre><code>import numpy as np
 
 r = np.array(rewards)

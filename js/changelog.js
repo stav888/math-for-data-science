@@ -3,6 +3,9 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-15", title: "Reinforcement Learning formulas", items: [
+      ["The formulas in Q-Learning, returns, values, PPO and GRPO are now typeset like textbook math.", "#/l/rl-qlearning"]
+    ] },
     { date: "2026-12-15", title: "Analysis chart without the outline", items: [
       "My analysis strength chart now shows only the coloured slices and dots, without the blue outline line."
     ] },

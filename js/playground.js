@@ -1,5 +1,5 @@
 /* Playground: free-form Python or SQL that runs in the browser.
-   No server, no saved code. SQL examples use a small in-memory SQLite database. */
+   Code is saved only in this browser. SQL examples use a small in-memory SQLite database. */
 (function () {
   "use strict";
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -14,6 +14,10 @@ print("Three items:", round(price * 3, 2))` },
 for score in scores:
     print(score, "passed" if score >= 70 else "retry")
 print("Average:", round(sum(scores) / len(scores), 1))` },
+    { title: "Python asks the database", code: `rows = db.execute("SELECT name, price FROM products ORDER BY price").fetchall()
+for name, price in rows:
+    print(name, price)
+print("Cheapest:", rows[0][0])` },
     { title: "A small table", code: `import pandas as pd
 df = pd.DataFrame({
     "city": ["Haifa", "Eilat", "Haifa"],
@@ -39,8 +43,8 @@ JOIN products p ON p.id = o.product_id
 ORDER BY total DESC;` }
   ];
 
-  function sqlProgram(query) {
-    return `import sqlite3, json
+  // One shared in-memory database: Python code can use `db`, SQL code runs against the same tables.
+  const SETUP = `import sqlite3, json
 db = sqlite3.connect(":memory:")
 db.executescript("""
 CREATE TABLE products (id INTEGER, name TEXT, kind TEXT, price INTEGER);
@@ -48,12 +52,13 @@ INSERT INTO products VALUES (1,'pen','office',5), (2,'desk','office',300), (3,'m
 CREATE TABLE orders (id INTEGER, product_id INTEGER, qty INTEGER, day INTEGER);
 INSERT INTO orders VALUES (1,1,10,1), (2,3,2,1), (3,4,1,2), (4,1,5,3), (5,2,1,3);
 """)
-query = ${JSON.stringify(query)}
-try:
-    cur = db.execute(query)
-except Exception as e:
-    print("SQL error:", e)
-else:
+def _pg_sql(query):
+    try:
+        cur = db.execute(query)
+    except Exception as e:
+        print("SQL error:", e)
+        if "one statement" in str(e): print("Tip: run one query at a time. Remove the extra ; and what follows it.")
+        return
     if cur.description:
         cols = [c[0] for c in cur.description]
         rows = [[v if v is None or isinstance(v, (int, float)) else str(v) for v in r] for r in cur.fetchmany(1000)]
@@ -65,12 +70,19 @@ else:
             return "null"
         print("${MARK}" + json.dumps({"cols": cols, "types": [kind(i) for i in range(len(cols))], "rows": rows}))
     else:
+        db.commit()
         print("Done. This query did not return rows.")
 `;
+
+  // The language is guessed from the first statement, so there is nothing to switch.
+  const SQL_START = /^(select|with\s+\w+\s+as\s*\(|insert\s+into|update\s+\w+\s+set|delete\s+from|create\s+(table|view|index)|drop\s+(table|view|index)|alter\s+table|pragma|explain|values\s*\()/i;
+  function isSqlCode(code) {
+    const t = String(code).replace(/^(\s|--[^\n]*\n|\/\*[\s\S]*?\*\/)*/, "");
+    return SQL_START.test(t);
   }
 
   function sqlColor(code) {
-    const re = new RegExp("(--[^\\n]*)|((?:'[^']*'|\"[^\"]*\"))|(#[^\\n]*)|(\\b(?:SELECT|FROM|WHERE|AND|OR|NOT|IN|LIKE|BETWEEN|IS|NULL|AS|ON|JOIN|LEFT|RIGHT|INNER|OUTER|GROUP|BY|ORDER|ASC|DESC|HAVING|LIMIT|OFFSET|DISTINCT|COUNT|SUM|AVG|MIN|MAX|ROUND|CASE|WHEN|THEN|ELSE|END|UNION|ALL|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|INTEGER|TEXT|REAL|WITH|OVER|PARTITION)\\b)|(\\b\\d+(?:\\.\\d+)?\\b)|(\\b[A-Za-z_]\\w*(?=\\()", "g");
+    const re = new RegExp("(--[^\\n]*)|((?:'[^']*'|\"[^\"]*\"))|(#[^\\n]*)|(\\b(?:SELECT|FROM|WHERE|AND|OR|NOT|IN|LIKE|BETWEEN|IS|NULL|AS|ON|JOIN|LEFT|RIGHT|INNER|OUTER|GROUP|BY|ORDER|ASC|DESC|HAVING|LIMIT|OFFSET|DISTINCT|COUNT|SUM|AVG|MIN|MAX|ROUND|CASE|WHEN|THEN|ELSE|END|UNION|ALL|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|INTEGER|TEXT|REAL|WITH|OVER|PARTITION)\\b)|(\\b\\d+(?:\\.\\d+)?\\b)|(\\b[A-Za-z_]\\w*(?=\\())", "g");
     let html = "", last = 0;
     code.replace(re, (m, com, str, hash, kw, num, fn, at) => {
       html += esc(code.slice(last, at));
@@ -81,6 +93,43 @@ else:
     return html + esc(code.slice(last)) + "\n";
   }
 
+  // Jupyter-style error box: a header, the error in red, then a short traceback with an arrow at the failing line.
+  function showError(out, msg, source, runNo) {
+    const text = String(msg || "").replace(/\s+$/, "");
+    const lines = text.split("\n");
+    const last = (lines.filter(l => l.trim()).pop() || "Error").trim();
+    const m = last.match(/^([A-Za-z_][\w.]*(?:Error|Exception|Warning|Exit|Interrupt))\s*:?\s*(.*)$/);
+    const type = m ? m[1] : "Error", detail = m ? m[2] : last;
+    const frame = text.match(/File "<exec>", line (\d+)/);
+    const n = frame ? +frame[1] : 0;
+    const src = String(source || "").split("\n");
+    let trace = "";
+    if (n && n <= src.length) {
+      const from = Math.max(1, n - 2), to = Math.min(src.length, n + 2), w = String(to).length;
+      const rows = [];
+      for (let i = from; i <= to; i++) {
+        const num = String(i).padStart(w, " ");
+        rows.push(i === n ? `<span class="tb-arrow">${"-".repeat(Math.max(2, w + 2))}&gt; ${num}</span> ${esc(src[i - 1])}` : `<span class="tb-num">${" ".repeat(Math.max(2, w + 2) + 2)}${num}</span> ${esc(src[i - 1])}`);
+      }
+      trace = `<pre class="tb" hidden><span class="tb-rule">${"-".repeat(75)}</span>
+<span class="tb-type">${esc(type)}</span>${" ".repeat(40)}Traceback (most recent call last)
+<span class="tb-cell">Cell In[${runNo}], line ${n}</span>
+${rows.join("\n")}
+
+<span class="tb-type">${esc(type)}</span>: ${esc(detail)}</pre>`;
+    }
+    out.className = "dc-out err";
+    out.innerHTML = `<div class="err-head"><span class="err-ic" aria-hidden="true">!</span>Execution error${trace ? '<button type="button" class="err-toggle" aria-expanded="false">Show details</button>' : ""}</div>
+      <pre class="err-line"><span class="tb-type">${esc(type)}</span>: ${esc(detail)}</pre>${trace}`;
+    const btn = out.querySelector(".err-toggle"), tb = out.querySelector(".tb");
+    if (btn) btn.addEventListener("click", () => {
+      const open = tb.hidden;
+      tb.hidden = !open;
+      btn.textContent = open ? "Hide details" : "Show details";
+      btn.setAttribute("aria-expanded", String(open));
+    });
+  }
+
   function shortError(msg) {
     const lines = String(msg).split("\n");
     const i = lines.findIndex(l => l.includes('File "<exec>"'));
@@ -88,30 +137,35 @@ else:
   }
 
   function render(main, opts) {
-    const isSQL = opts.kind === "sql";
-    const examples = isSQL ? SQL : PY;
-    const lang = isSQL ? "SQL" : "Python";
+    const examples = opts.kind === "sql" ? SQL.map(e => Object.assign({ lang: "SQL" }, e)) : opts.kind === "python" ? PY.map(e => Object.assign({ lang: "Python" }, e)) : [];
     const home = opts.home || "#/";
     main.innerHTML = `
       <div class="crumbs"><a href="${home}">Home</a> / Playground</div>
-      <h1>${lang} playground</h1>
-      <p class="lead">Write code, press Run, and see what happens. Your code stays in this browser.</p>
+      <h1>Playground</h1>
+      <p class="lead">Write Python or SQL, press Run, and see what happens. The language is detected for you. Your code stays in this browser.</p>
       <div class="dc pg">
         <div class="dc-left">
-          <h2>Start with an idea</h2>
-          <p>${isSQL ? "The products and orders tables are ready. Write a query and run it." : "Change the code, add a line of your own, then run it again."}</p>
-          <div class="pg-examples">
+          <h2>${examples.length ? "Exercises" : "Free editor"}</h2>
+          <p>${examples.length ? "Pick an exercise, change it, or write your own." : "An empty editor for anything you want to try."} The <b>products</b> and <b>orders</b> tables are ready for SQL, and Python can reach them as <code>db</code>.</p>
+          ${examples.length ? `<div class="pg-examples">
             ${examples.map((e, i) => `<button class="btn ghost pg-ex" data-ex="${i}">${esc(e.title)}</button>`).join("")}
+          </div>` : ""}
+          <div class="pg-schema" aria-label="Tables you can query">
+            <h3>Tables</h3>
+            <p><button class="pg-tbl" data-ins="products">products</button> <span>id, name, kind, price</span></p>
+            <p><button class="pg-tbl" data-ins="orders">orders</button> <span>id, product_id, qty, day</span></p>
+            <p class="pg-hint">Click a name to add it to your code.</p>
           </div>
-          <p class="pg-tip">Shortcut: <b>Shift+Enter</b> runs the code. Nothing is graded here, so break things on purpose.</p>
-          <button class="inline-link" data-reset>Reset to this example</button>
+          <p class="pg-tip">Shortcuts: <b>Tab</b> indents. <b>Shift+Enter</b> runs the code. Nothing is graded here, so break things on purpose.</p>
+          ${examples.length ? `<button class="inline-link" data-reset>Reset to this exercise</button>` : ""}
         </div>
         <div class="dc-right">
-          <div class="dc-file">${isSQL ? "query.sql" : "playground.py"}</div>
+          <div class="dc-file">playground <span class="pg-lang" data-lang>Python</span></div>
           <div class="pg-code"></div>
           <div class="dc-bar">
             <button class="btn" data-run>Run</button>
             <button class="btn ghost" data-clear>Clear</button>
+            <button class="btn ghost" data-restart title="Forget all variables and reset the tables">Restart</button>
             <span data-status>Ready</span>
           </div>
           <div class="dc-out" data-out hidden></div>
@@ -123,29 +177,37 @@ else:
     ta.spellcheck = false;
     ta.autocapitalize = "off";
     ta.autocomplete = "off";
-    ta.setAttribute("aria-label", isSQL ? "SQL code" : "Python code");
+    ta.setAttribute("aria-label", "Python or SQL code");
     main.querySelector(".pg-code").appendChild(ta);
     if (window.NOTEBOOK && window.NOTEBOOK.attachHighlight) window.NOTEBOOK.attachHighlight(ta, { lines: true });
-    const fit = () => { ta.style.height = "auto"; ta.style.height = Math.max(260, ta.scrollHeight + 2) + "px"; };
+    const fit = () => { ta.style.height = "auto"; ta.style.height = Math.max(150, ta.scrollHeight + 2) + "px"; };
     const out = main.querySelector("[data-out]");
     const status = main.querySelector("[data-status]");
     const runBtn = main.querySelector("[data-run]");
-    let current = 0, py = null, ns = null, busy = false;
+    const badge = main.querySelector("[data-lang]");
+    const KEY = "m4ds-pg";
+    const save = () => { if (opts.kind) return; try { localStorage.setItem(KEY, ta.value); } catch (e) { /* private mode */ } };
+    let current = 0, py = null, ns = null, busy = false, runNo = 0;
 
-    if (isSQL && ta._hl) {
-      const pre = ta.parentNode.querySelector(".hl"), ln = ta.parentNode.querySelector(".ln");
-      ta._hl = () => {
-        if (pre) pre.innerHTML = sqlColor(ta.value);
+    const pyHl = ta._hl;
+    const pre = ta.parentNode.querySelector(".hl"), ln = ta.parentNode.querySelector(".ln");
+    ta._hl = () => {
+      const sql = isSqlCode(ta.value);
+      badge.textContent = sql ? "SQL" : "Python";
+      badge.classList.toggle("sql", sql);
+      if (sql && pre) {
+        pre.innerHTML = sqlColor(ta.value);
         if (ln) ln.textContent = ta.value.split("\n").map((_, i) => i + 1).join("\n");
-      };
-    }
+      } else if (pyHl) pyHl();
+    };
     function setCode(code) {
       ta.value = code;
-      if (ta._hl) ta._hl();
+      ta._hl();
       fit();
       out.hidden = true;
       out.innerHTML = "";
       status.textContent = "Ready";
+      save();
     }
     main.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => {
       current = +b.dataset.ex;
@@ -153,19 +215,40 @@ else:
       setCode(examples[current].code);
       ta.focus();
     });
-    main.querySelector("[data-reset]").onclick = () => {
-      setCode(examples[current].code);
-      ta.focus();
-    };
+    const rst = main.querySelector("[data-reset]"); if (rst) rst.onclick = () => { setCode(examples[current].code); ta.focus(); };
+    main.querySelector("[data-restart]").onclick = () => { ns = null; status.textContent = "Variables and tables reset"; ta.focus(); };
     main.querySelector("[data-clear]").onclick = () => { setCode(""); ta.focus(); };
-    ta.addEventListener("input", fit);
+    ta.addEventListener("input", () => { ta._hl(); fit(); save(); });
+    main.querySelectorAll("[data-ins]").forEach(b => b.onclick = () => {
+      ta.setRangeText(b.dataset.ins, ta.selectionStart, ta.selectionEnd, "end");
+      ta.dispatchEvent(new Event("input", { bubbles: true }));
+      ta.focus();
+    });
     ta.addEventListener("keydown", e => {
-      if (e.key === "Enter" && (e.shiftKey || e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
+      if (e.key === "Enter" && (e.shiftKey || e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); return; }
+      if (e.key === "Tab" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        ta.setRangeText("    ", ta.selectionStart, ta.selectionEnd, "end");
+        ta.dispatchEvent(new Event("input", { bubbles: true }));
+        return;
+      }
+      if (e.key === "Enter" && !e.shiftKey && ta.selectionStart === ta.selectionEnd) {
+        const before = ta.value.slice(0, ta.selectionStart);
+        const line = before.slice(before.lastIndexOf("\n") + 1);
+        let pad = (line.match(/^ */) || [""])[0];
+        if (!isSqlCode(ta.value) && /:\s*$/.test(line)) pad += "    ";
+        e.preventDefault();
+        ta.setRangeText("\n" + pad, ta.selectionStart, ta.selectionEnd, "end");
+        ta.dispatchEvent(new Event("input", { bubbles: true }));
+      }
     });
 
     async function run() {
       if (busy) return;
       busy = true;
+      const t0 = performance.now();
+      const sql = isSqlCode(ta.value);
+      runNo++;
       runBtn.disabled = true;
       out.hidden = false;
       out.innerHTML = "";
@@ -173,19 +256,23 @@ else:
       status.textContent = py ? "Running..." : "Starting Python in your browser (first run only)...";
       try {
         py = await window.NOTEBOOK.loadPython();
-        if (!ns) ns = py.globals.get("dict")();
+        if (!ns) { ns = py.globals.get("dict")(); await py.runPythonAsync(SETUP, { globals: ns }); }
         const buf = [];
         py.setStdout({ batched: s => buf.push(s) });
         py.setStderr({ batched: s => buf.push(s) });
-        const source = isSQL ? sqlProgram(ta.value) : ta.value;
+        const source = sql ? "_pg_sql(" + JSON.stringify(ta.value) + ")" : ta.value;
         try {
-          await py.loadPackagesFromImports(source, { messageCallback: () => {}, errorCallback: m => buf.push(m) });
+          if (!sql) await py.loadPackagesFromImports(source, { messageCallback: () => {}, errorCallback: m => buf.push(m) });
           await py.runPythonAsync(source, { globals: ns });
           const text = buf.join("\n").replace(/\n+$/, "");
-          const sqlError = isSQL && /^SQL error:/m.test(text);
-          status.textContent = sqlError ? "Error" : "Done";
-          if (sqlError) out.className = "dc-out err";
-          if (!isSQL) {
+          const sqlError = sql && /^SQL error:/m.test(text);
+          status.textContent = (sqlError ? "Error" : "Done") + " in " + ((performance.now() - t0) / 1000).toFixed(1) + " s";
+          if (sqlError) {
+            const body = text.split("\n").filter(l => !l.startsWith("Tip:")).join("\n").replace(/^SQL error:\s*/m, "");
+            showError(out, "SQLError: " + body.trim(), "", runNo);
+            const tip = text.split("\n").find(l => l.startsWith("Tip:"));
+            if (tip) out.insertAdjacentHTML("beforeend", `<p class="err-tip">${esc(tip)}</p>`);
+          } else if (!sql) {
             out.textContent = text || "(The code ran and printed nothing.)";
           } else {
             const plain = [];
@@ -197,16 +284,15 @@ else:
               plain.push(line);
             });
             if (plain.length) {
-              const pre = document.createElement("pre");
-              pre.className = "pg-print";
-              pre.textContent = plain.join("\n");
-              out.appendChild(pre);
+              const pr = document.createElement("pre");
+              pr.className = "pg-print";
+              pr.textContent = plain.join("\n");
+              out.appendChild(pr);
             }
             if (!out.childElementCount) out.textContent = "(The query ran and printed nothing.)";
           }
         } catch (e) {
-          out.className = "dc-out err";
-          out.textContent = shortError(e && e.message || e);
+          showError(out, e && e.message || e, sql ? "" : ta.value, runNo);
           status.textContent = "Error";
         }
       } catch (e) {
@@ -219,8 +305,10 @@ else:
       }
     }
     runBtn.onclick = run;
-    main.querySelectorAll("[data-ex]")[0].classList.add("on");
-    setCode(examples[0].code);
+    let saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) { /* ignore */ }
+    if (examples.length) main.querySelectorAll("[data-ex]")[0].classList.add("on");
+    setCode(opts.kind ? examples[0].code : (saved || ""));
   }
 
   window.PLAYGROUND = { render };

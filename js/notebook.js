@@ -614,6 +614,22 @@ _q(ns)
       return sep === "," && /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
     }).join(sep)).join("\n");
     const cell = v => v === null ? '<td class="null">NULL</td>' : typeof v === "number" ? `<td class="num">${v}</td>` : `<td>${esc(v)}</td>`;
+    let view = localStorage.getItem("m4ds-nb-view") === "code" ? "code" : "table";
+    // Plain-text view of every row, with columns lined up like a terminal.
+    const plain = () => {
+      const fmt = v => v === null ? "None" : String(v);
+      const all = [cols].concat(rows);
+      const widths = cols.map((_, i) => Math.max(...all.map(r => fmt(r[i]).length)));
+      return all.map((r, k) => r.map((v, i) => {
+        const t = fmt(v);
+        const isNum = k > 0 && (types[i] === "int" || types[i] === "real") && v !== null;
+        return isNum ? t.padStart(widths[i]) : t.padEnd(widths[i]);
+      }).join("  ").replace(/\s+$/, "")).join("\n");
+    };
+    const toggle = () => `<span class="view-toggle" role="group" aria-label="Result view">
+        <button data-view="table" aria-pressed="${view === "table"}" class="${view === "table" ? "on" : ""}">Table</button>
+        <button data-view="code" aria-pressed="${view === "code"}" class="${view === "code" ? "on" : ""}">Code</button>
+      </span>`;
     function draw() {
       const pages = Math.max(1, Math.ceil(rows.length / size));
       page = Math.min(page, pages - 1);
@@ -627,25 +643,35 @@ _q(ns)
             ${nav("next", page + 1, page >= pages - 1, "Next page")}${nav("last", pages - 1, page >= pages - 1, "Last page")}
           </span>`;
       box.innerHTML = `
-        <div class="nb-table-scroll"><table>
+        ${view === "code"
+          ? `<pre class="nb-codeview" aria-label="Query result as text">${esc(plain())}</pre>`
+          : `<div class="nb-table-scroll"><table>
           <thead><tr><th class="idx" aria-label="Row"></th>${cols.map((c, i) => `<th><span class="col">${esc(c)}</span><span class="type">${types[i]}</span></th>`).join("")}</tr></thead>
           <tbody>${part.length ? part.map((r, i) => `<tr><th class="idx">${page * size + i}</th>${r.map(cell).join("")}</tr>`).join("")
             : `<tr><td class="empty" colspan="${cols.length + 1}">The query returned no rows</td></tr>`}</tbody>
-        </table></div>
+        </table></div>`}
         <div class="nb-table-foot">
           <span class="size">${rows.length}${rows.length >= 1000 ? "+" : ""} row${rows.length === 1 ? "" : "s"}, ${cols.length} col${cols.length === 1 ? "" : "s"}</span>
-          <label class="per">Rows per page: <select aria-label="Rows per page" title="Rows per page">${SIZES.map(n => `<option${n === size ? " selected" : ""}>${n}</option>`).join("")}</select></label>
-          ${pager}
+          ${toggle()}
+          ${view === "table" ? `<label class="per">Rows per page: <select aria-label="Rows per page" title="Rows per page">${SIZES.map(n => `<option${n === size ? " selected" : ""}>${n}</option>`).join("")}</select></label>${pager}` : ""}
           <span class="tools">
-            <button class="ic" data-copy aria-label="Copy the table" title="Copy the table">${svg("copy")}</button>
+            <button class="ic" data-copy aria-label="Copy the ${view === "code" ? "result" : "table"}" title="Copy the ${view === "code" ? "result" : "table"}">${svg("copy")}</button>
             <button class="ic" data-csv aria-label="Download as CSV" title="Download as CSV">${svg("save")}</button>
           </span>
         </div>`;
       box.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { page = +b.dataset.go; draw(); });
-      box.querySelector("select").onchange = e => { size = +e.target.value; localStorage.setItem("m4ds-nb-rows", size); page = 0; draw(); };
+      const sel = box.querySelector("select");
+      if (sel) sel.onchange = e => { size = +e.target.value; localStorage.setItem("m4ds-nb-rows", size); page = 0; draw(); };
+      box.querySelectorAll("[data-view]").forEach(b => b.onclick = () => {
+        if (view === b.dataset.view) return;
+        view = b.dataset.view;
+        localStorage.setItem("m4ds-nb-view", view);
+        draw();
+      });
       box.querySelector("[data-copy]").onclick = e => {
         const b = e.currentTarget;
-        (navigator.clipboard ? navigator.clipboard.writeText(csv("\t")) : Promise.reject()).then(() => {
+        const text = view === "code" ? plain() : csv("\t");
+        (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => {
           b.classList.add("done"); b.title = "Copied"; setTimeout(() => { b.classList.remove("done"); b.title = "Copy the table"; }, 1400);
         }).catch(() => {});
       };

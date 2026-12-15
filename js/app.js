@@ -156,12 +156,12 @@
       if (window.EXTCOURSES) items.push({ href: "#/courses", title: "More courses", desc: "Focused study tracks by goal" });
       items.push({ href: "#/stats/math", title: "My analysis", desc: "Strengths, weak spots & review" });
     } else if (track === "python") {
-      if (window.PLAYGROUND) items.push({ href: "#/playground/python", title: "Playground", desc: "Write Python and run it in the browser" });
+      if (window.PLAYGROUND) items.push({ href: "#/playground/python", title: "Playground", desc: "Python exercises and a free editor" });
       if (window.MYTASKS) items.push({ href: "#/tasks", title: "Tasks for me", desc: `${window.MYTASKS.count()} mixed tasks, weakest topics first` });
       if (window.EXTCOURSES) items.push({ href: "#/courses/python", title: "More courses", desc: `${window.EXTCOURSES.count()} tracks built from these topics` });
       items.push({ href: "#/stats/python", title: "My analysis", desc: "Strengths, weak spots & review" });
     } else if (track === "sql") {
-      if (window.PLAYGROUND) items.push({ href: "#/playground/sql", title: "Playground", desc: "Try queries on ready-made tables" });
+      if (window.PLAYGROUND) items.push({ href: "#/playground/sql", title: "Playground", desc: "SQL exercises and a free editor" });
       if (window.EXTCOURSES) items.push({ href: "#/courses", title: "More courses", desc: "See how SQL fits into data tracks" });
       items.push({ href: "#/stats/sql", title: "My analysis", desc: "Strengths, weak spots & review" });
     }
@@ -187,11 +187,11 @@
       if (window.LAB && window.LAB.topics.includes("algebra")) toolLinks.push({ href: "#/lab/algebra", label: "Algebra Lab", on: location.hash.startsWith("#/lab/algebra") });
       if (window.EXTCOURSES) toolLinks.push({ href: "#/courses", label: "More courses", on: location.hash.startsWith("#/courses") });
     } else if (track === "python") {
-      if (window.PLAYGROUND) toolLinks.push({ href: "#/playground/python", label: "Playground", on: location.hash.startsWith("#/playground/python") });
+      if (window.PLAYGROUND) toolLinks.push({ href: "#/playground/python", label: "Playground", on: location.hash.startsWith("#/playground") });
       if (window.MYTASKS) toolLinks.push({ href: "#/tasks", label: "Tasks for me", on: location.hash.startsWith("#/tasks") });
       if (window.EXTCOURSES) toolLinks.push({ href: "#/courses/python", label: "More courses", on: location.hash.startsWith("#/courses") });
     } else if (track === "sql") {
-      if (window.PLAYGROUND) toolLinks.push({ href: "#/playground/sql", label: "Playground", on: location.hash.startsWith("#/playground/sql") });
+      if (window.PLAYGROUND) toolLinks.push({ href: "#/playground/sql", label: "Playground", on: location.hash.startsWith("#/playground") });
       if (window.EXTCOURSES) toolLinks.push({ href: "#/courses", label: "More courses", on: location.hash.startsWith("#/courses") });
     }
     toolLinks.push({ href: "#/stats/" + track, label: "My analysis", on: location.hash.startsWith("#/stats/" + track) });
@@ -205,6 +205,7 @@
           <span class="chk ${isDone(l.id) ? "done" : ""}">${isDone(l.id) ? "&#10003;" : ""}</span>${esc(l.title)}
         </a>`).join("")}
       ${NOTEBOOKS[m.id] ? `<a href="#/nb/${m.id}" class="nb-side${location.hash === "#/nb/" + m.id ? " active" : ""}"><span class="chk">&gt;_</span>Python notebook</a>` : ""}
+      ${window.PLAYGROUND ? `<a href="${pgFor(m)}" class="nb-side"><span class="chk">&lt;/&gt;</span>Playground</a>` : ""}
     `).join("");
     const p = pct(tAll());
     document.getElementById("overallBar").style.width = p + "%";
@@ -517,6 +518,7 @@
       </ol>`;
   }
 
+  const pgFor = m => m.track === "python" ? "#/playground/python" : m.track === "sql" ? "#/playground/sql" : "#/playground";
   function moduleView(m) {
     main.innerHTML = `
       <div class="crumbs"><a href="${TRACKS[track].home}">Home</a> / ${esc(m.title)}</div>
@@ -525,6 +527,7 @@
       ${m.img ? `<figure class="topic-img"><img src="${m.img}" alt="${esc(m.title)} explained in one picture" loading="lazy"></figure>` : ""}
       ${window.LAB && window.LAB.forModule(m.id) ? `<a class="lab-promo" href="#/lab/${window.LAB.forModule(m.id)}"><b>Interactive lab</b><span>Visual challenges, real Python with instant checks, and problems from easy to hard.</span><span class="lab-go" aria-hidden="true">→</span></a>` : ""}
       ${NOTEBOOKS[m.id] ? `<p class="notebook-link"><a class="btn" href="#/nb/${m.id}">Python exercises</a> <a class="btn ghost" href="notebooks/${NOTEBOOKS[m.id]}" download>Download .ipynb</a> <span>Run the code here in the browser, or open the notebook in Jupyter or Colab.</span></p>` : ""}
+      ${window.PLAYGROUND ? `<p class="notebook-link"><a class="btn ghost" href="${pgFor(m)}">Playground</a> <span>${m.track === "python" || m.track === "sql" ? "Practice exercises and your own code, with no grading." : "A free editor for Python or SQL, with no grading."}</span></p>` : ""}
       <div class="bar" style="width:100%;max-width:400px"><div style="width:${pct(m.lessons)}%"></div></div>
       <ul class="lesson-list" style="margin-top:22px">
         ${m.lessons.map(l => {
@@ -1082,10 +1085,10 @@
       document.title = "Tasks for me · " + siteTitle();
       window.MYTASKS.render(main, { modules: tModules(), isDone, esc, typeset });
     }
-    else if (kind === "playground" && (id === "python" || id === "sql") && window.PLAYGROUND) {
+    else if (kind === "playground" && window.PLAYGROUND) {
       renderSidebar(null);
-      document.title = (id === "sql" ? "SQL" : "Python") + " playground · " + siteTitle();
-      window.PLAYGROUND.render(main, { kind: id, home: TRACKS[track].home });
+      document.title = "Playground · " + siteTitle();
+      window.PLAYGROUND.render(main, { kind: id === "sql" ? "sql" : id === "python" ? "python" : "", home: TRACKS[track].home });
     }
     else if (kind === "l" && byId(id)) lessonView(byId(id));
     else if (kind === "path" && pathById(id)) pathView(pathById(id));
@@ -1102,6 +1105,8 @@
     // Start loading Python early on pages that run code, so the first Run does not wait.
     if ((kind === "nb" || kind === "lab" || kind === "tasks" || kind === "pr" || kind === "path" || kind === "playground") && window.NOTEBOOK) window.NOTEBOOK.loadPython().catch(() => { });
     // Corner "Analysis" button: on the analysis page it becomes "Back" to the last place.
+    const pgl = document.getElementById("pgLink");
+    if (pgl) pgl.classList.toggle("on", kind === "playground");
     const cl = document.getElementById("clLink"); if (cl) cl.classList.toggle("on", kind === "changelog");
     const sl = document.getElementById("statsLink"), slText = sl && sl.querySelector("span");
     if (sl) {

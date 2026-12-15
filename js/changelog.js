@@ -3,6 +3,17 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-15", title: "Python topics improved (Learn X in Y minutes)", items: [
+      ["Operators and Conditions in Detail: floor division, modulo, chained comparisons, is vs ==, the one-line if.", "#/l/py-operators"],
+      ["Choosing with match: match / case with patterns for values and lists.", "#/l/py-match"],
+      ["Slicing and Editing Lists: step slices, safe copies, insert / remove / index, unpacking.", "#/l/py-slicing"],
+      ["Dictionary and Set Tools: get, setdefault, merging, and set operations.", "#/l/py-dict-set"],
+      ["Iterators and zip: iter / next, enumerate, zip, any and all.", "#/l/py-iterators"],
+      ["Closures and Decorators: nonlocal, decorators and functools.wraps.", "#/l/py-closures"],
+      ["More About Classes: class methods, properties, super, several parents and special methods.", "#/l/py-oop-more"],
+      ["The with Statement and Scripts: with, contextmanager, assert and __name__ == \"__main__\".", "#/l/py-with"],
+      "8 new Python lessons, each with guided questions, 6 practice exercises and quiz. The Python notebooks got new exercises too (full and beginner)."
+    ] },
     { date: "2026-12-15", title: "Reinforcement Learning formulas", items: [
       ["The formulas in Q-Learning, returns, values, PPO and GRPO are now typeset like textbook math.", "#/l/rl-qlearning"]
     ] },

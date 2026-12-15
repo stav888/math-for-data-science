@@ -10,7 +10,7 @@ const mod = (id, title, icon, desc, ids) => COURSE.modules.push({
 
 mod("python", "Python Basics", "code",
   "Start from zero: print, variables, number types, decisions, for and while loops.",
-  ["python-basics", "py-types", "py-floats", "py-imports", "py-if", "py-loops", "py-while"]);
+  ["python-basics", "py-types", "py-floats", "py-imports", "py-if", "py-operators", "py-match", "py-loops", "py-while"]);
 
 mod("py-text", "Strings & Regex", "text",
   "Work with text: joining, f-strings, string methods, and patterns with regular expressions.",
@@ -18,19 +18,19 @@ mod("py-text", "Strings & Regex", "text",
 
 mod("py-collections", "Lists, Tuples, Sets & Dictionaries", "box",
   "Python's four collections, list comprehensions, and the loop patterns that use them.",
-  ["python-lists", "py-tuples-sets", "py-dicts", "py-comprehensions", "py-loop-patterns"]);
+  ["python-lists", "py-tuples-sets", "py-slicing", "py-dicts", "py-dict-set", "py-comprehensions", "py-loop-patterns"]);
 
 mod("py-funcs", "Functions", "fn",
   "Write your own functions: arguments, defaults, scope, lambda, sorted with a key, and generators.",
-  ["py-functions", "py-func-args", "py-lambda", "py-generators"]);
+  ["py-functions", "py-func-args", "py-lambda", "py-iterators", "py-generators", "py-closures"]);
 
 mod("py-oop", "Classes & Errors", "obj",
   "Build your own types with classes and inheritance, and handle errors with try / except.",
-  ["py-classes", "py-errors"]);
+  ["py-classes", "py-oop-more", "py-errors"]);
 
 mod("py-io", "Files, CSV & JSON", "file",
   "Read and write files, and load the two most common data formats.",
-  ["py-files", "py-json-csv"]);
+  ["py-files", "py-with", "py-json-csv"]);
 
 mod("numpy", "NumPy", "grid",
   "Fast arrays: create, reshape, index and slice, broadcast, and summarize along an axis.",

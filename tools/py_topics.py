@@ -270,6 +270,101 @@ NEW_B["pandas"] = [
 ]
 
 
+# ---- topics added after comparing with the "Learn X in Y minutes" Python page (js/content/python-lxm.js)
+NEW_F["python"] += [
+    ex("Hours and minutes", "Turn 135 minutes into whole hours and the minutes that are left, using `//` and `%`.",
+       "minutes = 135", "hours = None\nleft = None", "hours = minutes // 60\nleft = minutes % 60",
+       'check("hours", hours, 2)\ncheck("left", left, 15)'),
+    ex("Chained comparison", "Is the temperature at least 18 and below 26? Write it as one chained comparison.",
+       "temp = 22", "comfortable = None", "comfortable = 18 <= temp < 26", 'check("comfortable", comfortable, True)'),
+    ex("A one-line decision", "Set `label` to \"pass\" when the score is 60 or more, otherwise \"fail\", in a single line.",
+       "score = 58", "label = None", 'label = "pass" if score >= 60 else "fail"', 'check("label", label, "fail")'),
+    ex("match and case", "Write `kind(code)` with `match`: 200 gives \"ok\", 404 gives \"missing\", anything else gives \"other\".",
+       "", "def kind(code):\n    return None",
+       'def kind(code):\n    match code:\n        case 200:\n            return "ok"\n        case 404:\n            return "missing"\n        case _:\n            return "other"',
+       'check("200", kind(200), "ok")\ncheck("404", kind(404), "missing")\ncheck("500", kind(500), "other")'),
+]
+NEW_B["python"] += [
+    ex("Whole hours", "How many whole hours are in 135 minutes? Use `//` (division without the fraction).",
+       "minutes = 135", "hours = None", "hours = minutes // 60", 'check("hours", hours, 2)'),
+    ex("The remainder", "How many minutes are left over? `%` gives the remainder.",
+       "minutes = 135", "left = None", "left = minutes % 60", 'check("left", left, 15)'),
+]
+NEW_F["py-collections"] += [
+    ex("Slice with a step", "Take every second item of the list, starting from the first.",
+       "days = [1, 2, 3, 4, 5, 6, 7]", "picked = None", "picked = days[::2]", 'check("picked", picked, [1, 3, 5, 7])'),
+    ex("A real copy", "Make a separate copy of `a`, add 9 to the copy, and make sure `a` did not change.",
+       "a = [1, 2, 3]", "b = None", "b = a.copy()\nb.append(9)", 'check("a", a, [1, 2, 3])\ncheck("b", b, [1, 2, 3, 9])'),
+    ex("Star unpacking", "Split the list into the first item, the last item, and everything in between.",
+       "values = [4, 8, 15, 16, 23]", "first = None\nlast = None\nmiddle = None", "first, *middle, last = values",
+       'check("first", first, 4)\ncheck("last", last, 23)\ncheck("middle", middle, [8, 15, 16])'),
+    ex("Group with setdefault", "Group the words by their first letter, using `setdefault`.",
+       'words = ["tea", "toast", "cake", "coffee"]', "groups = None",
+       "groups = {}\nfor w in words:\n    groups.setdefault(w[0], []).append(w)",
+       'check("groups", groups, {"t": ["tea", "toast"], "c": ["cake", "coffee"]})'),
+    ex("Set operations", "Find the names that came on both days, and the names that came on only one of them.",
+       'mon = {"dana", "avi", "noa"}\ntue = {"avi", "noa", "lior"}', "both = None\nonly_one = None", "both = mon & tue\nonly_one = mon ^ tue",
+       'check("both", both, {"avi", "noa"})\ncheck("only one", only_one, {"dana", "lior"})'),
+]
+NEW_B["py-collections"] += [
+    ex("Slice a list", "Take the middle three items (positions 1, 2 and 3).",
+       "nums = [10, 20, 30, 40, 50]", "middle = None   # hint: nums[1:4]", "middle = nums[1:4]", 'check("middle", middle, [20, 30, 40])'),
+    ex("A safe lookup", "Read the price of \"plum\" and use 0 when it is missing.",
+       'prices = {"apple": 3, "pear": 4}', 'price = None   # hint: prices.get("plum", 0)', 'price = prices.get("plum", 0)', 'check("price", price, 0)'),
+]
+NEW_F["py-funcs"] += [
+    ex("zip and dict", "Build a dictionary from the two lists with `zip`.",
+       'names = ["Dana", "Avi"]\nages = [31, 27]', "people = None", "people = dict(zip(names, ages))", 'check("people", people, {"Dana": 31, "Avi": 27})'),
+    ex("any and all", "Is any temperature above 30, and are all of them above 15?",
+       "temps = [18, 22, 31, 25]", "hot = None\nwarm = None", "hot = any(t > 30 for t in temps)\nwarm = all(t > 15 for t in temps)",
+       'check("hot", hot, True)\ncheck("warm", warm, True)'),
+    ex("A closure", "Write `make_adder(n)` that returns a function adding `n` to its input.",
+       "", "def make_adder(n):\n    return None", "def make_adder(n):\n    def add(x):\n        return x + n\n    return add",
+       'add5 = make_adder(5)\ncheck("add5(10)", add5(10) if callable(add5) else None, 15)'),
+    ex("A decorator", "Write a decorator `double_it` that doubles the result of the function it wraps.",
+       "", "def double_it(func):\n    return None",
+       "def double_it(func):\n    def wrapper(*args, **kwargs):\n        return func(*args, **kwargs) * 2\n    return wrapper",
+       'def seven():\n    return 7\n\nwrapped = double_it(seven)\ncheck("wrapped()", wrapped() if callable(wrapped) else None, 14)'),
+]
+NEW_B["py-funcs"] += [
+    ex("Pair two lists", "Pair each name with its age using `zip`, then turn the result into a list.",
+       'names = ["Dana", "Avi"]\nages = [31, 27]', 'pairs = None   # hint: list(zip(names, ages))', "pairs = list(zip(names, ages))",
+       'check("pairs", pairs, [("Dana", 31), ("Avi", 27)])'),
+]
+NEW_F["py-oop"] += [
+    ex("A property", "Add a property `area` to the class that returns width times height.",
+       "", "class Rect:\n    def __init__(self, w, h):\n        self.w = w\n        self.h = h\n\n    @property\n    def area(self):\n        return None",
+       "class Rect:\n    def __init__(self, w, h):\n        self.w = w\n        self.h = h\n\n    @property\n    def area(self):\n        return self.w * self.h",
+       'check("area", Rect(3, 4).area, 12)'),
+    ex("Special methods", "Make `len(basket)` work by writing `__len__`.",
+       "", "class Basket:\n    def __init__(self, items):\n        self.items = items\n\n    def __len__(self):\n        return None",
+       "class Basket:\n    def __init__(self, items):\n        self.items = items\n\n    def __len__(self):\n        return len(self.items)",
+       'try:\n    n = len(Basket(["a", "b", "c"]))\nexcept TypeError:\n    n = None\ncheck("len", n, 3)'),
+    ex("super()", "`Dog` should say what `Animal` says, plus \" woof\". Use `super()`.",
+       "class Animal:\n    def speak(self):\n        return \"sound\"", "class Dog(Animal):\n    def speak(self):\n        return None",
+       "class Dog(Animal):\n    def speak(self):\n        return super().speak() + \" woof\"", 'check("speak", Dog().speak(), "sound woof")'),
+]
+NEW_B["py-oop"] += [
+    ex("Class attribute", "Every `Car` shares the same wheels value. Read it from the class.",
+       "class Car:\n    wheels = 4", "n = None   # hint: Car.wheels", "n = Car.wheels", 'check("wheels", n, 4)'),
+]
+NEW_F["py-io"] += [
+    ex("with and files", "Write two lines to a file with `with`, then read them back into a list.",
+       "import os, tempfile\npath = os.path.join(tempfile.mkdtemp(), \"t.txt\")", "lines = None",
+       'with open(path, "w") as f:\n    f.write("a\\nb\\n")\nwith open(path) as f:\n    lines = f.read().split()',
+       'check("lines", lines, ["a", "b"])'),
+    ex("assert", "`safe_mean` must stop with an AssertionError for an empty list. Add an `assert`.",
+       "", "def safe_mean(nums):\n    return sum(nums) / len(nums)",
+       "def safe_mean(nums):\n    assert len(nums) > 0\n    return sum(nums) / len(nums)",
+       'try:\n    safe_mean([])\n    stopped = False\nexcept Exception as err:\n    stopped = isinstance(err, AssertionError)\ncheck("stops on empty", stopped, True)\ncheck("mean", safe_mean([2, 4]), 3)'),
+]
+NEW_B["py-io"] += [
+    ex("Read with with", "Read the whole text of the file inside a `with` block.",
+       "import os, tempfile\npath = os.path.join(tempfile.mkdtemp(), \"t.txt\")\nwith open(path, \"w\") as f:\n    f.write(\"hello\")",
+       'text = None', 'with open(path) as f:\n    text = f.read()', 'check("text", text, "hello")'),
+]
+
+
 def _renumber(items):
     out = []
     for k, it in enumerate(items, 1):

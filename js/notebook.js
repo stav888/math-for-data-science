@@ -778,5 +778,5 @@ _q(ns)
     });
   }
 
-  window.NOTEBOOK = { render, loadPython, enhanceCodeBlocks, attachHighlight, renderQueryTable };
+  window.NOTEBOOK = { render, loadPython, enhanceCodeBlocks, attachHighlight, renderQueryTable, loadImports, takeCharts, addCharts };
 })();

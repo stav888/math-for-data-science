@@ -3,6 +3,10 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-15", title: "Playground: charts inside the result", items: [
+      "Charts drawn with matplotlib (and seaborn) now appear inside the result box, under the printed text, instead of below the page.",
+      "The side of the Playground has a short How it works note."
+    ] },
     { date: "2026-12-15", title: "Playground: steadier editor, full width", items: [
       "The page no longer jumps while you type, press Enter or delete lines in the Playground.",
       "The side panel is gone, so the editor and results use the full width."

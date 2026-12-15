@@ -176,6 +176,14 @@ ${rows.join("\n")}
       <h1>Playground</h1>
       <p class="lead">Write Python or SQL, press Run, and see what happens. The language is detected for you. Your code stays in this browser.</p>
       <div class="dc pg">
+        <div class="dc-left">
+          <h2>How it works</h2>
+          <ul class="pg-how">
+            <li>Write Python or SQL. The language is detected for you.</li>
+            <li>The last line shows its value, like in Jupyter.</li>
+            <li>Errors open in a box with Show details.</li>
+          </ul>
+        </div>
         <div class="dc-right">
           <div class="dc-file">playground <span class="pg-lang" data-lang>Python</span></div>
           <div class="pg-code"></div>
@@ -287,7 +295,7 @@ ${rows.join("\n")}
         py.setStderr({ batched: s => buf.push(s) });
         const source = sql ? "_pg_sql(" + JSON.stringify(ta.value) + ")" : "_pg_run(" + JSON.stringify(ta.value) + ")";
         try {
-          if (!sql) await py.loadPackagesFromImports(ta.value, { messageCallback: () => {}, errorCallback: m => buf.push(m) });
+          if (!sql) await window.NOTEBOOK.loadImports(py, ta.value, m => buf.push(m));
           await py.runPythonAsync(source, { globals: ns });
           const text = buf.join("\n").replace(/\n+$/, "");
           const sqlError = sql && /^SQL error:/m.test(text);
@@ -312,9 +320,11 @@ ${rows.join("\n")}
               pr.textContent = plain.join("\n");
               out.appendChild(pr);
             }
+            if (!sql) window.NOTEBOOK.addCharts(out, window.NOTEBOOK.takeCharts(py));
             if (!out.childElementCount) out.textContent = sql ? "(The query ran and printed nothing.)" : "(The code ran and printed nothing.)";
           }
         } catch (e) {
+          if (!sql) { try { window.NOTEBOOK.takeCharts(py); } catch (x) { /* ignore */ } }
           showError(out, e && e.message || e, sql ? "" : ta.value, runNo);
           status.textContent = "Error";
         }

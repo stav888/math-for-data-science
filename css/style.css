@@ -1405,3 +1405,8 @@ main:has(.dc) { max-width: 1760px; padding-left: clamp(16px, 3vw, 48px); padding
 .nb-table th:not(.fill), .nb-table td:not(.fill) { width: 1%; }
 .nb-table th.fill, .nb-table td.fill { width: auto; padding: 0; }
 .dc.pg { grid-template-columns: minmax(0, 1fr); }
+.dc.pg { grid-template-columns: minmax(240px, 2fr) minmax(0, 10fr); }
+.pg-how { margin: 0; padding-left: 18px; font-size: .9rem; color: var(--ink-soft); }
+.pg-how li { margin: 8px 0; }
+@media (max-width: 860px) { .dc.pg { grid-template-columns: minmax(0, 1fr); } }
+.pg .dc-out img.nb-chart { display: block; max-width: 100%; height: auto; margin: 8px 0; background: #fff; border-radius: 6px; }

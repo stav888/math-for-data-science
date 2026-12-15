@@ -621,7 +621,9 @@ _q(ns)
     } catch (e) { return; } finally { space.destroy(); }
     renderQueryTable(out, data);
   }
-  function renderQueryTable(out, data) {
+  function renderQueryTable(out, data, opt) {
+    opt = opt || {};
+    const rowsKey = opt.key || "m4ds-nb-rows", rowsDef = opt.def || 10;
     const box = document.createElement("div");
     box.className = "nb-table";
     out.appendChild(box);
@@ -631,8 +633,8 @@ _q(ns)
       return;
     }
     const { cols, types, rows } = data;
-    let size = +localStorage.getItem("m4ds-nb-rows") || 10;
-    if (!SIZES.includes(size)) size = 10;
+    let size = +localStorage.getItem(rowsKey) || rowsDef;
+    if (!SIZES.includes(size)) size = rowsDef;
     let page = 0;
     const csv = sep => [cols].concat(rows).map(r => r.map(v => {
       const t = v === null ? "" : String(v);
@@ -686,7 +688,7 @@ _q(ns)
         </div>`;
       box.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { page = +b.dataset.go; draw(); });
       const sel = box.querySelector("select");
-      if (sel) sel.onchange = e => { size = +e.target.value; localStorage.setItem("m4ds-nb-rows", size); page = 0; draw(); };
+      if (sel) sel.onchange = e => { size = +e.target.value; localStorage.setItem(rowsKey, size); page = 0; draw(); };
       box.querySelectorAll("[data-view]").forEach(b => b.onclick = () => {
         if (view === b.dataset.view) return;
         view = b.dataset.view;

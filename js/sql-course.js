@@ -526,7 +526,7 @@ def _sc_check(user, sol, ordered, verify, name="library"):
       if (!lastResult) return showEmpty();
       if (lastResult.error) { pane.innerHTML = `<div class="sqc-err"><b>SQL error</b><pre>${esc(lastResult.error)}</pre></div>`; return; }
       if (lastResult.done != null) { pane.innerHTML = `<p class="sqc-ok">Done. ${lastResult.done} row(s) changed. Open the <b>Database</b> tab to see the tables.</p>`; return; }
-      window.NOTEBOOK.renderQueryTable(pane, lastResult);
+      window.NOTEBOOK.renderQueryTable(pane, lastResult, { key: "m4ds-sqlc-rows", def: 25 });
     }
     function paintDb() {
       pane.innerHTML = "";
@@ -540,7 +540,7 @@ def _sc_check(user, sol, ordered, verify, name="library"):
       });
       pane.appendChild(tabs);
       const box = document.createElement("div"); pane.appendChild(box);
-      window.NOTEBOOK.renderQueryTable(box, dbData[dbTable]);
+      window.NOTEBOOK.renderQueryTable(box, dbData[dbTable], { key: "m4ds-sqlc-rows", def: 25 });
     }
 
     async function run() {

@@ -785,11 +785,17 @@ _q(ns)
           }
           if (!ns) ns = py.globals.get("dict")();
           if (!document.body.contains(el)) return;
-          const r = await execute(py, code, ns);
+          // Lesson helper q(): in the browser, show its rows as a table (same code still prints text in Jupyter).
+          const Q_PRINT = "print(pd.read_sql(sql, db).to_string(index=False))";
+          const Q_TABLE = 'import json as _j; _d = pd.read_sql(sql, db); print("__PGSQL__" + _j.dumps({"cols": [str(c) for c in _d.columns], "types": ["int" if "int" in str(t) else "real" if "float" in str(t) else "text" for t in _d.dtypes], "rows": [[None if x is None or x != x else (x.item() if hasattr(x, "item") else x) for x in r] for r in _d.itertuples(index=False, name=None)]}))';
+          const r = await execute(py, code.split(Q_PRINT).join(Q_TABLE), ns);
           el.classList.remove("running");
           count.textContent = r.ok ? "[✓]" : "[!]";
           out.className = "nb-out" + (r.ok ? "" : " err");
-          out.textContent = r.text || (r.charts.length ? "" : "(The code ran and printed nothing.)");
+          const tables = [];
+          const textOnly = r.text.split("\n").filter(l => { if (l.startsWith("__PGSQL__")) { try { tables.push(JSON.parse(l.slice(9))); return false; } catch (e) {} } return true; }).join("\n");
+          out.textContent = textOnly || (r.charts.length || tables.length ? "" : "(The code ran and printed nothing.)");
+          tables.forEach(t => renderQueryTable(out, t));
           if (!r.ok && blockIndex > 0 && /NameError|no such table/.test(r.text)) out.textContent += "\n\nTip: this box uses things from the boxes above. Run them first, from the top.";
           addCharts(out, r.charts);
         });

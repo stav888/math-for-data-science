@@ -199,10 +199,13 @@
     const ghost = document.createElement("div");
     ghost.className = "ac-ghost"; ghost.setAttribute("aria-hidden", "true"); ghost.hidden = true;
     ta.parentNode.appendChild(ghost);
-    let ghostRest = "";
+    let ghostRest = "", chain = null;
     function hideGhost() { ghost.hidden = true; ghostRest = ""; }
     function showGhost() {
-      const g = ghostFor(ta, opts.isSql ? opts.isSql() : false);
+      let g = null;
+      const at = ta.selectionStart, nx = ta.value[at] || "\n";
+      if (chain && ta.selectionStart === ta.selectionEnd && nx === "\n" && ta.value.slice(0, at) === chain.prefix) g = { rest: chain.rest, extra: "" };
+      else { chain = null; g = ghostFor(ta, opts.isSql ? opts.isSql() : false); }
       if (!g) return hideGhost();
       const cs = getComputedStyle(ta), p = caretXY(ta);
       ghostRest = g.rest;
@@ -231,6 +234,15 @@
         ta.dispatchEvent(new Event("input", { bubbles: true })); return;
       }
       if (ghostRest && e.key === "Escape") { hideGhost(); return; }
+      // Ctrl + Right arrow: take the prediction one word at a time.
+      if (ghostRest && e.key === "ArrowRight" && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        const chunk = (ghostRest.match(/^(\s*\w+|\s*[^\w\s]+|\s+)/) || [ghostRest])[0];
+        const rest = ghostRest.slice(chunk.length);
+        ta.setRangeText(chunk, ta.selectionStart, ta.selectionStart, "end");
+        chain = rest ? { prefix: ta.value.slice(0, ta.selectionStart), rest } : null;
+        ta.dispatchEvent(new Event("input", { bubbles: true })); return;
+      }
       if (!state || pop.hidden) return;
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault(); e.stopImmediatePropagation();

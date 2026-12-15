@@ -3,6 +3,10 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-15", title: "SQL tables and word-by-word completion", items: [
+      "SQL lesson examples now show results as a table, with Table/Code toggle and paging, like the Playground.",
+      "Playground: Ctrl+Right Arrow accepts the grey prediction one word at a time."
+    ] },
     { date: "2026-12-15", title: "Playground: code completion like Colab", items: [
       "Suggestions appear while you type, with real functions and methods from numpy, pandas, matplotlib and more. Use the arrow keys and Enter or Tab.",
       "Grey text in the line predicts the rest, for example import numpy as np. Press Tab to accept it.",

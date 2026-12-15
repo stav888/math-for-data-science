@@ -263,6 +263,11 @@
         if (tag !== token || ta.selectionStart !== pos || !list) return;
         // Do not offer the word that is already typed in full.
         list = list.filter(it => it.n !== word);
+        // Names left over from an earlier run are not in this code: do not offer them.
+        if (!hasDot) {
+          const inCode = n => new RegExp("\\b" + n + "\\b").test(ta.value);
+          list = list.filter(it => !["instance", "statement", "function", "class"].includes(it.t) || inCode(it.n) || PY_BUILTIN.includes(it.n) || PY_KW.includes(it.n));
+        }
         if (!list.length) return close();
         state = { word, start: pos - word.length, items: list.slice(0, 60) };
         sel = 0; paint(); place();

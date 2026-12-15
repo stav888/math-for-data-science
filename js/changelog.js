@@ -3,6 +3,9 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-15", title: "Playground: no old names in suggestions", items: [
+      "Suggestions no longer offer variables from a previous run that are not in your current code."
+    ] },
     { date: "2026-12-15", title: "Smarter code predictions", items: [
       "Grey predictions now use the names in your own code: after # Reset the index it suggests df_reset = df.reset_index(), and df_reset = predicts the right side.",
       "While you write a comment, the grey text finishes the sentence.",

@@ -745,6 +745,19 @@ main { margin: 0 auto; }
 .all-topics[open] > summary::before { content: "− "; }
 .all-topics[open] > summary { margin-bottom: 18px; }
 .all-links { font-size: .92rem; }
+.study-hub { margin: 28px 0 0; max-width: 640px; }
+.python-home .study-hub { max-width: none; margin: 24px 0 18px; }
+.study-hub-title { font: 600 1.05rem var(--sans); letter-spacing: 0; color: var(--ink); border: 0; padding: 0; margin: 0 0 12px; }
+.study-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.study-card {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 12px 14px; border: 1px solid var(--rule-strong); border-radius: 4px;
+  background: var(--paper); color: var(--ink); text-decoration: none;
+  transition: border-color .15s, background .15s;
+}
+.study-card:hover { border-color: var(--accent); background: var(--accent-tint); text-decoration: none; }
+.study-card b { font: 600 .95rem var(--sans); color: var(--ink); }
+.study-card span { font-size: .84rem; color: var(--ink-soft); line-height: 1.35; }
 @media (max-width: 860px) { .menu-btn span { display: none; } .next-step { padding: 22px 18px; } }
 
 /* ---------- Interactive Lab (Explore / Code / Practice) ---------- */

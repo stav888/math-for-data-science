@@ -147,8 +147,54 @@
   }
   window.addEventListener("m4ds-stats", renderMiniStats);
 
+  function studyOptionLinks() {
+    const items = [];
+    if (track === "math") {
+      if (window.LAB) items.push({ href: "#/lab/statistics", title: "Statistics Lab", desc: "Explore, Code & Practice interactively" });
+      if (window.LAB && window.LAB.topics.includes("algebra")) items.push({ href: "#/lab/algebra", title: "Algebra Lab", desc: "20 interactive algebra skill areas" });
+      if (window.ROADMAP) items.push({ href: "#/roadmap", title: "Data Science Roadmap", desc: "Big-picture map across all topics" });
+      if (window.EXTCOURSES) items.push({ href: "#/courses", title: "More courses", desc: "Focused study tracks by goal" });
+      items.push({ href: "#/stats/math", title: "My analysis", desc: "Strengths, weak spots & review" });
+    } else if (track === "python") {
+      if (window.MYTASKS) items.push({ href: "#/tasks", title: "Tasks for me", desc: `${window.MYTASKS.count()} mixed tasks, weakest topics first` });
+      if (window.EXTCOURSES) items.push({ href: "#/courses/python", title: "More courses", desc: `${window.EXTCOURSES.count()} tracks built from these topics` });
+      items.push({ href: "#/stats/python", title: "My analysis", desc: "Strengths, weak spots & review" });
+    } else if (track === "sql") {
+      if (window.EXTCOURSES) items.push({ href: "#/courses", title: "More courses", desc: "See how SQL fits into data tracks" });
+      items.push({ href: "#/stats/sql", title: "My analysis", desc: "Strengths, weak spots & review" });
+    }
+    return items;
+  }
+
+  function studyOptionsHtml() {
+    const items = studyOptionLinks();
+    if (!items.length) return "";
+    return `<section class="study-hub" aria-labelledby="studyHubTitle">
+      <h2 class="study-hub-title" id="studyHubTitle">Study options</h2>
+      <div class="study-grid">
+        ${items.map(it => `<a class="study-card" href="${it.href}"><b>${esc(it.title)}</b><span>${esc(it.desc)}</span></a>`).join("")}
+      </div>
+    </section>`;
+  }
+
   function renderSidebar(activeId) {
-    sideList.innerHTML = `<a href="${TRACKS[track].home}" class="${location.hash === TRACKS[track].home || (track === "math" && (location.hash === "" || location.hash === "#/")) ? "active" : ""}">${track === "python" ? "Home: all paths" : "Home"}</a>` + (track === "math" && window.ROADMAP ? `<a href="#/roadmap" class="${location.hash === "#/roadmap" ? "active" : ""}">Data Science Roadmap</a>` : "") + (track === "math" && window.LAB ? `<a href="#/lab/statistics" class="${location.hash.startsWith("#/lab/statistics") ? "active" : ""}">Statistics Lab</a>${window.LAB && window.LAB.topics.includes("algebra") ? `<a href="#/lab/algebra" class="${location.hash.startsWith("#/lab/algebra") ? "active" : ""}">Algebra Lab</a>` : ""}` : "") + (track === "python" && window.MYTASKS ? `<a href="#/tasks" class="${location.hash.startsWith("#/tasks") ? "active" : ""}">Tasks for me</a>` : "") + (window.EXTCOURSES ? `<a href="#/courses${track === "python" ? "/python" : ""}" class="${location.hash.startsWith("#/courses") ? "active" : ""}">More courses</a>` : "") + tModules().map(m => `
+    const toolLinks = [];
+    if (track === "math") {
+      if (window.ROADMAP) toolLinks.push({ href: "#/roadmap", label: "Data Science Roadmap", on: location.hash === "#/roadmap" });
+      if (window.LAB) toolLinks.push({ href: "#/lab/statistics", label: "Statistics Lab", on: location.hash.startsWith("#/lab/statistics") });
+      if (window.LAB && window.LAB.topics.includes("algebra")) toolLinks.push({ href: "#/lab/algebra", label: "Algebra Lab", on: location.hash.startsWith("#/lab/algebra") });
+      if (window.EXTCOURSES) toolLinks.push({ href: "#/courses", label: "More courses", on: location.hash.startsWith("#/courses") });
+    } else if (track === "python") {
+      if (window.MYTASKS) toolLinks.push({ href: "#/tasks", label: "Tasks for me", on: location.hash.startsWith("#/tasks") });
+      if (window.EXTCOURSES) toolLinks.push({ href: "#/courses/python", label: "More courses", on: location.hash.startsWith("#/courses") });
+    } else if (track === "sql") {
+      if (window.EXTCOURSES) toolLinks.push({ href: "#/courses", label: "More courses", on: location.hash.startsWith("#/courses") });
+    }
+    toolLinks.push({ href: "#/stats/" + track, label: "My analysis", on: location.hash.startsWith("#/stats/" + track) });
+
+    sideList.innerHTML = `<a href="${TRACKS[track].home}" class="${location.hash === TRACKS[track].home || (track === "math" && (location.hash === "" || location.hash === "#/")) ? "active" : ""}">${track === "python" ? "Home: all paths" : "Home"}</a>` +
+      (toolLinks.length ? `<h4>Practice &amp; tools</h4>` + toolLinks.map(x => `<a href="${x.href}" class="${x.on ? "active" : ""}">${esc(x.label)}</a>`).join("") : "") +
+      tModules().map(m => `
       <h4><a href="#/m/${m.id}" style="padding:0;color:inherit">${icon(m.icon)} ${esc(m.title)}</a><span>${pct(m.lessons)}%</span></h4>
       ${m.lessons.map(l => `
         <a href="#/l/${l.id}" data-title="${esc(l.title.toLowerCase())}" class="${l.id === activeId ? "active" : ""}">
@@ -232,9 +278,9 @@
       <p class="home-progress">${doneN} of ${totalN} lessons done</p>
       ${reviewHtml()}
       ${next}
+      ${studyOptionsHtml()}
       ${tModules().length === 1 ? singleModule(tModules()[0]) : `<details class="all-topics" open>
-      <summary>All topics</summary>
-      ${track === "math" && window.ROADMAP ? `<p class="all-links"><a href="#/lab/statistics">Statistics Lab (interactive)</a> · ${window.LAB && window.LAB.topics.includes("algebra") ? `<a href="#/lab/algebra">Algebra Lab (interactive)</a> · ` : ""}<a href="#/roadmap">Data Science Roadmap</a> · ${window.EXTCOURSES ? `<a href="#/courses">More courses</a> · ` : ""}<a href="#/stats/${track}">My analysis</a></p>` : ""}
+      <summary>All topics (${tModules().length})</summary>
       <ol class="path">
         ${tModules().map((m, idx) => {
           const done = m.lessons.filter(x => isDone(x.id)).length;
@@ -307,14 +353,7 @@
       </div>
       ${reviewHtml()}
       ${resume}
-      ${window.MYTASKS ? `<section class="resume mt-promo">
-        <div>
-          <h2>Tasks for me</h2>
-          <p>${window.MYTASKS.count()} small coding tasks from the topics you have already studied, weakest topics first. Some mix two topics.</p>
-        </div>
-        <a class="btn" href="#/tasks">Start a task</a>
-      </section>` : ""}
-      ${window.EXTCOURSES ? `<p class="all-links"><a href="#/courses/python">More courses: ${window.EXTCOURSES.count()} learning tracks built from these topics →</a></p>` : ""}
+      ${studyOptionsHtml()}
       <div class="path-filters" role="tablist" aria-label="Which paths">
         <button data-pfilter="progress" class="${filter === "progress" ? "on" : ""}" aria-pressed="${filter === "progress"}">In progress</button>
         <button data-pfilter="all" class="${filter === "all" ? "on" : ""}" aria-pressed="${filter === "all"}">All paths</button>

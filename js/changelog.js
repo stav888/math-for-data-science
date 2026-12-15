@@ -3,6 +3,10 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-15", title: "Clearer navigation for all study options", items: [
+      ["Home pages now group labs, roadmap, tasks, tracks and analysis in a clean Study options section, separate from the numbered topic list.", "#/"],
+      "The sidebar groups Practice & tools above the course topics."
+    ] },
     { date: "2026-12-15", title: "Small link targets and Python heading", items: [
       "Made \"Home\" and \"See it\" links easier to tap without changing the layout.",
       "Changed the Python home eyebrow to sentence case (Python for Data Science).",

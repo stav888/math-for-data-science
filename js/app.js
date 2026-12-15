@@ -287,7 +287,7 @@
       </section>` : "";
     main.innerHTML = `<div class="python-home">
       <section class="py-home-hero" aria-labelledby="pyHomeTitle">
-        <div class="py-home-copy"><p class="py-eyebrow">PYTHON FOR DATA SCIENCE</p>
+        <div class="py-home-copy"><p class="py-eyebrow">Python for Data Science</p>
           <h1 id="pyHomeTitle">My learning</h1>
           <p>Choose a path, learn one topic at a time, and practise by writing code.</p>
         </div>

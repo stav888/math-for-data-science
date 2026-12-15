@@ -3,6 +3,11 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-15", title: "Small link targets and Python heading", items: [
+      "Made \"Home\" and \"See it\" links easier to tap without changing the layout.",
+      "Changed the Python home eyebrow to sentence case (Python for Data Science).",
+      "Updated README to reflect the three categories (Math, Python, SQL)."
+    ] },
     { date: "2026-12-15", title: "New look, and SQL in its own category", items: [
       "New design: a calm stone-paper palette with one blue accent, a serif for headings and a clean sans for text, in light and dark mode.",
       "Plainer pages: no coloured side stripes, glows or gradients, and no long dashes in the text.",

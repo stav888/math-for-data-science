@@ -1339,7 +1339,7 @@ main:has(.lesson-split.has-demo) { max-width: 1360px; }
 .nb-table-foot .view-toggle button + button { border-left: 1px solid var(--rule-strong); }
 .nb-table-foot .view-toggle button:hover { color: var(--accent); }
 .nb-table-foot .view-toggle button.on { background: var(--accent); color: var(--paper); }
-.nb-codeview { margin: 0; padding: 10px 12px; overflow-x: auto; font: 400 .8rem/1.45 var(--mono); color: var(--ink); white-space: pre; tab-size: 4; }
+.nb-codeview { margin: 0; padding: 10px 12px; overflow-x: auto; font: 400 .8rem/1.45 var(--mono); color: var(--code-fg, #e6edf3); background: var(--code-bg, #0d141d); border-radius: 4px; white-space: pre; tab-size: 4; }
 .nb-table-foot .nb-pg { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; }
 .nb-table-foot .nb-pg > span { padding: 0 6px; }
 .nb-table-foot .tools { display: inline-flex; gap: 2px; }

@@ -3,6 +3,9 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-15", title: "Readable SQL results in Code view", items: [
+      "In light mode, the Code view of SQL results had dark text on a dark box. It is now light text on dark, as in other code blocks."
+    ] },
     { date: "2026-12-15", title: "A cleaner Playground", items: [
       "The Playground is now one general place to try code: no exercises, from any link, and your last code is kept.",
       "Error details no longer create a small scroll box, and on narrow screens the Playground stacks into one column so the editor is no longer cut off."

@@ -14,9 +14,9 @@ COURSE.modules.push({
   body: R`
 <h2>Measures of central tendency</h2>
 <ul>
-  <li><b>Mean</b>: $\bar{x} = \frac{1}{n}\sum x_i$ — the balance point; sensitive to outliers.</li>
-  <li><b>Median</b>: the middle value after sorting — robust to outliers.</li>
-  <li><b>Mode</b>: the most frequent value — useful for categorical data.</li>
+  <li><b>Mean</b>: $\bar{x} = \frac{1}{n}\sum x_i$, the balance point; sensitive to outliers.</li>
+  <li><b>Median</b>: the middle value after sorting, robust to outliers.</li>
+  <li><b>Mode</b>: the most frequent value, useful for categorical data.</li>
 </ul>
 <p>Salaries $[30, 32, 35, 38, 400]$ (thousands): mean = 107, median = 35. The median describes a "typical" person much better.</p>
 
@@ -32,7 +32,7 @@ COURSE.modules.push({
 <h2>Measures of position</h2>
 <ul>
   <li><b>Percentiles / quantiles</b>: the $p$-th percentile has $p\%$ of the data below it. $Q_1$ = 25th, median = 50th, $Q_3$ = 75th.</li>
-  <li><b>z-score</b>: $z = (x - \bar{x})/s$ — how many standard deviations from the mean.</li>
+  <li><b>z-score</b>: $z = (x - \bar{x})/s$, how many standard deviations from the mean.</li>
 </ul>
 
 <h2>Outliers: the 1.5 × IQR rule</h2>
@@ -63,7 +63,7 @@ print(x.describe())</code></pre>`,
 {
   id: "inferential-statistics",
   title: "Inferential Statistics & the CLT",
-  summary: "From a sample to the population — and why averages are nearly normal.",
+  summary: "From a sample to the population, and why averages are nearly normal.",
   tags: ["population", "sample", "estimator", "standard error", "central limit theorem", "clt", "law of large numbers"],
   body: R`
 <p>Descriptive statistics summarize the data you have. <b>Inferential statistics</b> uses a sample to draw conclusions about a larger <b>population</b> you cannot fully observe.</p>
@@ -89,7 +89,7 @@ $$\bar{X} \;\approx\; N\!\left(\mu,\; \frac{\sigma^2}{n}\right)$$
 <div data-demo="clt"></div>
 
 <h2>Point estimates and bias</h2>
-<p>An <b>estimator</b> is a rule for computing a guess of a parameter from data. It is <b>unbiased</b> if on average it equals the true value. Good estimators balance bias and variance — the same <b>bias–variance trade-off</b> you meet in machine learning models.</p>
+<p>An <b>estimator</b> is a rule for computing a guess of a parameter from data. It is <b>unbiased</b> if on average it equals the true value. Good estimators balance bias and variance, the same <b>bias–variance trade-off</b> you meet in machine learning models.</p>
 
 <h2>Bootstrap</h2>
 <p>When formulas are hard, resample your data with replacement many times and recompute the statistic. The spread of these values estimates the standard error.</p>
@@ -166,7 +166,7 @@ print(ci)</code></pre>`,
   summary: "Describing the shape of a distribution: asymmetry and tail heaviness.",
   tags: ["skewness", "kurtosis", "shape", "log transform"],
   body: R`
-<h2>Skewness — asymmetry</h2>
+<h2>Skewness, asymmetry</h2>
 $$\text{skew} = \frac{1}{n}\sum\left(\frac{x_i - \bar{x}}{s}\right)^3$$
 <ul>
   <li><b>≈ 0</b>: symmetric (normal). Mean ≈ median.</li>
@@ -174,19 +174,19 @@ $$\text{skew} = \frac{1}{n}\sum\left(\frac{x_i - \bar{x}}{s}\right)^3$$
   <li><b>Negative (left-skewed)</b>: long tail to the left. Mean &lt; median. Example: scores on an easy exam.</li>
 </ul>
 
-<h2>Kurtosis — tails</h2>
+<h2>Kurtosis, tails</h2>
 $$\text{kurtosis} = \frac{1}{n}\sum\left(\frac{x_i - \bar{x}}{s}\right)^4$$
 <p>The normal distribution has kurtosis 3. Most software reports <b>excess kurtosis</b> = kurtosis − 3, so normal = 0.</p>
 <ul>
-  <li><b>Leptokurtic</b> (excess > 0): heavy tails, more extreme values — e.g. financial returns.</li>
+  <li><b>Leptokurtic</b> (excess > 0): heavy tails, more extreme values, e.g. financial returns.</li>
   <li><b>Mesokurtic</b> (≈ 0): like the normal.</li>
-  <li><b>Platykurtic</b> (excess &lt; 0): light tails — e.g. the uniform distribution (−1.2).</li>
+  <li><b>Platykurtic</b> (excess &lt; 0): light tails, e.g. the uniform distribution (−1.2).</li>
 </ul>
 
 <h2>Why it matters</h2>
 <ul>
   <li>Many methods (t-tests, linear regression residuals) assume rough normality.</li>
-  <li>Heavy tails mean outliers are common — consider robust statistics.</li>
+  <li>Heavy tails mean outliers are common, consider robust statistics.</li>
   <li>Strong right skew often improves with a <b>log transform</b> ($\log(1 + x)$), a square root, or a Box-Cox transform.</li>
 </ul>
 
@@ -224,7 +224,7 @@ print(stats.skew(np.log(income)), stats.kurtosis(np.log(income)))   # ≈ 0, ≈
 
 <h2>The steps</h2>
 <ol>
-  <li>State $H_0$ and $H_1$, and choose $\alpha$ — <i>before</i> looking at the data.</li>
+  <li>State $H_0$ and $H_1$, and choose $\alpha$, <i>before</i> looking at the data.</li>
   <li>Compute a <b>test statistic</b> measuring how far the data is from $H_0$.</li>
   <li>Compute the <b>p-value</b>.</li>
   <li>If $p \le \alpha$, reject $H_0$; otherwise, fail to reject it.</li>
@@ -256,7 +256,7 @@ print(stats.skew(np.log(income)), stats.kurtosis(np.log(income)))   # ≈ 0, ≈
 n = TTestIndPower().solve_power(effect_size=0.3, alpha=0.05, power=0.8)
 print(round(n))   # about 175</code></pre>`,
   quiz: [
-    { q: "A test gives p = 0.03 with α = 0.05. What do you conclude?", options: ["H0 is true with probability 3%", "Reject H0", "Accept H0", "The effect is large"], answer: 1, explain: "p ≤ α, so the result is statistically significant — that says nothing about size." },
+    { q: "A test gives p = 0.03 with α = 0.05. What do you conclude?", options: ["H0 is true with probability 3%", "Reject H0", "Accept H0", "The effect is large"], answer: 1, explain: "p ≤ α, so the result is statistically significant, that says nothing about size." },
     { q: "Concluding that a drug works when it actually doesn't is a…", options: ["Type I error", "Type II error", "Correct decision", "Power"], answer: 0, explain: "Rejecting a true null hypothesis = false positive = Type I." },
     { q: "The null hypothesis H0 usually represents…", options: ["the effect you hope to prove", "no effect or no difference", "the sample result", "a Type II error"], answer: 1, explain: "H0 is the default baseline claim, such as no difference or no effect." },
     { q: "What does α = 0.05 mean?", options: ["There is a 5% chance H0 is true", "You accept a 5% chance of rejecting a true H0", "95% of effects are real", "The p-value must be 0.05"], answer: 1, explain: "α is the chosen Type I error rate, the false-positive threshold." },
@@ -341,7 +341,7 @@ print(proportions_ztest(count=[120, 150], nobs=[2000, 2000]))  # A/B test</code>
 {
   id: "correlation",
   title: "Correlation: Pearson, Spearman & Cosine",
-  summary: "Measuring how two variables move together — and why correlation is not causation.",
+  summary: "Measuring how two variables move together, and why correlation is not causation.",
   tags: ["correlation", "covariance", "pearson", "spearman", "cosine similarity", "causation"],
   body: R`
 <h2>Covariance</h2>
@@ -468,7 +468,7 @@ print("residuals", np.round(residuals, 2))   # small, no clear pattern
 {
   id: "sampling",
   title: "Sampling Techniques",
-  summary: "How to pick a sample that represents the population — and the biases to avoid.",
+  summary: "How to pick a sample that represents the population, and the biases to avoid.",
   tags: ["sampling", "random", "stratified", "cluster", "systematic", "bias", "train test split"],
   body: R`
 <p>The quality of any conclusion depends on how the sample was drawn. A huge biased sample is worse than a small random one.</p>
@@ -495,10 +495,10 @@ print("residuals", np.round(residuals, 2))   # small, no clear pattern
 
 <h2>Sampling in machine learning</h2>
 <ul>
-  <li><b>Stratified train/test split</b> keeps class proportions equal — important with imbalanced labels.</li>
+  <li><b>Stratified train/test split</b> keeps class proportions equal, important with imbalanced labels.</li>
   <li><b>Time-based split</b> for time series: train on the past, test on the future.</li>
   <li><b>Group split</b>: keep all rows of one user in the same fold.</li>
-  <li><b>Over/under-sampling</b> (e.g. SMOTE) to handle class imbalance — only on the training set.</li>
+  <li><b>Over/under-sampling</b> (e.g. SMOTE) to handle class imbalance, only on the training set.</li>
 </ul>
 
 <pre><code>import pandas as pd
@@ -512,7 +512,7 @@ simple = df.sample(n=100, random_state=0)
 strat  = df.groupby("label", group_keys=False).sample(frac=0.1, random_state=0)</code></pre>`,
   quiz: [
     { q: "Only 5% of your samples are fraud. Which split keeps the 5% ratio in both train and test?", options: ["Systematic", "Stratified", "Cluster", "Convenience"], answer: 1, explain: "Stratifying by the label preserves the class proportions." },
-    { q: "A survey posted on a website, answered by whoever wants to, is…", options: ["simple random sampling", "voluntary response sampling", "stratified sampling", "cluster sampling"], answer: 1, explain: "Self-selected respondents — prone to non-response and selection bias." },
+    { q: "A survey posted on a website, answered by whoever wants to, is…", options: ["simple random sampling", "voluntary response sampling", "stratified sampling", "cluster sampling"], answer: 1, explain: "Self-selected respondents, prone to non-response and selection bias." },
     { q: "In simple random sampling, every unit in the population…", options: ["is selected", "has an equal chance of being selected", "is selected in groups", "must answer the survey"], answer: 1, explain: "Simple random sampling gives each unit the same selection probability." },
     { q: "You split a population into age groups and randomly sample within each group. This is…", options: ["Cluster sampling", "Stratified sampling", "Systematic sampling", "Convenience sampling"], answer: 1, explain: "Stratified sampling divides into strata and samples within each stratum." },
     { q: "A researcher randomly selects 10 schools and surveys every student in those schools. This is…", options: ["Stratified sampling", "Cluster sampling", "Simple random sampling", "Snowball sampling"], answer: 1, explain: "Cluster sampling selects whole groups, then measures units inside selected clusters." },
@@ -597,7 +597,7 @@ print("Mann-Whitney p:", round(stats.mannwhitneyu(a, b).pvalue, 4))</code></pre>
   summary: "Tests that don't assume a normal distribution.",
   tags: ["non-parametric", "mann-whitney", "wilcoxon", "kruskal-wallis", "shapiro", "permutation test"],
   body: R`
-<p><b>Parametric</b> tests (t-test, ANOVA) assume the data, or the sample means, follow a specific distribution — usually normal. <b>Non-parametric</b> tests make fewer assumptions, typically working with <b>ranks</b> instead of raw values.</p>
+<p><b>Parametric</b> tests (t-test, ANOVA) assume the data, or the sample means, follow a specific distribution, usually normal. <b>Non-parametric</b> tests make fewer assumptions, typically working with <b>ranks</b> instead of raw values.</p>
 
 <h2>When to use them</h2>
 <ul>

@@ -9,7 +9,7 @@ COURSE.modules.push({
 {
   id: "vectors",
   title: "Vectors",
-  summary: "A vector is an ordered list of numbers — the basic way to store one data point.",
+  summary: "A vector is an ordered list of numbers, the basic way to store one data point.",
   tags: ["vector", "feature", "numpy"],
   body: R`
 <p>In data science, almost every observation becomes a <b>vector</b>: a list of numbers, one per feature. A house with 3 bedrooms, 120 m² and 15 years old can be written as</p>
@@ -61,7 +61,7 @@ print(x / np.linalg.norm(x))  # unit vector [0.6 0.8]</code></pre>
 {
   id: "linear-combinations",
   title: "Linear Combinations & Span",
-  summary: "Scaling and adding vectors — and which space you can reach that way.",
+  summary: "Scaling and adding vectors, and which space you can reach that way.",
   tags: ["span", "basis", "independence", "rank"],
   body: R`
 <p>A <b>linear combination</b> of vectors $\mathbf{v}_1, \dots, \mathbf{v}_k$ is any vector of the form</p>
@@ -77,10 +77,10 @@ $$c_1\mathbf{v}_1 + c_2\mathbf{v}_2 + \dots + c_k\mathbf{v}_k$$
 
 <h2>Linear independence</h2>
 <p>Vectors are <b>linearly independent</b> if none of them can be written as a combination of the others. Formally, the only solution of $c_1\mathbf{v}_1 + \dots + c_k\mathbf{v}_k = \mathbf{0}$ is all $c_i = 0$.</p>
-<div class="box warn"><p><b>Multicollinearity:</b> if one feature is (almost) a linear combination of others — e.g. <code>total = part_a + part_b</code> — the feature columns are dependent. Linear regression then has no unique solution and its coefficients become unstable.</p></div>
+<div class="box warn"><p><b>Multicollinearity:</b> if one feature is (almost) a linear combination of others, e.g. <code>total = part_a + part_b</code>, the feature columns are dependent. Linear regression then has no unique solution and its coefficients become unstable.</p></div>
 
 <h2>Basis and dimension</h2>
-<p>A <b>basis</b> is a set of independent vectors that spans the space. Every vector then has exactly one set of coordinates in that basis. The number of basis vectors is the <b>dimension</b>. The <b>rank</b> of a matrix is the dimension of the span of its columns — how many truly independent directions the data contains.</p>
+<p>A <b>basis</b> is a set of independent vectors that spans the space. Every vector then has exactly one set of coordinates in that basis. The number of basis vectors is the <b>dimension</b>. The <b>rank</b> of a matrix is the dimension of the span of its columns, how many truly independent directions the data contains.</p>
 
 <pre><code>import numpy as np
 A = np.array([[1, 2, 3],
@@ -164,7 +164,7 @@ $$X = \begin{bmatrix} 3 & 120 & 15 \\ 2 & 80 & 40 \\ 4 & 150 & 5 \end{bmatrix} \
 <p>For $A$ ($m\times n$) and $B$ ($n\times p$), the product $C = AB$ is $m \times p$, and each entry is a dot product of a row of $A$ with a column of $B$:</p>
 $$C_{ij} = \sum_{k=1}^{n} A_{ik}B_{kj}$$
 $$\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}\begin{bmatrix} 5 & 6 \\ 7 & 8 \end{bmatrix} = \begin{bmatrix} 1\cdot5+2\cdot7 & 1\cdot6+2\cdot8 \\ 3\cdot5+4\cdot7 & 3\cdot6+4\cdot8 \end{bmatrix} = \begin{bmatrix} 19 & 22 \\ 43 & 50 \end{bmatrix}$$
-<div class="box warn"><p>The inner dimensions must match ($n$), and in general $AB \neq BA$ — order matters.</p></div>
+<div class="box warn"><p>The inner dimensions must match ($n$), and in general $AB \neq BA$, order matters.</p></div>
 <p>Predicting with a linear model for all samples at once is a single product: $\hat{\mathbf{y}} = X\mathbf{w}$.</p>
 
 <h2>Transpose</h2>
@@ -218,10 +218,10 @@ $$A(\mathbf{x} + \mathbf{z}) = A\mathbf{x} + A\mathbf{z}, \qquad A(c\,\mathbf{x}
 <div data-demo="matrix"></div>
 
 <h2>The determinant, geometrically</h2>
-<p>$|\det A|$ is the factor by which $A$ scales areas (volumes in higher dimensions). A negative determinant means orientation flips (a mirror). $\det A = 0$ means space is squashed into a lower dimension — information is lost, so the transformation cannot be undone.</p>
+<p>$|\det A|$ is the factor by which $A$ scales areas (volumes in higher dimensions). A negative determinant means orientation flips (a mirror). $\det A = 0$ means space is squashed into a lower dimension, information is lost, so the transformation cannot be undone.</p>
 
 <h2>Composition</h2>
-<p>Applying $B$ and then $A$ is the single matrix $AB$ (read right to left). A neural network without activation functions is just a product of matrices — which is why non-linear activations are needed for it to learn anything beyond a linear map.</p>
+<p>Applying $B$ and then $A$ is the single matrix $AB$ (read right to left). A neural network without activation functions is just a product of matrices, which is why non-linear activations are needed for it to learn anything beyond a linear map.</p>
 
 <div class="box tip"><p><b>Data-science view:</b> standardizing features, rotating data onto principal components (PCA), and every dense layer in a neural network are linear transformations.</p></div>`,
   quiz: [
@@ -240,7 +240,7 @@ $$A(\mathbf{x} + \mathbf{z}) = A\mathbf{x} + A\mathbf{z}, \qquad A(c\,\mathbf{x}
 {
   id: "linear-systems",
   title: "Systems of Linear Equations",
-  summary: "Solving Ax = b — and why least squares is what regression really does.",
+  summary: "Solving Ax = b, and why least squares is what regression really does.",
   tags: ["system", "least squares", "normal equation", "regression", "gaussian elimination"],
   body: R`
 <p>A system of linear equations</p>
@@ -250,13 +250,13 @@ $$\begin{bmatrix} 2 & 1 \\ 1 & -3 \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatr
 
 <h2>Three possible outcomes</h2>
 <ul>
-  <li><b>One solution</b> — $A$ is square and invertible: $\mathbf{x} = A^{-1}\mathbf{b}$. (Here $x = 2, y = 1$.)</li>
-  <li><b>No solution</b> — the equations contradict each other (parallel lines).</li>
-  <li><b>Infinitely many</b> — some equations are redundant (the same line).</li>
+  <li><b>One solution</b>, $A$ is square and invertible: $\mathbf{x} = A^{-1}\mathbf{b}$. (Here $x = 2, y = 1$.)</li>
+  <li><b>No solution</b>, the equations contradict each other (parallel lines).</li>
+  <li><b>Infinitely many</b>, some equations are redundant (the same line).</li>
 </ul>
 
 <h2>Gaussian elimination</h2>
-<p>By hand, you eliminate variables: subtract multiples of one equation from another until the system is triangular, then substitute back. Computers use the same idea (LU decomposition) — and almost never compute $A^{-1}$ explicitly, because solving directly is faster and more accurate.</p>
+<p>By hand, you eliminate variables: subtract multiples of one equation from another until the system is triangular, then substitute back. Computers use the same idea (LU decomposition), and almost never compute $A^{-1}$ explicitly, because solving directly is faster and more accurate.</p>
 
 <h2>Least squares: when there is no exact solution</h2>
 <p>In regression you have many more samples than features (a tall matrix $X$), so $X\mathbf{w} = \mathbf{y}$ usually has no exact solution. Instead you find the $\mathbf{w}$ that minimizes the squared error $\|X\mathbf{w} - \mathbf{y}\|^2$. The answer satisfies the <b>normal equations</b>:</p>
@@ -290,7 +290,7 @@ print(w)                                    # approx [0.05, 1.99]</code></pre>`,
 {
   id: "eigen",
   title: "Eigenvalues & Eigenvectors",
-  summary: "The special directions a matrix only stretches — the key to PCA.",
+  summary: "The special directions a matrix only stretches, the key to PCA.",
   tags: ["eigenvalue", "eigenvector", "pca", "covariance"],
   body: R`
 <p>Most vectors change direction when multiplied by a matrix. An <b>eigenvector</b> $\mathbf{v}$ of $A$ is a non-zero vector that only gets scaled:</p>
@@ -312,7 +312,7 @@ $$\det\begin{bmatrix} 2-\lambda & 1 \\ 1 & 2-\lambda \end{bmatrix} = (2-\lambda)
 </ul>
 
 <h2>PCA in one paragraph</h2>
-<p>Principal Component Analysis computes the covariance matrix of centered data, $\Sigma = \frac{1}{n-1}X^TX$. Its eigenvectors are the <b>principal components</b> — directions of maximum variance — and each eigenvalue is the variance along that direction. Keeping the top $k$ eigenvectors and projecting the data onto them reduces dimensionality while keeping most of the information.</p>
+<p>Principal Component Analysis computes the covariance matrix of centered data, $\Sigma = \frac{1}{n-1}X^TX$. Its eigenvectors are the <b>principal components</b>, directions of maximum variance, and each eigenvalue is the variance along that direction. Keeping the top $k$ eigenvectors and projecting the data onto them reduces dimensionality while keeping most of the information.</p>
 
 <pre><code>import numpy as np
 A = np.array([[2, 1], [1, 2]])
@@ -350,9 +350,9 @@ X2 = Xc @ vecs[:, order[:2]]              # project to 2 dimensions</code></pre>
 <p>Eigen-decomposition only works for some square matrices. The <b>SVD</b> works for <i>every</i> matrix $A$ ($m \times n$):</p>
 $$A = U\,\Sigma\,V^T$$
 <ul>
-  <li>$U$ ($m\times m$): orthogonal — its columns are the <b>left singular vectors</b>.</li>
+  <li>$U$ ($m\times m$): orthogonal, its columns are the <b>left singular vectors</b>.</li>
   <li>$\Sigma$ ($m\times n$): diagonal, with <b>singular values</b> $\sigma_1 \ge \sigma_2 \ge \dots \ge 0$.</li>
-  <li>$V$ ($n\times n$): orthogonal — its columns are the <b>right singular vectors</b>.</li>
+  <li>$V$ ($n\times n$): orthogonal, its columns are the <b>right singular vectors</b>.</li>
 </ul>
 <p>Geometrically: rotate ($V^T$), stretch along the axes ($\Sigma$), rotate again ($U$).</p>
 
@@ -364,10 +364,10 @@ $$A = U\,\Sigma\,V^T$$
 $$A \approx A_k = \sum_{i=1}^{k} \sigma_i\,\mathbf{u}_i\mathbf{v}_i^T$$
 <p>The Eckart–Young theorem says $A_k$ is the best rank-$k$ approximation of $A$. This is used for:</p>
 <ul>
-  <li><b>Image compression</b> — store $k(m+n+1)$ numbers instead of $mn$.</li>
-  <li><b>Recommender systems</b> — a sparse user × item rating matrix is approximated by a few latent "taste" factors.</li>
-  <li><b>Latent Semantic Analysis</b> — finding topics in a document × word matrix.</li>
-  <li><b>Noise reduction</b> — small singular values often carry mostly noise.</li>
+  <li><b>Image compression</b>, store $k(m+n+1)$ numbers instead of $mn$.</li>
+  <li><b>Recommender systems</b>, a sparse user × item rating matrix is approximated by a few latent "taste" factors.</li>
+  <li><b>Latent Semantic Analysis</b>, finding topics in a document × word matrix.</li>
+  <li><b>Noise reduction</b>, small singular values often carry mostly noise.</li>
 </ul>
 
 <pre><code>import numpy as np
@@ -394,7 +394,7 @@ print("energy kept:", (s[:k]**2).sum() / (s**2).sum())</code></pre>`,
 {
   id: "norms",
   title: "Vector Norms",
-  summary: "Different ways to measure the size of a vector — and how they power regularization.",
+  summary: "Different ways to measure the size of a vector, and how they power regularization.",
   tags: ["norm", "l1", "l2", "regularization", "lasso", "ridge"],
   body: R`
 <p>A <b>norm</b> measures the size of a vector. The general family is the $L_p$ norm:</p>
@@ -410,14 +410,14 @@ $$\|\mathbf{x}\|_p = \left(\sum_i |x_i|^p\right)^{1/p}$$
 <p>($L_0$ is not a true norm, but it is used to describe sparsity.)</p>
 
 <h2>The unit ball</h2>
-<p>The set of vectors with norm 1 looks different for each norm in 2D: a diamond for $L_1$, a circle for $L_2$, a square for $L_\infty$. The corners of the $L_1$ diamond sit on the axes — this is why $L_1$ produces sparse solutions.</p>
+<p>The set of vectors with norm 1 looks different for each norm in 2D: a diamond for $L_1$, a circle for $L_2$, a square for $L_\infty$. The corners of the $L_1$ diamond sit on the axes, this is why $L_1$ produces sparse solutions.</p>
 
 <h2>Regularization</h2>
 <p>To prevent overfitting, models add a penalty on the size of the weights:</p>
 $$\text{Ridge: } \min_\mathbf{w} \|X\mathbf{w} - \mathbf{y}\|_2^2 + \lambda\|\mathbf{w}\|_2^2 \qquad \text{Lasso: } \min_\mathbf{w} \|X\mathbf{w} - \mathbf{y}\|_2^2 + \lambda\|\mathbf{w}\|_1$$
 <ul>
   <li><b>Ridge ($L_2$)</b> shrinks all weights smoothly toward zero.</li>
-  <li><b>Lasso ($L_1$)</b> pushes many weights to exactly zero — automatic feature selection.</li>
+  <li><b>Lasso ($L_1$)</b> pushes many weights to exactly zero, automatic feature selection.</li>
   <li><b>Elastic Net</b> mixes both.</li>
 </ul>
 
@@ -442,10 +442,10 @@ print(np.linalg.norm(x, np.inf))  # 4.0</code></pre>`,
 {
   id: "distances",
   title: "Measures of Distance",
-  summary: "Euclidean, Manhattan, cosine and more — the core of kNN, clustering and search.",
+  summary: "Euclidean, Manhattan, cosine and more, the core of kNN, clustering and search.",
   tags: ["distance", "euclidean", "manhattan", "cosine", "knn", "clustering", "mahalanobis", "jaccard"],
   body: R`
-<p>Many algorithms — k-nearest neighbours, k-means, hierarchical clustering, recommender and vector search — rely on a notion of how far apart two data points are.</p>
+<p>Many algorithms, k-nearest neighbours, k-means, hierarchical clustering, recommender and vector search, rely on a notion of how far apart two data points are.</p>
 
 <h2>Common distances</h2>
 <table>
@@ -454,7 +454,7 @@ print(np.linalg.norm(x, np.inf))  # 4.0</code></pre>`,
 <tr><td>Manhattan</td><td>$\sum |x_i - y_i|$</td><td>Grid-like data, robust to outliers</td></tr>
 <tr><td>Minkowski</td><td>$\left(\sum |x_i - y_i|^p\right)^{1/p}$</td><td>Generalizes both ($p=1, 2$)</td></tr>
 <tr><td>Chebyshev</td><td>$\max_i |x_i - y_i|$</td><td>Worst single difference</td></tr>
-<tr><td>Cosine distance</td><td>$1 - \dfrac{\mathbf{x}\cdot\mathbf{y}}{\|\mathbf{x}\|\|\mathbf{y}\|}$</td><td>Text, embeddings — direction matters, not size</td></tr>
+<tr><td>Cosine distance</td><td>$1 - \dfrac{\mathbf{x}\cdot\mathbf{y}}{\|\mathbf{x}\|\|\mathbf{y}\|}$</td><td>Text, embeddings, direction matters, not size</td></tr>
 <tr><td>Hamming</td><td>number of positions that differ</td><td>Binary / categorical strings</td></tr>
 <tr><td>Jaccard</td><td>$1 - \dfrac{|A \cap B|}{|A \cup B|}$</td><td>Sets (e.g. items bought)</td></tr>
 </table>

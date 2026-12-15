@@ -27,14 +27,14 @@
         R`If $a=[1,2]$ and $b=[2,4]$ point the same way, the span is just one line.`),
       step(["Try to reach [1, 1] using a and b.", "Set up equations for the two coordinates and solve them.", "If a solution exists, the point is in the span."],
         R`With $a=[1,0]$ and $b=[0,1]$, any $[x,y]$ is reachable as $x\,a+y\,b$.`),
-      step(["The number multiplying each vector is a coefficient.", "A coefficient can be negative — it means go backwards.", "Read the coefficients from in front of each vector."],
+      step(["The number multiplying each vector is a coefficient.", "A coefficient can be negative, it means go backwards.", "Read the coefficients from in front of each vector."],
         R`In $3a-2b$, the coefficients are 3 and −2.`)
     ],
     "dot-product": [
       step(["Multiply matching coordinates: 3×2 and 4×1.", "Add: 6 + 4 = 10.", "That single number is the dot product."],
         R`$[1,2]\cdot[3,4] = 3+8 = 11$.`),
       step(["A positive dot product means roughly the same direction.", "Zero means a right angle.", "Negative means opposite directions."],
-        R`$[1,0]\cdot[0,5] = 0$ — east and north are perpendicular.`),
+        R`$[1,0]\cdot[0,5] = 0$, east and north are perpendicular.`),
       step(["Divide the dot product by the product of the two lengths.", "That removes the effect of length.", "The result is the cosine of the angle between them."],
         R`$[1,0]$ and $[2,0]$ have cosine similarity 1.`),
       step(["Compute the dot product first.", "Compare it with 0: positive, negative or zero.", "That tells you whether the angle is acute, obtuse or right."],
@@ -42,7 +42,7 @@
     ],
     "matrices": [
       step(["Count the rows, then the columns.", "Rows × columns gives the shape.", "This matrix has 2 rows and 3 columns: 2×3."],
-        R`A 3×2 matrix has 3 rows and 2 columns — six entries.`),
+        R`A 3×2 matrix has 3 rows and 2 columns, six entries.`),
       step(["Row i of the first matrix meets column j of the second.", "Multiply matching entries and add.", "Put that sum in position (i, j)."],
         R`$\begin{bmatrix}1&2\end{bmatrix}\begin{bmatrix}3\\4\end{bmatrix} = 3+8=11$.`),
       step(["The entry in row i, column j is written $A_{ij}$.", "Count down to row i, then across to column j.", "Read the number at that spot."],
@@ -70,7 +70,7 @@
       step(["Least squares minimizes the sum of squared vertical errors.", "The solution solves $A^TAx=A^Tb$.", "That projection is the best fit."],
         R`Fitting a line through three points projects $b$ onto the column space of $A$.`),
       step(["A system has a solution when the equations do not contradict each other.", "Row reduction reveals a contradictory row like $0=1$.", "If none appears, a solution exists."],
-        R`$x=1$ and $x=2$ contradict — no solution.`),
+        R`$x=1$ and $x=2$ contradict, no solution.`),
       step(["A free variable means infinitely many solutions.", "Look for a column without a leading entry after row reduction.", "Assign it a parameter and express the others in terms of it."],
         R`$x+y=2$ has one free variable: $(t, 2-t)$ for any $t$.`)
     ],
@@ -102,7 +102,7 @@
       step(["Squaring punishes large errors more than small ones.", "That is why squared error is common in machine learning.", "L1 treats all errors proportionally."],
         R`An error of 10 contributes 100 to squared error but only 10 to L1.`),
       step(["L2 is the ordinary straight-line length.", "Compute it with Pythagoras in any number of dimensions.", "Square, add, square root."],
-        R`$\|[3,4]\|=5$ — the 3-4-5 triangle.`)
+        R`$\|[3,4]\|=5$, the 3-4-5 triangle.`)
     ],
     "distances": [
       step(["Subtract matching coordinates.", "Square each difference and add them.", "The square root is the Euclidean distance."],
@@ -130,7 +130,7 @@
     ],
     "event-types": [
       step(["One card cannot be both a heart and a spade.", "The two events cannot happen together.", "They are mutually exclusive."],
-        R`"Red" and "heart" are not mutually exclusive — a heart is red.`),
+        R`"Red" and "heart" are not mutually exclusive, a heart is red.`),
       step(["Check whether knowing one event changes the other's probability.", "If it does, they are dependent.", "Here P(spade) drops to 0 once you know it is a heart."],
         R`Two coin flips are independent: the first says nothing about the second.`),
       step(["For exclusive events, add the probabilities.", "For independent events, multiply them.", "Mixing the two rules is the common mistake."],
@@ -150,7 +150,7 @@
       step(["Conditioning shrinks the sample space.", "Only the 300 ad visitors matter now.", "60 of them bought: 60/300 = 0.2."],
         R`If 40 of 100 email visitors bought, P(buy | email) = 0.4.`),
       step(["Now restrict to the 100 buyers.", "60 of them came from the ad.", "P(ad | buy) = 0.6."],
-        R`P(buy | ad) and P(ad | buy) answer different questions — never swap them.`),
+        R`P(buy | ad) and P(ad | buy) answer different questions, never swap them.`),
       step(["The vertical bar means 'given that'.", "Everything after the bar is already known.", "Count only the cases where that condition holds."],
         R`P(pass | studied) looks only at students who studied.`),
       step(["Independence means the condition changes nothing.", "Compare P(A | B) with P(A).", "If they are equal, A and B are independent."],
@@ -161,7 +161,7 @@
         R`With 1% prevalence and a 90% test, a positive still means about 9% chance.`),
       step(["A higher prior means more true positives in the tested group.", "False positives stay similar.", "So the chance after a positive test rises."],
         R`At 30% prevalence the same positive test implies roughly 80% chance.`),
-      step(["Start from what the sentence conditions on — the patients.", "It says how many of them smoked.", "That is P(smoker | cancer), not the reverse."],
+      step(["Start from what the sentence conditions on, the patients.", "It says how many of them smoked.", "That is P(smoker | cancer), not the reverse."],
         R`"Most winners trained hard" is P(trained | winner).`),
       step(["Numerator: P(flag | spam) × P(spam) = 0.9 × 0.3 = 0.27.", "Denominator: total flagged = 0.284.", "0.27 / 0.284 ≈ 0.95."],
         R`If 2% are spam and the filter catches all of it, P(spam | flag) is high.`)
@@ -182,7 +182,7 @@
     ],
     "descriptive-statistics": [
       step(["Sort the data.", "The median is the middle value.", "The mean is the sum divided by the count."],
-        R`For 1, 2, 9: median 2, mean 4 — the mean is pulled by 9.`),
+        R`For 1, 2, 9: median 2, mean 4, the mean is pulled by 9.`),
       step(["Square the deviations from the mean.", "Average them, then take the square root.", "That is the standard deviation."],
         R`The set 1,1,1 has standard deviation 0; 1,5,9 has a large one.`),
       step(["The range is the largest value minus the smallest.", "It is simple but sensitive to outliers.", "Use it for a quick sense of spread."],
@@ -200,7 +200,7 @@
       step(["A point estimate gives one number.", "An interval estimate gives a range of plausible values.", "The interval communicates uncertainty."],
         R`"About 52%" is a point estimate; "50% to 54%" is an interval.`),
       step(["Bias is a systematic deviation from the truth.", "Variance is the noise from sampling.", "A good estimator keeps both small."],
-        R`A biased scale reads 2 kg too high every time — that is bias, not noise.`)
+        R`A biased scale reads 2 kg too high every time, that is bias, not noise.`)
     ],
     "confidence-intervals": [
       step(["The interval is estimate ± margin of error.", "Margin = critical value × standard error.", "For 95% with a large sample, use about 1.96."],
@@ -214,7 +214,7 @@
     ],
     "skewness-kurtosis": [
       step(["A long right tail pulls the mean above the median.", "That is positive skew.", "A long left tail gives negative skew."],
-        R`Incomes have positive skew — a few high values pull the mean up.`),
+        R`Incomes have positive skew, a few high values pull the mean up.`),
       step(["Kurtosis describes the tails.", "Heavy tails mean more extreme values than normal.", "That raises kurtosis."],
         R`Data with many rare extremes has high kurtosis.`),
       step(["Compare the mean and median.", "Mean above median suggests right skew.", "Mean below median suggests left skew."],
@@ -223,7 +223,7 @@
         R`A symmetric t-distribution has skew 0 but kurtosis above normal.`)
     ],
     "hypothesis-testing": [
-      step(["State the null: no effect or difference.", "Measure how surprising the data is if the null were true — the p-value.", "If p is below the threshold, reject the null."],
+      step(["State the null: no effect or difference.", "Measure how surprising the data is if the null were true, the p-value.", "If p is below the threshold, reject the null."],
         R`p = 0.03 with a 0.05 threshold → reject the null.`),
       step(["False rejection is a Type I error.", "Missing a real effect is a Type II error.", "Lowering the threshold trades one against the other."],
         R`A strict medical cutoff makes fewer false alarms but misses more real cases.`),
@@ -252,7 +252,7 @@
       step(["Spearman uses ranks instead of raw values.", "It still ranges from −1 to +1.", "It handles monotonic but curved relationships."],
         R`For a monotonic curve, Spearman is often higher than Pearson.`),
       step(["Correlation measures association, not causation.", "A third variable can drive both.", "Only an experiment can establish cause."],
-        R`Ice cream and drowning both rise in summer — heat drives both.`),
+        R`Ice cream and drowning both rise in summer, heat drives both.`),
       step(["Square the correlation to get the share of variance explained by a linear fit.", "r = 0.8 gives r² = 0.64.", "The rest is other factors and noise."],
         R`r = 0.5 means about 25% of variance is explained linearly.`),
       step(["Correlation is sensitive to outliers.", "A single extreme point can flip the sign.", "Plot the data before trusting r."],
@@ -316,7 +316,7 @@
       step(["A derivative of 0 marks a flat spot.", "It can be a minimum, maximum or saddle.", "Check the second derivative or nearby values."],
         R`At $x=0$, $x^2$ has a minimum with slope 0.`),
       step(["A larger derivative means a steeper slope.", "Compare the derivative values at the two points.", "The one with the bigger absolute value is steeper."],
-        R`For $x^2$, the slope at 3 is 6 and at 1 is 2 — steeper at 3.`)
+        R`For $x^2$, the slope at 3 is 6 and at 1 is 2, steeper at 3.`)
     ],
     "partial-derivatives": [
       step(["Treat every variable except one as constant.", "Differentiate with respect to that variable.", "Repeat for each variable."],
@@ -330,7 +330,7 @@
     ],
     "gradient": [
       step(["Collect all partial derivatives into one vector.", "It points in the direction of steepest increase.", "Moving against it reduces the function fastest."],
-        R`For $f=x^2+y^2$, the gradient is $[2x,2y]$ — radially outward.`),
+        R`For $f=x^2+y^2$, the gradient is $[2x,2y]$, radially outward.`),
       step(["Evaluate the gradient at the given point.", "Plug the coordinates into each partial derivative.", "That gives the local direction of steepest rise."],
         R`At $(1,2)$ for $f=x^2+y^2$, the gradient is $[2,4]$.`),
       step(["The gradient is perpendicular to the level curve there.", "A level curve holds the function value constant.", "Moving along it gives zero change."],
@@ -346,7 +346,7 @@
       step(["At the minimum the gradient is zero.", "Taking another step changes nothing.", "That is a natural stopping point."],
         R`For $f(x)=x^2$, the gradient is 0 at $x=0$.`),
       step(["The step size is the learning rate times the gradient.", "A bigger gradient gives a bigger step.", "That is why steps shrink near a flat minimum."],
-        R`At $x=4$ on $x^2$, the gradient is 8 — a large step; near 0 it is small.`),
+        R`At $x=4$ on $x^2$, the gradient is 8, a large step; near 0 it is small.`),
       step(["Multiply the learning rate by the gradient, then subtract it from the current point.", "Repeat and watch the loss fall.", "Track the values to see convergence."],
         R`From $x=1$ on $x^2$ with rate 0.1: next point is $1-0.1(2)=0.8$.`)
     ],

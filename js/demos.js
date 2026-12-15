@@ -115,7 +115,7 @@ window.DEMOS = (function () {
       arrow(ctx, g.X(0), g.Y(0), g.X(a), g.Y(c), "#e11d48", "A·e₁");
       arrow(ctx, g.X(0), g.Y(0), g.X(b), g.Y(d), "#0891b2", "A·e₂");
       const det = a * d - b * c;
-      out.innerHTML = `Columns of A are where the basis vectors land. det(A) = <b>${f3(det)}</b> → area scales by ${f3(Math.abs(det))}${det < 0 ? " and orientation flips" : ""}${Math.abs(det) < 1e-9 ? " — <b>singular: the plane collapses to a line</b>, A has no inverse" : ""}.`;
+      out.innerHTML = `Columns of A are where the basis vectors land. det(A) = <b>${f3(det)}</b> → area scales by ${f3(Math.abs(det))}${det < 0 ? " and orientation flips" : ""}${Math.abs(det) < 1e-9 ? ", <b>singular: the plane collapses to a line</b>, A has no inverse" : ""}.`;
     }
     inputs.forEach(i => i.addEventListener("input", draw));
     el.querySelectorAll("[data-p]").forEach(btn => btn.addEventListener("click", () => { presets[btn.dataset.p].forEach((v, i) => inputs[i].value = v); draw(); }));
@@ -140,7 +140,7 @@ window.DEMOS = (function () {
       const isEig = Math.abs(cross) < 0.08;
       out.innerHTML = isEig
         ? `<b>x is an eigenvector!</b> Ax = ${f3(Math.hypot(...Ax) / 1.5)}·x (λ = ${Math.round(Math.hypot(...Ax) / 1.5)})`
-        : `Ax points in a different direction than x. Rotate x onto a <span style="color:#16a34a">green line</span> (45° or 135°) — eigenvalues 3 and 1.`;
+        : `Ax points in a different direction than x. Rotate x onto a <span style="color:#16a34a">green line</span> (45° or 135°), eigenvalues 3 and 1.`;
     });
   };
 
@@ -207,7 +207,7 @@ window.DEMOS = (function () {
       ctx.strokeStyle = "#4f46e5"; ctx.lineWidth = 2.5; ctx.beginPath();
       for (let px = 0; px <= w; px++) { const x = px / w * 16 - 8; px ? ctx.lineTo(px, Y(pdf(x))) : ctx.moveTo(px, Y(pdf(x))); }
       ctx.stroke();
-      out.innerHTML = `P(μ − ${v.k}σ &lt; X &lt; μ + ${v.k}σ) = <b>${(100 * erf(v.k / Math.SQRT2)).toFixed(2)}%</b> — the same for every μ and σ.`;
+      out.innerHTML = `P(μ − ${v.k}σ &lt; X &lt; μ + ${v.k}σ) = <b>${(100 * erf(v.k / Math.SQRT2)).toFixed(2)}%</b>, the same for every μ and σ.`;
     });
   };
 

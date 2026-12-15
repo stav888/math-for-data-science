@@ -39,10 +39,12 @@
     math: { title: "Math for Data Science", logo: "M", home: "#/",
       lead: "The math you actually need for data science and machine learning, from scratch: a question at each step, then the formulas and Python." },
     python: { title: "Python for Data Science", logo: "P", home: "#/python",
-      lead: "Learn to code in Python from zero: one small idea per lesson, code that runs right on the page, and exercises that check your answers." }
+      lead: "Learn to code in Python from zero: one small idea per lesson, code that runs right on the page, and exercises that check your answers." },
+    sql: { title: "SQL for Data Science", logo: "S", home: "#/sql",
+      lead: "Ask a database questions: filter, group, join tables, and build reports." }
   };
   modules.forEach(m => { m.track = m.track || "math"; });
-  let track = localStorage.getItem("m4ds-track") === "python" ? "python" : "math";
+  let track = ["python", "sql"].includes(localStorage.getItem("m4ds-track")) ? localStorage.getItem("m4ds-track") : "math";
   const tModules = () => modules.filter(m => m.track === track);
   const tAll = () => all.filter(l => l.module.track === track);
   function setTrack(t) {
@@ -57,7 +59,7 @@
       a.classList.toggle("on", on);
       if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
-    document.getElementById("search").placeholder = track === "python" ? "Search Python lessons..." : "Search math lessons...";
+    document.getElementById("search").placeholder = track === "python" ? "Search Python lessons..." : track === "sql" ? "Search SQL lessons..." : "Search math lessons...";
   }
   const siteTitle = () => TRACKS[track].title;
 
@@ -710,7 +712,7 @@
           fb.className = "g-feedback bad";
           const tipShown = level() === "beginner";
           const why = a.explain ? ` <span class="g-why"><b>Why:</b> ${a.explain}</span>` : "";
-          fb.innerHTML = `<b>Not quite — try again.</b> ${a.hint && tries === 1 && !tipShown ? "Hint: " + a.hint : ""}${why}${routePanel ? ` <button class="inline-link" data-help-route>See the way to solve it</button>` : ""}`;
+          fb.innerHTML = `<b>Not quite, try again.</b> ${a.hint && tries === 1 && !tipShown ? "Hint: " + a.hint : ""}${why}${routePanel ? ` <button class="inline-link" data-help-route>See the way to solve it</button>` : ""}`;
           if (tries >= (tipShown ? 1 : 2)) reveal.hidden = false;
           typeset(fb);
           const help = $("[data-help-route]");
@@ -996,7 +998,8 @@
     // The page decides the category: a lesson or module belongs to one; "#/python" is the Python home.
     const pageModule = kind === "l" && byId(id) ? byId(id).module : (kind === "m" || kind === "nb") && modById(id) ? modById(id) : null;
     const pythonPage = kind === "python" || kind === "path" || kind === "pr" || kind === "tasks" || (kind === "stats" && id === "python") || (kind === "courses" && id === "python");
-    setTrack(pageModule ? pageModule.track : pythonPage ? "python" : "math");
+    const sqlPage = kind === "sql" || (kind === "stats" && id === "sql");
+    setTrack(pageModule ? pageModule.track : pythonPage ? "python" : sqlPage ? "sql" : "math");
     if (kind === "l" && byId(id) && extra != null) {
       // From "My analysis": open a lesson at a given guided question, or at the quiz.
       history.replaceState(null, "", "#/l/" + id);

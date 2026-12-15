@@ -8,7 +8,7 @@
   function build() {
     index = [];
     COURSE.modules.forEach(m => {
-      const cat = m.track === "python" ? "Python" : "Math";
+      const cat = m.track === "python" ? "Python" : m.track === "sql" ? "SQL" : "Math";
       index.push({ kind: "Topic", cat, title: m.title, href: "#/m/" + m.id, text: m.desc || "", tags: "", mod: "" });
       (m.lessons || []).forEach(l => {
         const body = String(l.body || "").replace(/<[^>]*>/g, " ").replace(/&[a-z#0-9]+;/gi, " ").replace(/[$\{}]/g, "").replace(/\s+/g, " ");

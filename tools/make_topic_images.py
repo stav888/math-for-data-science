@@ -208,7 +208,7 @@ def charts():
 
 
 def sql():
-    fig, ax = canvas("SQL & Databases", "Ask a table a question")
+    fig, ax = canvas("SQL for Data Science", "Ask a table a question")
     box(ax, 0.6, 2.4, 5.0, 1.9, "", ec=BLUE)
     ax.text(0.9, 3.9, "SELECT city, SUM(sales)", fontsize=16, family="monospace", color=BLUE, fontweight="bold")
     ax.text(0.9, 3.4, "FROM orders", fontsize=16, family="monospace", color=INK)

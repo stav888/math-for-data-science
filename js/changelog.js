@@ -3,6 +3,11 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-15", title: "New look, and SQL in its own category", items: [
+      "New design: a calm stone-paper palette with one blue accent, a serif for headings and a clean sans for text, in light and dark mode.",
+      "Plainer pages: no coloured side stripes, glows or gradients, and no long dashes in the text.",
+      ["SQL is now its own category next to Math and Python, with its own home, menu and progress.", "#/sql"]
+    ] },
     { date: "2026-12-15", title: "Python: build the code by tapping", items: [
       ["New exercise type: the code has gaps and you tap the pieces (keywords, names, symbols) to fill them in the right order. Tap a filled gap to take a piece back, with undo and reset buttons. Some pieces are decoys.", "#/l/py-operators"],
       "24 build exercises in 16 Python lessons (basics, if, loops, lists, dictionaries, functions, comprehensions, strings and the new lessons). They appear among the practice exercises; use Shuffle to see them."

@@ -4,12 +4,12 @@ COURSE.modules.push({
   id: "calculus",
   title: "Calculus",
   icon: "slope",
-  desc: "Derivatives, gradients and optimization — how machine-learning models learn.",
+  desc: "Derivatives, gradients and optimization, how machine-learning models learn.",
   lessons: [
 {
   id: "derivatives",
   title: "Differentiation",
-  summary: "The derivative measures how fast a function changes — the slope at a point.",
+  summary: "The derivative measures how fast a function changes, the slope at a point.",
   tags: ["derivative", "slope", "limit", "power rule", "minimum", "maximum"],
   body: R`
 <p>The <b>derivative</b> of $f$ at $x$ is the slope of the tangent line there:</p>
@@ -65,7 +65,7 @@ print((g(2 + h) - g(2 - h)) / (2*h))   # ≈ 9 = 3*2**2 - 3</code></pre>`,
 {
   id: "partial-derivatives",
   title: "Partial Derivatives",
-  summary: "Derivatives of functions with many inputs — one variable at a time.",
+  summary: "Derivatives of functions with many inputs, one variable at a time.",
   tags: ["partial derivative", "multivariable"],
   body: R`
 <p>A model's loss depends on many weights at once, $L(w_1, w_2, \dots, w_n)$. A <b>partial derivative</b> measures the change when only one input moves and all others stay fixed:</p>
@@ -107,7 +107,7 @@ print(fx.subs({x: 1, y: 2}), fy.subs({x: 1, y: 2}))   # 28 35</code></pre>`,
 {
   id: "gradient",
   title: "The Gradient",
-  summary: "All partial derivatives in one vector — it points uphill.",
+  summary: "All partial derivatives in one vector, it points uphill.",
   tags: ["gradient", "nabla", "steepest ascent", "directional derivative"],
   body: R`
 <p>The <b>gradient</b> of $f(x_1, \dots, x_n)$ collects every partial derivative into a vector:</p>
@@ -116,7 +116,7 @@ $$\nabla f = \begin{bmatrix} \dfrac{\partial f}{\partial x_1} \\ \vdots \\ \dfra
 <h2>Key properties</h2>
 <ul>
   <li>$\nabla f$ points in the direction of <b>steepest increase</b> of $f$.</li>
-  <li>$-\nabla f$ points in the direction of steepest decrease — the direction an optimizer moves.</li>
+  <li>$-\nabla f$ points in the direction of steepest decrease, the direction an optimizer moves.</li>
   <li>$\|\nabla f\|$ is how steep it is.</li>
   <li>At a minimum, maximum or saddle point, $\nabla f = \mathbf{0}$.</li>
   <li>The gradient is perpendicular to the contour lines (level curves) of $f$.</li>
@@ -124,12 +124,12 @@ $$\nabla f = \begin{bmatrix} \dfrac{\partial f}{\partial x_1} \\ \vdots \\ \dfra
 
 <h2>Example</h2>
 <p>$f(x, y) = x^2 + 3y^2$ (a bowl). $\;\nabla f = [2x,\; 6y]$.</p>
-<p>At $(2, 1)$: $\nabla f = [4, 6]$. Moving in direction $[-4, -6]$ reduces $f$ fastest. At $(0, 0)$ the gradient is zero — the bottom of the bowl.</p>
+<p>At $(2, 1)$: $\nabla f = [4, 6]$. Moving in direction $[-4, -6]$ reduces $f$ fastest. At $(0, 0)$ the gradient is zero, the bottom of the bowl.</p>
 
 <h2>Directional derivative</h2>
 <p>The rate of change in a unit direction $\mathbf{u}$ is a dot product:</p>
 $$D_\mathbf{u}f = \nabla f \cdot \mathbf{u} = \|\nabla f\|\cos\theta$$
-<p>It is largest when $\mathbf{u}$ points along $\nabla f$ ($\theta = 0$) — which is why the gradient is the steepest direction.</p>
+<p>It is largest when $\mathbf{u}$ points along $\nabla f$ ($\theta = 0$), which is why the gradient is the steepest direction.</p>
 
 <h2>Gradient of a vector expression</h2>
 <p>For linear regression in matrix form, $L(\mathbf{w}) = \frac{1}{n}\|X\mathbf{w} - \mathbf{y}\|^2$, the gradient is</p>
@@ -148,7 +148,7 @@ def numerical_grad(f, v, h=1e-6):
     return g
 
 v = np.array([2.0, 1.0])
-print(grad(v), numerical_grad(f, v))   # [4. 6.] both — "gradient checking"</code></pre>`,
+print(grad(v), numerical_grad(f, v))   # [4. 6.] both, "gradient checking"</code></pre>`,
   quiz: [
     { q: R`What is $\nabla f$ for $f(x,y) = x^2 y + y$ at $(1, 3)$?`, options: ["[6, 2]", "[2, 6]", "[6, 1]", "[3, 2]"], answer: 0, explain: R`$\partial_x = 2xy = 6$, $\partial_y = x^2 + 1 = 2$.` },
     { q: "To decrease a loss function as fast as possible, step in the direction of…", options: ["the gradient", "the negative gradient", "any axis", "the Hessian"], answer: 1, explain: "The gradient points uphill; its negative points downhill." },
@@ -196,7 +196,7 @@ $$\boldsymbol{\theta}_{t+1} = \boldsymbol{\theta}_t - \eta\,\nabla L(\boldsymbol
 </ul>
 
 <h2>Convexity</h2>
-<p>For a <b>convex</b> loss (bowl-shaped, like linear or logistic regression), any local minimum is the global minimum, so gradient descent with a suitable step size finds it. Neural-network losses are non-convex, with many local minima and saddle points — yet in high dimensions SGD usually finds good solutions.</p>
+<p>For a <b>convex</b> loss (bowl-shaped, like linear or logistic regression), any local minimum is the global minimum, so gradient descent with a suitable step size finds it. Neural-network losses are non-convex, with many local minima and saddle points, yet in high dimensions SGD usually finds good solutions.</p>
 
 <h2>From scratch: linear regression</h2>
 <pre><code>import numpy as np
@@ -228,7 +228,7 @@ print(w, b)     # close to [3, -2] and 1</code></pre>`,
 {
   id: "chain-rule",
   title: "The Chain Rule & Backpropagation",
-  summary: "Differentiating functions inside functions — the engine of neural-network training.",
+  summary: "Differentiating functions inside functions, the engine of neural-network training.",
   tags: ["chain rule", "backpropagation", "sigmoid", "neural network", "composition"],
   body: R`
 <p>If $y = f(g(x))$, the derivative is the product of the derivatives along the chain:</p>
@@ -382,7 +382,7 @@ $$\int_a^b f(x)\,dx = F(b) - F(a)$$
 <ul>
   <li>AUC = 1.0: perfect ranking. AUC = 0.5: random guessing.</li>
   <li>Interpretation: the probability that a randomly chosen positive example gets a higher score than a randomly chosen negative one.</li>
-  <li>Computed numerically with the <b>trapezoidal rule</b> — adding up trapezoids between consecutive ROC points.</li>
+  <li>Computed numerically with the <b>trapezoidal rule</b>, adding up trapezoids between consecutive ROC points.</li>
 </ul>
 
 <pre><code>import numpy as np

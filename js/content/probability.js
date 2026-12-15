@@ -22,15 +22,15 @@ COURSE.modules.push({
 
 <h2>Discrete vs continuous sample spaces</h2>
 <ul>
-  <li><b>Discrete:</b> countable outcomes — number of clicks, die faces, yes/no.</li>
-  <li><b>Continuous:</b> any value in an interval — height, time on page, price.</li>
+  <li><b>Discrete:</b> countable outcomes, number of clicks, die faces, yes/no.</li>
+  <li><b>Continuous:</b> any value in an interval, height, time on page, price.</li>
 </ul>
 
 <h2>The axioms of probability</h2>
 <p>A probability $P$ assigns each event a number such that:</p>
 <ol>
   <li>$P(E) \ge 0$ for every event.</li>
-  <li>$P(S) = 1$ — something always happens.</li>
+  <li>$P(S) = 1$, something always happens.</li>
   <li>If $A$ and $B$ cannot happen together, $P(A \cup B) = P(A) + P(B)$.</li>
 </ol>
 <p>When all outcomes are equally likely:</p>
@@ -48,7 +48,7 @@ $$P(E) = \frac{\text{number of outcomes in } E}{\text{number of outcomes in } S}
 <h2>Frequentist view in code</h2>
 <pre><code>import numpy as np
 rolls = np.random.randint(1, 7, size=100_000)
-print((rolls % 2 == 0).mean())   # close to 0.5 — long-run frequency</code></pre>`,
+print((rolls % 2 == 0).mean())   # close to 0.5, long-run frequency</code></pre>`,
   quiz: [
     { q: "Two coins are flipped. How many outcomes are in the sample space?", options: ["2", "3", "4", "8"], answer: 2, explain: "HH, HT, TH, TT." },
     { q: "What is the probability of rolling a number greater than 4 on a fair die?", options: ["1/6", "1/3", "1/2", "2/3"], answer: 1, explain: "{5, 6} → 2/6 = 1/3." },
@@ -65,7 +65,7 @@ print((rolls % 2 == 0).mean())   # close to 0.5 — long-run frequency</code></p
 {
   id: "event-types",
   title: "Types of Events",
-  summary: "Complementary, mutually exclusive and independent events — easy to confuse.",
+  summary: "Complementary, mutually exclusive and independent events, easy to confuse.",
   tags: ["independent", "mutually exclusive", "complement", "union", "intersection"],
   body: R`
 <h2>Set operations on events</h2>
@@ -87,10 +87,10 @@ print((rolls % 2 == 0).mean())   # close to 0.5 — long-run frequency</code></p
 $$P(A \cap B) = P(A)\,P(B)$$
 <p>Example: two separate coin flips.</p>
 
-<div class="box warn"><p><b>Classic confusion:</b> mutually exclusive events with non-zero probability are <i>never</i> independent. If $A$ happened, you know for sure $B$ did not — that is very informative!</p></div>
+<div class="box warn"><p><b>Classic confusion:</b> mutually exclusive events with non-zero probability are <i>never</i> independent. If $A$ happened, you know for sure $B$ did not, that is very informative!</p></div>
 
 <h2>Exhaustive events</h2>
-<p>A set of events is exhaustive if together they cover the whole sample space. Mutually exclusive <i>and</i> exhaustive events form a <b>partition</b> — like the classes in a classification problem.</p>
+<p>A set of events is exhaustive if together they cover the whole sample space. Mutually exclusive <i>and</i> exhaustive events form a <b>partition</b>, like the classes in a classification problem.</p>
 
 <h2>Example</h2>
 <p>A model's server fails on a given day with probability 0.02, independently each day. Probability of at least one failure in 30 days:</p>

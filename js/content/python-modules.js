@@ -4,7 +4,7 @@
 const pool = {};
 (window.PY_POOL || []).forEach(l => { pool[l.id] = l; });
 const mod = (id, title, icon, desc, ids) => COURSE.modules.push({
-  id, track: "python", title, icon, desc,
+  id, track: id === "py-sql" ? "sql" : "python", title, icon, desc,
   lessons: ids.map(i => { if (!pool[i]) throw new Error("Missing Python lesson " + i); return pool[i]; })
 });
 
@@ -48,7 +48,7 @@ mod("py-charts", "Charts: Matplotlib & Seaborn", "bars",
   "Line, bar, histogram and scatter charts, subplots, and charts straight from a table.",
   ["viz-first", "viz-dist", "viz-seaborn"]);
 
-mod("py-sql", "SQL & Databases", "db",
+mod("py-sql", "SQL for Data Science", "db",
   "Ask a database questions: filter, group, join tables, and build reports.",
   ["sql-select", "sql-group", "sql-join", "sql-more"]);
 
@@ -68,5 +68,5 @@ mod("py-rl", "Reinforcement Learning", "dots",
   "Learn by trial and reward, from zero: bandits, returns, Q-learning, policy gradients, PPO and RL for language models.",
   ["rl-intro", "rl-bandit", "rl-mdp", "rl-values", "rl-qlearning", "rl-deep", "rl-policy", "rl-ppo", "rl-grpo"]);
 // Explanation image for each Python topic (made by tools/make_topic_images.py).
-COURSE.modules.forEach(m => { if (m.track === "python") m.img = "images/topic-" + m.id + ".png"; });
+COURSE.modules.forEach(m => { if (m.track === "python" || m.track === "sql") m.img = "images/topic-" + m.id + ".png"; });
 })();

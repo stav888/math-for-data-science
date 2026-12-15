@@ -3,6 +3,9 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-15", title: "Guided lessons: cursor in the answer box", items: [
+      "In guided lessons, after Continue, Back, an exercise number or Shuffle, the cursor goes straight to the answer box."
+    ] },
     { date: "2026-12-15", title: "Changelog and Reinforcement Learning", items: [
       "Changelog items that teach something have a \"See it\" link to their page; plain notes have none.",
       "New clock button in the top bar: this changelog page.",

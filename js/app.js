@@ -559,7 +559,7 @@
     let shown = drawFive(null, focusSrc);
     let i = 0;
     if (focusSrc != null) { const at = shown.indexOf(focusSrc); if (at >= 0) i = at; }
-    let dir = 0;
+    let dir = 0, moved = false;   // moved: the learner just changed question, so put the cursor in the answer box
     const api = {};
     function onKey(e) {
       if (!box.isConnected) { window.removeEventListener("keydown", onKey); return; }
@@ -698,19 +698,19 @@
         });
       }
       if (window.STATS && window.STATS.paintLevel) box.querySelectorAll("[data-sq]").forEach(b => window.STATS.paintLevel(b, "g:" + l.id + ":" + shown[+b.dataset.sq]));
-      $("[data-back]").addEventListener("click", () => { dir = -1; i--; render(); });
+      $("[data-back]").addEventListener("click", () => { dir = -1; i--; moved = true; render(); });
       box.querySelectorAll("[data-sq]").forEach(b => b.addEventListener("click", () => {
         const k = +b.dataset.sq;
         if (k === i) return;
-        dir = k > i ? 1 : -1; i = k; render();
+        dir = k > i ? 1 : -1; i = k; moved = true; render();
       }));
       const shuf = $("[data-shuffle]");
-      if (shuf) shuf.addEventListener("click", () => { shown = drawFive(shown); dir = 0; i = 0; render(); });
+      if (shuf) shuf.addEventListener("click", () => { shown = drawFive(shown); dir = 0; i = 0; moved = true; render(); });
       next.addEventListener("click", e => {
         // Ignore the same Enter key that checked the answer (keyboard click right after solving).
         if (a && e.detail === 0 && Date.now() - solvedAt < 800) return;
         if (!a) markDone(l.id, src);
-        if (i < shown.length - 1) { dir = 1; i++; render(); box.scrollIntoView({ block: "start", behavior: "smooth" }); }
+        if (i < shown.length - 1) { dir = 1; i++; moved = true; render(); box.scrollIntoView({ block: "start", behavior: "smooth" }); }
         else { gpos[l.id] = 0; localStorage.setItem(GKEY, JSON.stringify(gpos)); onFinish(); }
       });
       api.onKey = e => {
@@ -726,6 +726,7 @@
       };
       runDemos(box);
       typeset(box);
+      if (moved) { moved = false; const gi = box.querySelector(".g-input"); if (gi && !gi.disabled) gi.focus({ preventScroll: true }); }
     }
     render();
   }

@@ -1224,3 +1224,4 @@ main:has(.lesson-split.has-demo) { max-width: 1360px; }
 .cl-entry ul { margin: 0; padding-left: 22px; }
 .cl-entry li { margin: 4px 0; }
 @media (max-width: 760px) { #clLink span { display: none; } #clLink.on span { display: inline; } }
+.cl-link { font-family: var(--sans); font-size: .85rem; white-space: nowrap; margin-left: 4px; }

@@ -1,61 +1,63 @@
 // CHANGELOG: what is new or changed on the site. Newest first.
 // To add an update: put a new object at the TOP of ENTRIES (date, title, items).
+// An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
     { date: "2026-12-15", title: "Changelog and Reinforcement Learning", items: [
-      "New clock button in the top bar: this changelog page.",
-      "New Python topic: Reinforcement Learning, 9 lessons from your first agent to Q-learning, policy gradients, PPO and GRPO for language models.",
-      "Reinforcement Learning has guided exercises, quizzes, a beginner and a full notebook, a topic picture, a track in More courses and a unit in the Roadmap."
+      ["Every changelog item has a \"See it\" link to the page it is about.", "#/changelog"],
+      ["New clock button in the top bar: this changelog page.", "#/changelog"],
+      ["New Python topic: Reinforcement Learning, 9 lessons from your first agent to Q-learning, policy gradients, PPO and GRPO for language models.", "#/m/py-rl"],
+      ["Reinforcement Learning has guided exercises, quizzes, a beginner and a full notebook, a topic picture, a track in More courses and a unit in the Roadmap.", "#/nb/py-rl"]
     ] },
     { date: "2026-12-11", title: "Guided lessons and TRY", items: [
-      "Every guided lesson now keeps 10 exercises and shows 5 at a time, with a Shuffle button for a new set.",
-      "TRY panels in Probability Rules accept a whole number above 1 as a percent."
+      ["Every guided lesson now keeps 10 exercises and shows 5 at a time, with a Shuffle button for a new set.", "#/l/rl-intro"],
+      ["TRY panels in Probability Rules accept a whole number above 1 as a percent.", "#/l/probability-rules"]
     ] },
     { date: "2026-12-10", title: "Interactive TRY panels, search and more courses", items: [
-      "Interactive Try it yourself panels for all Math lessons: editable numbers, up/down arrow keys, optional parts, graphs and a live solution flow.",
-      "Visible text selection and a blinking caret in TRY fields, in light and dark mode.",
-      "A Matrices lesson with editable matrices and keyboard navigation.",
-      "More courses page now links only to topics of this site.",
-      "New Machine Learning lessons: fitting curves and preparing mixed data, with varied quiz answers.",
-      "Site-wide search across topics and lessons in both categories.",
-      "An explanation picture for each Python topic.",
-      "Level, checked, right and wrong counts on lesson quizzes and notebook exercises.",
-      "More Statistics hints, 15 new tasks, 4 new practice paths, Roadmap links and a Review-first card."
+      ["Interactive Try it yourself panels for all Math lessons: editable numbers, up/down arrow keys, optional parts, graphs and a live solution flow.", "#/l/probability-rules"],
+      ["Visible text selection and a blinking caret in TRY fields, in light and dark mode.", "#/l/probability-rules"],
+      ["A Matrices lesson with editable matrices and keyboard navigation.", "#/l/matrices"],
+      ["More courses page now links only to topics of this site.", "#/courses"],
+      ["New Machine Learning lessons: fitting curves and preparing mixed data, with varied quiz answers.", "#/m/py-ml"],
+      ["Site-wide search across topics and lessons in both categories.", "#/"],
+      ["An explanation picture for each Python topic.", "#/m/numpy"],
+      ["Level, checked, right and wrong counts on lesson quizzes and notebook exercises.", "#/nb/statistics"],
+      ["More Statistics hints, 15 new tasks, 4 new practice paths, Roadmap links and a Review-first card.", "#/tasks"]
     ] },
     { date: "2026-12-09", title: "Roadmap views", items: [
-      "Data Science Roadmap in three views: flow, list and tree map, with a detail panel for the selected topic."
+      ["Data Science Roadmap in three views: flow, list and tree map, with a detail panel for the selected topic.", "#/roadmap"]
     ] },
     { date: "2026-12-08", title: "New Python topics", items: [
-      "Charts, SQL and Databases, Product Analytics, Machine Learning and Neural Networks.",
-      "More courses page with learning tracks."
+      ["Charts, SQL and Databases, Product Analytics, Machine Learning and Neural Networks.", "#/m/py-sql"],
+      ["More courses page with learning tracks.", "#/courses/python"]
     ] },
     { date: "2026-12-07", title: "Algebra Lab, tasks and knowledge levels", items: [
-      "Algebra Lab: 8 visual challenges, 10 Python exercises and 60 practice problems.",
-      "Tasks for me: small Python tasks from the topics you already studied, with submit counts.",
-      "A 1 to 10 knowledge level per exercise, from green to red, with checks and right/wrong counts, also on Math questions.",
-      "Guided questions stay on the page after a correct answer until you press Continue.",
-      "My analysis: Back button returns to the same page and scroll position."
+      ["Algebra Lab: 8 visual challenges, 10 Python exercises and 60 practice problems.", "#/lab/algebra"],
+      ["Tasks for me: small Python tasks from the topics you already studied, with submit counts.", "#/tasks"],
+      ["A 1 to 10 knowledge level per exercise, from green to red, with checks and right/wrong counts, also on Math questions.", "#/l/arithmetic"],
+      ["Guided questions stay on the page after a correct answer until you press Continue.", "#/l/arithmetic"],
+      ["My analysis: Back button returns to the same page and scroll position.", "#/stats/math"]
     ] },
     { date: "2026-12-06", title: "Statistics Lab and Roadmap", items: [
-      "Interactive Statistics Lab with Explore, Code and Practice tabs.",
-      "Lab code editor with syntax colors, auto-indent and bracket pairs; per-step Submit results, hints in a Help card (up to 5 per step) and error help.",
-      "Data Science Roadmap page and new Statistics skills.",
-      "A simpler home page: one next step, with topics in a drawer."
+      ["Interactive Statistics Lab with Explore, Code and Practice tabs.", "#/lab/statistics"],
+      ["Lab code editor with syntax colors, auto-indent and bracket pairs; per-step Submit results, hints in a Help card (up to 5 per step) and error help.", "#/lab/statistics/code"],
+      ["Data Science Roadmap page and new Statistics skills.", "#/roadmap"],
+      ["A simpler home page: one next step, with topics in a drawer.", "#/"]
     ] },
     { date: "2026-12-03", title: "Python learning paths and My analysis fixes", items: [
-      "Python My Learning with path cards and coding practices.",
-      "Always-visible strength chart; accuracy fixes in scoring, routes and accessibility; better phone layout."
+      ["Python My Learning with path cards and coding practices.", "#/python"],
+      ["Always-visible strength chart; accuracy fixes in scoring, routes and accessibility; better phone layout.", "#/stats/math"]
     ] },
     { date: "2026-12-02", title: "Python category and My analysis", items: [
-      "Python for Data Science became its own category with tabs, home page, sidebar and progress.",
-      "Topic areas (NumPy, pandas and more), topic explanations, 10 or more questions per lesson and 10 or more exercises per topic.",
-      "My analysis: tracks every answer, a strength chart per topic, patterns and practice suggestions.",
-      "A basics module and plain-words explanations for beginners; a beginner level for notebooks.",
-      "Notebooks run in the browser with syntax colors and auto-closing brackets; code in lessons can be run on the page."
+      ["Python for Data Science became its own category with tabs, home page, sidebar and progress.", "#/python"],
+      ["Topic areas (NumPy, pandas and more), topic explanations, 10 or more questions per lesson and 10 or more exercises per topic.", "#/m/pandas"],
+      ["My analysis: tracks every answer, a strength chart per topic, patterns and practice suggestions.", "#/stats/python"],
+      ["A basics module and plain-words explanations for beginners; a beginner level for notebooks.", "#/m/foundations"],
+      ["Notebooks run in the browser with syntax colors and auto-closing brackets; code in lessons can be run on the page.", "#/nb/python"]
     ] },
     { date: "2026-12-01", title: "The first version", items: [
-      "Math for Data Science course with guided questions, worked examples and solve paths.",
-      "Jupyter exercise notebooks for each module.",
+      ["Math for Data Science course with guided questions, worked examples and solve paths.", "#/"],
+      ["Jupyter exercise notebooks for each module.", "#/nb/foundations"],
       "A restrained textbook design."
     ] }
   ];
@@ -69,7 +71,7 @@
       ${ENTRIES.map(e => `
         <section class="cl-entry">
           <h2><span class="cl-date">${esc(e.date)}</span> ${esc(e.title)}</h2>
-          <ul>${e.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>
+          <ul>${e.items.map(i => { const [t, h] = Array.isArray(i) ? i : [i, ""]; return `<li>${esc(t)}${h ? ` <a class="cl-link" href="${esc(h)}">See it \u2192</a>` : ""}</li>`; }).join("")}</ul>
         </section>`).join("")}`;
     main.focus && main.focus({ preventScroll: true });
     window.scrollTo(0, 0);

@@ -3,6 +3,10 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-15", title: "nltk works in the browser", items: [
+      "Code that calls nltk.download (for example punkt) now runs in the Playground and in the notebooks: the data files are fetched for you.",
+      "The first run after opening the page says that Python is starting, so the wait is clear."
+    ] },
     { date: "2026-12-15", title: "Playground: charts inside the result", items: [
       "Charts drawn with matplotlib (and seaborn) now appear inside the result box, under the printed text, instead of below the page.",
       "The side of the Playground has a short How it works note."

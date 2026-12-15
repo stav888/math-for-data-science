@@ -286,7 +286,7 @@ ${rows.join("\n")}
       out.hidden = false;
       out.innerHTML = "";
       out.className = "dc-out";
-      status.textContent = py ? "Running..." : "Starting Python in your browser (first run only)...";
+      status.textContent = py ? "Running..." : "Starting Python in your browser (first run after opening the page takes a few seconds)...";
       try {
         py = await window.NOTEBOOK.loadPython();
         if (!ns) { ns = py.globals.get("dict")(); await py.runPythonAsync(SETUP, { globals: ns }); }

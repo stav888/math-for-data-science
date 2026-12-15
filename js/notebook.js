@@ -501,6 +501,29 @@
   }
 
   // ---------- libraries and charts ----------
+  // nltk.download needs a network connection that browsers do not give Python.
+  // So the data files are fetched here, unpacked where nltk looks, and download() becomes a no-op.
+  const NLTK_DONE = {};
+  async function prepareNltk(py, code, onError) {
+    const ids = [...code.matchAll(/nltk\.download\(\s*['"]([\w.\-]+)['"]/g)].map(m => m[1]);
+    for (const id of ids) {
+      if (NLTK_DONE[id]) continue;
+      let ok = false;
+      for (const cat of ["tokenizers", "corpora", "taggers", "stemmers", "chunkers"]) {
+        try {
+          const r = await fetch(`https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/packages/${cat}/${id}.zip`);
+          if (!r.ok) continue;
+          py.unpackArchive(await r.arrayBuffer(), "zip", { extractDir: `/home/pyodide/nltk_data/${cat}` });
+          ok = true;
+          break;
+        } catch (e) { /* try the next folder */ }
+      }
+      NLTK_DONE[id] = ok;
+      if (!ok && onError) onError(`Could not fetch the nltk data "${id}". Check the internet connection.`);
+    }
+    py.runPython("import nltk\nnltk.download = lambda *a, **k: True");
+  }
+
   // Load what the code imports. Seaborn is not part of Pyodide, so it comes from PyPI.
   async function loadImports(py, code, onError) {
     const uses = m => new RegExp(`^\\s*(import|from)\\s+${m}\\b`, "m").test(code);
@@ -510,6 +533,7 @@
       py.runPython("import os, warnings\nos.environ['MPLBACKEND'] = 'Agg'\nwarnings.filterwarnings('ignore', message='.*non-interactive.*')\nwarnings.filterwarnings('ignore', message='.*as_object_map.*')");
     }
     await py.loadPackagesFromImports(code, { messageCallback: () => {}, errorCallback: onError });
+    if (uses("nltk") || /\bnltk\b/.test(code)) await prepareNltk(py, code, onError);
     if (seaborn) {
       await py.loadPackage(["micropip", "matplotlib", "pandas"], { messageCallback: () => {} });
       await py.pyimport("micropip").install("seaborn");

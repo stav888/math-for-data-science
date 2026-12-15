@@ -1419,3 +1419,70 @@ main:has(.dc) { max-width: 1760px; padding-left: clamp(16px, 3vw, 48px); padding
 
 .ac-ghost { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; }
 .ac-ghost span { position: absolute; white-space: pre; font-style: italic; color: var(--ink-faint); opacity: .8; }
+
+/* SQL Course: lesson on the left, editor and tables on the right */
+.sqc { display: grid; grid-template-columns: minmax(280px, 400px) minmax(0, 1fr); gap: 0; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--paper); min-height: 70vh; }
+.sqc-left { padding: 14px 18px 20px; border-right: 1px solid var(--rule); max-height: 85vh; overflow: auto; }
+.sqc-right { padding: 12px 16px 16px; min-width: 0; background: color-mix(in srgb, var(--paper) 92%, #000); }
+.sqc-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sqc-ic, .sqc-toc { background: none; border: 1px solid var(--rule); color: var(--ink); border-radius: 6px; padding: 6px 12px; cursor: pointer; font: inherit; }
+.sqc-ic:hover, .sqc-toc:hover { border-color: var(--accent); color: var(--accent); }
+.sqc-bar { height: 5px; background: var(--rule); border-radius: 3px; margin: 12px 0 4px; overflow: hidden; }
+.sqc-bar span { display: block; height: 100%; background: var(--good); transition: width .3s; }
+.sqc-count { font-size: .8rem; color: var(--ink-faint); margin: 0 0 8px; }
+.sqc-toc-list { border: 1px solid var(--rule); border-radius: 6px; padding: 6px 10px; margin: 6px 0 12px; max-height: 45vh; overflow: auto; }
+.sqc-toc-list h4 { margin: 10px 0 4px; font-size: .78rem; text-transform: uppercase; color: var(--ink-faint); letter-spacing: .04em; }
+.sqc-toc-item { display: flex; gap: 8px; width: 100%; text-align: left; background: none; border: 0; color: var(--ink); padding: 4px 6px; border-radius: 4px; cursor: pointer; font: inherit; }
+.sqc-toc-item:hover, .sqc-toc-item.on { background: var(--accent-tint); }
+.sqc-toc-item .ok { color: var(--good); }
+.sqc-sec { margin: 4px 0 0; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-faint); }
+.sqc-text h2 { margin: 2px 0 10px; }
+.sqc-text h3 { margin: 18px 0 6px; }
+.sqc-text pre { background: var(--code-bg); color: var(--code-fg); padding: 10px 12px; border-radius: 6px; overflow: auto; }
+.sqc-text code { font-family: var(--mono); }
+.sqc-task { border-left: 3px solid var(--accent); padding-left: 10px; }
+.sqc-hint { background: var(--accent-tint); border-radius: 6px; padding: 8px 12px; margin: 8px 0; }
+.sqc-msg { margin: 12px 0; padding: 10px 12px; border-radius: 6px; background: var(--accent-tint); }
+.sqc-msg .good { color: var(--good); font-weight: 700; }
+.sqc-msg .bad { color: var(--bad); font-weight: 700; }
+.sqc-end { margin-top: 14px; }
+.sqc-ed-head { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+.sqc-tab { font-weight: 600; font-size: .9rem; }
+.sqc-switch { display: inline-flex; align-items: center; gap: 8px; font-size: .88rem; cursor: pointer; }
+.sqc-switch input { position: absolute; opacity: 0; }
+.sqc-slider { width: 38px; height: 20px; border-radius: 10px; background: var(--rule-strong); position: relative; transition: background .2s; }
+.sqc-slider::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .2s; }
+.sqc-switch input:checked + .sqc-slider { background: var(--accent); }
+.sqc-switch input:checked + .sqc-slider::after { left: 20px; }
+.sqc-switch input:focus-visible + .sqc-slider { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sqc-tabs { display: flex; gap: 4px; margin-top: 12px; border-bottom: 1px solid var(--rule); }
+.sqc-tab[data-tab] { background: none; border: 1px solid transparent; border-bottom: 0; padding: 6px 14px; cursor: pointer; color: var(--ink-soft); font: inherit; border-radius: 6px 6px 0 0; }
+.sqc-tab[data-tab].on { border-color: var(--rule); background: var(--paper); color: var(--ink); font-weight: 600; }
+.sqc-pane { padding-top: 10px; min-height: 160px; }
+.sqc-dbtabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
+.sqc-dbtab { background: none; border: 1px solid var(--rule); color: var(--ink-soft); padding: 4px 12px; border-radius: 6px; cursor: pointer; font: inherit; text-transform: uppercase; font-size: .8rem; letter-spacing: .04em; }
+.sqc-dbtab.on { background: #f5c04a; color: #26251e; border-color: #f5c04a; font-weight: 700; }
+.sqc-empty { color: var(--ink-faint); }
+.sqc-err pre { color: var(--bad); white-space: pre-wrap; margin: 4px 0 0; }
+.sqc-ok { color: var(--good); }
+@media (max-width: 860px) { .sqc { grid-template-columns: 1fr; } .sqc-left { border-right: 0; border-bottom: 1px solid var(--rule); max-height: none; } }
+.sqc { width: min(1320px, 96vw); position: relative; left: 50%; transform: translateX(-50%); }
+.sqc .code-wrap .hl, .sqc textarea.dc-editor { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+.sqc-actions span { white-space: nowrap; align-self: center; font-size: .85rem; color: var(--ink-faint); }
+@media (max-width: 860px) { .sqc { width: 100%; left: 0; transform: none; } }
+.sqc-right .code-wrap { position: relative; flex: 1; border-radius: 4px; background: var(--code-bg); }
+.sqc-right .code-wrap .hl, .sqc-right .code-wrap textarea.dc-editor { margin: 0; padding: 14px 14px 14px 52px; border: 0; font: 400 .9rem/1.55 var(--mono); tab-size: 2; white-space: pre-wrap; overflow-wrap: anywhere; letter-spacing: 0; word-spacing: 0; box-sizing: border-box; }
+.sqc-right .code-wrap textarea.dc-editor { position: relative; display: block; width: 100%; min-height: 150px; resize: none; overflow: hidden; background: transparent; color: transparent; caret-color: var(--code-fg); }
+.sqc-right .code-wrap textarea.dc-editor::selection { background: rgba(138, 180, 255, .35); color: transparent; }
+.sqc-right .code-wrap .ln { padding: 14px 8px 0 0; font: 400 .74rem var(--mono); line-height: calc(.9rem * 1.55); }
+.sqc-right .code-wrap .hl { color: var(--code-fg); }
+.sqc-right .dc-bar { border: 0; padding: 10px 0; }
+/* SQL Course: contents on the left, full page width */
+main:has(.sqc) { max-width: none; }
+.sqc { width: 100%; left: 0; transform: none; grid-template-columns: 250px minmax(280px, 400px) minmax(0, 1fr); }
+.sqc-side { padding: 14px 12px; border-right: 1px solid var(--rule); max-height: 85vh; overflow: auto; }
+.sqc-side-title { margin: 0 0 8px; font-weight: 700; }
+.sqc-side .sqc-toc-list { border: 0; padding: 0; margin: 0; max-height: none; }
+.sqc-nav { display: flex; justify-content: space-between; margin-bottom: 8px; }
+@media (max-width: 1100px) { .sqc { grid-template-columns: 220px minmax(0, 1fr); } .sqc-right { grid-column: 1 / -1; } }
+@media (max-width: 860px) { .sqc { grid-template-columns: 1fr; } .sqc-side { border-right: 0; border-bottom: 1px solid var(--rule); max-height: 40vh; } }

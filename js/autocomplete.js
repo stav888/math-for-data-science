@@ -31,7 +31,7 @@
     if (!obj && word.length < 1) return null;
     let pool = [];
     if (sql) {
-      pool = SQL_KW.concat(SQL_SCHEMA);
+      pool = SQL_KW.concat(ta._acWords || SQL_SCHEMA);
     } else if (obj) {
       const alias = {};
       ta.value.replace(/^\s*import\s+([\w.]+)\s+as\s+(\w+)/gm, (_, mod, a) => { alias[a] = mod; });
@@ -249,6 +249,7 @@
       const on = pop.querySelector(".ac-item.on"); if (on) on.scrollIntoView({ block: "nearest" });
     }
     function show() {
+      if (opts.enabled && !opts.enabled()) return close();
       if (ta.selectionStart !== ta.selectionEnd) return close();
       const sql = opts.isSql ? opts.isSql() : false;
       const c = candidates(ta, sql);
@@ -287,6 +288,7 @@
     let ghostRest = "", chain = null;
     function hideGhost() { ghost.hidden = true; ghostRest = ""; }
     function showGhost() {
+      if (opts.enabled && !opts.enabled()) return hideGhost();
       let g = null;
       const at = ta.selectionStart, nx = ta.value[at] || "\n";
       if (chain && ta.selectionStart === ta.selectionEnd && nx === "\n" && ta.value.slice(0, at) === chain.prefix) g = { rest: chain.rest, extra: "" };

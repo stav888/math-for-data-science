@@ -161,6 +161,7 @@
       if (window.EXTCOURSES) items.push({ href: "#/courses/python", title: "More courses", desc: `${window.EXTCOURSES.count()} tracks built from these topics` });
       items.push({ href: "#/stats/python", title: "My analysis", desc: "Strengths, weak spots & review" });
     } else if (track === "sql") {
+      if (window.SQLCOURSE) items.push({ href: "#/sqlcourse", title: "SQL Course", desc: `${window.SQLCOURSE.count()} short steps with a live editor` });
       if (window.PLAYGROUND) items.push({ href: "#/playground/sql", title: "Playground", desc: "SQL exercises and a free editor" });
       if (window.EXTCOURSES) items.push({ href: "#/courses", title: "More courses", desc: "See how SQL fits into data tracks" });
       items.push({ href: "#/stats/sql", title: "My analysis", desc: "Strengths, weak spots & review" });
@@ -191,6 +192,7 @@
       if (window.MYTASKS) toolLinks.push({ href: "#/tasks", label: "Tasks for me", on: location.hash.startsWith("#/tasks") });
       if (window.EXTCOURSES) toolLinks.push({ href: "#/courses/python", label: "More courses", on: location.hash.startsWith("#/courses") });
     } else if (track === "sql") {
+      if (window.SQLCOURSE) toolLinks.push({ href: "#/sqlcourse", label: "SQL Course", on: location.hash.startsWith("#/sqlcourse") });
       if (window.PLAYGROUND) toolLinks.push({ href: "#/playground/sql", label: "Playground", on: location.hash.startsWith("#/playground") });
       if (window.EXTCOURSES) toolLinks.push({ href: "#/courses", label: "More courses", on: location.hash.startsWith("#/courses") });
     }
@@ -1047,7 +1049,7 @@
     // The page decides the category: a lesson or module belongs to one; "#/python" is the Python home.
     const pageModule = kind === "l" && byId(id) ? byId(id).module : (kind === "m" || kind === "nb") && modById(id) ? modById(id) : null;
     const pythonPage = kind === "python" || kind === "path" || kind === "pr" || kind === "tasks" || (kind === "stats" && id === "python") || (kind === "courses" && id === "python") || (kind === "playground" && id === "python");
-    const sqlPage = kind === "sql" || (kind === "stats" && id === "sql") || (kind === "playground" && id === "sql");
+    const sqlPage = kind === "sql" || kind === "sqlcourse" || (kind === "stats" && id === "sql") || (kind === "playground" && id === "sql");
     setTrack(pageModule ? pageModule.track : pythonPage ? "python" : sqlPage ? "sql" : "math");
     if (kind === "l" && byId(id) && extra != null) {
       // From "My analysis": open a lesson at a given guided question, or at the quiz.
@@ -1085,6 +1087,11 @@
       document.title = "Tasks for me · " + siteTitle();
       window.MYTASKS.render(main, { modules: tModules(), isDone, esc, typeset });
     }
+    else if (kind === "sqlcourse" && window.SQLCOURSE) {
+      renderSidebar(null);
+      document.title = "SQL Course · " + siteTitle();
+      window.SQLCOURSE.render(main, { home: TRACKS[track].home });
+    }
     else if (kind === "playground" && window.PLAYGROUND) {
       renderSidebar(null);
       document.title = "Playground · " + siteTitle();
@@ -1103,7 +1110,7 @@
     }
     else { home(); addBackupNote(); }
     // Start loading Python early on pages that run code, so the first Run does not wait.
-    if ((kind === "nb" || kind === "lab" || kind === "tasks" || kind === "pr" || kind === "path" || kind === "playground") && window.NOTEBOOK) window.NOTEBOOK.loadPython().catch(() => { });
+    if ((kind === "nb" || kind === "lab" || kind === "tasks" || kind === "pr" || kind === "path" || kind === "playground" || kind === "sqlcourse") && window.NOTEBOOK) window.NOTEBOOK.loadPython().catch(() => { });
     // Corner "Analysis" button: on the analysis page it becomes "Back" to the last place.
     const pgl = document.getElementById("pgLink");
     if (pgl) pgl.classList.toggle("on", kind === "playground");

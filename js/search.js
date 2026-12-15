@@ -55,7 +55,7 @@
     const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
     items = search(q); active = items.length ? 0 : -1;
     box.innerHTML = items.length ? items.map((x, i) => `<a role="option" id="gr${i}" class="gr${i === 0 ? " on" : ""}" aria-selected="${i === 0}" href="${x.href}">
-        <span class="gr-badge ${x.cat === "Python" ? "py" : "mt"}">${x.cat}</span>
+        <span class="gr-badge ${x.cat === "Python" ? "py" : x.cat === "SQL" ? "sql" : "mt"}">${x.cat}</span>
         <span class="gr-main"><b>${mark(x.title, terms)}</b>${x.mod ? `<i> in ${esc(x.mod)}</i>` : ""}<small>${mark(snippet(x, terms), terms)}</small></span>
         <span class="gr-kind">${x.kind}</span></a>`).join("")
       : `<p class="gr-none">No results for "${esc(q)}". Try a shorter word.</p>`;

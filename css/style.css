@@ -1079,6 +1079,7 @@ main:has(.dc) { max-width: 1280px; }
 .gr-main mark { background: #fde68a; color: inherit; border-radius: 2px; padding: 0 1px; }
 .gr-badge { font-size: .68rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; margin-top: 3px; }
 .gr-badge.py { background: #e0f5f1; color: #0d7a6d; }
+.gr-badge.sql { background: #fff0d2; color: #9a5b00; }
 .gr-badge.mt { background: var(--accent-tint); color: var(--accent); }
 .gr-kind { font-size: .72rem; color: var(--ink-faint, #99a); margin-top: 4px; }
 .gr-none { margin: 10px; color: var(--ink-soft, #667); }

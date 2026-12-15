@@ -261,7 +261,10 @@
 
   function pythonHome() {
     const filter = pathFilter();
-    const allPaths = window.PY_PATHS || [];
+    // SQL has its own top-level category now, so keep its legacy practice
+    // path out of the Python home. The lessons and notebook remain available
+    // from the SQL category.
+    const allPaths = (window.PY_PATHS || []).filter(p => p.id !== "sql");
     const totals = allPaths.reduce((sum, p) => {
       const s = pathProgress(p);
       sum.done += s.done;
@@ -271,7 +274,7 @@
       return sum;
     }, { done: 0, total: 0, lessons: 0, practices: 0 });
     const overallPct = totals.total ? Math.round(100 * totals.done / totals.total) : 0;
-    const paths = window.PY_PATHS.filter(p => {
+    const paths = allPaths.filter(p => {
       if (filter !== "progress") return true;
       const s = pathProgress(p);
       return s.done > 0 && s.pct < 100;

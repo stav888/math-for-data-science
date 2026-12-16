@@ -750,6 +750,9 @@
   };
   const GKEY = "m4ds-guided-v1";
   let gpos = {}; try { gpos = JSON.parse(localStorage.getItem(GKEY)) || {}; } catch (e) { gpos = {}; }
+  // Last five source indices per lesson — so green/amber/level colors come back on enter (not only after Shuffle).
+  const SKEY = "m4ds-gshown-v1";
+  let gshown = {}; try { gshown = JSON.parse(localStorage.getItem(SKEY)) || {}; } catch (e) { gshown = {}; }
 
   function parseNum(s) {
     s = String(s).trim().replace(/,/g, "").replace(/\s+/g, "");
@@ -772,18 +775,30 @@
       }
       return b;
     };
-    // Five exercises, and not the five that are on screen now. A fresh visit gets a new mix.
-    // When some questions stay after Shuffle, keep them on the same number so a green “done” mark does not look like it moved to another exercise.
+    const hasProgress = srcK => {
+      const st = squareClass(l.id, srcK);
+      return st === "ok" || st === "mid";
+    };
+    // Five exercises. Prefer questions with saved progress on a fresh visit so colors show on enter.
+    // After Shuffle, keep overlapping questions on the same number so a green mark does not look like it jumped.
     const drawFive = (current, must) => {
       const n = Math.min(5, bank.length);
       const cur = new Set(current || []);
       const force = must != null && bank.indexOf(must) >= 0 ? must : null;
       const need = n - (force == null ? 0 : 1);
-      const fresh = mix(bank.filter(x => x !== force && !cur.has(x)));
-      const old = mix(bank.filter(x => x !== force && cur.has(x)));
+      const restBank = bank.filter(x => x !== force);
+      // First draw with no current set: lead with tried/done questions, then fill with the rest.
+      if (!current || !current.length) {
+        const done = mix(restBank.filter(hasProgress));
+        const fresh = mix(restBank.filter(x => !hasProgress(x)));
+        const take = done.concat(fresh).slice(0, need);
+        const picked = force == null ? take : take.concat(force);
+        return mix(picked);
+      }
+      const fresh = mix(restBank.filter(x => !cur.has(x)));
+      const old = mix(restBank.filter(x => cur.has(x)));
       const take = fresh.concat(old).slice(0, need);
       const picked = force == null ? take : take.concat(force);
-      if (!current || !current.length) return mix(picked);
       const next = Array(n).fill(null);
       const pool = new Set(picked);
       for (let k = 0; k < n; k++) {
@@ -797,9 +812,14 @@
       }
       return next;
     };
-    let shown = drawFive(null, focusSrc);
+    const saved = Array.isArray(gshown[l.id]) ? gshown[l.id].filter(x => bank.indexOf(x) >= 0) : [];
+    let shown = focusSrc != null
+      ? drawFive(saved.length ? saved : null, focusSrc)
+      : (saved.length >= Math.min(5, bank.length) ? saved.slice(0, Math.min(5, bank.length)) : drawFive(null, null));
+    if (focusSrc != null && shown.indexOf(focusSrc) < 0) shown = drawFive(shown, focusSrc);
     let i = 0;
     if (focusSrc != null) { const at = shown.indexOf(focusSrc); if (at >= 0) i = at; }
+    else if (typeof gpos[l.id] === "number" && gpos[l.id] < shown.length) i = gpos[l.id];
     const keepScroll = () => { const y = window.scrollY; render(); window.scrollTo(0, y); requestAnimationFrame(() => window.scrollTo(0, y)); };
     let dir = 0, moved = false;   // moved: the learner just changed question, so put the cursor in the answer box
     const api = {};
@@ -813,6 +833,7 @@
       const src = shown[i], s = steps[src], a = s.ask;
       const motion = dir > 0 ? "slide-next" : dir < 0 ? "slide-prev" : "enter";
       gpos[l.id] = i; localStorage.setItem(GKEY, JSON.stringify(gpos));
+      gshown[l.id] = shown.slice(); localStorage.setItem(SKEY, JSON.stringify(gshown));
       box.innerHTML = `
         <div class="g-top">
         <nav class="ex-squares g-squares" aria-label="Choose an exercise">${shown.map((srcK, k) => {

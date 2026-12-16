@@ -11,6 +11,7 @@
   --accent-tint: #dbe1f1;
   --warn: #7a5a00;
   --warn-tint: #f3e9c8;
+  --mid-fill: #b8952e;
   --weak: #b3261e;
   --good: #16624a;
   --good-tint: #dcebe3;
@@ -36,6 +37,7 @@ html[data-theme="dark"] {
   --accent-tint: #1e2440;
   --warn: #e0b100;
   --warn-tint: #3a3214;
+  --mid-fill: #e0b100;
   --weak: #ff7b72;
   --good: #79d5ae;
   --good-tint: #17352c;
@@ -576,48 +578,59 @@ pre code { line-height: 1.75; }
 .level button.on { background: var(--ink); color: var(--paper); }
 .level button:not(.on):hover { background: var(--accent-tint); color: var(--accent); }
 
-/* Numbered squares: guided steps and notebook exercises */
+/* Numbered squares: guided steps and notebook exercises.
+   Soft bottom fill (height = level). Selected = outline ring only, so fill stays readable. */
 .ex-squares { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 18px; }
 .ex-sq {
   --lv-pct: 0;
+  --sq-fill: var(--accent);
   position: relative;
   width: 42px; height: 42px; display: grid; place-items: center;
   font: 600 .95rem var(--sans); font-variant-numeric: tabular-nums;
   border: 1.5px solid var(--rule-strong); border-radius: 4px;
   background: var(--paper); color: var(--ink-soft); cursor: pointer;
-  transition: border-color .15s, background .15s, color .15s, transform .1s;
+  transition: border-color .15s, color .15s, outline-color .15s, transform .1s;
   overflow: hidden;
-  z-index: 0;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
 }
-.ex-sq:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-tint); }
+.ex-sq:hover { border-color: var(--accent); color: var(--accent); }
 .ex-sq:active { transform: translateY(1px); }
-/* Level fill from the bottom (1–10). Mid = tried not solved; ok = solved. */
+/* Soft tinted fill — empty top stays paper so the level amount is clear. */
 .ex-sq.lv {
-  border-color: var(--lc);
+  --sq-fill: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--rule-strong));
   color: var(--ink);
-  background:
-    linear-gradient(to top,
-      color-mix(in srgb, var(--lc) 58%, var(--paper)) calc(var(--lv-pct) * 100%),
-      var(--paper) calc(var(--lv-pct) * 100%));
-}
-.ex-sq.ok {
-  border-color: var(--good);
-  color: var(--good);
-  background:
-    linear-gradient(to top,
-      color-mix(in srgb, var(--good) 62%, var(--paper)) calc(var(--lv-pct, 1) * 100%),
-      var(--good-tint) calc(var(--lv-pct, 1) * 100%));
+  background: linear-gradient(to top,
+    color-mix(in srgb, var(--sq-fill) 36%, var(--paper)) calc(var(--lv-pct) * 100%),
+    var(--paper) calc(var(--lv-pct) * 100%));
 }
 .ex-sq.mid:not(.ok) {
-  border-color: var(--warn);
+  --sq-fill: var(--mid-fill);
+  border-color: color-mix(in srgb, var(--mid-fill) 70%, var(--rule-strong));
   color: var(--warn);
-  background:
-    linear-gradient(to top,
-      color-mix(in srgb, var(--warn) 50%, var(--paper)) calc(var(--lv-pct, 0.25) * 100%),
-      var(--warn-tint) calc(var(--lv-pct, 0.25) * 100%));
+  background: linear-gradient(to top,
+    color-mix(in srgb, var(--sq-fill) 40%, var(--paper)) calc(var(--lv-pct, 0.25) * 100%),
+    var(--paper) calc(var(--lv-pct, 0.25) * 100%));
 }
-.ex-sq.no { background: var(--bad-tint); border-color: var(--bad); color: var(--bad); }
-.ex-sq.cur { border-color: var(--accent); background: var(--accent); color: var(--paper); }
+.ex-sq.ok {
+  --sq-fill: var(--good);
+  border-color: var(--good);
+  color: var(--good);
+  background: linear-gradient(to top,
+    color-mix(in srgb, var(--sq-fill) 44%, var(--paper)) calc(var(--lv-pct, 1) * 100%),
+    var(--paper) calc(var(--lv-pct, 1) * 100%));
+}
+.ex-sq.no { border-color: var(--bad); color: var(--bad); background: var(--bad-tint); }
+/* Current: ring around the cube — never replace the fill background. */
+.ex-sq.cur {
+  outline-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.ex-sq.cur.ok { outline-color: var(--good); border-color: var(--good); color: var(--good); }
+.ex-sq.cur.mid:not(.ok) { outline-color: var(--mid-fill); border-color: var(--mid-fill); color: var(--warn); }
+.ex-sq.cur.no { outline-color: var(--bad); border-color: var(--bad); color: var(--bad); }
 .g-squares { margin: 22px 0 14px; }
 .g-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 22px 0 14px; }
 .g-top .g-squares { margin: 0; }
@@ -638,31 +651,6 @@ pre code { line-height: 1.75; }
 .nb-setup[open] .nb-code { margin-top: 12px; }
 .g-tip { margin: 6px 0 12px; padding: 8px 12px; background: var(--accent-tint); border-radius: 3px; font-size: .92rem; }
 @media (max-width: 860px) { .level button { padding: 5px 8px; } .ex-sq { width: 38px; height: 38px; } }
-.ex-sq.cur.ok {
-  border-color: var(--good);
-  color: var(--paper);
-  background:
-    linear-gradient(to top,
-      var(--good) calc(var(--lv-pct, 1) * 100%),
-      color-mix(in srgb, var(--good) 75%, var(--accent)) calc(var(--lv-pct, 1) * 100%));
-}
-.ex-sq.cur.mid:not(.ok) {
-  border-color: var(--warn);
-  color: #1a1500;
-  background:
-    linear-gradient(to top,
-      var(--warn) calc(var(--lv-pct, 0.25) * 100%),
-      color-mix(in srgb, var(--warn) 70%, var(--accent)) calc(var(--lv-pct, 0.25) * 100%));
-}
-.ex-sq.cur.lv:not(.ok):not(.mid) {
-  border-color: var(--lc);
-  color: var(--paper);
-  background:
-    linear-gradient(to top,
-      var(--lc) calc(var(--lv-pct) * 100%),
-      var(--accent) calc(var(--lv-pct) * 100%));
-}
-.ex-sq.cur.no { background: var(--bad); border-color: var(--bad); color: var(--paper); }
 
 /* "In plain words" box (Beginner level) */
 .plain { margin: 18px 0 8px; padding: 16px 20px; border: 1px solid var(--rule); border-radius: 3px; background: var(--good-tint); }
@@ -893,9 +881,12 @@ main { margin: 0 auto; }
 .lab-tabs a.on { border-color: var(--accent); border-bottom-width: 3px; background: var(--accent-tint); }
 .lab-tabs a span { font-size: .82rem; color: var(--ink-soft); }
 .lab-steps { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
-.lab-steps button { width: 36px; height: 36px; border: 1px solid var(--rule-strong); border-radius: 4px; background: transparent; color: var(--ink); font: 600 .9rem var(--sans); cursor: pointer; }
-.lab-steps button.ok { background: var(--good); border-color: var(--good); color: var(--paper); }
-.lab-steps button.cur { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lab-steps button {
+  width: 36px; height: 36px; border: 1px solid var(--rule-strong); border-radius: 4px;
+  background: transparent; color: var(--ink); font: 600 .9rem var(--sans); cursor: pointer;
+  outline: 2px solid transparent; outline-offset: 2px;
+}
+.lab-steps button.cur { outline-color: var(--accent); }
 .lab-card { padding: 24px 26px; border: 1px solid var(--rule); border-top: 3px solid var(--accent); }
 .lab-card h2 { margin: 4px 0 10px; padding: 0; border: 0; }
 .lab-widget { margin: 14px 0 4px; padding: 14px; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); }
@@ -1148,27 +1139,29 @@ main:has(.dc) { max-width: 1280px; }
 .dc-lvl u { width: 5px; height: 10px; border-radius: 1px; background: var(--rule-strong); text-decoration: none; }
 .dc-lvl u.on { background: var(--lc); }
 .dc-lvl em { font-style: normal; font-weight: 650; color: var(--lc); }
-/* Lab steps: same level-fill idea when --lv-pct is set. */
+/* Lab steps: same soft level-fill as guided squares (ring when current). */
 .lab-steps button.lv {
   --lv-pct: 0;
-  background:
-    linear-gradient(to top,
-      color-mix(in srgb, var(--lc) 58%, var(--paper)) calc(var(--lv-pct) * 100%),
-      var(--paper) calc(var(--lv-pct) * 100%));
-  border-color: var(--lc);
+  --sq-fill: var(--accent);
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--rule-strong));
+  background: linear-gradient(to top,
+    color-mix(in srgb, var(--sq-fill) 36%, var(--paper)) calc(var(--lv-pct) * 100%),
+    var(--paper) calc(var(--lv-pct) * 100%));
 }
-.lab-steps button.lv.ok {
-  background:
-    linear-gradient(to top,
-      color-mix(in srgb, var(--good) 62%, var(--paper)) calc(var(--lv-pct, 1) * 100%),
-      var(--good-tint) calc(var(--lv-pct, 1) * 100%));
-  border-color: var(--good);
-  color: var(--good);
+.lab-steps button.lv.ok, .lab-steps button.ok {
+  --sq-fill: var(--good);
+  border-color: var(--good); color: var(--good);
+  background: linear-gradient(to top,
+    color-mix(in srgb, var(--good) 44%, var(--paper)) calc(var(--lv-pct, 1) * 100%),
+    var(--paper) calc(var(--lv-pct, 1) * 100%));
 }
 .lab-steps button.mid:not(.ok) {
-  background: var(--warn-tint);
-  border-color: var(--warn);
-  color: var(--warn);
+  --sq-fill: var(--mid-fill);
+  border-color: color-mix(in srgb, var(--mid-fill) 70%, var(--rule-strong)); color: var(--warn);
+  background: linear-gradient(to top,
+    color-mix(in srgb, var(--mid-fill) 40%, var(--paper)) calc(var(--lv-pct, 0.25) * 100%),
+    var(--paper) calc(var(--lv-pct, 0.25) * 100%));
 }
 .dc-tally .dc-lvl { flex-basis: auto; }
 

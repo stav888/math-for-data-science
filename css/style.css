@@ -928,14 +928,15 @@ main:has(.dc) { max-width: 1280px; }
 .dc-shint-item { margin: 6px 0; padding: 6px 10px; border: 1px solid var(--warn); background: rgba(127,127,127,.1); font-size: .9rem; }
 
 /* Desktop: the exercise box is one screen high. The question stays at the top of the left pane,
-   instructions, hints and error help scroll inside the pane, and the console stays at the bottom right. */
+   instructions, hints and error help scroll inside the pane, and the console stays at the bottom right.
+   overscroll-behavior:auto so wheel/trackpad can leave the pane and scroll the page (no “stuck” reverse). */
 @media (min-width: 861px) {
   .dc { height: calc(100vh - 84px); min-height: 460px; align-items: stretch; overflow: hidden; }
-  .dc-left { position: relative; overflow-y: auto; overscroll-behavior: contain; padding-top: 0; }
+  .dc-left { position: relative; overflow-y: auto; overscroll-behavior: auto; padding-top: 0; }
   .dc-q { position: sticky; top: 0; z-index: 2; margin: 0 -22px; padding: 16px 22px 8px; background: var(--paper); border-bottom: 1px solid var(--rule); }
   .dc-q p:last-child { margin-bottom: 0; }
   .dc-right { position: static; min-height: 0; }
-  .dc-right .code-wrap { flex: 1 1 auto; min-height: 0; overflow: auto; }
+  .dc-right .code-wrap { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: auto; }
   .dc-right .code-wrap textarea.dc-editor { min-height: calc(100% - 2px); box-sizing: border-box; }
   .dc-bar, .dc-file, .dc-out { flex: none; }
 }
@@ -948,7 +949,7 @@ main:has(.dc) { max-width: 1280px; }
 @media (min-width: 861px) {
   .dc-stage { height: calc(100vh - 84px); min-height: 520px; display: flex; flex-direction: column; border: 1px solid var(--rule-strong); border-radius: 6px; overflow: hidden; }
   .dc-stage .dc { height: auto; min-height: 280px; flex: 1 1 0; border: 0; border-radius: 0; }
-  .dc-stage .dc-why { flex: 0 0 auto; max-height: 42%; overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 0 20px 14px; border: 0; border-top: 1px solid var(--bad); border-radius: 0; background: var(--paper);
+  .dc-stage .dc-why { flex: 0 0 auto; max-height: 42%; overflow-y: auto; overscroll-behavior: auto; margin: 0; padding: 0 20px 14px; border: 0; border-top: 1px solid var(--bad); border-radius: 0; background: var(--paper);
     display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0 24px; align-items: start; }
   .dc-stage .dc-why-bar { grid-column: 1 / -1; position: sticky; top: 0; z-index: 1; padding: 6px 0 2px; background: var(--paper); }
   .dc-stage .dc-why .dc-ai { margin-top: 8px; }
@@ -966,6 +967,17 @@ main:has(.dc) { max-width: 1280px; }
 @media (min-width: 861px) {
   .dc-stage .dc { height: min(calc(100vh - 84px), 540px); min-height: 0; }
   .dc-stage .dc-why { display: block; }
+}
+
+/* Tasks for me: filters sit above the exercise, so a full-viewport .dc leaves only a
+   thin page scroll — wheel then traps in .dc-left and reverse scroll feels stuck.
+   Shorten the box to leave room for the chrome, and keep overscroll chaining (above). */
+@media (min-width: 861px) {
+  .mt-body .dc-stage .dc,
+  .mt-body > .dc {
+    height: min(520px, calc(100vh - 260px)) !important;
+    min-height: 360px;
+  }
 }
 
 /* Submit result per instruction step */

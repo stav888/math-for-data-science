@@ -3,6 +3,9 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-16", title: "Tasks page scroll fix", items: [
+      ["Scrolling on Tasks for me no longer gets stuck when you try to scroll back up. The exercise box fits the remaining screen, and nested panes release the scroll to the page.", "#/tasks"]
+    ] },
     { date: "2026-12-16", title: "Precision & Recall lab, clearer Python home", items: [
       ["Interactive Precision & Recall essay: scroll the story, drag the threshold on the beeswarm, live confusion matrix, and an F1 heatmap lab.", "#/explain/precision-recall"],
       ["Python home leads with one next step and three doors. Extra learning paths stay folded under All learning paths.", "#/python"],

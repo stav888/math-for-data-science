@@ -292,31 +292,68 @@ def rl():
 
 
 def precision_recall():
-    fig, ax = canvas("Precision & Recall", "Precision: how much of what I flagged was right? Recall: how much of the real cases did I find?")
-    # confusion matrix
-    ax.text(3.0, 4.45, "actually positive", ha="center", fontsize=12, color=GREY)
-    ax.text(5.0, 4.45, "actually negative", ha="center", fontsize=12, color=GREY)
-    ax.text(0.5, 3.35, "predicted\npositive", ha="left", va="center", fontsize=12, color=GREY)
-    ax.text(0.5, 1.95, "predicted\nnegative", ha="left", va="center", fontsize=12, color=GREY)
-    cells = [(2.0, 2.85, "TP", "true positive", TEAL), (4.0, 2.85, "FP", "false alarm", CORAL),
-             (2.0, 1.45, "FN", "missed", AMBER), (4.0, 1.45, "TN", "correctly ignored", BLUE)]
+    fig, ax = canvas("Precision & Recall", "Two ways to ask if a yes/no model is useful")
+    # --- left: compact confusion matrix
+    ax.text(1.95, 4.5, "actually +", ha="center", fontsize=11, color=GREY)
+    ax.text(3.65, 4.5, "actually -", ha="center", fontsize=11, color=GREY)
+    ax.text(0.3, 3.5, "predicted +", ha="left", va="center", fontsize=11, color=GREY)
+    ax.text(0.3, 2.1, "predicted -", ha="left", va="center", fontsize=11, color=GREY)
+    cells = [(1.2, 2.9, "TP", "caught", TEAL), (2.9, 2.9, "FP", "false alarm", CORAL),
+             (1.2, 1.5, "FN", "missed", AMBER), (2.9, 1.5, "TN", "rightly ignored", BLUE)]
     for x, y, k, d, c in cells:
-        box(ax, x, y, 1.9, 1.25, "", ec=c)
-        ax.text(x + 0.95, y + 0.78, k, ha="center", va="center", fontsize=24, fontweight="bold", color=c)
-        ax.text(x + 0.95, y + 0.34, d, ha="center", va="center", fontsize=11, color=INK)
-    # formulas
-    box(ax, 7.2, 3.1, 4.3, 1.1, "Precision = TP / (TP + FP)", ec=CORAL, fs=16, bold=True)
-    ax.text(9.35, 2.8, "penalised by false alarms", ha="center", fontsize=12, color=CORAL)
-    box(ax, 7.2, 1.55, 4.3, 1.1, "Recall = TP / (TP + FN)", ec=AMBER, fs=16, bold=True)
-    ax.text(9.35, 1.25, "penalised by misses", ha="center", fontsize=12, color=AMBER)
-    # threshold arrow
-    ax.plot([4.1, 8.6], [0.55, 0.55], color=GREY, lw=2)
-    ax.plot([6.3, 6.3], [0.35, 0.75], color=INK, lw=3)
-    ax.text(6.3, 0.95, "threshold", ha="center", fontsize=13, fontweight="bold", color=INK)
-    arrow(ax, (6.45, 0.55), (8.4, 0.55), color=TEAL)
-    arrow(ax, (6.15, 0.55), (4.2, 0.55), color=CORAL)
-    ax.text(9.0, 0.55, "raise: higher precision, lower recall", va="center", fontsize=12, color=TEAL)
-    ax.text(3.9, 0.55, "lower: higher recall,\nlower precision", ha="right", va="center", fontsize=12, color=CORAL)
+        box(ax, x, y, 1.5, 1.3, "", ec=c)
+        ax.text(x + 0.75, y + 0.8, k, ha="center", va="center", fontsize=22, fontweight="bold", color=c)
+        ax.text(x + 0.75, y + 0.35, d, ha="center", va="center", fontsize=10, color=INK)
+
+    # --- cards
+    def card(y, ec, name, formula, line):
+        box(ax, 5.0, y, 6.7, 1.6, "", ec=ec)
+        ax.text(7.2, y + 1.22, name, fontsize=20, fontweight="bold", color=ec, va="center")
+        ax.text(7.2, y + 0.8, formula, fontsize=15, family="monospace", fontweight="bold", color=INK, va="center")
+        ax.text(7.2, y + 0.38, line, fontsize=12, color=GREY, va="center")
+
+    # Precision: rings + inward arrows + bullseye
+    y0 = 3.05
+    card(y0, CORAL, "Precision", "TP / (TP + FP)", "of flagged cases, how many were real?")
+    cx, cy = 6.0, y0 + 0.8
+    for r, c in [(0.62, LIGHT), (0.46, "white"), (0.32, LIGHT)]:
+        ax.add_patch(Circle((cx, cy), r, fc=c, ec=BLUE, lw=2))
+    ax.add_patch(Circle((cx, cy), 0.15, fc=CORAL, ec=CORAL))
+    for ang in (90, 210, 330):
+        a = np.radians(ang)
+        d = np.array([np.cos(a), np.sin(a)])
+        arrow(ax, tuple((cx, cy) + d * 0.76), tuple((cx, cy) + d * 0.18), color=CORAL, lw=2.2)
+
+    # Recall: six people dots
+    y1 = 1.35
+    card(y1, TEAL, "Recall", "TP / (TP + FN)", "of real cases, how many did we catch?")
+    cx, cy = 6.0, y1 + 0.8
+    ax.add_patch(Circle((cx, cy), 0.55, fc="none", ec=LIGHT, lw=3))
+    kinds = ["ok", "ok", "ok", "ok", "miss", "grey"]
+    for i, k in enumerate(kinds):
+        a = np.radians(90 - i * 60)
+        px, py = cx + 0.55 * np.cos(a), cy + 0.55 * np.sin(a)
+        col = {"ok": TEAL, "miss": AMBER, "grey": GREY}[k]
+        ax.add_patch(Circle((px, py), 0.19, fc=col, ec="white", lw=1.5, zorder=3))
+        if k == "ok":
+            ax.plot([px - 0.08, px - 0.02, px + 0.09], [py, py - 0.07, py + 0.08], color="white", lw=2, zorder=4,
+                    solid_capstyle="round", solid_joinstyle="round")
+        elif k == "miss":
+            ax.plot([px - 0.07, px + 0.07], [py - 0.07, py + 0.07], color="white", lw=2, zorder=4, solid_capstyle="round")
+            ax.plot([px - 0.07, px + 0.07], [py + 0.07, py - 0.07], color="white", lw=2, zorder=4, solid_capstyle="round")
+
+    # --- bottom: threshold tradeoff strip
+    box(ax, 0.3, 0.15, 11.4, 0.9, "", fc=LIGHT, ec=LIGHT)
+    ax.text(0.6, 0.6, "Threshold", fontsize=13, fontweight="bold", color=INK, va="center")
+    ax.plot([2.6, 9.0], [0.6, 0.6], color=GREY, lw=2)
+    ax.plot([5.8, 5.8], [0.4, 0.8], color=INK, lw=3)
+    arrow(ax, (5.95, 0.6), (8.8, 0.6), color=TEAL)
+    arrow(ax, (5.65, 0.6), (2.8, 0.6), color=CORAL)
+    ax.text(8.8, 0.88, "raise: precision up", ha="right", fontsize=11, color=CORAL, fontweight="bold")
+    ax.text(8.8, 0.32, "recall down", ha="right", fontsize=11, color=AMBER, fontweight="bold")
+    ax.text(2.8, 0.88, "lower: recall up", ha="left", fontsize=11, color=TEAL, fontweight="bold")
+    ax.text(2.8, 0.32, "precision down", ha="left", fontsize=11, color=CORAL, fontweight="bold")
+    ax.text(9.3, 0.6, "Stricter = fewer false\nalarms, more misses", fontsize=10.5, color=GREY, va="center")
     save(fig, "precision-recall", "explain-precision-recall.png")
 
 

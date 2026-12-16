@@ -178,7 +178,7 @@
         <header class="pr-hero">
           <h1>Precision &amp; Recall</h1>
           <p class="lead">Accuracy can look fine while a rare class is ignored. Scroll the story, drag the threshold, and feel the tradeoff.</p>
-          <figure class="topic-img"><img src="images/explain-precision-recall.png" alt="A confusion matrix with TP, FP, FN and TN, the formulas for precision and recall, and a threshold arrow showing that raising it trades recall for precision" loading="lazy"></figure>
+          <figure class="topic-img"><img src="images/explain-precision-recall.png?v=2" alt="Confusion matrix plus icon cards: Precision as arrows into a bullseye, Recall as catching real cases among people dots, and a threshold tradeoff strip" loading="lazy"></figure>
         </header>
 
         <section class="pr-scroll" aria-label="Interactive precision and recall story">

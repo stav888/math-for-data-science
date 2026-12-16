@@ -4,7 +4,8 @@
 (function () {
   const ENTRIES = [
     { date: "2026-12-16", title: "Lesson pictures match the topic", items: [
-      ["On Classification (and other ML lessons with an essay), the top picture is the essay diagram you can click into — not the generic module sketch. About this topic now explains classification, the confusion matrix, precision and recall.", "#/l/ml-classify"]
+      ["On Classification (and other ML lessons with an essay), the top picture is the essay diagram you can click into — not the generic module sketch. About this topic now explains classification, the confusion matrix, precision and recall.", "#/l/ml-classify"],
+      ["Each lesson picks its own primary essay image (Trees → Decision Trees, First models → Train/Test/Validation) so the wrong diagram no longer shows.", "#/l/ml-trees"]
     ] },
     { date: "2026-12-16", title: "All learning paths open by default", items: [
       ["On My learning (Python home), All learning paths starts open so the 14 paths are visible without an extra click.", "#/python"]

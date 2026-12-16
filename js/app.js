@@ -101,13 +101,21 @@
       `<a class="lab-promo essay-promo" href="${e.href}"><b>Interactive essay · ${esc(e.title)}</b><span>${esc(e.blurb)}</span><span class="lab-go" aria-hidden="true">→</span></a>`
     ).join("");
   }
+  // One primary essay image per lesson when several essays match (OMP QA: avoid PR/TTV on wrong pages).
+  const PRIMARY_ESSAY_BY_LESSON = {
+    "ml-classify": "precision-recall",
+    "ml-first": "train-test-validation",
+    "ml-pipeline": "train-test-validation",
+    "ml-trees": "decision-trees",
+    "ml-curves": "bias-variance"
+  };
   // Prefer a related essay diagram over the generic module picture (module img stays on #/m/…).
   function lessonTopicPicture(l) {
     const withImg = essaysForLesson(l).filter(e => e.img);
-    // Prefer Precision & Recall when several essays match (clearest for classify).
-    const e = withImg.find(x => x.id === "precision-recall") || withImg[0];
+    const want = PRIMARY_ESSAY_BY_LESSON[l.id];
+    const e = (want && withImg.find(x => x.id === want)) || withImg[0];
     if (e) {
-      return `<figure class="topic-img topic-img-lesson"><figcaption class="topic-img-cap">${esc(e.title)} · open the interactive essay</figcaption><a class="topic-img-link" href="${e.href}"><img src="${e.img}?v=1" alt="${esc(e.title)} diagram — opens the interactive essay" loading="lazy"></a></figure>`;
+      return `<figure class="topic-img topic-img-lesson"><figcaption class="topic-img-cap">${esc(e.title)} · open the interactive essay</figcaption><a class="topic-img-link" href="${e.href}"><img src="${e.img}?v=2" alt="${esc(e.title)} diagram — opens the interactive essay" loading="lazy"></a></figure>`;
     }
     if (l.module.img) {
       return `<figure class="topic-img topic-img-lesson"><figcaption class="topic-img-cap">Topic picture</figcaption><img src="${l.module.img}" alt="${esc(l.module.title)} explained in one picture" loading="lazy"></figure>`;

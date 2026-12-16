@@ -214,7 +214,7 @@ ${rows.join("\n")}
             <details><summary>Machine learning</summary><p>scikit-learn, xgboost, lightgbm</p></details>
             <details><summary>Text and the web</summary><p>nltk (its data files are downloaded on first use and need the internet), beautifulsoup4, regex, lxml</p></details>
             <details><summary>More</summary><p>pillow, networkx, opencv-python, scikit-image, sqlalchemy, shapely, joblib, pytz and the Python standard library</p></details>
-            <details><summary>Not supported</summary><p>PyTorch, TensorFlow, transformers, spaCy and gensim do not run in the browser.</p></details>
+            <details><summary>Not supported</summary><p>PyTorch, TensorFlow, transformers, spaCy and gensim do not run in the browser. spaCy runs in <a href="https://colab.research.google.com/github/stav888/math-for-data-science/blob/main/notebooks/spacy.ipynb" target="_blank" rel="noopener">Google Colab</a>, with a ready notebook.</p></details>
           </details>
         </div>
         <div class="dc-right">
@@ -334,10 +334,10 @@ ${rows.join("\n")}
       out.hidden = false;
       out.innerHTML = "";
       out.className = "dc-out";
-      const missing = !sql && window.NOTEBOOK.notInBrowser(ta.value);
+      const missing = !sql && window.NOTEBOOK.notInBrowserKey(ta.value);
       if (missing) {
         out.className = "dc-out";
-        out.textContent = `${missing} cannot run inside a browser. Copy this code into Google Colab or Jupyter, where it is installed. NumPy, pandas, SciPy, scikit-learn, statsmodels, matplotlib, seaborn, SymPy and nltk all work here.`;
+        out.innerHTML = window.NOTEBOOK.unsupportedHtml(missing) + " NumPy, pandas, SciPy, scikit-learn, statsmodels, matplotlib, seaborn, SymPy and nltk all work here.";
         status.textContent = "Not available in the browser";
         busy = false; runBtn.disabled = false;
         return;

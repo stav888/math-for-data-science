@@ -3,6 +3,11 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-16", title: "spaCy: a notebook for Colab and a button", items: [
+      ["The Playground now says plainly that spaCy cannot run in the browser, and gives two buttons: open the spaCy notebook in Google Colab, or download it for Jupyter.", "#/playground"],
+      "The new notebook covers tokens, part-of-speech tags, named entities, noun chunks, a picture of the sentence, and two exercises with answers.",
+      "spaCy is written partly in C, so no browser version exists. The course pages keep using nltk for tokens, tags and entities."
+    ] },
     { date: "2026-12-16", title: "NLTK code runs in more cases", items: [
       ["NLTK data is now downloaded also when the package name is in a variable or a path, and word_tokenize and pos_tag get the data they need by themselves.", "#/playground"]
     ] },

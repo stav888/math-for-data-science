@@ -762,11 +762,29 @@ _q(ns)
   }
 
   // Libraries that cannot run in the browser.
-  const NOT_IN_BROWSER = { torch: "PyTorch", tensorflow: "TensorFlow", keras: "Keras", jax: "JAX", transformers: "Hugging Face Transformers" };
+  const NOT_IN_BROWSER = { torch: "PyTorch", tensorflow: "TensorFlow", keras: "Keras", jax: "JAX", transformers: "Hugging Face Transformers", spacy: "spaCy" };
+  // The libraries that have a ready notebook in this repository for Google Colab.
+  const COLAB_NOTEBOOK = { spacy: "spacy" };
+  const COLAB_REPO = "stav888/math-for-data-science";
+  function colabUrl(key) {
+    return COLAB_NOTEBOOK[key] ? `https://colab.research.google.com/github/${COLAB_REPO}/blob/main/notebooks/${COLAB_NOTEBOOK[key]}.ipynb` : "";
+  }
+  // The key ("spacy") of the first library in the code that cannot run in a browser.
+  function notInBrowserKey(code) {
+    return Object.keys(NOT_IN_BROWSER).find(k => new RegExp(`^\\s*(import|from)\\s+${k}\\b`, "m").test(code)) || "";
+  }
   // Returns the friendly name of the first library in the code that cannot run in a browser.
   function notInBrowser(code) {
-    const m = Object.keys(NOT_IN_BROWSER).find(k => new RegExp(`^\\s*(import|from)\\s+${k}\\b`, "m").test(code));
+    const m = notInBrowserKey(code);
     return m ? NOT_IN_BROWSER[m] : "";
+  }
+  // The message, with a Colab button when a notebook for that library exists.
+  function unsupportedHtml(key) {
+    const name = NOT_IN_BROWSER[key] || key;
+    const url = colabUrl(key);
+    return `<b>${name}</b> cannot run inside a browser. ` + (url
+      ? `Run it in <a href="${url}" target="_blank" rel="noopener">Google Colab</a>, or <a href="notebooks/${COLAB_NOTEBOOK[key]}.ipynb" download>download the notebook</a> for Jupyter on your computer.`
+      : `Copy this code into Google Colab or Jupyter, where it is installed.`);
   }
 
   // Turn every <pre><code> inside root into an editable cell with a Run button.
@@ -807,7 +825,7 @@ _q(ns)
           if (missing) {
             el.classList.remove("running"); count.textContent = "[ ]";
             out.className = "nb-out note";
-            out.textContent = `${NOT_IN_BROWSER[missing]} cannot run inside a browser. Copy this code into Google Colab or Jupyter, where it is installed.`;
+            out.innerHTML = unsupportedHtml(missing);
             return;
           }
           let py;
@@ -845,5 +863,5 @@ _q(ns)
     });
   }
 
-  window.NOTEBOOK = { render, loadPython, newNamespace, flushOut, enhanceCodeBlocks, attachHighlight, renderQueryTable, loadImports, takeCharts, addCharts, notInBrowser };
+  window.NOTEBOOK = { render, loadPython, newNamespace, flushOut, enhanceCodeBlocks, attachHighlight, renderQueryTable, loadImports, takeCharts, addCharts, notInBrowser, notInBrowserKey, unsupportedHtml, colabUrl };
 })();

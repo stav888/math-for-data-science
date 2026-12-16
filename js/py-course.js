@@ -229,7 +229,8 @@ def _pc_check(user, test):
       pos = Math.max(0, Math.min(STEPS.length - 1, i));
       state.pos = pos; store(state);
       const s = STEPS[pos];
-      ta.value = state.code[s.id] != null ? state.code[s.id] : (s.start || "");
+      const saved = state.code[s.id];
+      ta.value = saved && saved.trim() ? saved : (s.start || "");
       $("[data-result]").hidden = true;
       pane.innerHTML = "";
       status.textContent = s.kind === "ex" ? "Shift+Enter runs the code" : "Try the example here, or read on";

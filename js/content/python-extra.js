@@ -831,12 +831,44 @@ window.PY_EXTRA_ABOUT = {
   "sql-group": P("Group rows that share something, then count or add them.", "How much money each city spent."),
   "sql-join": P("Join puts together information kept in two tables.", "Matching a student list with a grade list by student number."),
   "sql-more": P("Extra tools for reports: labels, helper queries and running totals.", "A bank statement with the balance after each line."),
-  "ml-first": P("The computer learns a rule from examples, and you test it on new ones.", "A child learns apples from lemons by seeing many."),
+  "ml-first": {
+    what: R`Supervised learning: you give examples of inputs <code>X</code> and answers <code>y</code>. The model learns a rule with <code>fit</code>, then you check it on data it has <b>not</b> seen.`,
+    code: R`X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25)
+model.fit(X_train, y_train)
+print(model.score(X_test, y_test))   # share correct on held-out rows`,
+    points: [R`<code>fit</code> learns; <code>predict</code> guesses; <code>score</code> checks.`, R`Never report only the training score — that is like grading a student with the answer key.`],
+    why: "Every later ML lesson builds on this split: train to learn, test to measure."
+  },
   "ml-regression": P("Guess a number from other numbers.", "Estimating rent from the size of a flat."),
-  "ml-classify": P("Guess which group something belongs to, and count the kinds of mistakes.", "A spam filter."),
-  "ml-trees": P("A chain of yes / no questions. Too many questions and it only memorises.", "A game of twenty questions."),
+  "ml-classify": {
+    what: R`<b>Classification</b> predicts a label (yes/no, spam/ham). A <b>confusion matrix</b> counts four outcomes: true positive, false positive, false negative, true negative. <b>Precision</b> asks “of the yeses we called, how many were right?”; <b>Recall</b> asks “of the real yeses, how many did we catch?”`,
+    code: R`from sklearn.metrics import confusion_matrix, precision_score, recall_score
+guess = model.predict(X_test)
+print(confusion_matrix(y_test, guess))
+print("precision", precision_score(y_test, guess))
+print("recall", recall_score(y_test, guess))`,
+    points: [R`Accuracy alone misleads when one class is rare (always say “not fraud” looks 99% right).`, R`Lowering the yes-threshold usually raises recall and lowers precision.`, R`Interactive essays on this page let you drag the threshold and feel the tradeoff.`],
+    why: "Spam filters, medical screens and fraud alerts are all classification: the kind of mistake matters as much as the score."
+  },
+  "ml-trees": {
+    what: R`A <b>decision tree</b> asks nested yes/no questions on features until it reaches a leaf (a guess). Deeper trees fit the training data tightly; too deep and they <b>overfit</b> — memorise noise and fail on new rows.`,
+    code: R`from sklearn.tree import DecisionTreeClassifier
+for depth in [1, 3, None]:
+    t = DecisionTreeClassifier(max_depth=depth).fit(X_train, y_train)
+    print(depth, t.score(X_train, y_train), t.score(X_test, y_test))`,
+    points: [R`Entropy / information gain pick which cut cleans a mixed pile the most.`, R`A random forest votes many trees to calm the variance of one tree.`, R`Compare train vs test (or validation) before trusting a deep tree.`],
+    why: "Trees are easy to read and powerful — and they show overfitting more clearly than most models."
+  },
   "ml-pipeline": P("Put the preparation and the model in one package that you can reuse.", "A recipe that includes washing the vegetables."),
-  "ml-curves": P("Bend the line to fit the data, but not so much that it chases the noise.", "Drawing a smooth road through GPS points instead of connecting every wobble."),
+  "ml-curves": {
+    what: R`A straight line can underfit a curve. A high-degree polynomial can chase every bump (<b>overfitting</b>). Regularization (like Ridge) shrinks large coefficients so the fit stays smoother.`,
+    code: R`from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import Ridge
+from sklearn.pipeline import make_pipeline
+model = make_pipeline(PolynomialFeatures(3), Ridge(alpha=1.0)).fit(X, y)`,
+    points: [R`Underfit: high error on train and test.`, R`Overfit: low train error, worse on new data.`, R`Pick complexity with validation, not train score alone.`],
+    why: "Bias–variance is the same tradeoff as tree depth: simple misses the pattern; complex memorizes noise."
+  },
   "ml-features": P("Get a messy table ready: fill gaps, turn words into numbers, put columns on the same scale.", "Packing different items for a trip: each one is wrapped its own way."),
   "ml-cluster": P("Find natural groups without being told what they are.", "Sorting a drawer of mixed screws by look."),
   "nn-neuron": P("A neuron weighs its inputs and decides how strongly to react.", "Deciding to take an umbrella from clouds and the forecast."),

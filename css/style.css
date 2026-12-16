@@ -1146,6 +1146,9 @@ main:has(.dc) { max-width: 1280px; }
 .topic-img-d summary { cursor: pointer; font-weight: 600; color: var(--muted, #667); }
 .topic-img-d .topic-img { margin-top: 10px; }
 .topic-img-lesson { margin: 14px 0 18px; }
+.topic-img-link { display: block; text-decoration: none; color: inherit; border-radius: 12px; overflow: hidden; }
+.topic-img-link:hover { outline: 2px solid var(--accent); outline-offset: 2px; }
+.topic-img-link img { display: block; width: 100%; height: auto; }
 .topic-img-cap { display: block; margin: 0 0 8px; font: 650 .82rem var(--sans); color: var(--ink-faint); letter-spacing: .02em; }
 .topic-box-open { margin: 18px 0 14px; padding: 16px 20px 18px; border: 1px solid var(--rule); border-radius: 12px; background: var(--accent-tint); }
 .topic-box-open .topic-box-h { margin: 0 0 8px; padding: 0; border: 0; font: 650 1rem var(--sans); color: var(--accent); }

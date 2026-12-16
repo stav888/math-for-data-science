@@ -51,6 +51,7 @@
       href: "#/explain/train-test-validation",
       title: "Train, Test & Validation",
       blurb: "Interactive essay: split the data, pick features, and see why peeking at the test set lies.",
+      img: "images/explain-train-test-validation.png",
       lessons: ["ml-first", "ml-pipeline", "ml-trees"],
     },
     {
@@ -58,6 +59,7 @@
       href: "#/explain/decision-trees",
       title: "Decision Trees",
       blurb: "Interactive essay: nested splits, entropy, information gain, and why depth too deep overfits.",
+      img: "images/explain-decision-trees.png",
       lessons: ["ml-trees"],
     },
     {
@@ -65,6 +67,7 @@
       href: "#/explain/roc-auc",
       title: "ROC & AUC",
       blurb: "Interactive essay: sweep the threshold on a ROC curve and read AUC as ranking quality.",
+      img: "images/explain-roc-auc.png",
       lessons: ["ml-classify"],
     },
     {
@@ -72,6 +75,7 @@
       href: "#/explain/bias-variance",
       title: "Bias & Variance",
       blurb: "Interactive essay: move model complexity and watch underfit vs overfit on a noisy curve.",
+      img: "images/explain-bias-variance.png",
       lessons: ["ml-curves", "ml-trees"],
     },
     {
@@ -79,21 +83,36 @@
       href: "#/explain/precision-recall",
       title: "Precision & Recall",
       blurb: "Interactive essay: scroll the story, drag the threshold, and feel the precision–recall tradeoff.",
+      img: "images/explain-precision-recall.png",
       lessons: ["ml-classify", "ml-first"],
       modules: ["py-ml"]
     }
   ];
-  function essayPromoFor(l) {
-    const hits = ESSAYS.filter(e =>
+  function essaysForLesson(l) {
+    return ESSAYS.filter(e =>
       (e.lessons && e.lessons.includes(l.id)) ||
       (e.modules && e.modules.includes(l.module.id) && e.lessons && e.lessons.includes(l.id))
     );
-    // Prefer lesson-specific; also show module essays only on listed lessons.
-    const list = hits.length ? hits : ESSAYS.filter(e => e.lessons && e.lessons.includes(l.id));
+  }
+  function essayPromoFor(l) {
+    const list = essaysForLesson(l);
     if (!list.length) return "";
     return list.map(e =>
       `<a class="lab-promo essay-promo" href="${e.href}"><b>Interactive essay · ${esc(e.title)}</b><span>${esc(e.blurb)}</span><span class="lab-go" aria-hidden="true">→</span></a>`
     ).join("");
+  }
+  // Prefer a related essay diagram over the generic module picture (module img stays on #/m/…).
+  function lessonTopicPicture(l) {
+    const withImg = essaysForLesson(l).filter(e => e.img);
+    // Prefer Precision & Recall when several essays match (clearest for classify).
+    const e = withImg.find(x => x.id === "precision-recall") || withImg[0];
+    if (e) {
+      return `<figure class="topic-img topic-img-lesson"><figcaption class="topic-img-cap">${esc(e.title)} · open the interactive essay</figcaption><a class="topic-img-link" href="${e.href}"><img src="${e.img}?v=1" alt="${esc(e.title)} diagram — opens the interactive essay" loading="lazy"></a></figure>`;
+    }
+    if (l.module.img) {
+      return `<figure class="topic-img topic-img-lesson"><figcaption class="topic-img-cap">Topic picture</figcaption><img src="${l.module.img}" alt="${esc(l.module.title)} explained in one picture" loading="lazy"></figure>`;
+    }
+    return "";
   }
   let track = ["python", "sql"].includes(localStorage.getItem("m4ds-track")) ? localStorage.getItem("m4ds-track") : "math";
   const tModules = () => modules.filter(m => m.track === track);
@@ -962,7 +981,7 @@
       <div class="crumbs"><a href="${TRACKS[track].home}">Home</a> / <a href="#/m/${l.module.id}">${esc(l.module.title)}</a> / Lesson ${l.index + 1}</div>
       <h1>${esc(l.title)}</h1>
       <p class="lead">${l.summary}</p>
-      ${l.module.img ? `<figure class="topic-img topic-img-lesson"><figcaption class="topic-img-cap">Topic picture</figcaption><img src="${l.module.img}" alt="${esc(l.module.title)} explained in one picture" loading="lazy"></figure>` : ""}
+      ${lessonTopicPicture(l)}
       ${essayPromoFor(l)}
       ${level() === "beginner" && window.PLAIN && window.PLAIN[l.id] ? (() => {
         const p = window.PLAIN[l.id], pre = p.pre && byId(p.pre);

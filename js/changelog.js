@@ -3,6 +3,11 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-16", title: "Precision & Recall lab, clearer Python home", items: [
+      ["Interactive Precision & Recall essay: scroll the story, drag the threshold on the beeswarm, live confusion matrix, and an F1 heatmap lab.", "#/explain/precision-recall"],
+      ["Python home leads with one next step and three doors. Extra learning paths stay folded under All learning paths.", "#/python"],
+      "Linked from the Classification and the Confusion Matrix lesson notes."
+    ] },
     { date: "2026-12-16", title: "Sun and moon theme button", items: [
       "A sun/moon button in the top bar switches light and dark theme. Your choice is saved in this browser."
     ] },

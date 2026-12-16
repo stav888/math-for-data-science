@@ -200,7 +200,7 @@
     }
     toolLinks.push({ href: "#/stats/" + track, label: "My analysis", on: location.hash.startsWith("#/stats/" + track) });
 
-    sideList.innerHTML = `<a href="${TRACKS[track].home}" class="${location.hash === TRACKS[track].home || (track === "math" && (location.hash === "" || location.hash === "#/")) ? "active" : ""}">${track === "python" ? "Home: all paths" : "Home"}</a>` +
+    sideList.innerHTML = `<a href="${TRACKS[track].home}" class="${location.hash === TRACKS[track].home || (track === "math" && (location.hash === "" || location.hash === "#/")) ? "active" : ""}">Home</a>` +
       (toolLinks.length ? `<h4>Practice &amp; tools</h4>` + toolLinks.map(x => `<a href="${x.href}" class="${x.on ? "active" : ""}">${esc(x.label)}</a>`).join("") : "") +
       tModules().map(m => `
       <h4><a href="#/m/${m.id}" style="padding:0;color:inherit">${icon(m.icon)} ${esc(m.title)}</a><span>${pct(m.lessons)}%</span></h4>
@@ -335,19 +335,33 @@
       return s.done > 0 && s.pct < 100;
     });
     const l = resumeTarget();
-    const resume = l ? `
-      <section class="resume">
-        <div>
-          <h2>${(gpos[l.id] || 0) > 0 ? "Pick up where you left off" : "Continue"}</h2>
-          <p>${esc(l.module.title)} · ${esc(l.title)}</p>
-        </div>
-        <a class="btn" href="#/l/${l.id}">Resume lesson</a>
-      </section>` : "";
+    const resumed = !!(l && (gpos[l.id] || 0) > 0);
+    const doneN = tAll().filter(x => isDone(x.id)).length;
+    const courseHref = window.PYCOURSE ? "#/pycourse" : (l ? `#/l/${l.id}` : "#/path/start-python");
+    // One big next step: resume a lesson if started; otherwise send beginners to the Python Course.
+    const startCard = l && (resumed || doneN)
+      ? `<section class="py-start next-step" aria-labelledby="pyNextTitle">
+          <p class="next-kicker">${resumed ? "Continue where you stopped" : "Your next lesson"}</p>
+          <h2 id="pyNextTitle">${esc(l.title)}</h2>
+          <p class="next-meta">${esc(l.module.title)} · lesson ${l.index + 1} of ${l.module.lessons.length}</p>
+          <a class="btn big" href="#/l/${l.id}">${resumed ? "Continue" : "Start"} <span aria-hidden="true">→</span></a>
+        </section>`
+      : `<section class="py-start next-step" aria-labelledby="pyNextTitle">
+          <p class="next-kicker">Start here</p>
+          <h2 id="pyNextTitle">Python Course</h2>
+          <p class="next-meta">Short steps with a live editor. One clear path from the first print to a mini project.${window.PYCOURSE ? ` ${window.PYCOURSE.count()} steps in ${window.PYCOURSE.modules.length} modules.` : ""}</p>
+          <a class="btn big" href="${courseHref}">Begin <span aria-hidden="true">→</span></a>
+        </section>`;
+    const doors = [
+      window.PYCOURSE && { href: "#/pycourse", tag: "1 · Guided", title: "Python Course", desc: "Step-by-step lessons and checks in the browser." },
+      { href: "#/path/start-python", tag: "2 · Topics", title: "Start Programming path", desc: "Basics, text, collections and functions." },
+      window.PLAYGROUND && { href: "#/playground/python", tag: "3 · Free practice", title: "Playground", desc: "Write any Python; no grading." },
+    ].filter(Boolean);
     main.innerHTML = `<div class="python-home">
       <section class="py-home-hero" aria-labelledby="pyHomeTitle">
         <div class="py-home-copy"><p class="py-eyebrow">Python</p>
           <h1 id="pyHomeTitle">My learning</h1>
-          <p>Choose a path, learn one topic at a time, and practise by writing code.</p>
+          <p>One next step above. Three doors below. Extra paths stay folded until you want them.</p>
         </div>
         <div class="py-home-progress">
           <div class="py-home-progress-head"><span>Your progress</span><strong>${totals.done} / ${totals.total}</strong></div>
@@ -355,39 +369,39 @@
           <span class="py-home-pct">${overallPct}% complete</span>
         </div>
       </section>
-      <div class="py-home-facts" aria-label="Python course contents">
-        <div><strong>${allPaths.length}</strong><span>learning paths</span></div>
-        <div><strong>${totals.lessons}</strong><span>lessons</span></div>
-        <div><strong>${totals.practices}</strong><span>coding practices</span></div>
-      </div>
       ${reviewHtml()}
-      ${resume}
-      ${studyOptionsHtml()}
-      <div class="path-filters" role="tablist" aria-label="Which paths">
-        <button data-pfilter="progress" class="${filter === "progress" ? "on" : ""}" aria-pressed="${filter === "progress"}">In progress</button>
-        <button data-pfilter="all" class="${filter === "all" ? "on" : ""}" aria-pressed="${filter === "all"}">All paths</button>
+      ${startCard}
+      <div class="py-doors" aria-label="How to learn">
+        ${doors.map(d => `<a class="py-door" href="${d.href}"><span class="py-door-tag">${esc(d.tag)}</span><b>${esc(d.title)}</b><span>${esc(d.desc)}</span></a>`).join("")}
       </div>
-      ${paths.length ? "" : `<p class="lead">Nothing is in progress yet. Switch to All paths and start one.</p>`}
-      <ol class="path-cards">
-        ${paths.map(p => {
-          const s = pathProgress(p);
-          const practices = s.tasks.length;
-          const notebooks = (p.modules || []).filter(id => NOTEBOOKS[id]).length;
-          const bits = [];
-          if (p.modules.length) bits.push(`${p.modules.length} topic${p.modules.length === 1 ? "" : "s"} · ${s.lessons.length} lessons`);
-          if (practices) bits.push(`${practices} practice${practices === 1 ? "" : "s"}`);
-          if (notebooks) bits.push(`${notebooks} notebook${notebooks === 1 ? "" : "s"}`);
-          return `<li class="path-card${s.pct === 100 ? " done" : ""}">
-            <div class="path-card-top"><span class="lvl">${esc(p.level)}</span><span class="path-card-count">${s.pct === 100 ? "Complete" : `${s.done} / ${s.total} done`}</span></div>
-            <h2><a href="#/path/${p.id}">${esc(p.title)}</a></h2>
-            <p>${esc(p.blurb)}</p>
-            <p class="path-meta">${bits.map(x => `<span>${esc(x)}</span>`).join("")}</p>
-            <div class="meter" role="progressbar" aria-label="${esc(p.title)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${s.pct}" style="--p:${s.pct / 100}"><span></span></div>
-            <p class="path-actions"><a class="btn" href="#/path/${p.id}">${s.done ? "Continue learning" : "Explore path"}<span aria-hidden="true"> →</span></a></p>
-          </li>`;
-        }).join("")}
-      </ol>
-      <p class="footer-note">Original practices. The path list follows the Python and data topics on your CodeSignal learning tab, not their text. Progress stays in this browser.</p>
+      <details class="py-paths-wrap">
+        <summary>All learning paths (${allPaths.length})</summary>
+        <div class="path-filters" role="tablist" aria-label="Which paths">
+          <button data-pfilter="progress" class="${filter === "progress" ? "on" : ""}" aria-pressed="${filter === "progress"}">In progress</button>
+          <button data-pfilter="all" class="${filter === "all" ? "on" : ""}" aria-pressed="${filter === "all"}">All paths</button>
+        </div>
+        ${paths.length ? "" : `<p class="lead">Nothing is in progress yet. Switch to All paths and start one.</p>`}
+        <ol class="path-cards">
+          ${paths.map(p => {
+            const s = pathProgress(p);
+            const practices = s.tasks.length;
+            const notebooks = (p.modules || []).filter(id => NOTEBOOKS[id]).length;
+            const bits = [];
+            if (p.modules.length) bits.push(`${p.modules.length} topic${p.modules.length === 1 ? "" : "s"} · ${s.lessons.length} lessons`);
+            if (practices) bits.push(`${practices} practice${practices === 1 ? "" : "s"}`);
+            if (notebooks) bits.push(`${notebooks} notebook${notebooks === 1 ? "" : "s"}`);
+            return `<li class="path-card${s.pct === 100 ? " done" : ""}">
+              <div class="path-card-top"><span class="lvl">${esc(p.level)}</span><span class="path-card-count">${s.pct === 100 ? "Complete" : `${s.done} / ${s.total} done`}</span></div>
+              <h2><a href="#/path/${p.id}">${esc(p.title)}</a></h2>
+              <p>${esc(p.blurb)}</p>
+              <p class="path-meta">${bits.map(x => `<span>${esc(x)}</span>`).join("")}</p>
+              <div class="meter" role="progressbar" aria-label="${esc(p.title)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${s.pct}" style="--p:${s.pct / 100}"><span></span></div>
+              <p class="path-actions"><a class="btn" href="#/path/${p.id}">${s.done ? "Continue learning" : "Explore path"}<span aria-hidden="true"> →</span></a></p>
+            </li>`;
+          }).join("")}
+        </ol>
+      </details>
+      <p class="footer-note">Original lessons and practices for this site. Progress stays in this browser.</p>
     </div>`;
     main.querySelectorAll("[data-pfilter]").forEach(b => b.onclick = () => {
       localStorage.setItem("m4ds-path-filter", b.dataset.pfilter);
@@ -1051,7 +1065,7 @@
     setMenu(false);
     // The page decides the category: a lesson or module belongs to one; "#/python" is the Python home.
     const pageModule = kind === "l" && byId(id) ? byId(id).module : (kind === "m" || kind === "nb") && modById(id) ? modById(id) : null;
-    const pythonPage = kind === "python" || kind === "pycourse" || kind === "path" || kind === "pr" || kind === "tasks" || (kind === "stats" && id === "python") || (kind === "courses" && id === "python") || (kind === "playground" && id === "python");
+    const pythonPage = kind === "python" || kind === "pycourse" || kind === "path" || kind === "pr" || kind === "tasks" || (kind === "explain" && id === "precision-recall") || (kind === "stats" && id === "python") || (kind === "courses" && id === "python") || (kind === "playground" && id === "python");
     const sqlPage = kind === "sql" || kind === "sqlcourse" || (kind === "stats" && id === "sql") || (kind === "playground" && id === "sql");
     setTrack(pageModule ? pageModule.track : pythonPage ? "python" : sqlPage ? "sql" : "math");
     if (kind === "l" && byId(id) && extra != null) {
@@ -1070,6 +1084,12 @@
         onBack: () => { const p = readLast(); if (p) { p.restore = 1; writeLast(p); } } });
     }
     else if (kind === "roadmap" && window.ROADMAP) roadmapView();
+    else if (kind === "explain" && id === "precision-recall" && window.EXPLAIN_PR) {
+      setTrack("python");
+      renderSidebar(null);
+      document.title = "Precision & Recall · " + siteTitle();
+      window.EXPLAIN_PR.render(main, { home: TRACKS.python.home, esc });
+    }
     else if (kind === "changelog" && window.CHANGELOG) {
       renderSidebar(null);
       document.title = "Changelog · " + siteTitle();

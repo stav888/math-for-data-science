@@ -5,8 +5,8 @@
   const ENTRIES = [
     { date: "2026-12-16", title: "spaCy: a notebook for Colab and a button", items: [
       ["The Playground now says plainly that spaCy cannot run in the browser, and gives three ways to run that code: copy your own code and open a blank Colab, open the ready spaCy notebook in Colab, or download the notebook for Jupyter.", "#/playground"],
-      "The copy button puts your code plus the two install lines on the clipboard and opens a new Colab notebook, then shows the three steps: paste, run, done. Nothing is saved in Google Drive unless you save it yourself.",
-      "The ready notebook opens with one click in Colab or in Deepnote, which gives every visitor a fresh copy of the project.",
+      "The copy buttons put your code plus the two install lines on the clipboard and open a new Colab or Deepnote tab, then show the three steps: paste, run, done. Nothing is saved in Google Drive unless you save it yourself.",
+      "The ready notebook still opens from the Colab and Deepnote links, and downloads for Jupyter.",
       "The new notebook covers tokens, part-of-speech tags, named entities, noun chunks, a picture of the sentence, and two exercises with answers.",
       "spaCy is written partly in C, so no browser version exists. The course pages keep using nltk for tokens, tags and entities."
     ] },

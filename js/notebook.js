@@ -790,34 +790,64 @@ _q(ns)
     const url = colabUrl(key);
     const dn = deepnoteUrl(key);
     if (!url) return `<b>${name}</b> cannot run inside a browser. Copy this code into Google Colab or Jupyter, where it is installed.`;
-    return `<b>${name}</b> cannot run inside a browser. Copy your code to Colab with the button below, or open the ready notebook in ` +
+    return `<b>${name}</b> cannot run inside a browser. Copy your code to Colab or Deepnote with the buttons below, or open the ready notebook in ` +
       `<a href="${url}" target="_blank" rel="noopener">Colab</a>` +
       (dn ? `, <a href="${dn}" target="_blank" rel="noopener">Deepnote</a>` : "") +
       ` or <a href="notebooks/${COLAB_NOTEBOOK[key]}.ipynb" download>download</a> it for Jupyter.`;
   }
 
   // What to do after the code is copied: the steps, in order.
-  function colabSteps(copied, service) {
-    const where = service || "Colab";
+  function serviceSteps(copied, service) {
+    const dn = service === "deepnote";
     const first = copied ? "The code is copied" : "Copy your code here with Ctrl+C";
-    return `<ol class="colab-steps"><li>${first}.</li><li>In the ${where} tab click the first empty cell and press Ctrl+V.</li><li>Press Shift+Enter to run it.</li></ol>`;
+    const middle = dn
+      ? "In the Deepnote tab sign in, create a new notebook, then click its first cell and press Ctrl+V."
+      : "In the Colab tab click the first empty cell and press Ctrl+V.";
+    return `<ol class="colab-steps"><li>${first}.</li><li>${middle}</li><li>Press Shift+Enter to run it.</li></ol>`;
   }
 
-  // The lines a library needs before your own code runs in Colab.
+  // The lines a library needs before your own code runs in Colab or Deepnote.
   const COLAB_SETUP = {
     spacy: ["!pip install -q spacy", "!python -m spacy download en_core_web_sm", ""],
   };
   function colabCode(key, code) {
     return (COLAB_SETUP[key] || []).concat(code ? [code] : []).join("\n");
   }
-  // Copy the code (with the setup lines) and open a blank Colab, so nothing is saved in Drive.
-  async function openInColab(key, code) {
+  const SERVICES = {
+    colab: "https://colab.research.google.com/#create=true",
+    deepnote: "https://deepnote.com/",
+  };
+  // Copy the code (with the setup lines) and open the service, so nothing is saved before you decide.
+  async function copyAndOpen(service, key, code) {
     const text = colabCode(key, code);
     let copied = false;
     try { await navigator.clipboard.writeText(text); copied = true; } catch (e) { copied = false; }
-    const win = window.open("https://colab.research.google.com/#create=true", "_blank");
+    const win = window.open(SERVICES[service] || SERVICES.colab, "_blank");
     if (win) win.opener = null;
     return copied;
+  }
+  function openInColab(key, code) { return copyAndOpen("colab", key, code); }
+  function openInDeepnote(key, code) { return copyAndOpen("deepnote", key, code); }
+
+  // The buttons that carry your own code to Colab or Deepnote, and the steps after a click.
+  function serviceRowHtml() {
+    return `<div class="colab-row">`
+      + `<button class="btn" data-service="colab">Copy my code and open Colab</button>`
+      + `<button class="btn ghost" data-service="deepnote">Copy my code and open Deepnote</button>`
+      + `</div>`;
+  }
+  function bindServiceRow(host, key, code, hintEl) {
+    host.querySelectorAll("[data-service]").forEach(btn => {
+      btn.onclick = async () => {
+        const service = btn.dataset.service;
+        const copied = await copyAndOpen(service, key, code);
+        btn.textContent = copied
+          ? (service === "deepnote" ? "Copied. Paste it in Deepnote" : "Copied. Now press Ctrl+V in Colab")
+          : "Copy the code with Ctrl+C";
+        hintEl.innerHTML = serviceSteps(copied, service)
+          + (service === "colab" ? `<p class="colab-hint">Nothing is saved in Google Drive unless you choose to save it.</p>` : "");
+      };
+    });
   }
 
   // Turn every <pre><code> inside root into an editable cell with a Run button.
@@ -858,12 +888,8 @@ _q(ns)
           if (missing) {
             el.classList.remove("running"); count.textContent = "[ ]";
             out.className = "nb-out note";
-            out.innerHTML = unsupportedHtml(missing) + `<div class="colab-row"><button class="btn" data-colab>Copy this code and open Colab</button></div>`;
-            const colabBtn = out.querySelector("[data-colab]");
-            if (colabBtn) colabBtn.onclick = async () => {
-              const copied = await openInColab(missing, code);
-              out.querySelector(".colab-row").insertAdjacentHTML("afterend", `<p class="colab-hint">${colabSteps(copied)}</p>`);
-            };
+            out.innerHTML = unsupportedHtml(missing) + serviceRowHtml() + `<p class="colab-hint"></p>`;
+            bindServiceRow(out, missing, code, out.querySelector(".colab-hint"));
             return;
           }
           let py;
@@ -901,5 +927,5 @@ _q(ns)
     });
   }
 
-  window.NOTEBOOK = { render, loadPython, newNamespace, flushOut, enhanceCodeBlocks, attachHighlight, renderQueryTable, loadImports, takeCharts, addCharts, notInBrowser, notInBrowserKey, unsupportedHtml, colabUrl, colabCode, colabSteps, openInColab, deepnoteUrl };
+  window.NOTEBOOK = { render, loadPython, newNamespace, flushOut, enhanceCodeBlocks, attachHighlight, renderQueryTable, loadImports, takeCharts, addCharts, notInBrowser, notInBrowserKey, unsupportedHtml, colabUrl, colabCode, serviceSteps, copyAndOpen, openInColab, openInDeepnote, serviceRowHtml, bindServiceRow, deepnoteUrl };
 })();

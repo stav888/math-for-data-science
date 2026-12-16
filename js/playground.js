@@ -337,19 +337,10 @@ ${rows.join("\n")}
       const missing = !sql && window.NOTEBOOK.notInBrowserKey(ta.value);
       if (missing) {
         out.className = "dc-out";
-        const dn = window.NOTEBOOK.deepnoteUrl(missing);
         out.innerHTML = window.NOTEBOOK.unsupportedHtml(missing)
-          + `<div class="colab-row"><button class="btn" data-colab>Copy my code and open Colab</button>`
-          + (dn ? `<a class="btn ghost" href="${dn}" target="_blank" rel="noopener">Open the ready notebook in Deepnote</a>` : "")
-          + `</div>`
+          + window.NOTEBOOK.serviceRowHtml()
           + `<p class="colab-hint">NumPy, pandas, SciPy, scikit-learn, statsmodels, matplotlib, seaborn, SymPy and nltk all work here.</p>`;
-        out.querySelector("[data-colab]").onclick = async () => {
-          const copied = await window.NOTEBOOK.openInColab(missing, ta.value);
-          const btn = out.querySelector("[data-colab]");
-          if (btn) btn.textContent = copied ? "Copied. Now press Ctrl+V in the Colab tab" : "Copy again, then press Ctrl+C";
-          out.querySelector(".colab-hint").innerHTML = window.NOTEBOOK.colabSteps(copied)
-            + `<p class="colab-hint">Nothing is saved in Google Drive unless you choose to save it.</p>`;
-        };
+        window.NOTEBOOK.bindServiceRow(out, missing, ta.value, out.querySelector(".colab-hint"));
         status.textContent = "Not available in the browser";
         busy = false; runBtn.disabled = false;
         return;

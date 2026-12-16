@@ -769,6 +769,12 @@ _q(ns)
   function colabUrl(key) {
     return COLAB_NOTEBOOK[key] ? `https://colab.research.google.com/github/${COLAB_REPO}/blob/main/notebooks/${COLAB_NOTEBOOK[key]}.ipynb` : "";
   }
+  // Deepnote opens a notebook from a link and gives every visitor their own copy of the project.
+  function deepnoteUrl(key) {
+    if (!COLAB_NOTEBOOK[key]) return "";
+    const file = `https://github.com/${COLAB_REPO}/blob/main/notebooks/${COLAB_NOTEBOOK[key]}.ipynb`;
+    return `https://deepnote.com/launch?name=${encodeURIComponent(COLAB_NOTEBOOK[key] + " exercises")}&url=${encodeURIComponent(file)}`;
+  }
   // The key ("spacy") of the first library in the code that cannot run in a browser.
   function notInBrowserKey(code) {
     return Object.keys(NOT_IN_BROWSER).find(k => new RegExp(`^\\s*(import|from)\\s+${k}\\b`, "m").test(code)) || "";
@@ -782,9 +788,19 @@ _q(ns)
   function unsupportedHtml(key) {
     const name = NOT_IN_BROWSER[key] || key;
     const url = colabUrl(key);
-    return `<b>${name}</b> cannot run inside a browser. ` + (url
-      ? `Copy your own code into Colab with the button below, or open the <a href="${url}" target="_blank" rel="noopener">ready ${name} notebook</a> (<a href="notebooks/${COLAB_NOTEBOOK[key]}.ipynb" download>download it</a> for Jupyter).`
-      : `Copy this code into Google Colab or Jupyter, where it is installed.`);
+    const dn = deepnoteUrl(key);
+    if (!url) return `<b>${name}</b> cannot run inside a browser. Copy this code into Google Colab or Jupyter, where it is installed.`;
+    return `<b>${name}</b> cannot run inside a browser. Copy your code to Colab with the button below, or open the ready notebook in ` +
+      `<a href="${url}" target="_blank" rel="noopener">Colab</a>` +
+      (dn ? `, <a href="${dn}" target="_blank" rel="noopener">Deepnote</a>` : "") +
+      ` or <a href="notebooks/${COLAB_NOTEBOOK[key]}.ipynb" download>download</a> it for Jupyter.`;
+  }
+
+  // What to do after the code is copied: the steps, in order.
+  function colabSteps(copied, service) {
+    const where = service || "Colab";
+    const first = copied ? "The code is copied" : "Copy your code here with Ctrl+C";
+    return `<ol class="colab-steps"><li>${first}.</li><li>In the ${where} tab click the first empty cell and press Ctrl+V.</li><li>Press Shift+Enter to run it.</li></ol>`;
   }
 
   // The lines a library needs before your own code runs in Colab.
@@ -846,7 +862,7 @@ _q(ns)
             const colabBtn = out.querySelector("[data-colab]");
             if (colabBtn) colabBtn.onclick = async () => {
               const copied = await openInColab(missing, code);
-              out.querySelector(".colab-row").insertAdjacentHTML("afterend", `<p class="colab-hint">${copied ? "Your code is copied. In Colab press Ctrl+V in the first cell, then Shift+Enter." : "Colab is open. Press Ctrl+C here to copy your code, then paste it in Colab."}</p>`);
+              out.querySelector(".colab-row").insertAdjacentHTML("afterend", `<p class="colab-hint">${colabSteps(copied)}</p>`);
             };
             return;
           }
@@ -885,5 +901,5 @@ _q(ns)
     });
   }
 
-  window.NOTEBOOK = { render, loadPython, newNamespace, flushOut, enhanceCodeBlocks, attachHighlight, renderQueryTable, loadImports, takeCharts, addCharts, notInBrowser, notInBrowserKey, unsupportedHtml, colabUrl, colabCode, openInColab };
+  window.NOTEBOOK = { render, loadPython, newNamespace, flushOut, enhanceCodeBlocks, attachHighlight, renderQueryTable, loadImports, takeCharts, addCharts, notInBrowser, notInBrowserKey, unsupportedHtml, colabUrl, colabCode, colabSteps, openInColab, deepnoteUrl };
 })();

@@ -214,7 +214,7 @@ ${rows.join("\n")}
             <details><summary>Machine learning</summary><p>scikit-learn, xgboost, lightgbm</p></details>
             <details><summary>Text and the web</summary><p>nltk (its data files are downloaded on first use and need the internet), beautifulsoup4, regex, lxml</p></details>
             <details><summary>More</summary><p>pillow, networkx, opencv-python, scikit-image, sqlalchemy, shapely, joblib, pytz and the Python standard library</p></details>
-            <details><summary>Not supported</summary><p>PyTorch, TensorFlow, transformers, spaCy and gensim do not run in the browser. spaCy runs in <a href="https://colab.research.google.com/github/stav888/math-for-data-science/blob/main/notebooks/spacy.ipynb" target="_blank" rel="noopener">Google Colab</a>, with a ready notebook.</p></details>
+            <details><summary>Not supported</summary><p>PyTorch, TensorFlow, transformers, spaCy and gensim do not run in the browser. The spaCy notebook runs in <a href="https://colab.research.google.com/github/stav888/math-for-data-science/blob/main/notebooks/spacy.ipynb" target="_blank" rel="noopener">Google Colab</a> or <a href="https://deepnote.com/launch?name=spacy%20exercises&url=https%3A%2F%2Fgithub.com%2Fstav888%2Fmath-for-data-science%2Fblob%2Fmain%2Fnotebooks%2Fspacy.ipynb" target="_blank" rel="noopener">Deepnote</a>.</p></details>
           </details>
         </div>
         <div class="dc-right">
@@ -337,14 +337,18 @@ ${rows.join("\n")}
       const missing = !sql && window.NOTEBOOK.notInBrowserKey(ta.value);
       if (missing) {
         out.className = "dc-out";
+        const dn = window.NOTEBOOK.deepnoteUrl(missing);
         out.innerHTML = window.NOTEBOOK.unsupportedHtml(missing)
-          + `<div class="colab-row"><button class="btn" data-colab>Copy my code and open Colab</button></div>`
+          + `<div class="colab-row"><button class="btn" data-colab>Copy my code and open Colab</button>`
+          + (dn ? `<a class="btn ghost" href="${dn}" target="_blank" rel="noopener">Open the ready notebook in Deepnote</a>` : "")
+          + `</div>`
           + `<p class="colab-hint">NumPy, pandas, SciPy, scikit-learn, statsmodels, matplotlib, seaborn, SymPy and nltk all work here.</p>`;
         out.querySelector("[data-colab]").onclick = async () => {
           const copied = await window.NOTEBOOK.openInColab(missing, ta.value);
-          out.querySelector(".colab-hint").innerHTML = copied
-            ? "Your code is copied. In the Colab tab press Ctrl+V in the first cell, then Shift+Enter. Nothing is saved in Google Drive unless you choose to save it."
-            : "The Colab tab is open. Press Ctrl+C here to copy your code, then paste it in Colab. Nothing is saved in Google Drive unless you choose to save it.";
+          const btn = out.querySelector("[data-colab]");
+          if (btn) btn.textContent = copied ? "Copied. Now press Ctrl+V in the Colab tab" : "Copy again, then press Ctrl+C";
+          out.querySelector(".colab-hint").innerHTML = window.NOTEBOOK.colabSteps(copied)
+            + `<p class="colab-hint">Nothing is saved in Google Drive unless you choose to save it.</p>`;
         };
         status.textContent = "Not available in the browser";
         busy = false; runBtn.disabled = false;

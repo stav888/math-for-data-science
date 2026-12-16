@@ -3,6 +3,9 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-16", title: "All learning paths open by default", items: [
+      ["On My learning (Python home), All learning paths starts open so the 14 paths are visible without an extra click.", "#/python"]
+    ] },
     { date: "2026-12-16", title: "More interactive ML essays", items: [
       ["Decision Trees: depth slider, axis-aligned splits, entropy lab, and overfitting on held-out trunks.", "#/explain/decision-trees"],
       ["ROC & AUC: sweep the threshold on a live ROC curve and read the area under it.", "#/explain/roc-auc"],

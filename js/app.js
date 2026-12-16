@@ -484,7 +484,7 @@
       <section class="py-home-hero" aria-labelledby="pyHomeTitle">
         <div class="py-home-copy"><p class="py-eyebrow">Python</p>
           <h1 id="pyHomeTitle">My learning</h1>
-          <p>One next step above. Three doors below. Extra paths stay folded until you want them.</p>
+          <p>One next step above. Three doors below. All learning paths are listed underneath.</p>
         </div>
         <div class="py-home-progress">
           <div class="py-home-progress-head"><span>Your progress</span><strong>${totals.done} / ${totals.total}</strong></div>
@@ -497,7 +497,7 @@
       <div class="py-doors" aria-label="How to learn">
         ${doors.map(d => `<a class="py-door" href="${d.href}"><span class="py-door-tag">${esc(d.tag)}</span><b>${esc(d.title)}</b><span>${esc(d.desc)}</span></a>`).join("")}
       </div>
-      <details class="py-paths-wrap">
+      <details class="py-paths-wrap" open>
         <summary>All learning paths (${allPaths.length})</summary>
         <div class="path-filters" role="tablist" aria-label="Which paths">
           <button data-pfilter="progress" class="${filter === "progress" ? "on" : ""}" aria-pressed="${filter === "progress"}">In progress</button>

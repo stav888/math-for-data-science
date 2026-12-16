@@ -278,7 +278,7 @@ def _pc_check(user, test):
             <button class="btn" data-run>Run</button>
             <button class="btn ghost" data-submit>Check</button>
             <button class="btn ghost" data-reset title="Back to the starting code">Reset</button>
-            <span data-status>Shift+Enter runs the code</span>
+            <span data-status>Shift+Enter runs · Ctrl+Enter checks</span>
           </div>
           <div class="sqc-pane" data-pane></div>
         </section>
@@ -308,7 +308,8 @@ def _pc_check(user, test):
     const code = () => { state.code[STEPS[pos].id] = ta.value; };
     ta.addEventListener("input", () => { if (ta._hl) ta._hl(); fit(); saveCode(); });
     ta.addEventListener("keydown", e => {
-      if (e.key === "Enter" && (e.shiftKey || e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); return; }
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); check(); return; }
+      if (e.key === "Enter" && e.shiftKey) { e.preventDefault(); run(); return; }
       if (e.key === "Tab" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.defaultPrevented) {
         e.preventDefault();
         ta.setRangeText("    ", ta.selectionStart, ta.selectionEnd, "end");
@@ -378,7 +379,7 @@ def _pc_check(user, test):
       fit();
       $("[data-result]").hidden = true;
       pane.innerHTML = "";
-      status.textContent = s.kind === "ex" ? "Shift+Enter runs the code" : "Try the example here, or read on";
+      status.textContent = s.kind === "ex" ? "Shift+Enter runs · Ctrl+Enter checks" : "Try the example here, or read on";
       status.className = "";
       show(); progress(); tocList();
       history.replaceState(null, "", "#/pycourse/" + s.id);

@@ -5,7 +5,8 @@
   const ENTRIES = [
     { date: "2026-12-16", title: "Python Course editor: syntax colors like the Playground", items: [
       ["The Python Course code editor now uses the same colored highlighting as the Playground (keywords, strings, numbers, comments, and line numbers).", "#/pycourse"],
-      "Hints and lesson code samples use the same colors."
+      "Hints and lesson code samples use the same colors.",
+      "Ctrl+Enter checks an exercise; Shift+Enter still only runs the code."
     ] },
     { date: "2026-12-16", title: "Python Course: 15 topic modules plus a mini project", items: [
       ["The Python Course now has 16 modules (53 steps): introduction, input/output, operators, data types, decisions, loops, functions, range, classes, strings, arrays, math, files, CSV, exceptions, and a shopping-cart mini project.", "#/pycourse"],

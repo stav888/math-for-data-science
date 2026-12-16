@@ -3,6 +3,9 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-16", title: "F1 grid responds to hover", items: [
+      ["On Precision & Recall, moving the pointer over the F1 colour grid updates the score live — you no longer need to click a cell.", "#/explain/precision-recall"]
+    ] },
     { date: "2026-12-16", title: "Precision & Recall icons", items: [
       ["The Precision & Recall picture now has playful icon cards: a bullseye for precision and people-dots for recall, still in the course colours.", "#/explain/precision-recall"]
     ] },

@@ -215,7 +215,7 @@
 
         <section class="pr-f1" aria-label="F1 score lab">
           <h2>The F1 score</h2>
-          <p>F1 is the harmonic mean of precision and recall. It is high only when <b>both</b> are decent. Move the two sliders, or click a cell in the grid.</p>
+          <p>F1 is the harmonic mean of precision and recall. It is high only when <b>both</b> are decent. Move the two sliders, or <b>hover</b> (or click) a cell in the grid.</p>
           <div class="pr-f1-grid">
             <div class="pr-heat-wrap">
               <canvas id="prHeat" width="320" height="320" aria-label="F1 heatmap of precision versus recall"></canvas>
@@ -431,14 +431,20 @@
     }
     f1P.addEventListener("input", updateF1);
     f1R.addEventListener("input", updateF1);
-    heat.addEventListener("click", (e) => {
+    function heatToValues(e) {
       const rect = heat.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) return;
       const x = (e.clientX - rect.left) / rect.width;
       const y = (e.clientY - rect.top) / rect.height;
+      if (x < 0 || x > 1 || y < 0 || y > 1) return;
       f1R.value = String(Math.round(clamp(x, 0.05, 1) * 20) / 20);
       f1P.value = String(Math.round(clamp(1 - y, 0.05, 1) * 20) / 20);
       updateF1();
-    });
+    }
+    // Explore the grid while moving the pointer (MLU-style hover), not only on click.
+    heat.addEventListener("pointermove", heatToValues);
+    heat.addEventListener("click", heatToValues);
+    heat.style.touchAction = "none";
 
     const themeObs = new MutationObserver(() => { if (document.body.contains(svg)) { update(); updateF1(); } });
     themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });

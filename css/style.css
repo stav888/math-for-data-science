@@ -1804,6 +1804,31 @@ main:has(.sqc) > .crumbs { flex: none; margin: 0 0 8px; }
   .pr-f1-grid { grid-template-columns: 1fr; }
 }
 
+/* Train / Test / Validation essay (reuses .pr-* layout) */
+.ttv-feat { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.ttv-feat button {
+  appearance: none; border: 1px solid var(--rule); background: var(--paper); color: var(--ink-soft);
+  border-radius: 999px; padding: 6px 12px; font: 650 .82rem var(--sans); cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.ttv-feat button:hover { border-color: var(--accent); color: var(--ink); }
+.ttv-feat button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ttv-scores {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+  margin-top: 10px; font-size: .88rem;
+}
+.ttv-score-row {
+  display: flex; flex-direction: column; gap: 2px; padding: 8px 10px;
+  border: 1px solid var(--rule); border-radius: 10px; background: color-mix(in srgb, var(--ink-faint) 6%, var(--paper));
+}
+.ttv-score-row span { color: var(--ink-faint); font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.ttv-score-row b { font-family: var(--mono); font-size: 1.05rem; color: var(--ink); }
+.ttv-score-note { grid-column: 1 / -1; color: var(--ink-soft); font-size: .84rem; }
+.ttv-legend { margin-top: 8px; }
+@media (max-width: 560px) {
+  .ttv-scores { grid-template-columns: 1fr; }
+}
+
 /* Python home: one clear next step */
 .python-home .py-start {
   margin: 0 0 22px; padding: 22px 22px 24px;

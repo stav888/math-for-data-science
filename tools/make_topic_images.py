@@ -357,6 +357,32 @@ def precision_recall():
     save(fig, "precision-recall", "explain-precision-recall.png")
 
 
-for f in (basics, text, collections, funcs, oop, io, numpy_, pandas_, algo, charts, sql, product, ml, nn, rl, precision_recall):
+def train_test_validation():
+    fig, ax = canvas("Train · Test · Validation", "Three piles, three jobs — do not peek at the last one early")
+    piles = [
+        (0.5, "Train", "learn patterns", BLUE, "24 pets"),
+        (4.3, "Validation", "choose features", TEAL, "12 pets"),
+        (8.1, "Test", "final honest score", AMBER, "12 pets"),
+    ]
+    for x, name, job, c, n in piles:
+        box(ax, x, 2.2, 3.4, 2.4, "", ec=c)
+        ax.text(x + 1.7, 4.2, name, ha="center", fontsize=20, fontweight="bold", color=c)
+        ax.text(x + 1.7, 3.55, job, ha="center", fontsize=13, color=INK)
+        ax.text(x + 1.7, 2.95, n, ha="center", fontsize=12, color=GREY, family="monospace")
+        # tiny pet marks
+        for i, (dx, col) in enumerate([(-0.7, BLUE), (-0.25, CORAL), (0.2, BLUE), (0.65, CORAL)]):
+            ax.add_patch(Circle((x + 1.7 + dx, 2.55), 0.14, fc=col, ec="white", lw=1.2, zorder=3))
+    # arrows
+    arrow(ax, (3.9, 3.4), (4.3, 3.4), color=GREY, lw=2)
+    arrow(ax, (7.7, 3.4), (8.1, 3.4), color=GREY, lw=2)
+    box(ax, 0.5, 0.35, 11.0, 1.5, "", fc=LIGHT, ec=LIGHT)
+    ax.text(6.0, 1.4, "Train teaches · Validation chooses · Test reports", ha="center",
+            fontsize=15, fontweight="bold", color=INK)
+    ax.text(6.0, 0.85, "Tuning on the test set makes the score look better than the wild will feel",
+            ha="center", fontsize=12, color=GREY)
+    save(fig, "train-test-validation", "explain-train-test-validation.png")
+
+
+for f in (basics, text, collections, funcs, oop, io, numpy_, pandas_, algo, charts, sql, product, ml, nn, rl, precision_recall, train_test_validation):
     f()
 print(sorted(os.listdir(OUT)))

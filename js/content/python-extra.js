@@ -310,7 +310,8 @@ model.fit(X_train, y_train)                 # learn
 print(model.predict([[145, 5.5]]))          # guess for a new fruit
 print(model.score(X_test, y_test))          # share of right answers on unseen data</code></pre>
 <p>This model (k nearest neighbours) looks at the 5 most similar fruits it knows and takes a vote.</p>
-<p><b>Never measure a model only on the data it learned from.</b> That is like giving a student the exam together with the answers.</p>`, [
+<p><b>Never measure a model only on the data it learned from.</b> That is like giving a student the exam together with the answers.</p>
+<p><a class="lab-promo essay-promo" href="#/explain/train-test-validation"><b>Interactive essay · Train, Test &amp; Validation</b><span>Split the data, pick features, drag training pets, and see why peeking at the test set lies.</span><span class="lab-go" aria-hidden="true">→</span></a></p>`, [
 ["What is the test set for?", ["to train more", "to check the model on data it has not seen", "to hold errors", "to clean the data"], 1, "It stands in for the future."],
 ["Which method makes the model learn?", ["predict", "fit", "score", "split"], 1, "fit(X, y) learns from the examples."],
 ["In <code>X</code>, each row is usually…", ["one example", "one feature", "one answer", "one model"], 0, "Rows are examples, columns are features."]

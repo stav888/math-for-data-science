@@ -47,6 +47,13 @@
   // Visual essays linked from related lessons (shown as a promo box, never buried).
   const ESSAYS = [
     {
+      id: "train-test-validation",
+      href: "#/explain/train-test-validation",
+      title: "Train, Test & Validation",
+      blurb: "Interactive essay: split the data, pick features, and see why peeking at the test set lies.",
+      lessons: ["ml-first", "ml-pipeline", "ml-trees"],
+    },
+    {
       id: "precision-recall",
       href: "#/explain/precision-recall",
       title: "Precision & Recall",
@@ -1186,6 +1193,12 @@
       renderSidebar(null);
       document.title = "Precision & Recall · " + siteTitle();
       window.EXPLAIN_PR.render(main, { home: TRACKS.python.home, esc });
+    }
+    else if (kind === "explain" && id === "train-test-validation" && window.EXPLAIN_TTV) {
+      setTrack("python");
+      renderSidebar(null);
+      document.title = "Train, Test & Validation · " + siteTitle();
+      window.EXPLAIN_TTV.render(main, { home: TRACKS.python.home, esc });
     }
     else if (kind === "changelog" && window.CHANGELOG) {
       renderSidebar(null);

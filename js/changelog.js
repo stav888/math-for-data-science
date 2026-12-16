@@ -3,6 +3,9 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-16", title: "Train, Test & Validation essay", items: [
+      ["Interactive essay: three data piles, feature buttons, a live decision boundary, and drag-able training pets — so you feel why validation chooses and the test set only reports.", "#/explain/train-test-validation"]
+    ] },
     { date: "2026-12-16", title: "Topics sidebar opens by chapter", items: [
       "In Topics, click a subject to expand its lessons (and collapse the others). Related interactive essays show as a clear promo box on the lesson page, and topic pictures stay visible."
     ] },

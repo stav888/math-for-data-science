@@ -426,7 +426,14 @@ def _sc_check(user, sol, ordered, verify, name="library"):
     if (window.AUTOCOMPLETE) window.AUTOCOMPLETE.attach(ta, { isSql: () => true, enabled: () => aiOn });
     $("[data-ac]").onchange = e => { aiOn = e.target.checked; state.ac = aiOn ? 1 : 0; store(state); };
 
-    const fit = () => { ta.style.height = "auto"; ta.style.height = Math.max(150, ta.scrollHeight + 2) + "px"; };
+    // Fill the editor panel height; do not grow the page (one-screen course layout).
+    const fit = () => {
+      const wrap = ta.parentNode;
+      if (!wrap) return;
+      const h = Math.max(120, wrap.clientHeight);
+      ta.style.height = h + "px";
+      if (ta._hl) ta._hl();
+    };
     let sub = 0;
     const step = () => { const b = STEPS[pos]; return b.subs ? Object.assign({}, b, b.subs[sub], { _key: sub ? b.id + "#" + sub : b.id }) : b; };
     state.sub = state.sub || {};
@@ -635,7 +642,9 @@ def _sc_check(user, sol, ordered, verify, name="library"):
     $("[data-reset]").onclick = () => { ta.value = step().start || ""; ta._hl(); fit(); saveCode(); ta.focus(); };
     $("[data-prev]").onclick = () => go(Math.max(0, pos - 1));
     $("[data-next]").onclick = () => go(Math.min(STEPS.length - 1, pos + 1));
+    window.addEventListener("resize", fit);
     go(pos);
+    requestAnimationFrame(fit);
   }
 
   window.SQLCOURSE = { render, count: () => STEPS.length, steps: STEPS.map(s => ({ id: s.id, kind: s.kind, sol: s.sol })) };

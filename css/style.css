@@ -1432,8 +1432,8 @@ main:has(.dc) { max-width: 1760px; padding-left: clamp(16px, 3vw, 48px); padding
 .ac-ghost span { position: absolute; white-space: pre; font-style: italic; color: var(--ink-faint); opacity: .8; }
 
 /* SQL Course: lesson on the left, editor and tables on the right */
-.sqc { display: grid; grid-template-columns: minmax(280px, 400px) minmax(0, 1fr); gap: 0; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--paper); min-height: 70vh; }
-.sqc-left { padding: 14px 18px 20px; border-right: 1px solid var(--rule); max-height: 85vh; overflow: auto; }
+.sqc { display: grid; grid-template-columns: minmax(280px, 400px) minmax(0, 1fr); gap: 0; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--paper); min-height: 0; }
+.sqc-left { padding: 14px 18px 20px; border-right: 1px solid var(--rule); max-height: none; overflow: auto; min-height: 0; }
 .sqc-right { padding: 12px 16px 16px; min-width: 0; background: color-mix(in srgb, var(--paper) 92%, #000); }
 .sqc-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sqc-ic, .sqc-toc { background: none; border: 1px solid var(--rule); color: var(--ink); border-radius: 6px; padding: 6px 12px; cursor: pointer; font: inherit; }
@@ -1501,15 +1501,62 @@ main:has(.dc) { max-width: 1760px; padding-left: clamp(16px, 3vw, 48px); padding
 .sqc-right .sqc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .sqc-right .sqc-actions span { white-space: normal; }
 @media (max-width: 860px) { .sqc-right .code-wrap textarea.dc-editor { min-height: 220px; } }
-/* SQL Course: contents on the left, full page width */
-main:has(.sqc) { max-width: none; }
-.sqc { width: 100%; left: 0; transform: none; grid-template-columns: 250px minmax(280px, 400px) minmax(0, 1fr); }
-.sqc-side { padding: 14px 12px; border-right: 1px solid var(--rule); max-height: 85vh; overflow: auto; }
+/* SQL / Python Course: fill one screen; only the TOC (and long lesson text) scroll */
+.layout:has(main .sqc) { height: calc(100vh - 60px); min-height: 0; overflow: hidden; }
+main:has(.sqc) {
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 10px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+main:has(.sqc) > .crumbs { flex: none; margin: 0 0 8px; }
+.sqc {
+  width: 100%; left: 0; transform: none;
+  grid-template-columns: 250px minmax(280px, 400px) minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  max-height: none;
+}
+.sqc-side { padding: 14px 12px; border-right: 1px solid var(--rule); max-height: none; height: 100%; overflow: auto; min-height: 0; }
 .sqc-side-title { margin: 0 0 8px; font-weight: 700; }
 .sqc-side .sqc-toc-list { border: 0; padding: 0; margin: 0; max-height: none; }
+.sqc-left { max-height: none; height: 100%; min-height: 0; overflow: auto; }
+.sqc-right {
+  display: flex; flex-direction: column; min-height: 0; height: 100%;
+  overflow: hidden;
+}
+.sqc-right > .sqc-ed-head,
+.sqc-right > .sqc-result,
+.sqc-right > .sqc-actions,
+.sqc-right > .sqc-tabs { flex: none; }
+.sqc-right > .pg-code.sqc-code {
+  flex: 1 1 auto; min-height: 120px; display: flex; flex-direction: column; min-width: 0;
+}
+.sqc-right .code-wrap {
+  flex: 1 1 auto; min-height: 120px; height: auto; overflow: auto;
+}
+.sqc-right .code-wrap textarea.dc-editor {
+  min-height: 120px !important; height: 100% !important; max-height: none; overflow: auto !important;
+}
+.sqc-right > .sqc-pane { flex: 0 1 28%; min-height: 80px; max-height: 32%; overflow: auto; }
 .sqc-nav { display: flex; justify-content: space-between; margin-bottom: 8px; }
-@media (max-width: 1100px) { .sqc { grid-template-columns: 220px minmax(0, 1fr); } .sqc-right { grid-column: 1 / -1; } }
-@media (max-width: 860px) { .sqc { grid-template-columns: 1fr; } .sqc-side { border-right: 0; border-bottom: 1px solid var(--rule); max-height: 40vh; } }
+@media (max-width: 1100px) {
+  .sqc { grid-template-columns: 220px minmax(0, 1fr); }
+  .sqc-right { grid-column: 1 / -1; max-height: 48vh; }
+  .layout:has(main .sqc) { height: auto; min-height: calc(100vh - 60px); overflow: auto; }
+  main:has(.sqc) { height: auto; overflow: visible; }
+}
+@media (max-width: 860px) {
+  .sqc { grid-template-columns: 1fr; }
+  .sqc-side { border-right: 0; border-bottom: 1px solid var(--rule); max-height: 32vh; height: auto; }
+  .sqc-left { max-height: 36vh; height: auto; }
+  .sqc-right { max-height: none; grid-column: auto; }
+}
 .sqc-toc-list h4 small { font-weight: 500; opacity: .7; margin-left: 4px; }
 .sqc-toc-list h5 { margin: 10px 0 2px; font-size: .78rem; font-weight: 700; opacity: .85; padding-left: 4px; }
 .sqc-toc-item em { font-style: normal; opacity: .6; margin-right: 2px; }

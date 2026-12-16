@@ -295,13 +295,13 @@ def _pc_check(user, test):
     $(".sqc-code").appendChild(ta);
     // Same colored editor as the Playground: a highlight layer under a transparent textarea.
     if (window.NOTEBOOK && window.NOTEBOOK.attachHighlight) window.NOTEBOOK.attachHighlight(ta, { lines: true });
+    // Fill the editor panel height; do not grow the page (one-screen course layout).
     const fit = () => {
-      const wrap = ta.parentNode, y = window.scrollY;
-      if (wrap) wrap.style.minHeight = wrap.offsetHeight + "px";
-      ta.style.height = "auto";
-      ta.style.height = Math.max(220, ta.scrollHeight + 2) + "px";
-      if (wrap) wrap.style.minHeight = "";
-      if (window.scrollY !== y) window.scrollTo(window.scrollX, y);
+      const wrap = ta.parentNode;
+      if (!wrap) return;
+      const h = Math.max(120, wrap.clientHeight);
+      ta.style.height = h + "px";
+      if (ta._hl) ta._hl();
     };
 
     const saveCode = () => { code(); store(state); };
@@ -488,7 +488,9 @@ def _pc_check(user, test):
     $("[data-reset]").onclick = () => { ta.value = STEPS[pos].start || ""; if (ta._hl) ta._hl(); fit(); saveCode(); ta.focus(); };
     $("[data-prev]").onclick = () => go(pos - 1);
     $("[data-next]").onclick = () => go(pos + 1);
+    window.addEventListener("resize", fit);
     go(pos);
+    requestAnimationFrame(fit);
   }
 
   window.PYCOURSE = { render, count: () => STEPS.length, steps: STEPS, modules: MODULES.map(m => ({ id: m.id, title: m.title, steps: m.steps.length })) };

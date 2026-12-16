@@ -3,6 +3,10 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-16", title: "Python and SQL courses: one screen, no page scroll", items: [
+      ["The Python Course and SQL Course fill the window height on desktop. The contents list on the left still scrolls; the lesson and editor stay on one screen.", "#/pycourse"],
+      ["Same layout for the SQL Course.", "#/sqlcourse"]
+    ] },
     { date: "2026-12-16", title: "Python Course editor: syntax colors like the Playground", items: [
       ["The Python Course code editor now uses the same colored highlighting as the Playground (keywords, strings, numbers, comments, and line numbers).", "#/pycourse"],
       "Hints and lesson code samples use the same colors.",

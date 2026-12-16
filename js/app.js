@@ -765,6 +765,7 @@
       return b;
     };
     // Five exercises, and not the five that are on screen now. A fresh visit gets a new mix.
+    // When some questions stay after Shuffle, keep them on the same number so a green “done” mark does not look like it moved to another exercise.
     const drawFive = (current, must) => {
       const n = Math.min(5, bank.length);
       const cur = new Set(current || []);
@@ -773,7 +774,20 @@
       const fresh = mix(bank.filter(x => x !== force && !cur.has(x)));
       const old = mix(bank.filter(x => x !== force && cur.has(x)));
       const take = fresh.concat(old).slice(0, need);
-      return mix(force == null ? take : take.concat(force));
+      const picked = force == null ? take : take.concat(force);
+      if (!current || !current.length) return mix(picked);
+      const next = Array(n).fill(null);
+      const pool = new Set(picked);
+      for (let k = 0; k < n; k++) {
+        const prev = current[k];
+        if (prev != null && pool.has(prev)) { next[k] = prev; pool.delete(prev); }
+      }
+      const rest = mix([...pool]);
+      let r = 0;
+      for (let k = 0; k < n; k++) {
+        if (next[k] == null) next[k] = rest[r++];
+      }
+      return next;
     };
     let shown = drawFive(null, focusSrc);
     let i = 0;
@@ -869,10 +883,10 @@
         };
       }
 
-      function succeed(msg, shown) {
+      function succeed(msg, revealed) {
         solved = true; solvedAt = Date.now();
-        if (!shown) { markDone(l.id, src); const sq = box.querySelector(`[data-sq="${i}"]`); if (sq) sq.classList.add("ok"); }
-        fb.className = "g-feedback " + (shown ? "shown" : "ok");
+        if (!revealed) { markDone(l.id, src); const sq = box.querySelector(`[data-sq="${i}"]`); if (sq) sq.classList.add("ok"); }
+        fb.className = "g-feedback " + (revealed ? "shown" : "ok");
         fb.innerHTML = `<b>${msg}</b> ${a.explain || ""}`;
         check.hidden = true; reveal.hidden = true; next.hidden = false;
         box.querySelectorAll(".g-opt").forEach(b => { b.disabled = true; if (+b.dataset.o === a.answer) b.classList.add("right"); });
@@ -951,7 +965,14 @@
         dir = k > i ? 1 : -1; i = k; moved = true; keepScroll();
       }));
       const shuf = $("[data-shuffle]");
-      if (shuf) shuf.addEventListener("click", () => { shown = drawFive(shown); dir = 0; i = 0; moved = true; render(); });
+      if (shuf) shuf.addEventListener("click", () => {
+        const keep = shown[i];
+        shown = drawFive(shown);
+        // Stay on the same question when it is still in the new five, so the green “done” square does not look like it jumped onto another exercise number.
+        const at = shown.indexOf(keep);
+        i = at >= 0 ? at : 0;
+        dir = 0; moved = true; render();
+      });
       next.addEventListener("click", e => {
         // Ignore the same Enter key that checked the answer (keyboard click right after solving).
         if (a && e.detail === 0 && Date.now() - solvedAt < 800) return;

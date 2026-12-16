@@ -1079,12 +1079,15 @@ main:has(.dc) { max-width: 1280px; }
 .dc-lvl u { width: 5px; height: 10px; border-radius: 1px; background: var(--rule-strong); text-decoration: none; }
 .dc-lvl u.on { background: var(--lc); }
 .dc-lvl em { font-style: normal; font-weight: 650; color: var(--lc); }
-.lab-steps button.lv, .lab-steps button.lv.ok { background: var(--lc); border-color: var(--lc); color: #15191f; }
+/* Level color fills the step only when it is also done — otherwise a thin bar (avoids “solved” look jumping on Shuffle). */
+.lab-steps button.lv:not(.ok) { box-shadow: inset 0 -3px 0 var(--lc); }
+.lab-steps button.lv.ok { background: var(--lc); border-color: var(--lc); color: #15191f; }
 .dc-tally .dc-lvl { flex-basis: auto; }
 
 /* Levels in math questions: guided lessons, lab Explore and Practice */
 .g-tally, .x-tally, .p-tally { margin: 0 0 10px; }
-.ex-sq.lv, .ex-sq.lv.ok { background: var(--lc); border-color: var(--lc); color: #15191f; }
+.ex-sq.lv:not(.ok) { box-shadow: inset 0 -3px 0 var(--lc); }
+.ex-sq.lv.ok { background: var(--lc); border-color: var(--lc); color: #15191f; }
 .pb-lv { padding: 1px 8px; border-radius: 10px; background: var(--lc); color: #15191f; font: 700 .76rem var(--sans); font-variant-numeric: tabular-nums; }
 .pb-lv:empty { display: none; }
 

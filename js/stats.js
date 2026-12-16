@@ -333,7 +333,12 @@
   function paintLevel(btn, key) {
     const lv = qlevel(key);
     btn.classList.toggle("lv", lv != null);
-    if (lv != null) { btn.style.setProperty("--lc", levelColor(lv)); btn.title = (btn.title ? btn.title.replace(/ · level.*$/, "") + " · " : "") + "level " + lv + "/10"; }
+    if (lv != null) {
+      btn.style.setProperty("--lc", levelColor(lv));
+      btn.title = (btn.title ? btn.title.replace(/ · level.*$/, "") + " · " : "") + "level " + lv + "/10";
+    } else {
+      btn.style.removeProperty("--lc");
+    }
   }
 
   window.STATS = { record, reviewTarget, analyze, render, mini, last, exportData, importData, tally, tallyShown, qlevel, levelColor, levelText, levelBadge, tallyHtml, paintLevel };

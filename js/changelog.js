@@ -3,6 +3,9 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-16", title: "Shuffle keeps your green mark on the same question", items: [
+      ["In guided lessons, Shuffle no longer makes a done/level color look like it jumped onto another exercise number. The mark stays with that question, and a level without “done” is only a thin bar.", "#/l/ml-trees"]
+    ] },
     { date: "2026-12-16", title: "Lesson pictures match the topic", items: [
       ["On Classification (and other ML lessons with an essay), the top picture is the essay diagram you can click into — not the generic module sketch. About this topic now explains classification, the confusion matrix, precision and recall.", "#/l/ml-classify"],
       ["Each lesson picks its own primary essay image (Trees → Decision Trees, First models → Train/Test/Validation) so the wrong diagram no longer shows.", "#/l/ml-trees"]

@@ -363,6 +363,36 @@ def _pc_check(user, test):
       }
       text.innerHTML = body;
       paintStaticCode(text);
+      // Copy button on hint and lesson samples (same pattern as the SQL Course).
+      text.querySelectorAll("pre").forEach(pre => {
+        if (pre.closest(".sqc-pre-wrap")) return;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "sqc-copy";
+        b.textContent = "Copy";
+        b.addEventListener("click", () => {
+          const code = (pre.querySelector("code") || pre).textContent.replace(/\s+$/, "");
+          const done = () => { b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy"; }, 1500); };
+          const fb = () => {
+            const t = document.createElement("textarea");
+            t.value = code;
+            t.style.position = "fixed";
+            t.style.opacity = "0";
+            document.body.appendChild(t);
+            t.select();
+            try { document.execCommand("copy"); } catch (e) { /* ignore */ }
+            t.remove();
+            done();
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, fb);
+          else fb();
+        });
+        const w = document.createElement("div");
+        w.className = "sqc-pre-wrap";
+        pre.parentNode.insertBefore(w, pre);
+        w.appendChild(pre);
+        w.appendChild(b);
+      });
       const c = text.querySelector("[data-continue]");
       if (c) c.onclick = () => { state.done[s.id] = 1; store(state); progress(); tocList(); go(Math.min(STEPS.length - 1, pos + 1)); };
       $("[data-next]").disabled = !next;

@@ -3,6 +3,9 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-16", title: "Topics sidebar opens by chapter", items: [
+      "In Topics, click a subject to expand its lessons (and collapse the others). Related interactive essays show as a clear promo box on the lesson page, and topic pictures stay visible."
+    ] },
     { date: "2026-12-16", title: "Editorial layout for Precision & Recall", items: [
       ["Precision & Recall now reads like a chaptered essay: a chapter rail that follows your scroll, plus three concept cards for precision, recall and F1.", "#/explain/precision-recall"]
     ] },

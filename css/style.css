@@ -110,8 +110,8 @@ h1 .mi { width: 26px; height: 26px; vertical-align: -3px; }
   overflow-y: auto; position: sticky; top: 60px;
   height: calc(100vh - 60px);
 }
-.sidebar h4 {
-  margin: 24px 10px 8px;
+.sidebar h4, .sidebar .side-section {
+  margin: 22px 10px 8px;
   font-size: .72rem; font-weight: 700;
   letter-spacing: .09em; color: var(--ink-faint);
   display: flex; justify-content: space-between;
@@ -121,7 +121,7 @@ h1 .mi { width: 26px; height: 26px; vertical-align: -3px; }
 .sidebar a {
   display: flex; align-items: center; gap: 10px;
   padding: 7px 10px; color: var(--ink-soft);
-  font-size: .9rem; text-decoration: none; border-radius: 3px;
+  font-size: .9rem; text-decoration: none; border-radius: 8px;
 }
 .sidebar a:hover { background: var(--accent-tint); color: var(--ink); text-decoration: none; }
 .sidebar a.active { background: var(--accent-tint); color: var(--accent); font-weight: 600; }
@@ -130,7 +130,30 @@ h1 .mi { width: 26px; height: 26px; vertical-align: -3px; }
   border-radius: 50%; display: grid; place-items: center; font-size: 10px;
 }
 .sidebar .chk.done { background: var(--good); border-color: var(--good); color: var(--paper); }
-.sidebar .hidden { display: none; }
+.sidebar .hidden, .side-mod.hidden { display: none; }
+
+/* Accordion topics: click a topic to reveal its lessons */
+.side-mod { margin: 2px 0; border-radius: 10px; }
+.side-mod.current > .side-mod-btn { color: var(--ink); }
+.side-mod-btn {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 10px; border: 0; border-radius: 10px; background: transparent;
+  color: var(--ink-soft); font: 650 .88rem var(--sans); text-align: left; cursor: pointer;
+}
+.side-mod-btn:hover { background: var(--accent-tint); color: var(--ink); }
+.side-mod.open > .side-mod-btn { background: color-mix(in srgb, var(--accent-tint) 70%, var(--paper)); color: var(--ink); }
+.side-mod-label { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.side-mod-meta { display: flex; align-items: center; gap: 6px; flex: none; }
+.side-mod-pct { font: 600 .68rem var(--mono); color: var(--ink-faint); }
+.side-mod-chev {
+  width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent;
+  border-top: 5px solid var(--ink-faint); transition: transform .15s ease;
+}
+.side-mod.open .side-mod-chev { transform: rotate(180deg); }
+.side-mod-body { display: flex; flex-direction: column; padding: 2px 0 8px 6px; border-left: 2px solid var(--rule); margin: 0 8px 6px 14px; }
+.side-mod-body[hidden] { display: none; }
+.side-mod-body .side-overview { font-weight: 600; color: var(--ink-soft); }
+.side-mod-body a { font-size: .86rem; padding: 6px 10px; }
 
 main {
   padding: 28px clamp(16px, 3vw, 36px) 56px;
@@ -1122,6 +1145,11 @@ main:has(.dc) { max-width: 1280px; }
 .topic-img-d { margin: 10px 0 16px; }
 .topic-img-d summary { cursor: pointer; font-weight: 600; color: var(--muted, #667); }
 .topic-img-d .topic-img { margin-top: 10px; }
+.topic-img-lesson { margin: 14px 0 18px; }
+.topic-img-cap { display: block; margin: 0 0 8px; font: 650 .82rem var(--sans); color: var(--ink-faint); letter-spacing: .02em; }
+.topic-box-open { margin: 18px 0 14px; padding: 16px 20px 18px; border: 1px solid var(--rule); border-radius: 12px; background: var(--accent-tint); }
+.topic-box-open .topic-box-h { margin: 0 0 8px; padding: 0; border: 0; font: 650 1rem var(--sans); color: var(--accent); }
+.essay-promo { margin-top: 12px; margin-bottom: 18px; }
 
 /* Site-wide search */
 .gsearch { position: relative; margin-left: auto; flex: 0 1 280px; min-width: 150px; }

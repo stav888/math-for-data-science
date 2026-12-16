@@ -44,6 +44,29 @@
       lead: "Ask a database questions: filter, group, join tables, and build reports." }
   };
   modules.forEach(m => { m.track = m.track || "math"; });
+  // Visual essays linked from related lessons (shown as a promo box, never buried).
+  const ESSAYS = [
+    {
+      id: "precision-recall",
+      href: "#/explain/precision-recall",
+      title: "Precision & Recall",
+      blurb: "Interactive essay: scroll the story, drag the threshold, and feel the precision–recall tradeoff.",
+      lessons: ["ml-classify", "ml-first"],
+      modules: ["py-ml"]
+    }
+  ];
+  function essayPromoFor(l) {
+    const hits = ESSAYS.filter(e =>
+      (e.lessons && e.lessons.includes(l.id)) ||
+      (e.modules && e.modules.includes(l.module.id) && e.lessons && e.lessons.includes(l.id))
+    );
+    // Prefer lesson-specific; also show module essays only on listed lessons.
+    const list = hits.length ? hits : ESSAYS.filter(e => e.lessons && e.lessons.includes(l.id));
+    if (!list.length) return "";
+    return list.map(e =>
+      `<a class="lab-promo essay-promo" href="${e.href}"><b>Interactive essay · ${esc(e.title)}</b><span>${esc(e.blurb)}</span><span class="lab-go" aria-hidden="true">→</span></a>`
+    ).join("");
+  }
   let track = ["python", "sql"].includes(localStorage.getItem("m4ds-track")) ? localStorage.getItem("m4ds-track") : "math";
   const tModules = () => modules.filter(m => m.track === track);
   const tAll = () => all.filter(l => l.module.track === track);
@@ -181,6 +204,14 @@
     </section>`;
   }
 
+  const SIDE_OPEN_KEY = "m4ds-side-open-v1";
+  function readSideOpen() {
+    try { return JSON.parse(localStorage.getItem(SIDE_OPEN_KEY) || "{}"); } catch (e) { return {}; }
+  }
+  function writeSideOpen(map) {
+    try { localStorage.setItem(SIDE_OPEN_KEY, JSON.stringify(map)); } catch (e) { /* ignore */ }
+  }
+
   function renderSidebar(activeId) {
     const toolLinks = [];
     if (track === "math") {
@@ -200,17 +231,61 @@
     }
     toolLinks.push({ href: "#/stats/" + track, label: "My analysis", on: location.hash.startsWith("#/stats/" + track) });
 
+    const openMap = readSideOpen();
+    const activeLesson = activeId ? byId(activeId) : null;
+    const hashMod = (location.hash.match(/^#\/m\/([^/]+)/) || [])[1];
+    const hashNb = (location.hash.match(/^#\/nb\/([^/]+)/) || [])[1];
+    const forceOpenId = (activeLesson && activeLesson.module.id) || hashMod || hashNb || null;
+
     sideList.innerHTML = `<a href="${TRACKS[track].home}" class="${location.hash === TRACKS[track].home || (track === "math" && (location.hash === "" || location.hash === "#/")) ? "active" : ""}">Home</a>` +
-      (toolLinks.length ? `<h4>Practice &amp; tools</h4>` + toolLinks.map(x => `<a href="${x.href}" class="${x.on ? "active" : ""}">${esc(x.label)}</a>`).join("") : "") +
-      tModules().map(m => `
-      <h4><a href="#/m/${m.id}" style="padding:0;color:inherit">${icon(m.icon)} ${esc(m.title)}</a><span>${pct(m.lessons)}%</span></h4>
-      ${m.lessons.map(l => `
-        <a href="#/l/${l.id}" data-title="${esc(l.title.toLowerCase())}" class="${l.id === activeId ? "active" : ""}">
-          <span class="chk ${isDone(l.id) ? "done" : ""}">${isDone(l.id) ? "&#10003;" : ""}</span>${esc(l.title)}
-        </a>`).join("")}
-      ${NOTEBOOKS[m.id] ? `<a href="#/nb/${m.id}" class="nb-side${location.hash === "#/nb/" + m.id ? " active" : ""}"><span class="chk">&gt;_</span>Python notebook</a>` : ""}
-      ${window.PLAYGROUND ? `<a href="${pgFor(m)}" class="nb-side"><span class="chk">&lt;/&gt;</span>Playground</a>` : ""}
-    `).join("");
+      (toolLinks.length ? `<h4 class="side-section">Practice &amp; tools</h4>` + toolLinks.map(x => `<a href="${x.href}" class="${x.on ? "active" : ""}">${esc(x.label)}</a>`).join("") : "") +
+      `<h4 class="side-section">Topics</h4>` +
+      tModules().map(m => {
+        const onLesson = !!(activeLesson && activeLesson.module.id === m.id);
+        const onMod = location.hash === "#/m/" + m.id || hashNb === m.id;
+        const expanded = forceOpenId === m.id || !!openMap[m.id];
+        return `<div class="side-mod${expanded ? " open" : ""}${onLesson || onMod ? " current" : ""}" data-mid="${m.id}">
+          <button type="button" class="side-mod-btn" aria-expanded="${expanded ? "true" : "false"}" data-toggle-mod="${m.id}">
+            <span class="side-mod-label">${icon(m.icon)} ${esc(m.title)}</span>
+            <span class="side-mod-meta"><span class="side-mod-pct">${pct(m.lessons)}%</span><span class="side-mod-chev" aria-hidden="true"></span></span>
+          </button>
+          <div class="side-mod-body"${expanded ? "" : " hidden"}>
+            <a href="#/m/${m.id}" class="side-overview${onMod && !onLesson ? " active" : ""}">Overview</a>
+            ${m.lessons.map(l => `
+              <a href="#/l/${l.id}" data-title="${esc(l.title.toLowerCase())}" class="${l.id === activeId ? "active" : ""}">
+                <span class="chk ${isDone(l.id) ? "done" : ""}">${isDone(l.id) ? "&#10003;" : ""}</span>${esc(l.title)}
+              </a>`).join("")}
+            ${NOTEBOOKS[m.id] ? `<a href="#/nb/${m.id}" class="nb-side${location.hash === "#/nb/" + m.id ? " active" : ""}"><span class="chk">&gt;_</span>Python notebook</a>` : ""}
+            ${window.PLAYGROUND ? `<a href="${pgFor(m)}" class="nb-side"><span class="chk">&lt;/&gt;</span>Playground</a>` : ""}
+          </div>
+        </div>`;
+      }).join("");
+
+    sideList.querySelectorAll("[data-toggle-mod]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-toggle-mod");
+        const wrap = btn.closest(".side-mod");
+        const body = wrap.querySelector(".side-mod-body");
+        const willOpen = body.hasAttribute("hidden");
+        // Accordion: one topic open at a time (clearer browse, like a chapter list).
+        sideList.querySelectorAll(".side-mod").forEach(other => {
+          const otherId = other.getAttribute("data-mid");
+          const otherBody = other.querySelector(".side-mod-body");
+          const otherBtn = other.querySelector(".side-mod-btn");
+          if (otherId === id) return;
+          other.classList.remove("open");
+          otherBody.setAttribute("hidden", "");
+          otherBtn.setAttribute("aria-expanded", "false");
+          openMap[otherId] = false;
+        });
+        wrap.classList.toggle("open", willOpen);
+        if (willOpen) body.removeAttribute("hidden"); else body.setAttribute("hidden", "");
+        btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        openMap[id] = willOpen;
+        writeSideOpen(openMap);
+      });
+    });
+
     const p = pct(tAll());
     document.getElementById("overallBar").style.width = p + "%";
     document.getElementById("overallTxt").textContent = p + "%";
@@ -223,10 +298,30 @@
 
   function applySearch() {
     const q = document.getElementById("search").value.trim().toLowerCase();
-    sidebar.querySelectorAll("a[data-title]").forEach(a => {
-      const lesson = byId(a.getAttribute("href").slice(4));
-      const hay = a.dataset.title + " " + (lesson.summary || "").toLowerCase() + " " + (lesson.tags || []).join(" ");
-      a.classList.toggle("hidden", q && !hay.includes(q));
+    sidebar.querySelectorAll(".side-mod").forEach(mod => {
+      let any = false;
+      mod.querySelectorAll("a[data-title]").forEach(a => {
+        const lesson = byId(a.getAttribute("href").slice(4));
+        const hay = a.dataset.title + " " + (lesson && lesson.summary || "").toLowerCase() + " " + ((lesson && lesson.tags) || []).join(" ");
+        const hide = !!(q && !hay.includes(q));
+        a.classList.toggle("hidden", hide);
+        if (!hide) any = true;
+      });
+      if (q) {
+        // While searching, open modules that still have a visible lesson.
+        const body = mod.querySelector(".side-mod-body");
+        const btn = mod.querySelector(".side-mod-btn");
+        if (any) {
+          mod.classList.add("open");
+          body.removeAttribute("hidden");
+          btn.setAttribute("aria-expanded", "true");
+          mod.classList.remove("hidden");
+        } else {
+          mod.classList.add("hidden");
+        }
+      } else {
+        mod.classList.remove("hidden");
+      }
     });
   }
 
@@ -839,7 +934,8 @@
       <div class="crumbs"><a href="${TRACKS[track].home}">Home</a> / <a href="#/m/${l.module.id}">${esc(l.module.title)}</a> / Lesson ${l.index + 1}</div>
       <h1>${esc(l.title)}</h1>
       <p class="lead">${l.summary}</p>
-      ${l.module.img ? `<details class="topic-img-d" open><summary>Topic picture: ${esc(l.module.title)}</summary><figure class="topic-img"><img src="${l.module.img}" alt="${esc(l.module.title)} explained in one picture" loading="lazy"></figure></details>` : ""}
+      ${l.module.img ? `<figure class="topic-img topic-img-lesson"><figcaption class="topic-img-cap">Topic picture</figcaption><img src="${l.module.img}" alt="${esc(l.module.title)} explained in one picture" loading="lazy"></figure>` : ""}
+      ${essayPromoFor(l)}
       ${level() === "beginner" && window.PLAIN && window.PLAIN[l.id] ? (() => {
         const p = window.PLAIN[l.id], pre = p.pre && byId(p.pre);
         return `<aside class="plain"><h2>In plain words</h2><p>${p.idea}</p>
@@ -853,11 +949,12 @@
         <a class="btn ghost small" href="#/nb/${l.module.id}">Open the notebook</a></p>` : ""}
       ${mode === "guided" && window.PY_EXPLAIN && window.PY_EXPLAIN[l.id] ? (() => {
         const x = window.PY_EXPLAIN[l.id];
-        return `<details class="topic-box" open><summary>About this topic</summary>
+        return `<aside class="topic-box topic-box-open" aria-label="About this topic">
+          <h2 class="topic-box-h">About this topic</h2>
           <p>${x.what}</p>
           ${x.code ? `<pre><code>${x.code}</code></pre>` : ""}
           ${x.points ? `<ul>${x.points.map(p => `<li>${p}</li>`).join("")}</ul>` : ""}
-          <p class="topic-why"><b>Why it matters:</b> ${x.why}</p></details>`;
+          <p class="topic-why"><b>Why it matters:</b> ${x.why}</p></aside>`;
       })() : ""}
       ${mode === "guided" ? `<section class="guided"></section>` : `
       <article class="content">${l.body}</article>

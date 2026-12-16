@@ -380,7 +380,7 @@ print("recall   :", round(recall_score(y_test, guess), 2))</code></pre>
 <li><b>Recall</b>: of all the real "yes" cases, how many the model found.</li>
 </ul>
 <p>When one class is rare, accuracy misleads: if 1 of 100 payments is fraud, a model that always says "not fraud" is 99% accurate and completely useless.</p>
-<p><a class="btn ghost" href="#/explain/precision-recall">Interactive lab: move the threshold and watch precision vs recall</a></p>`, [
+<p><a class="lab-promo essay-promo" href="#/explain/precision-recall"><b>Interactive essay · Precision &amp; Recall</b><span>Scroll the story, drag the threshold, and feel how precision and recall trade off.</span><span class="lab-go" aria-hidden="true">→</span></a></p>`, [
 ["Recall answers:", ["how many real positives were found", "how many guesses were positive", "how fast the model is", "how many columns exist"], 0, "Found ÷ all real positives."],
 ["For rare fraud, which is misleading on its own?", ["recall", "precision", "accuracy", "the confusion matrix"], 2, "Always saying no already scores high."],
 ["<code>predict_proba</code> returns…", ["probabilities", "labels only", "errors", "weights"], 0, "One probability per class."]

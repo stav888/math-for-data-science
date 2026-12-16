@@ -111,14 +111,19 @@ Object.assign(GUIDED, {
     CQ("Which measure matters most?", ["recall", "precision", "speed", "number of features"], 0, "You want to find as many sick patients as possible.", "Which counts the missed ones?", ["Missed cases lower recall."]))
 ],
 "ml-trees": [
-  ask(code("if weight > 120:\n    if sweet > 4: return \"apple\"\n    return \"pear\"\nreturn \"lemon\""),
-    CQ("What is a fruit with weight 150 and sweet 6?", ["apple", "pear", "lemon", "unknown"], 0, "Both questions are yes.", "Follow the questions.", ["150 > 120.", "6 > 4 → apple."])),
-  ask("<p>Train accuracy 1.00, test accuracy 0.70.</p>",
-    CQ("What happened?", ["underfitting", "overfitting", "all is well", "the data is empty"], 1, "It memorised.", "Compare the two scores.", ["Big gap → overfitting."])),
-  ask("<p>101 trees vote. 60 say yes and 41 say no.</p>",
-    CQ("The forest answers…", ["yes", "no", "maybe", "an error"], 0, "The majority wins.", "Which has more votes?", ["60 > 41."])),
-  ask("<p>5-fold cross-validation scores: 0.8, 0.9, 0.7, 0.8, 0.8.</p>",
-    Q("What is the average score?", 0.8, "4.0 / 5.", "Add, then divide by 5.", ["Sum 4.0.", "/ 5 = 0.8."]))
+  ask(`<p>A <b>decision tree</b> is a chain of yes/no questions about the features. Start at the root, follow the answers, and land on a leaf that gives the prediction — like a game of twenty questions.</p>
+${code("if weight > 120:\n    if sweet > 4: return \"apple\"\n    return \"pear\"\nreturn \"lemon\"")}
+<p>Read the code top to bottom: each <code>if</code> is one split.</p>`,
+    CQ("What is a fruit with weight 150 and sweet 6?", ["apple", "pear", "lemon", "unknown"], 0, "Both questions are yes, so you reach apple.", "Follow each if in order.", ["150 > 120 → go inside.", "6 > 4 → apple."])),
+  ask(`<p><b>Overfitting</b> means the tree memorised the training rows instead of learning a pattern that works on new data. A classic sign: almost perfect on train, much worse on test.</p>
+<p>Train accuracy 1.00, test accuracy 0.70.</p>`,
+    CQ("What happened?", ["underfitting", "overfitting", "all is well", "the data is empty"], 1, "Perfect on train and weak on test = memorising.", "Compare the two scores.", ["Big gap → overfitting."])),
+  ask(`<p>A <b>random forest</b> trains many trees on slightly different views of the data, then lets them <b>vote</b>. One odd tree can be wrong; the majority is usually steadier.</p>
+<p>101 trees vote. 60 say yes and 41 say no.</p>`,
+    CQ("The forest answers…", ["yes", "no", "maybe", "an error"], 0, "The majority wins.", "Which side has more votes?", ["60 > 41 → yes."])),
+  ask(`<p><b>Cross-validation</b> cuts the data into folds. Each fold takes a turn as the test set, so one lucky split cannot fool you. The score you report is usually the <b>average</b> across folds.</p>
+<p>5-fold cross-validation scores: 0.8, 0.9, 0.7, 0.8, 0.8.</p>`,
+    Q("What is the average score?", 0.8, "4.0 / 5 = 0.8.", "Add the five scores, then divide by 5.", ["Sum = 4.0.", "4.0 / 5 = 0.8."]))
 ],
 "ml-pipeline": [
   ask("<p>Scaling a column: subtract the mean, divide by the standard deviation. Mean 50, std 10.</p>",

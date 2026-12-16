@@ -927,5 +927,5 @@ _q(ns)
     });
   }
 
-  window.NOTEBOOK = { render, loadPython, newNamespace, flushOut, enhanceCodeBlocks, attachHighlight, renderQueryTable, loadImports, takeCharts, addCharts, notInBrowser, notInBrowserKey, unsupportedHtml, colabUrl, colabCode, serviceSteps, copyAndOpen, openInColab, openInDeepnote, serviceRowHtml, bindServiceRow, deepnoteUrl };
+  window.NOTEBOOK = { render, loadPython, newNamespace, flushOut, enhanceCodeBlocks, attachHighlight, highlight, renderQueryTable, loadImports, takeCharts, addCharts, notInBrowser, notInBrowserKey, unsupportedHtml, colabUrl, colabCode, serviceSteps, copyAndOpen, openInColab, openInDeepnote, serviceRowHtml, bindServiceRow, deepnoteUrl };
 })();

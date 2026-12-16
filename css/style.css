@@ -1488,6 +1488,14 @@ main:has(.dc) { max-width: 1760px; padding-left: clamp(16px, 3vw, 48px); padding
 .sqc-right .code-wrap .ln { padding: 14px 8px 0 0; font: 400 .74rem var(--mono); line-height: calc(.9rem * 1.55); }
 .sqc-right .code-wrap .hl { color: var(--code-fg); }
 .sqc-right .dc-bar { border: 0; padding: 10px 0; }
+/* Python course: static hint / lesson samples use the same token colors as the editor */
+.sqc-text pre.sqc-static-code {
+  margin: 10px 0 0; padding: 12px 14px; border-radius: 4px;
+  background: var(--code-bg); color: var(--code-fg);
+  font: 400 .9rem/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4;
+  overflow: auto;
+}
+.sqc-text details > summary { cursor: pointer; }
 /* Python course: editor fills the right column (colored like Playground); buttons wrap on narrow screens */
 .sqc-right .pg-code.sqc-code { display: block; width: 100%; min-width: 0; }
 .sqc-right .sqc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

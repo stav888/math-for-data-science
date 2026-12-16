@@ -335,17 +335,33 @@ def _pc_check(user, test):
       main.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(+b.dataset.go));
     }
 
+    function colorCode(src) {
+      if (window.NOTEBOOK && window.NOTEBOOK.highlight) return window.NOTEBOOK.highlight(src);
+      return esc(src);
+    }
+    function paintStaticCode(root) {
+      root.querySelectorAll("pre > code").forEach(codeEl => {
+        const pre = codeEl.parentElement;
+        if (pre.classList.contains("hl")) return;
+        const colored = document.createElement("pre");
+        colored.className = "hl sqc-static-code";
+        colored.setAttribute("aria-hidden", "false");
+        colored.innerHTML = colorCode(codeEl.textContent.replace(/\n+$/, ""));
+        pre.replaceWith(colored);
+      });
+    }
     function show() {
       const s = STEPS[pos];
       const next = pos < STEPS.length - 1;
       let body = `<p class="sqc-kind">${esc(s.moduleTitle)} &middot; ${s.kind === "learn" ? "Lesson" : "Exercise"}</p><h2>${esc(s.title)}</h2>${s.body || ""}`;
       if (s.kind === "ex") {
-        body += `<div class="sqc-task"><b>Task</b><p>${s.task}</p></div><details><summary>Hint</summary><pre><code>${esc(s.hint)}</code></pre></details><div data-feedback></div>`;
+        body += `<div class="sqc-task"><b>Task</b><p>${s.task}</p></div><details><summary>Hint</summary><pre class="hl sqc-static-code">${colorCode(s.hint)}</pre></details><div data-feedback></div>`;
         if (state.done[s.id]) body += `<p class="good">Solved.</p>`;
       } else {
         body += `<p><button class="btn" data-continue>${state.done[s.id] ? "Continue" : "Mark as read and continue"}</button></p>`;
       }
       text.innerHTML = body;
+      paintStaticCode(text);
       const c = text.querySelector("[data-continue]");
       if (c) c.onclick = () => { state.done[s.id] = 1; store(state); progress(); tocList(); go(Math.min(STEPS.length - 1, pos + 1)); };
       $("[data-next]").disabled = !next;

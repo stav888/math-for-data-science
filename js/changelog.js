@@ -3,6 +3,12 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-16", title: "Python Course: 15 topic modules plus a mini project", items: [
+      ["The Python Course now has 16 modules (53 steps): introduction, input/output, operators, data types, decisions, loops, functions, range, classes, strings, arrays, math, files, CSV, exceptions, and a shopping-cart mini project.", "#/pycourse"],
+      "All lessons and exercises are written for this site. Topic coverage was planned from common beginner syllabi; nothing was copied from another course app.",
+      "File and CSV exercises use in-memory StringIO so the same code runs in the browser and in Jupyter.",
+      "You can still open any module in any order."
+    ] },
     { date: "2026-12-16", title: "Python Course: short steps in modules you can take in any order", items: [
       "New Python Course in the Python track, in the same style as the SQL Course: a contents list on the left, a lesson, then a code editor with Run and Check.",
       "Seven modules, 25 steps: values, text, lists and loops, dictionaries, functions, errors, and a shopping-cart mini project. You can open any module first.",

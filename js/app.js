@@ -1012,6 +1012,14 @@
       };
       runDemos(box);
       typeset(box);
+      // Color Python in guided lesson <pre> like the notebooks / playground.
+      if (window.NOTEBOOK && window.NOTEBOOK.highlight) {
+        box.querySelectorAll(".g-text pre code").forEach(el => {
+          if (el.dataset.hl) return;
+          el.innerHTML = window.NOTEBOOK.highlight(el.textContent);
+          el.dataset.hl = "1";
+        });
+      }
       if (moved) { moved = false; const gi = box.querySelector(".g-input"); if (gi && !gi.disabled) gi.focus({ preventScroll: true }); }
     }
     render();

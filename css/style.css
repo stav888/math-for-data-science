@@ -395,6 +395,22 @@ a.btn.ghost { color: var(--ink); }
 .g-step { font-size: .74rem; font-weight: 700; color: var(--ink-faint); margin-bottom: 12px; }
 .g-text { font-family: var(--serif); font-size: 1.18rem; line-height: 1.6; max-width: 66ch; }
 .g-text > :first-child { margin-top: 0; }
+/* Same dark colored code blocks as notes / playground (keywords, strings, numbers). */
+.g-text pre {
+  background: var(--code-bg);
+  color: var(--code-fg);
+  padding: 14px 16px;
+  border-radius: 4px;
+  overflow-x: auto;
+  font: 400 .86rem/1.55 var(--mono);
+  tab-size: 4;
+}
+.g-text pre code {
+  background: none;
+  color: inherit;
+  padding: 0;
+  font: inherit;
+}
 .g-ask { margin-top: 28px; }
 .g-q { font-weight: 650; font-size: 1rem; }
 .g-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 12px; }

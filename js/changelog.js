@@ -4,7 +4,8 @@
 (function () {
   const ENTRIES = [
     { date: "2026-12-16", title: "Exercise colors: green / amber / level fill", items: [
-      ["Guided lesson numbers: green only after a correct answer, amber after a try that is not solved yet, and a level fill (1–10) on the cube from how you solved it. Colors are saved in this browser and come back when you return.", "#/l/ml-trees"]
+      ["Guided lesson numbers: green only after a correct answer, amber after a try that is not solved yet, and a level fill (1–10) on the cube from how you solved it. Colors are saved in this browser and come back when you return.", "#/l/ml-trees"],
+      ["Code samples inside guided lessons use the same dark colored highlighting as the notebooks.", "#/l/ml-trees"]
     ] },
     { date: "2026-12-16", title: "Shuffle keeps your green mark on the same question", items: [
       ["In guided lessons, Shuffle no longer makes a done/level color look like it jumped onto another exercise number. The mark stays with that question, and a level without “done” is only a thin bar.", "#/l/ml-trees"]

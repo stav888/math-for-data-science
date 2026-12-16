@@ -3,6 +3,13 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-16", title: "Python Course: short steps in modules you can take in any order", items: [
+      "New Python Course in the Python track, in the same style as the SQL Course: a contents list on the left, a lesson, then a code editor with Run and Check.",
+      "Seven modules, 25 steps: values, text, lists and loops, dictionaries, functions, errors, and a shopping-cart mini project. You can open any module first.",
+      "Each exercise is checked against hidden tests on your variables. Hints are under the task.",
+      "The course uses only standard Python, so the same code runs here and in Jupyter.",
+      ["Open the Python Course", "#/pycourse"]
+    ] },
     { date: "2026-12-16", title: "spaCy: a notebook for Colab and a button", items: [
       ["The Playground now says plainly that spaCy cannot run in the browser, and gives three ways to run that code: copy your own code and open a blank Colab, open the ready spaCy notebook in Colab, or download the notebook for Jupyter.", "#/playground"],
       "The copy buttons put your code plus the two install lines on the clipboard and open a new Colab or Deepnote tab, then show the three steps: paste, run, done. Nothing is saved in Google Drive unless you save it yourself.",

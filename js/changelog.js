@@ -3,6 +3,11 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-16", title: "More interactive ML essays", items: [
+      ["Decision Trees: depth slider, axis-aligned splits, entropy lab, and overfitting on held-out trunks.", "#/explain/decision-trees"],
+      ["ROC & AUC: sweep the threshold on a live ROC curve and read the area under it.", "#/explain/roc-auc"],
+      ["Bias & Variance: dial polynomial degree and watch underfit vs overfit on a noisy curve.", "#/explain/bias-variance"]
+    ] },
     { date: "2026-12-16", title: "Train, Test & Validation essay", items: [
       ["Interactive essay: three data piles, feature buttons, a live decision boundary, and drag-able training pets — so you feel why validation chooses and the test set only reports.", "#/explain/train-test-validation"]
     ] },

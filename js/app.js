@@ -54,6 +54,27 @@
       lessons: ["ml-first", "ml-pipeline", "ml-trees"],
     },
     {
+      id: "decision-trees",
+      href: "#/explain/decision-trees",
+      title: "Decision Trees",
+      blurb: "Interactive essay: nested splits, entropy, information gain, and why depth too deep overfits.",
+      lessons: ["ml-trees"],
+    },
+    {
+      id: "roc-auc",
+      href: "#/explain/roc-auc",
+      title: "ROC & AUC",
+      blurb: "Interactive essay: sweep the threshold on a ROC curve and read AUC as ranking quality.",
+      lessons: ["ml-classify"],
+    },
+    {
+      id: "bias-variance",
+      href: "#/explain/bias-variance",
+      title: "Bias & Variance",
+      blurb: "Interactive essay: move model complexity and watch underfit vs overfit on a noisy curve.",
+      lessons: ["ml-curves", "ml-trees"],
+    },
+    {
       id: "precision-recall",
       href: "#/explain/precision-recall",
       title: "Precision & Recall",
@@ -1199,6 +1220,24 @@
       renderSidebar(null);
       document.title = "Train, Test & Validation · " + siteTitle();
       window.EXPLAIN_TTV.render(main, { home: TRACKS.python.home, esc });
+    }
+    else if (kind === "explain" && id === "decision-trees" && window.EXPLAIN_TREES) {
+      setTrack("python");
+      renderSidebar(null);
+      document.title = "Decision Trees · " + siteTitle();
+      window.EXPLAIN_TREES.render(main, { home: TRACKS.python.home, esc });
+    }
+    else if (kind === "explain" && id === "roc-auc" && window.EXPLAIN_ROC) {
+      setTrack("python");
+      renderSidebar(null);
+      document.title = "ROC & AUC · " + siteTitle();
+      window.EXPLAIN_ROC.render(main, { home: TRACKS.python.home, esc });
+    }
+    else if (kind === "explain" && id === "bias-variance" && window.EXPLAIN_BV) {
+      setTrack("python");
+      renderSidebar(null);
+      document.title = "Bias & Variance · " + siteTitle();
+      window.EXPLAIN_BV.render(main, { home: TRACKS.python.home, esc });
     }
     else if (kind === "changelog" && window.CHANGELOG) {
       renderSidebar(null);

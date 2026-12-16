@@ -381,7 +381,8 @@ print("recall   :", round(recall_score(y_test, guess), 2))</code></pre>
 <li><b>Recall</b>: of all the real "yes" cases, how many the model found.</li>
 </ul>
 <p>When one class is rare, accuracy misleads: if 1 of 100 payments is fraud, a model that always says "not fraud" is 99% accurate and completely useless.</p>
-<p><a class="lab-promo essay-promo" href="#/explain/precision-recall"><b>Interactive essay · Precision &amp; Recall</b><span>Scroll the story, drag the threshold, and feel how precision and recall trade off.</span><span class="lab-go" aria-hidden="true">→</span></a></p>`, [
+<p><a class="lab-promo essay-promo" href="#/explain/precision-recall"><b>Interactive essay · Precision &amp; Recall</b><span>Scroll the story, drag the threshold, and feel how precision and recall trade off.</span><span class="lab-go" aria-hidden="true">→</span></a></p>
+<p><a class="lab-promo essay-promo" href="#/explain/roc-auc"><b>Interactive essay · ROC &amp; AUC</b><span>Sweep the threshold on a ROC curve and read AUC as ranking quality.</span><span class="lab-go" aria-hidden="true">→</span></a></p>`, [
 ["Recall answers:", ["how many real positives were found", "how many guesses were positive", "how fast the model is", "how many columns exist"], 0, "Found ÷ all real positives."],
 ["For rare fraud, which is misleading on its own?", ["recall", "precision", "accuracy", "the confusion matrix"], 2, "Always saying no already scores high."],
 ["<code>predict_proba</code> returns…", ["probabilities", "labels only", "errors", "weights"], 0, "One probability per class."]
@@ -411,7 +412,9 @@ print(round(forest.score(X_test, y_test), 2))</code></pre>
 <h2>Cross-validation: more than one test</h2>
 <pre><code>scores = cross_val_score(DecisionTreeClassifier(max_depth=3, random_state=0), X, y, cv=5)
 print(scores.round(2), "average", scores.mean().round(2))</code></pre>
-<p>The data is cut into 5 parts and each part takes a turn as the test, so one lucky split cannot fool you.</p>`, [
+<p>The data is cut into 5 parts and each part takes a turn as the test, so one lucky split cannot fool you.</p>
+<p><a class="lab-promo essay-promo" href="#/explain/decision-trees"><b>Interactive essay · Decision Trees</b><span>Nested splits, entropy, information gain, and why depth too deep overfits.</span><span class="lab-go" aria-hidden="true">→</span></a></p>
+<p><a class="lab-promo essay-promo" href="#/explain/bias-variance"><b>Interactive essay · Bias &amp; Variance</b><span>Move complexity and watch underfit vs overfit.</span><span class="lab-go" aria-hidden="true">→</span></a></p>`, [
 ["Train score 1.00 and test score 0.75 suggests…", ["underfitting", "overfitting", "a perfect model", "no data"], 1, "It memorised the training set."],
 ["A random forest is…", ["one very deep tree", "many trees voting", "a straight line", "a clustering method"], 1, "An ensemble of trees."],
 ["In 5-fold cross-validation each part is used as the test…", ["never", "once", "5 times", "only if it is first"], 1, "The parts take turns."]

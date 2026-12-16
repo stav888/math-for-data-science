@@ -383,6 +383,72 @@ def train_test_validation():
     save(fig, "train-test-validation", "explain-train-test-validation.png")
 
 
-for f in (basics, text, collections, funcs, oop, io, numpy_, pandas_, algo, charts, sql, product, ml, nn, rl, precision_recall, train_test_validation):
+def decision_trees():
+    fig, ax = canvas("Decision Trees", "Nested yes/no cuts — stop before you memorise noise")
+    # simple tree sketch
+    ax.add_patch(Circle((6.0, 4.6), 0.35, fc=BLUE, ec=INK, lw=1.5))
+    ax.text(6.0, 4.6, "D?", ha="center", va="center", color="white", fontsize=12, fontweight="bold")
+    arrow(ax, (5.7, 4.3), (3.8, 3.4), color=GREY, lw=2)
+    arrow(ax, (6.3, 4.3), (8.2, 3.4), color=GREY, lw=2)
+    box(ax, 2.4, 2.55, 2.8, 0.9, "Height?", ec=TEAL, fs=14, bold=True)
+    box(ax, 7.0, 2.55, 2.8, 0.9, "Oak leaf", ec=AMBER, fs=14, bold=True)
+    arrow(ax, (3.2, 2.55), (2.2, 1.5), color=GREY, lw=2)
+    arrow(ax, (4.4, 2.55), (5.0, 1.5), color=GREY, lw=2)
+    box(ax, 1.1, 0.7, 2.2, 0.75, "Apple", ec=CORAL, fs=13)
+    box(ax, 4.0, 0.7, 2.2, 0.75, "Cherry", ec=TEAL, fs=13)
+    ax.text(9.5, 1.6, "Deeper → more cuts\nRisk: overfitting", ha="center", fontsize=12, color=GREY)
+    save(fig, "decision-trees", "explain-decision-trees.png")
+
+
+def roc_auc():
+    fig, ax = canvas("ROC & AUC", "Every threshold is a point; AUC is the area under the curve")
+    # axes box
+    box(ax, 1.0, 0.8, 5.5, 4.2, "", ec=GREY)
+    ax.text(1.2, 4.7, "TPR", fontsize=12, color=GREY)
+    ax.text(5.8, 0.95, "FPR", ha="right", fontsize=12, color=GREY)
+    xs = np.linspace(0, 1, 40)
+    ys = 1 - (1 - xs) ** 2.2
+    px = 1.0 + 0.4 + xs * 4.7
+    py = 0.8 + 0.4 + ys * 3.4
+    ax.plot(px, py, color=BLUE, lw=3)
+    ax.fill_between(px, 0.8 + 0.4, py, color=BLUE, alpha=0.15)
+    ax.plot([1.4, 6.1], [1.2, 4.6], color=GREY, lw=1.5, ls="--")
+    ax.plot(1.4 + 0.45 * 4.7, 1.2 + 0.72 * 3.4, "o", color=CORAL, ms=12)
+    box(ax, 7.0, 2.8, 4.5, 1.8, "", ec=TEAL)
+    ax.text(9.25, 4.1, "AUC ≈ area", ha="center", fontsize=18, fontweight="bold", color=TEAL)
+    ax.text(9.25, 3.4, "0.5 ≈ coin flip\n→ 1.0 better ranking", ha="center", fontsize=13, color=INK)
+    save(fig, "roc-auc", "explain-roc-auc.png")
+
+
+def bias_variance():
+    fig, ax = canvas("Bias & Variance", "Too stiff misses the curve; too wiggly chases noise")
+    x = np.linspace(0.4, 3.6, 80)
+    truth = 2.8 + 0.9 * np.sin(2.2 * x)
+    ax.plot(x, truth, color=GREY, lw=2, ls="--")
+    rng = np.random.default_rng(2)
+    xs = np.linspace(0.5, 3.5, 14)
+    ys = 2.8 + 0.9 * np.sin(2.2 * xs) + rng.normal(0, 0.22, len(xs))
+    ax.scatter(xs, ys, s=36, c=BLUE, zorder=3, edgecolors="white", linewidths=0.8)
+    # underfit
+    ax.plot([0.4, 3.6], [2.5, 3.2], color=CORAL, lw=2.5)
+    ax.text(0.5, 4.7, "high bias", color=CORAL, fontsize=13, fontweight="bold")
+    # overfit wiggle
+    x2 = np.linspace(4.2, 7.4, 80)
+    wiggle = 2.8 + 0.9 * np.sin(2.2 * (x2 - 3.8)) + 0.35 * np.sin(9 * (x2 - 3.8))
+    ax.plot(x2, wiggle, color=AMBER, lw=2.5)
+    xs2 = xs + 3.8
+    ax.scatter(xs2, ys, s=36, c=BLUE, zorder=3, edgecolors="white", linewidths=0.8)
+    ax.text(4.3, 4.7, "high variance", color=AMBER, fontsize=13, fontweight="bold")
+    # sweet
+    x3 = np.linspace(8.0, 11.2, 80)
+    good = 2.8 + 0.9 * np.sin(2.2 * (x3 - 7.6))
+    ax.plot(x3, good, color=TEAL, lw=2.5)
+    ax.scatter(xs + 7.6, ys, s=36, c=BLUE, zorder=3, edgecolors="white", linewidths=0.8)
+    ax.text(8.1, 4.7, "sweet spot", color=TEAL, fontsize=13, fontweight="bold")
+    ax.set_ylim(0.8, 5.2)
+    save(fig, "bias-variance", "explain-bias-variance.png")
+
+
+for f in (basics, text, collections, funcs, oop, io, numpy_, pandas_, algo, charts, sql, product, ml, nn, rl, precision_recall, train_test_validation, decision_trees, roc_auc, bias_variance):
     f()
 print(sorted(os.listdir(OUT)))

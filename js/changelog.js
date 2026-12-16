@@ -3,6 +3,9 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-16", title: "Sun and moon theme button", items: [
+      "A sun/moon button in the top bar switches light and dark theme. Your choice is saved in this browser."
+    ] },
     { date: "2026-12-16", title: "Python and SQL courses: one screen, no page scroll", items: [
       ["The Python Course and SQL Course fill the window height on desktop. The contents list on the left still scrolls; the lesson and editor stay on one screen.", "#/pycourse"],
       ["Same layout for the SQL Course.", "#/sqlcourse"]

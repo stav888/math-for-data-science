@@ -1170,6 +1170,24 @@
   document.getElementById("menuBtn").addEventListener("click", () => setMenu(!sidebar.classList.contains("open")));
   document.getElementById("sideBackdrop").addEventListener("click", () => setMenu(false));
   document.addEventListener("keydown", e => { if (e.key === "Escape" && sidebar.classList.contains("open")) { setMenu(false); document.getElementById("menuBtn").focus(); } });
+
+  // Sun / moon: toggle light and dark, remember in this browser.
+  const themeBtn = document.getElementById("themeBtn");
+  const themeNow = () => document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  const paintThemeBtn = () => {
+    if (!themeBtn) return;
+    const dark = themeNow() === "dark";
+    themeBtn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+    themeBtn.title = dark ? "Light theme" : "Dark theme";
+  };
+  paintThemeBtn();
+  if (themeBtn) themeBtn.addEventListener("click", () => {
+    const next = themeNow() === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("m4ds-theme", next); } catch (e) { /* ignore */ }
+    paintThemeBtn();
+  });
+
   window.addEventListener("hashchange", route);
   // KaTeX loads with "defer"; wait for it so the first render is typeset.
   if (window.renderMathInElement) route();

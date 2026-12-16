@@ -9,7 +9,20 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <link rel="stylesheet" href="css/style.css?v=164">
+  <link rel="stylesheet" href="css/style.css?v=165">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("m4ds-theme");
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 </head>
@@ -23,6 +36,10 @@
     <a class="stats-link" id="pgLink" href="#/playground" title="Playground: try Python or SQL code" aria-label="Playground: try Python or SQL code"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M13.5 5l-3 14"/></svg><span>Playground</span></a>
     <a class="stats-link" id="clLink" href="#/changelog" title="Changelog: what is new on the site" aria-label="Changelog: what is new on the site"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v4.5H8"/><path d="M12 7.5V12l3 2"/></svg><span>Changelog</span></a>
     <a class="stats-link" id="statsLink" href="#/stats/math" title="My analysis: strengths and weak spots" aria-label="My analysis: strengths and weak spots"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4"/></svg><span>Analysis</span></a>
+    <button type="button" class="theme-btn" id="themeBtn" title="Switch light or dark theme" aria-label="Switch to dark theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 14.3A8.5 8.5 0 1 1 9.7 3a7 7 0 0 0 11.3 11.3z"/></svg>
+    </button>
   </header>
   <div class="layout">
     <nav class="sidebar" id="sidebar" aria-label="All topics">
@@ -75,7 +92,7 @@
   <script src="js/lab-algebra.js?v=1"></script>
   <script src="js/mytasks.js?v=5"></script>
   <script src="js/courses.js?v=4"></script>
-  <script src="js/changelog.js?v=50"></script>
+  <script src="js/changelog.js?v=51"></script>
   <script src="js/notebooks-data.js?v=37"></script>
   <script src="js/stats.js?v=38"></script>
   <script src="js/notebook.js?v=58"></script>
@@ -86,7 +103,7 @@
   <script src="js/py-course.js?v=10"></script>
   <script src="js/lesson-demos.js?v=10"></script>
   <script src="js/lesson-demos2.js?v=22"></script>
-  <script defer src="js/app.js?v=79"></script>
+  <script defer src="js/app.js?v=80"></script>
   <script defer src="js/search.js?v=4"></script>
 </body>
 </html>

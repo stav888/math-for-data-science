@@ -337,7 +337,15 @@ ${rows.join("\n")}
       const missing = !sql && window.NOTEBOOK.notInBrowserKey(ta.value);
       if (missing) {
         out.className = "dc-out";
-        out.innerHTML = window.NOTEBOOK.unsupportedHtml(missing) + " NumPy, pandas, SciPy, scikit-learn, statsmodels, matplotlib, seaborn, SymPy and nltk all work here.";
+        out.innerHTML = window.NOTEBOOK.unsupportedHtml(missing)
+          + `<div class="colab-row"><button class="btn" data-colab>Copy my code and open Colab</button></div>`
+          + `<p class="colab-hint">NumPy, pandas, SciPy, scikit-learn, statsmodels, matplotlib, seaborn, SymPy and nltk all work here.</p>`;
+        out.querySelector("[data-colab]").onclick = async () => {
+          const copied = await window.NOTEBOOK.openInColab(missing, ta.value);
+          out.querySelector(".colab-hint").innerHTML = copied
+            ? "Your code is copied. In the Colab tab press Ctrl+V in the first cell, then Shift+Enter. Nothing is saved in Google Drive unless you choose to save it."
+            : "The Colab tab is open. Press Ctrl+C here to copy your code, then paste it in Colab. Nothing is saved in Google Drive unless you choose to save it.";
+        };
         status.textContent = "Not available in the browser";
         busy = false; runBtn.disabled = false;
         return;

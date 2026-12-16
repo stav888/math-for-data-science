@@ -845,6 +845,9 @@ main:has(.dc) { max-width: 1280px; }
 .dc-bar .btn.ghost { color: var(--code-fg); border-color: rgba(255,255,255,.3); }
 .dc-out { margin: 0; min-height: 120px; max-height: 260px; overflow: auto; padding: 12px 14px; font: .85rem/1.5 var(--mono); color: var(--code-fg); background: #0d141d; white-space: pre-wrap; }
 .dc-out.ok { color: #7fe0b0; } .dc-out.err { color: #ff9b94; }
+/* A Colab button under a "this library needs Colab" message */
+.colab-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 6px; font-family: var(--sans); }
+.colab-hint { margin: 0; font-family: var(--sans); font-size: .85rem; line-height: 1.5; opacity: .85; white-space: normal; }
 /* Practice: problem bank */
 .pb-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .pb-filter button { padding: 6px 14px; border: 1px solid var(--rule-strong); border-radius: 16px; background: transparent; color: var(--ink); font: 600 .88rem var(--sans); cursor: pointer; }

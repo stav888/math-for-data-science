@@ -778,13 +778,30 @@ _q(ns)
     const m = notInBrowserKey(code);
     return m ? NOT_IN_BROWSER[m] : "";
   }
-  // The message, with a Colab button when a notebook for that library exists.
+  // The message, with links to a ready notebook when one exists for that library.
   function unsupportedHtml(key) {
     const name = NOT_IN_BROWSER[key] || key;
     const url = colabUrl(key);
     return `<b>${name}</b> cannot run inside a browser. ` + (url
-      ? `Run it in <a href="${url}" target="_blank" rel="noopener">Google Colab</a>, or <a href="notebooks/${COLAB_NOTEBOOK[key]}.ipynb" download>download the notebook</a> for Jupyter on your computer.`
+      ? `Copy your own code into Colab with the button below, or open the <a href="${url}" target="_blank" rel="noopener">ready ${name} notebook</a> (<a href="notebooks/${COLAB_NOTEBOOK[key]}.ipynb" download>download it</a> for Jupyter).`
       : `Copy this code into Google Colab or Jupyter, where it is installed.`);
+  }
+
+  // The lines a library needs before your own code runs in Colab.
+  const COLAB_SETUP = {
+    spacy: ["!pip install -q spacy", "!python -m spacy download en_core_web_sm", ""],
+  };
+  function colabCode(key, code) {
+    return (COLAB_SETUP[key] || []).concat(code ? [code] : []).join("\n");
+  }
+  // Copy the code (with the setup lines) and open a blank Colab, so nothing is saved in Drive.
+  async function openInColab(key, code) {
+    const text = colabCode(key, code);
+    let copied = false;
+    try { await navigator.clipboard.writeText(text); copied = true; } catch (e) { copied = false; }
+    const win = window.open("https://colab.research.google.com/#create=true", "_blank");
+    if (win) win.opener = null;
+    return copied;
   }
 
   // Turn every <pre><code> inside root into an editable cell with a Run button.
@@ -825,7 +842,12 @@ _q(ns)
           if (missing) {
             el.classList.remove("running"); count.textContent = "[ ]";
             out.className = "nb-out note";
-            out.innerHTML = unsupportedHtml(missing);
+            out.innerHTML = unsupportedHtml(missing) + `<div class="colab-row"><button class="btn" data-colab>Copy this code and open Colab</button></div>`;
+            const colabBtn = out.querySelector("[data-colab]");
+            if (colabBtn) colabBtn.onclick = async () => {
+              const copied = await openInColab(missing, code);
+              out.querySelector(".colab-row").insertAdjacentHTML("afterend", `<p class="colab-hint">${copied ? "Your code is copied. In Colab press Ctrl+V in the first cell, then Shift+Enter." : "Colab is open. Press Ctrl+C here to copy your code, then paste it in Colab."}</p>`);
+            };
             return;
           }
           let py;
@@ -863,5 +885,5 @@ _q(ns)
     });
   }
 
-  window.NOTEBOOK = { render, loadPython, newNamespace, flushOut, enhanceCodeBlocks, attachHighlight, renderQueryTable, loadImports, takeCharts, addCharts, notInBrowser, notInBrowserKey, unsupportedHtml, colabUrl };
+  window.NOTEBOOK = { render, loadPython, newNamespace, flushOut, enhanceCodeBlocks, attachHighlight, renderQueryTable, loadImports, takeCharts, addCharts, notInBrowser, notInBrowserKey, unsupportedHtml, colabUrl, colabCode, openInColab };
 })();

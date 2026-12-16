@@ -3,11 +3,14 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-16", title: "Balanced page width", items: [
+      ["Pages sit in a centered column (~1000px) so content no longer looks stretched across a huge empty window. Topic pictures fill that column; code labs stay wider when needed.", "#/explain/precision-recall"]
+    ] },
     { date: "2026-12-16", title: "Topic pictures sized again", items: [
-      ["Topic explanation pictures (including Precision & Recall) stay readable at up to 720px wide instead of stretching across the whole window.", "#/explain/precision-recall"]
+      ["Topic explanation pictures (including Precision & Recall) follow the page column instead of stretching full-bleed.", "#/explain/precision-recall"]
     ] },
     { date: "2026-12-16", title: "Tighter page margins", items: [
-      "Main content uses the width of the window with only a small side gutter. Layout cards stay wide; topic pictures keep their own size limit."
+      "Side padding is modest; the main column is centered so wide screens do not leave a smeared empty layout."
     ] },
     { date: "2026-12-16", title: "Precision & Recall picture", items: [
       ["The Precision & Recall essay now opens with a clear diagram of the confusion matrix, precision, recall, and the threshold tradeoff.", "#/explain/precision-recall"]

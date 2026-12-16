@@ -64,7 +64,7 @@ a:hover { text-decoration: underline; }
 .topbar {
   position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; gap: 18px;
-  height: 60px; padding: 0 24px;
+  height: 60px; padding: 0 14px;
   background: var(--paper);
   border-bottom: 1px solid var(--rule);
 }
@@ -133,8 +133,8 @@ h1 .mi { width: 26px; height: 26px; vertical-align: -3px; }
 .sidebar .hidden { display: none; }
 
 main {
-  padding: 48px clamp(20px, 5vw, 72px) 100px;
-  max-width: 980px; width: 100%; outline: none;
+  padding: 20px clamp(12px, 2vw, 28px) 40px;
+  max-width: none; width: 100%; outline: none;
 }
 h1, h2, h3 { font-family: var(--serif); font-weight: 500; letter-spacing: -0.015em; }
 h1 { font-size: clamp(2.3rem, 4.6vw, 3.5rem); line-height: 1.05; margin: 0 0 14px; }
@@ -216,7 +216,7 @@ p { max-width: 70ch; }
 .path-stop.done .meter > span { background: var(--good); }
 
 /* Python learning home: course overview and scannable path cards. */
-.python-home { max-width: 1120px; }
+.python-home { max-width: none; }
 .py-home-hero {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(190px, 270px); gap: 28px; align-items: end;
   margin: -10px 0 0; padding: 26px 28px 24px; border: 1px solid var(--rule); border-top: 3px solid var(--accent);
@@ -746,7 +746,7 @@ main { margin: 0 auto; }
 
 .home-title { font-size: clamp(1.8rem, 3.4vw, 2.4rem); margin-bottom: 4px; }
 .home-progress { color: var(--ink-soft); margin: 0 0 24px; }
-.next-step { padding: 28px 28px 30px; border: 1px solid var(--rule); border-top: 4px solid var(--accent); background: var(--accent-tint); max-width: 640px; }
+.next-step { padding: 22px 22px 24px; border: 1px solid var(--rule); border-top: 4px solid var(--accent); background: var(--accent-tint); max-width: none; }
 .next-step h2 { margin: 4px 0 6px; padding: 0; border: 0; font-size: 1.8rem; }
 .next-kicker { margin: 0; font: 650 .8rem var(--sans); color: var(--accent); }
 .next-meta { margin: 0 0 16px; color: var(--ink-soft); }
@@ -754,14 +754,14 @@ main { margin: 0 auto; }
 .next-steps span { width: 28px; height: 8px; border-radius: 4px; background: var(--rule-strong); }
 .next-steps span.on { background: var(--good); }
 .btn.big { font-size: 1.1rem; padding: 12px 30px; }
-.all-topics { margin: 36px 0 0; max-width: 640px; }
+.all-topics { margin: 28px 0 0; max-width: none; }
 .all-topics > summary { cursor: pointer; font: 600 1.05rem var(--sans); padding: 12px 16px; border: 1px solid var(--rule-strong); border-radius: 4px; list-style: none; }
 .all-topics > summary::-webkit-details-marker { display: none; }
 .all-topics > summary::before { content: "+ "; color: var(--accent); }
 .all-topics[open] > summary::before { content: "− "; }
 .all-topics[open] > summary { margin-bottom: 18px; }
 .all-links { font-size: .92rem; }
-.study-hub { margin: 28px 0 0; max-width: 640px; }
+.study-hub { margin: 22px 0 0; max-width: none; }
 .python-home .study-hub { max-width: none; margin: 24px 0 18px; }
 .study-hub-title { font: 600 1.05rem var(--sans); letter-spacing: 0; color: var(--ink); border: 0; padding: 0; margin: 0 0 12px; }
 .study-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
@@ -789,7 +789,7 @@ main { margin: 0 auto; }
 @media (max-width: 860px) { .menu-btn span { display: none; } .next-step { padding: 22px 18px; } }
 
 /* ---------- Interactive Lab (Explore / Code / Practice) ---------- */
-.lab-promo { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; align-items: center; margin: 20px 0; padding: 16px 20px; border: 1px solid var(--accent); background: var(--accent-tint); color: var(--ink); max-width: 640px; }
+.lab-promo { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; align-items: center; margin: 20px 0; padding: 16px 20px; border: 1px solid var(--accent); background: var(--accent-tint); color: var(--ink); max-width: none; }
 .lab-promo:hover { text-decoration: none; }
 .lab-promo b { font-size: 1.05rem; }
 .lab-promo span { grid-column: 1; color: var(--ink-soft); font-size: .92rem; }
@@ -1117,7 +1117,7 @@ main:has(.dc) { max-width: 1280px; }
 
 /* Topic explanation images */
 .topic-img { margin: 14px 0 20px; }
-.topic-img img { display: block; width: 100%; max-width: 760px; height: auto; border: 1px solid var(--border, #e3e8f0); border-radius: 12px; background: #fff; }
+.topic-img img { display: block; width: 100%; max-width: none; height: auto; border: 1px solid var(--border, #e3e8f0); border-radius: 12px; background: #fff; }
 .topic-img-d { margin: 10px 0 16px; }
 .topic-img-d summary { cursor: pointer; font-weight: 600; color: var(--muted, #667); }
 .topic-img-d .topic-img { margin-top: 10px; }
@@ -1618,7 +1618,7 @@ main:has(.sqc) > .crumbs { flex: none; margin: 0 0 8px; }
 .sqc-st.bad { color: #e0525e; font-weight: 700; }
 
 /* ---------- Precision & Recall visual essay (#/explain/precision-recall) ---------- */
-.pr-essay { max-width: 1100px; }
+.pr-essay { max-width: none; }
 .pr-hero h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(2rem, 4vw, 2.75rem); letter-spacing: -0.02em; margin: 0 0 12px; line-height: 1.15; }
 .pr-hero .lead { margin-top: 0; max-width: 62ch; }
 .pr-sec { margin: 40px 0; max-width: 720px; }
@@ -1746,9 +1746,9 @@ main:has(.sqc) > .crumbs { flex: none; margin: 0 0 8px; }
 
 /* Python home: one clear next step */
 .python-home .py-start {
-  margin: 0 0 22px; padding: 26px 26px 28px;
+  margin: 0 0 22px; padding: 22px 22px 24px;
   border: 1px solid var(--rule); border-top: 4px solid var(--accent);
-  background: var(--accent-tint); max-width: 640px; border-radius: 0 0 10px 10px;
+  background: var(--accent-tint); max-width: none; border-radius: 0 0 10px 10px;
 }
 .python-home .py-start .next-kicker { margin: 0 0 4px; font-size: .82rem; font-weight: 700; color: var(--accent); letter-spacing: .02em; }
 .python-home .py-start h2 { margin: 4px 0 8px; padding: 0; border: 0; font-size: 1.7rem; }

@@ -3,6 +3,9 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-16", title: "Tighter page margins", items: [
+      "Main content uses the width of the window with only a small side gutter. Cards and topic pictures are no longer capped to a narrow column."
+    ] },
     { date: "2026-12-16", title: "Precision & Recall picture", items: [
       ["The Precision & Recall essay now opens with a clear diagram of the confusion matrix, precision, recall, and the threshold tradeoff.", "#/explain/precision-recall"]
     ] },

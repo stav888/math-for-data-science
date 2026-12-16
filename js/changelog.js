@@ -3,6 +3,9 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-16", title: "NLTK code runs in more cases", items: [
+      ["NLTK data is now downloaded also when the package name is in a variable or a path, and word_tokenize and pos_tag get the data they need by themselves.", "#/playground"]
+    ] },
     { date: "2026-12-15", title: "Bug fixes and a list of Python libraries", items: [
       ["The Playground side now has a folding list of the Python libraries you can run, from the best known to the least known.", "#/playground"],
       "The \"way to the answer\" steps in the math lessons now belong to the right question (for example the matrices and dot product lessons).",

@@ -527,7 +527,12 @@
   // So the data files are fetched here, unpacked where nltk looks, and download() becomes a no-op.
   const NLTK_DONE = {};
   async function prepareNltk(py, code, onError) {
-    const ids = [...code.matchAll(/nltk\.download\(\s*['"]([\w.\-]+)['"]/g)].map(m => m[1]);
+    // Names can sit in a variable or a resource path, and some calls need data without naming it.
+    const want = new Set([...code.matchAll(/nltk\.download\(\s*['"]([\w.\-]+)['"]/g)].map(m => m[1]));
+    for (const m of code.matchAll(/['"](?:(?:tokenizers|corpora|taggers|stemmers|chunkers|sentiment)\/)?(punkt(?:_tab)?|averaged_perceptron_tagger(?:_eng)?|stopwords|wordnet|omw-1\.4|words|names|movie_reviews)(?:\/[^'"\n]*)?['"]/g)) want.add(m[1]);
+    if (/\b(word_tokenize|sent_tokenize)\b/.test(code) || want.has("punkt")) want.add("punkt_tab");
+    if (/\bpos_tag(_sents)?\b/.test(code) || want.has("averaged_perceptron_tagger")) want.add("averaged_perceptron_tagger_eng");
+    const ids = [...want];
     for (const id of ids) {
       if (NLTK_DONE[id]) continue;
       let ok = false;

@@ -1488,11 +1488,11 @@ main:has(.dc) { max-width: 1760px; padding-left: clamp(16px, 3vw, 48px); padding
 .sqc-right .code-wrap .ln { padding: 14px 8px 0 0; font: 400 .74rem var(--mono); line-height: calc(.9rem * 1.55); }
 .sqc-right .code-wrap .hl { color: var(--code-fg); }
 .sqc-right .dc-bar { border: 0; padding: 10px 0; }
-/* Python course: the editor fills the right column; buttons wrap on narrow screens */
-.sqc-right textarea.sqc-code { display: block; box-sizing: border-box; width: 100%; min-width: 0; min-height: 280px; resize: vertical; font: 400 .9rem/1.55 var(--mono); tab-size: 4; white-space: pre; overflow: auto; }
+/* Python course: editor fills the right column (colored like Playground); buttons wrap on narrow screens */
+.sqc-right .pg-code.sqc-code { display: block; width: 100%; min-width: 0; }
 .sqc-right .sqc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .sqc-right .sqc-actions span { white-space: normal; }
-@media (max-width: 860px) { .sqc-right textarea.sqc-code { min-height: 220px; } }
+@media (max-width: 860px) { .sqc-right .code-wrap textarea.dc-editor { min-height: 220px; } }
 /* SQL Course: contents on the left, full page width */
 main:has(.sqc) { max-width: none; }
 .sqc { width: 100%; left: 0; transform: none; grid-template-columns: 250px minmax(280px, 400px) minmax(0, 1fr); }

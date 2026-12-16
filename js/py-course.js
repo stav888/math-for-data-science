@@ -272,7 +272,7 @@ def _pc_check(user, test):
         </section>
         <section class="sqc-right" aria-label="Editor">
           <div class="sqc-ed-head"><span class="sqc-tab on">Code editor</span></div>
-          <textarea class="dc-editor sqc-code" spellcheck="false" aria-label="Python code"></textarea>
+          <div class="pg-code sqc-code"></div>
           <div class="sqc-result" data-result hidden></div>
           <div class="dc-bar sqc-actions">
             <button class="btn" data-run>Run</button>
@@ -286,14 +286,30 @@ def _pc_check(user, test):
 
     const $ = s => main.querySelector(s);
     const text = $("[data-text]"), pane = $("[data-pane]"), status = $("[data-status]");
-    const ta = $(".sqc-code");
+    const ta = document.createElement("textarea");
+    ta.className = "dc-editor";
+    ta.spellcheck = false;
+    ta.autocapitalize = "off";
+    ta.autocomplete = "off";
+    ta.setAttribute("aria-label", "Python code");
+    $(".sqc-code").appendChild(ta);
+    // Same colored editor as the Playground: a highlight layer under a transparent textarea.
+    if (window.NOTEBOOK && window.NOTEBOOK.attachHighlight) window.NOTEBOOK.attachHighlight(ta, { lines: true });
+    const fit = () => {
+      const wrap = ta.parentNode, y = window.scrollY;
+      if (wrap) wrap.style.minHeight = wrap.offsetHeight + "px";
+      ta.style.height = "auto";
+      ta.style.height = Math.max(220, ta.scrollHeight + 2) + "px";
+      if (wrap) wrap.style.minHeight = "";
+      if (window.scrollY !== y) window.scrollTo(window.scrollX, y);
+    };
 
     const saveCode = () => { code(); store(state); };
     const code = () => { state.code[STEPS[pos].id] = ta.value; };
-    ta.addEventListener("input", saveCode);
+    ta.addEventListener("input", () => { if (ta._hl) ta._hl(); fit(); saveCode(); });
     ta.addEventListener("keydown", e => {
       if (e.key === "Enter" && (e.shiftKey || e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); return; }
-      if (e.key === "Tab" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (e.key === "Tab" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.defaultPrevented) {
         e.preventDefault();
         ta.setRangeText("    ", ta.selectionStart, ta.selectionEnd, "end");
         ta.dispatchEvent(new Event("input", { bubbles: true }));
@@ -342,6 +358,8 @@ def _pc_check(user, test):
       const s = STEPS[pos];
       const saved = state.code[s.id];
       ta.value = saved && saved.trim() ? saved : (s.start || "");
+      if (ta._hl) ta._hl();
+      fit();
       $("[data-result]").hidden = true;
       pane.innerHTML = "";
       status.textContent = s.kind === "ex" ? "Shift+Enter runs the code" : "Try the example here, or read on";
@@ -420,7 +438,7 @@ def _pc_check(user, test):
 
     $("[data-run]").onclick = run;
     $("[data-submit]").onclick = check;
-    $("[data-reset]").onclick = () => { ta.value = STEPS[pos].start || ""; saveCode(); ta.focus(); };
+    $("[data-reset]").onclick = () => { ta.value = STEPS[pos].start || ""; if (ta._hl) ta._hl(); fit(); saveCode(); ta.focus(); };
     $("[data-prev]").onclick = () => go(pos - 1);
     $("[data-next]").onclick = () => go(pos + 1);
     go(pos);

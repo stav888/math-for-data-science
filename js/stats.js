@@ -329,17 +329,34 @@
     if (!t || !t.s) return badge + `<span class="dc-tally-none">Not answered yet</span>`;
     return badge + `<span>Checked <b>${t.s}</b></span><span class="ok">Right <b>${t.ok}</b></span><span class="bad">Wrong <b>${t.s - t.ok}</b></span>`;
   }
-  // Colors a question-number button by its level.
+  // Colors a question-number cube by saved level 1–10 (fill amount). Persists in this browser.
   function paintLevel(btn, key) {
     const lv = qlevel(key);
+    const t = T()[key];
+    const passed = !!(t && t.p);
     btn.classList.toggle("lv", lv != null);
+    btn.classList.toggle("ok", passed);
+    if (!passed && t && (t.s || t.sol)) btn.classList.add("mid");
+    else btn.classList.remove("mid");
     if (lv != null) {
       btn.style.setProperty("--lc", levelColor(lv));
-      btn.title = (btn.title ? btn.title.replace(/ · level.*$/, "") + " · " : "") + "level " + lv + "/10";
+      btn.style.setProperty("--lv-pct", String(Math.max(0.08, lv / 10)));
+      const base = (btn.title || "").replace(/ · level.*$/, "").replace(/ \(done\)| \(tried\)/g, "");
+      btn.title = base + " · level " + lv + "/10";
     } else {
       btn.style.removeProperty("--lc");
+      btn.style.removeProperty("--lv-pct");
+      if (btn.title) btn.title = btn.title.replace(/ · level.*$/, "");
     }
   }
+  // Guidedsquare status from saved checks: "ok" | "mid" | "" (persists in this browser).
+  function squareStatus(key) {
+    const t = T()[key];
+    if (!t) return "";
+    if (t.p) return "ok";
+    if (t.s || t.sol) return "mid";
+    return "";
+  }
 
-  window.STATS = { record, reviewTarget, analyze, render, mini, last, exportData, importData, tally, tallyShown, qlevel, levelColor, levelText, levelBadge, tallyHtml, paintLevel };
+  window.STATS = { record, reviewTarget, analyze, render, mini, last, exportData, importData, tally, tallyShown, qlevel, levelColor, levelText, levelBadge, tallyHtml, paintLevel, squareStatus };
 })();

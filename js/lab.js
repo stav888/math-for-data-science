@@ -730,7 +730,19 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
     const draw = () => {
       paintLevels = () => {
         const el = body.querySelector(".dc-tally"); if (el) el.innerHTML = tallyHtml();
-        body.querySelectorAll(".lab-steps [data-go]").forEach(b => { const x = CODE[+b.dataset.go], lv = levelOf(x); b.classList.toggle("lv", lv != null); if (lv != null) { b.style.setProperty("--lc", levelColor(lv)); b.title = "Knowledge level " + lv + "/10"; } });
+        body.querySelectorAll(".lab-steps [data-go]").forEach(b => {
+          const x = CODE[+b.dataset.go], lv = levelOf(x), passed = get("c:" + x.id) != null;
+          b.classList.toggle("lv", lv != null);
+          b.classList.toggle("ok", passed);
+          if (lv != null) {
+            b.style.setProperty("--lc", levelColor(lv));
+            b.style.setProperty("--lv-pct", String(Math.max(0.08, lv / 10)));
+            b.title = "Knowledge level " + lv + "/10";
+          } else {
+            b.style.removeProperty("--lc");
+            b.style.removeProperty("--lv-pct");
+          }
+        });
       };
       const my = ++gen;   // a Run/Submit that finishes after the screen was redrawn is ignored
       const c = CODE[i], k = "c:" + c.id, earned = get(k), hintUsed = !!get("ch:" + c.id), solShown = !!get("cs:" + c.id);

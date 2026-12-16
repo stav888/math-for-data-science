@@ -740,6 +740,14 @@
   let gdone = {}; try { gdone = JSON.parse(localStorage.getItem(DKEY)) || {}; } catch (e) { gdone = {}; }
   const markDone = (id, k) => { const s = new Set(gdone[id] || []); s.add(k); gdone[id] = [...s]; localStorage.setItem(DKEY, JSON.stringify(gdone)); };
   const isStepDone = (id, k) => (gdone[id] || []).includes(k);
+  // Square color: green = solved, amber mid = tried but not solved, empty = not touched. Uses saved checks so colors return after leaving the page.
+  const squareClass = (id, srcK) => {
+    const key = "g:" + id + ":" + srcK;
+    const st = window.STATS && window.STATS.squareStatus ? window.STATS.squareStatus(key) : "";
+    if (st === "ok" || isStepDone(id, srcK)) return "ok";
+    if (st === "mid") return "mid";
+    return "";
+  };
   const GKEY = "m4ds-guided-v1";
   let gpos = {}; try { gpos = JSON.parse(localStorage.getItem(GKEY)) || {}; } catch (e) { gpos = {}; }
 
@@ -808,9 +816,10 @@
       box.innerHTML = `
         <div class="g-top">
         <nav class="ex-squares g-squares" aria-label="Choose an exercise">${shown.map((srcK, k) => {
-          const done = isStepDone(l.id, srcK);
-          return `<button class="ex-sq${done ? " ok" : ""}${k === i ? " cur" : ""}" data-sq="${k}" ${k === i ? 'aria-current="step"' : ""}
-            title="Exercise ${k + 1}${done ? " (done)" : ""}" aria-label="Exercise ${k + 1}${done ? ", done" : ""}">${k + 1}</button>`;
+          const sc = squareClass(l.id, srcK);
+          const label = sc === "ok" ? ", done" : sc === "mid" ? ", tried" : "";
+          return `<button class="ex-sq${sc ? " " + sc : ""}${k === i ? " cur" : ""}" data-sq="${k}" ${k === i ? 'aria-current="step"' : ""}
+            title="Exercise ${k + 1}${sc === "ok" ? " (done)" : sc === "mid" ? " (tried)" : ""}" aria-label="Exercise ${k + 1}${label}">${k + 1}</button>`;
         }).join("")}</nav>
         ${bank.length > 5 ? `<button type="button" class="btn ghost small g-shuffle" data-shuffle>Shuffle</button>` : ""}
         </div>
@@ -885,7 +894,14 @@
 
       function succeed(msg, revealed) {
         solved = true; solvedAt = Date.now();
-        if (!revealed) { markDone(l.id, src); const sq = box.querySelector(`[data-sq="${i}"]`); if (sq) sq.classList.add("ok"); }
+        if (!revealed) {
+          markDone(l.id, src);
+          const sq = box.querySelector(`[data-sq="${i}"]`);
+          if (sq) { sq.classList.remove("mid"); sq.classList.add("ok"); }
+        } else {
+          const sq = box.querySelector(`[data-sq="${i}"]`);
+          if (sq && !sq.classList.contains("ok")) sq.classList.add("mid");
+        }
         fb.className = "g-feedback " + (revealed ? "shown" : "ok");
         fb.innerHTML = `<b>${msg}</b> ${a.explain || ""}`;
         check.hidden = true; reveal.hidden = true; next.hidden = false;
@@ -938,6 +954,8 @@
           if (ok) { rec(tries === 0 ? 1 : tries === 1 ? 0.5 : 0.25); return succeed(tries === 0 ? "Correct!" : "Got it!"); }
           tries++;
           if (tries === 1) rec(0);
+          const sqMid = box.querySelector(`[data-sq="${i}"]`);
+          if (sqMid && !sqMid.classList.contains("ok")) sqMid.classList.add("mid");
           if (a.type === "build") a._mark();
           else if (a.type === "choice") box.querySelector(`.g-opt[data-o="${chosen}"]`).classList.add("wrong");
           fb.className = "g-feedback bad";

@@ -3,8 +3,11 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-16", title: "Topic pictures sized again", items: [
+      ["Topic explanation pictures (including Precision & Recall) stay readable at up to 720px wide instead of stretching across the whole window.", "#/explain/precision-recall"]
+    ] },
     { date: "2026-12-16", title: "Tighter page margins", items: [
-      "Main content uses the width of the window with only a small side gutter. Cards and topic pictures are no longer capped to a narrow column."
+      "Main content uses the width of the window with only a small side gutter. Layout cards stay wide; topic pictures keep their own size limit."
     ] },
     { date: "2026-12-16", title: "Precision & Recall picture", items: [
       ["The Precision & Recall essay now opens with a clear diagram of the confusion matrix, precision, recall, and the threshold tradeoff.", "#/explain/precision-recall"]

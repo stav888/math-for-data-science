@@ -1117,7 +1117,7 @@ main:has(.dc) { max-width: 1280px; }
 
 /* Topic explanation images */
 .topic-img { margin: 14px 0 20px; }
-.topic-img img { display: block; width: 100%; max-width: none; height: auto; border: 1px solid var(--border, #e3e8f0); border-radius: 12px; background: #fff; }
+.topic-img img { display: block; width: 100%; max-width: 720px; height: auto; border: 1px solid var(--border, #e3e8f0); border-radius: 12px; background: #fff; }
 .topic-img-d { margin: 10px 0 16px; }
 .topic-img-d summary { cursor: pointer; font-weight: 600; color: var(--muted, #667); }
 .topic-img-d .topic-img { margin-top: 10px; }

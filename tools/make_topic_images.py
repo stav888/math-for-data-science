@@ -33,8 +33,8 @@ def arrow(ax, p, q, color=INK, rad=0.0, lw=2.5):
                                  connectionstyle=f"arc3,rad={rad}"))
 
 
-def save(fig, mid):
-    fig.savefig(os.path.join(OUT, f"topic-{mid}.png"), facecolor="white", bbox_inches="tight", pad_inches=0.2)
+def save(fig, mid, name=None):
+    fig.savefig(os.path.join(OUT, name or f"topic-{mid}.png"), facecolor="white", bbox_inches="tight", pad_inches=0.2)
     plt.close(fig)
 
 
@@ -291,6 +291,35 @@ def rl():
     save(fig, "py-rl")
 
 
-for f in (basics, text, collections, funcs, oop, io, numpy_, pandas_, algo, charts, sql, product, ml, nn, rl):
+def precision_recall():
+    fig, ax = canvas("Precision & Recall", "Precision: how much of what I flagged was right? Recall: how much of the real cases did I find?")
+    # confusion matrix
+    ax.text(3.0, 4.45, "actually positive", ha="center", fontsize=12, color=GREY)
+    ax.text(5.0, 4.45, "actually negative", ha="center", fontsize=12, color=GREY)
+    ax.text(0.5, 3.35, "predicted\npositive", ha="left", va="center", fontsize=12, color=GREY)
+    ax.text(0.5, 1.95, "predicted\nnegative", ha="left", va="center", fontsize=12, color=GREY)
+    cells = [(2.0, 2.85, "TP", "true positive", TEAL), (4.0, 2.85, "FP", "false alarm", CORAL),
+             (2.0, 1.45, "FN", "missed", AMBER), (4.0, 1.45, "TN", "correctly ignored", BLUE)]
+    for x, y, k, d, c in cells:
+        box(ax, x, y, 1.9, 1.25, "", ec=c)
+        ax.text(x + 0.95, y + 0.78, k, ha="center", va="center", fontsize=24, fontweight="bold", color=c)
+        ax.text(x + 0.95, y + 0.34, d, ha="center", va="center", fontsize=11, color=INK)
+    # formulas
+    box(ax, 7.2, 3.1, 4.3, 1.1, "Precision = TP / (TP + FP)", ec=CORAL, fs=16, bold=True)
+    ax.text(9.35, 2.8, "penalised by false alarms", ha="center", fontsize=12, color=CORAL)
+    box(ax, 7.2, 1.55, 4.3, 1.1, "Recall = TP / (TP + FN)", ec=AMBER, fs=16, bold=True)
+    ax.text(9.35, 1.25, "penalised by misses", ha="center", fontsize=12, color=AMBER)
+    # threshold arrow
+    ax.plot([4.1, 8.6], [0.55, 0.55], color=GREY, lw=2)
+    ax.plot([6.3, 6.3], [0.35, 0.75], color=INK, lw=3)
+    ax.text(6.3, 0.95, "threshold", ha="center", fontsize=13, fontweight="bold", color=INK)
+    arrow(ax, (6.45, 0.55), (8.4, 0.55), color=TEAL)
+    arrow(ax, (6.15, 0.55), (4.2, 0.55), color=CORAL)
+    ax.text(9.0, 0.55, "raise: higher precision, lower recall", va="center", fontsize=12, color=TEAL)
+    ax.text(3.9, 0.55, "lower: higher recall,\nlower precision", ha="right", va="center", fontsize=12, color=CORAL)
+    save(fig, "precision-recall", "explain-precision-recall.png")
+
+
+for f in (basics, text, collections, funcs, oop, io, numpy_, pandas_, algo, charts, sql, product, ml, nn, rl, precision_recall):
     f()
 print(sorted(os.listdir(OUT)))

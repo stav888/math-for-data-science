@@ -137,20 +137,32 @@
     let stage = "none"; // none | precision | recall
     let scrollIndex = 0;
 
+    const CHAPTERS = [
+      { id: "ch-accuracy", label: "Accuracy" },
+      { id: "ch-precision", label: "Precision" },
+      { id: "ch-recall", label: "Recall" },
+      { id: "ch-tradeoff", label: "Tradeoff" },
+      { id: "ch-f1", label: "F1" }
+    ];
     const steps = [
       {
         title: "Accuracy",
+        anchor: "ch-accuracy",
+        ch: "ch-accuracy",
         stage: "none",
         body: (m) => `The model scores each person from 0 to 1. Everyone to the <b>right</b> of the threshold is called “sick”. Drag the threshold line (or use the slider).<br><br>
           Accuracy = (TP + TN) ÷ all = <b>${m.tp + m.tn}</b> / <b>${pts.length}</b> ≈ <b>${pct(m.accuracy)}%</b>.`
       },
       {
         title: "The catch",
+        ch: "ch-accuracy",
         stage: "none",
         body: () => `Most people here are healthy (${N_NEG} of ${pts.length}). A model that always says “healthy” would already look about <b>${pct(N_NEG / pts.length)}%</b> accurate — and never catch a single sick person. Accuracy alone hides that.`
       },
       {
         title: "Precision",
+        anchor: "ch-precision",
+        ch: "ch-precision",
         stage: "precision",
         body: (m) => `Precision asks: of everyone we called sick, how many really are?<br><br>
           Precision = TP ÷ (TP + FP) = <b>${m.tp}</b> / <b>${m.tp + m.fp || "—"}</b> ≈ <b>${pct(m.precision)}%</b>.<br><br>
@@ -158,6 +170,8 @@
       },
       {
         title: "Recall",
+        anchor: "ch-recall",
+        ch: "ch-recall",
         stage: "recall",
         body: (m) => `Recall asks: of everyone who is truly sick, how many did we catch?<br><br>
           Recall = TP ÷ (TP + FN) = <b>${m.tp}</b> / <b>${m.tp + m.fn}</b> ≈ <b>${pct(m.recall)}%</b>.<br><br>
@@ -165,6 +179,8 @@
       },
       {
         title: "The tradeoff",
+        anchor: "ch-tradeoff",
+        ch: "ch-tradeoff",
         stage: "none",
         body: (m) => `You rarely get both at once. Move the line and watch them pull apart:<br><br>
           <b>Precision ${pct(m.precision)}%</b> · <b>Recall ${pct(m.recall)}%</b> · <b>F1 ${pct(m.f1)}%</b><br><br>
@@ -174,12 +190,35 @@
 
     main.innerHTML = `
       <article class="pr-essay">
+        <nav class="pr-folio" id="prFolio" aria-label="Chapters">
+          <span class="pr-folio-h">Chapters</span>
+          ${CHAPTERS.map((c, i) => `<a href="#${c.id}" data-ch="${c.id}"${i === 0 ? ' class="active"' : ""}><i>${i + 1}</i>${c.label}</a>`).join("")}
+        </nav>
         <div class="crumbs"><a href="${home}">Home</a> / <a href="#/python">Python</a> / Precision &amp; Recall</div>
         <header class="pr-hero">
+          <p class="pr-kicker">Interactive essay</p>
           <h1>Precision &amp; Recall</h1>
           <p class="lead">Accuracy can look fine while a rare class is ignored. Scroll the story, drag the threshold, and feel the tradeoff.</p>
           <figure class="topic-img"><img src="images/explain-precision-recall.png?v=2" alt="Confusion matrix plus icon cards: Precision as arrows into a bullseye, Recall as catching real cases among people dots, and a threshold tradeoff strip" loading="lazy"></figure>
         </header>
+
+        <section class="pr-cards" aria-label="Three key ideas">
+          <article class="pr-card c-precision">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="22" cy="26" r="15" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="22" cy="26" r="9" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="22" cy="26" r="3" fill="currentColor"/><path d="M44 4 L23 25" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M44 4 v9 M44 4 h-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+            <h3>Precision</h3>
+            <p>When we raise the alarm, how often are we right?</p>
+          </article>
+          <article class="pr-card c-recall">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="12" cy="30" r="4" fill="currentColor"/><circle cx="24" cy="30" r="4" fill="currentColor"/><circle cx="36" cy="30" r="4" fill="currentColor"/><path d="M5 42c0-5 3-8 7-8s7 3 7 8M17 42c0-5 3-8 7-8s7 3 7 8M29 42c0-5 3-8 7-8s7 3 7 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M6 20c4-12 32-12 36 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M42 20l0-7M42 20l-7-1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+            <h3>Recall</h3>
+            <p>Of everyone truly sick, how many did we catch?</p>
+          </article>
+          <article class="pr-card c-f1">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 8v32M14 40h20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M8 18h32" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M8 18l-5 12h10zM40 18l-5 12h10z" fill="currentColor" opacity=".85"/><circle cx="24" cy="8" r="3" fill="currentColor"/></svg>
+            <h3>F1</h3>
+            <p>One score that stays high only if both are good.</p>
+          </article>
+        </section>
 
         <section class="pr-scroll" aria-label="Interactive precision and recall story">
           <div class="pr-steps" id="prSteps"></div>
@@ -203,7 +242,7 @@
           </aside>
         </section>
 
-        <section class="pr-sec">
+        <section class="pr-sec pr-cells">
           <h2>What the four cells mean</h2>
           <ul class="pr-defs">
             <li><b>True positive (TP)</b> — sick, and flagged sick.</li>
@@ -213,7 +252,7 @@
           </ul>
         </section>
 
-        <section class="pr-f1" aria-label="F1 score lab">
+        <section class="pr-f1" id="ch-f1" aria-label="F1 score lab">
           <h2>The F1 score</h2>
           <p>F1 is the harmonic mean of precision and recall. It is high only when <b>both</b> are decent. Move the two sliders, or <b>hover</b> (or click) a cell in the grid.</p>
           <div class="pr-f1-grid">
@@ -250,6 +289,7 @@
       const div = document.createElement("div");
       div.className = "pr-step";
       div.dataset.i = String(i);
+      if (s.anchor) div.id = s.anchor;
       div.innerHTML = `<div class="pr-step-card"><h2>${s.title}</h2><div class="pr-step-body"></div></div>`;
       stepsEl.appendChild(div);
     });
@@ -378,9 +418,34 @@
         scrollIndex = best;
         stage = steps[best].stage;
         update();
+        setChapter(steps[best].ch);
       }
     }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20), rootMargin: "-10% 0px -35% 0px" });
     stepNodes.forEach(n => io.observe(n));
+
+    // Chapter folio: highlight active chapter; F1 lab and top of page handled separately.
+    const folioLinks = [...main.querySelectorAll("#prFolio a")];
+    function setChapter(id) {
+      folioLinks.forEach(a => {
+        const on = a.dataset.ch === id;
+        a.classList.toggle("active", on);
+        if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+      });
+    }
+    folioLinks.forEach(a => a.addEventListener("click", (e) => {
+      e.preventDefault();
+      const t = main.querySelector("#" + a.dataset.ch);
+      if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+      setChapter(a.dataset.ch);
+    }));
+    const f1Sec = main.querySelector("#ch-f1");
+    const f1Io = new IntersectionObserver((entries) => {
+      entries.forEach(en => {
+        if (en.isIntersecting) setChapter("ch-f1");
+        else if (en.boundingClientRect.top > 0) setChapter(steps[scrollIndex].ch);
+      });
+    }, { rootMargin: "-20% 0px -50% 0px" });
+    if (f1Sec) f1Io.observe(f1Sec);
 
     // F1 lab
     const heat = main.querySelector("#prHeat");

@@ -872,6 +872,8 @@
 
     function render() {
       const src = shown[i], s = steps[src], a = s.ask;
+      const solSteps = a && ((window.SOLUTION_STEPS || {})[l.id] || {})[a.q];
+      const routeWord = solSteps ? "Steps" : "the way";
       const motion = dir > 0 ? "slide-next" : dir < 0 ? "slide-prev" : "enter";
       gpos[l.id] = i; localStorage.setItem(GKEY, JSON.stringify(gpos));
       gshown[l.id] = shown.slice(); localStorage.setItem(SKEY, JSON.stringify(gshown));
@@ -890,7 +892,7 @@
           <p class="g-step">Exercise ${i + 1} of ${shown.length}</p>
           <div class="g-text">${s.t}</div>
           ${s.demo ? `<div data-demo="${s.demo}"></div>` : ""}
-          ${a ? `<div class="g-ask"><p class="g-q">${a.q}</p>${level() === "beginner" && (a.hint || (a.route && a.route.length > 1)) ? `<p class="g-tip"><b>${a.hint ? "Tip" : "Start here"}:</b> ${a.hint || a.route[0]}</p>` : ""}${a.type === "build"
+          ${a ? `<div class="g-ask"><p class="g-q">${a.q}</p>${level() === "beginner" && (a.hint || (a.route && a.route.length > 1)) ? `<p class="g-tip"><b>${a.hint ? "Tip" : "Start here"}:</b> ${a.hint || (solSteps ? solSteps[0][0] : a.route[0])}</p>` : ""}${a.type === "build"
             ? `<div class="g-build"><pre class="g-code"><code>${(() => { let n = 0; return esc(a.template).replace(/___/g, () => `<button type="button" class="g-slot" data-slot="${n++}" aria-label="Gap ${n}"></button>`); })()}</code></pre>
               
               <div class="g-bank">${a.tokens.map((t, k) => `<button type="button" class="g-chip" data-t="${k}">${esc(t)}</button>`).join("")}</div><div class="g-build-bar"><button type="button" class="g-tool" data-undo>Undo</button><button type="button" class="g-tool" data-reset>Reset</button></div></div>`
@@ -898,13 +900,14 @@
             ? `<div class="g-opts">${a.options.map((o, k) => `<button class="g-opt" data-o="${k}"><span class="g-key">${k + 1}</span><span>${o}</span></button>`).join("")}</div>`
             : `<input class="g-input" type="text" inputmode="decimal" placeholder="Your answer (e.g. 0.25, 1/4, 25%)" autocomplete="off">`}</div>` : ""}
           <div class="g-feedback" aria-live="polite"></div>
-          ${a && a.route ? `<div class="g-route" hidden><div class="g-route-title">The way to the answer</div><ol>${a.route.map(r => `<li>${r}</li>`).join("")}</ol></div>` : ""}
+          ${solSteps ? `<div class="g-route g-steps" hidden>${solSteps.map(([text, math], n) => `<details class="g-sol"${n === 0 ? " open" : ""}><summary>Step ${n + 1}</summary><p>${text}</p>${math ? `<div>$$${math}$$</div>` : ""}</details>`).join("")}</div>`
+            : a && a.route ? `<div class="g-route" hidden><div class="g-route-title">The way to the answer</div><ol>${a.route.map(r => `<li>${r}</li>`).join("")}</ol></div>` : ""}
           ${a && a.example ? `<div class="g-example" hidden><div class="g-route-title">Worked example</div>${a.example}</div>` : ""}
           <div class="g-nav">
             <button class="btn ghost" data-back ${i === 0 ? "disabled" : ""}>&larr; Back</button>
             <span class="spacer"></span>
             ${a && a.example ? `<button class="btn ghost" data-example>Worked example</button>` : ""}
-            ${a && a.route ? `<button class="btn ghost" data-route>Show the way</button>` : ""}
+            ${a && a.route ? `<button class="btn ghost" data-route>Show ${routeWord}</button>` : ""}
             ${a ? `<button class="btn ghost" data-reveal hidden>Show answer</button><button class="btn" data-check disabled>Check</button>` : ""}
             <button class="btn" data-next ${a ? "hidden" : ""}>${i === shown.length - 1 ? "Finish lesson" : "Continue &rarr;"}</button>
           </div>
@@ -935,13 +938,13 @@
         if (!routePanel) return;
         routePanel.hidden = false;
         typeset(routePanel);
-        $("[data-route]").textContent = "Hide the way";
+        $("[data-route]").textContent = "Hide " + routeWord;
         $("[data-route]").onclick = hideRoute;
       }
       function hideRoute() {
         if (!routePanel) return;
         routePanel.hidden = true;
-        $("[data-route]").textContent = "Show the way";
+        $("[data-route]").textContent = "Show " + routeWord;
         $("[data-route]").onclick = showRoute;
       }
       if (routePanel) {

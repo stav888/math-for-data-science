@@ -1131,6 +1131,7 @@
           ${x.points ? `<ul>${x.points.map(p => `<li>${p}</li>`).join("")}</ul>` : ""}
           <p class="topic-why"><b>Why it matters:</b> ${x.why}</p></aside>`;
       })() : ""}
+      ${window.LESSON_VIZ && window.LESSON_VIZ[l.id] ? `<section class="viz" aria-label="Interactive visualizer"></section>` : ""}
       ${mode === "guided" ? `<section class="guided"></section>` : `
       <article class="content">${l.body}</article>
       ${quiz.length ? `<section class="quiz"><h2>Check yourself</h2>
@@ -1178,6 +1179,7 @@
       }));
     });
     { const dh = main.querySelector(".demo-host"); if (dh && window.TRYDEMOS && window.TRYDEMOS[l.id]) window.TRYDEMOS[l.id](dh); }
+    { const vz = main.querySelector(".viz"); if (vz) window.LESSON_VIZ[l.id](vz); }
     bindComplete(l);
 
     main.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {

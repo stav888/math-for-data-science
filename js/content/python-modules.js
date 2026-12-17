@@ -13,8 +13,8 @@ mod("python", "Python Basics", "code",
   ["python-basics", "py-types", "py-floats", "py-imports", "py-if", "py-operators", "py-match", "py-loops", "py-while"]);
 
 mod("py-text", "Strings & Regex", "text",
-  "Work with text: joining, f-strings, string methods, and patterns with regular expressions.",
-  ["py-strings", "py-regex"]);
+  "Work with text: joining, f-strings, string methods, regular expressions, and a first step into NLP.",
+  ["py-strings", "py-regex", "py-nlp"]);
 
 mod("py-collections", "Lists, Tuples, Sets & Dictionaries", "box",
   "Python's four collections, list comprehensions, and the loop patterns that use them.",
@@ -57,12 +57,12 @@ mod("py-product", "Product Analytics", "funnel",
   ["pa-metrics", "pa-cohorts", "pa-abtest"]);
 
 mod("py-ml", "Machine Learning with scikit-learn", "dots",
-  "Train and test models: regression and curves, classification, data preparation, trees, pipelines, tuning and clustering.",
-  ["ml-first", "ml-regression", "ml-curves", "ml-classify", "ml-features", "ml-trees", "ml-pipeline", "ml-cluster"]);
+  "Train and test models: regression and curves, classification, KNN and SVM, data preparation, trees, pipelines, tuning and clustering.",
+  ["ml-first", "ml-regression", "ml-curves", "ml-classify", "ml-knn", "ml-svm", "ml-features", "ml-gini", "ml-trees", "ml-pipeline", "ml-cluster", "ml-hclust"]);
 
 mod("py-nn", "Neural Networks", "net",
-  "From one neuron to a trained network: gradient descent, backpropagation and a first look at PyTorch.",
-  ["nn-neuron", "nn-learning", "nn-train"]);
+  "From one neuron to a trained network, then CNNs, generative AI and answering from your own documents (RAG).",
+  ["nn-neuron", "nn-learning", "nn-train", "nn-cnn", "nn-genai", "nn-rag"]);
 
 mod("py-rl", "Reinforcement Learning", "dots",
   "Learn by trial and reward, from zero: bandits, returns, Q-learning, policy gradients, PPO and RL for language models.",

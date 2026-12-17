@@ -322,3 +322,324 @@ So scale the columns first.
 Each component keeps part of the variation.
 The ratio says how big that part is.
 So it shows how much each one keeps.
+@ml-knn 0
+Differences: 3 and 4.
+Square them: | 3^2 + 4^2 = 25
+Take the root: | \sqrt{25} = 5
+@ml-knn 1
+Across: | |4 - 1| = 3
+Up: | |3 - 1| = 2
+Add: | 3 + 2 = 5
+@ml-knn 2
+Differences: 6 and 8.
+Square and add: | 36 + 64 = 100
+Root: | \sqrt{100} = 10
+@ml-knn 3
+Read the five labels.
+Red is first, third and fourth.
+So red has 3 votes.
+@ml-knn 4
+Count blue: 2.
+Count red: 1.
+The larger count wins.
+@ml-knn 5
+Sort the distances.
+The order is 1, 2, 4, 7.
+The second one is 2.
+@ml-knn 6
+Sort: 1, 3, 6, 8, 9.
+Keep the first three.
+The largest kept is 6.
+@ml-knn 7
+The smallest, 10, is at position 1.
+Then 20 at position 2.
+Then 30 at position 0.
+@ml-knn 8
+Subtract: | (3, 4) - (0, 0)
+Square each: 9 and 16.
+Sum: | 9 + 16 = 25
+@ml-knn 9
+Count the list: red 2, blue 1.
+most_common(1) keeps the top pair.
+The [0][0] part takes the label.
+@ml-knn 10
+Odd numbers are 1, 3, 5.
+We need one above 1.
+That is 3.
+@ml-knn 11
+Differences in A are at most 1.
+Differences in B can be huge.
+So B decides.
+@ml-knn 12
+Subtract the mean: | 80 - 60 = 20
+Divide by std: | 20 / 10 = 2
+The scaled value is 2.
+@ml-knn 13
+Predict a training row.
+Its closest stored row is itself.
+So training score says little.
+@ml-knn 14
+The data is cut into 5 parts.
+Each part is held out once.
+So 5 models.
+@ml-knn 15
+Each k needs 5 fits.
+There are 6 values.
+So: | 6 \times 5 = 30
+@ml-knn 16
+Add: | 10 + 20 + 30 = 60
+Count: 3 neighbours.
+Divide: | 60 / 3 = 20
+@ml-knn 17
+Fitting only stores rows.
+Predicting compares with them.
+More rows, more work.
+@ml-knn 18
+Correct: 8.
+All: 10.
+Divide: | 8 / 10 = 0.8
+@ml-knn 19
+Scaling comes first.
+The model comes second.
+make_pipeline joins them.
+@ml-svm 0
+Multiply each part by its weight.
+So: | 1 \cdot 5 + 1 \cdot 4 = 9
+Add b: | 9 - 6 = 3
+@ml-svm 1
+So: | 1 + 1 = 2
+Add b: | 2 - 6
+The result is -4.
+@ml-svm 2
+Zero means on the line.
+Positive is one class.
+Negative is the other.
+@ml-svm 3
+Put each point in the formula.
+So: | 2 + 4 - 6 = 0
+So it is on the line.
+@ml-svm 4
+Square: 9 and 16.
+Add: | 9 + 16 = 25
+Root: | \sqrt{25} = 5
+@ml-svm 5
+Width is 2 over the length.
+So: | 2 / 5
+That is 0.4.
+@ml-svm 6
+Width is 2 over the length.
+So: | 2 / 0.5
+That is 4.
+@ml-svm 7
+||w|| is in the denominator.
+A smaller denominator gives a bigger value.
+So make it smaller.
+@ml-svm 8
+Multiply pairs: 6 and 1.
+Add: | 6 + 1 = 7
+Subtract 5: | 7 - 5 = 2
+@ml-svm 9
+The value is 4.
+It is positive.
+sign gives 1.
+@ml-svm 10
+The margin rests on support vectors.
+Far points do not touch it.
+Removing them changes nothing.
+@ml-svm 11
+C is the price of a mistake.
+A low price allows some mistakes.
+The street gets wider.
+@ml-svm 12
+A line cuts the plane in two halves.
+The inner ring is surrounded.
+A curved boundary is needed.
+@ml-svm 13
+Correct: 45.
+All: 50.
+So: | 45 / 50 = 0.9
+@ml-svm 14
+linear keeps it straight.
+C only sets strictness.
+rbf bends the boundary.
+@ml-svm 15
+fit finds the boundary.
+Some points touch the margin.
+They are stored there.
+@ml-svm 16
+Upper edge: +1.
+Lower edge: −1.
+Difference: | 1 - (-1) = 2
+@ml-svm 17
+The model uses distances.
+Units change distances.
+Scaling fixes that.
+@ml-svm 18
+A line cuts the plane.
+There are two half-planes.
+So two classes.
+@ml-svm 19
+SVC classifies.
+A price is a number.
+SVR predicts numbers.
+@ml-gini 0
+The share of a is 1.
+Square it: | 1^2 = 1
+So: | 1 - 1 = 0
+@ml-gini 1
+Shares are 0.5 and 0.5.
+Squares: | 0.25 + 0.25 = 0.5
+So: | 1 - 0.5 = 0.5
+@ml-gini 2
+Shares: 0.9 and 0.1.
+Squares: | 0.81 + 0.01 = 0.82
+So: | 1 - 0.82 = 0.18
+@ml-gini 3
+Shares: 0.75 and 0.25.
+Squares: | 0.5625 + 0.0625 = 0.625
+So: | 1 - 0.625 = 0.375
+@ml-gini 4
+Shares: 0.8 and 0.2.
+Squares: | 0.64 + 0.04 = 0.68
+So: | 1 - 0.68 = 0.32
+@ml-gini 5
+Compare the shares.
+The closer to equal, the more mixed.
+5 and 5 is equal.
+@ml-gini 6
+Each side is half of the rows.
+So: | 0.5 \cdot 0 + 0.5 \cdot 0.5
+The result is 0.25.
+@ml-gini 7
+Weights are 0.2 and 0.8.
+So: | 0.2 \cdot 0.5 + 0.8 \cdot 0
+That is 0.1.
+@ml-gini 8
+Gain is parent minus children.
+So: | 0.5 - 0.2
+That is 0.3.
+@ml-gini 9
+Compare 0.3 and 0.1.
+0.1 is smaller.
+So B wins.
+@ml-gini 10
+Each square is one ninth.
+Three of them: | 3 \cdot \tfrac{1}{9} = \tfrac{1}{3}
+So: | 1 - \tfrac{1}{3} \approx 0.67
+@ml-gini 11
+p holds 0.5 and 0.5.
+Squares add to 0.5.
+1 minus that is 0.5.
+@ml-gini 12
+Compare each value with 3.5.
+1, 2 and 3 pass.
+The length is 3.
+@ml-gini 13
+Count pass: 7.
+Count fail: 2.
+The bigger count wins.
+@ml-gini 14
+The leaf says pass.
+The fail rows disagree.
+There are 2.
+@ml-gini 15
+Each question has two answers.
+Two levels double twice.
+So: | 2^2 = 4
+@ml-gini 16
+Each level doubles.
+Three levels.
+So: | 2^3 = 8
+@ml-gini 17
+Noisy rows stay mixed.
+More questions isolate them.
+That is memorising.
+@ml-gini 18
+A question compares with a threshold.
+The order of rows is unchanged.
+The same split is found.
+@ml-gini 19
+Pairs: 1–2, 2–3, 3–4.
+Each gives a midpoint.
+That is 3.
+@ml-hclust 0
+Every point is its own group.
+There are 5 points.
+So 5 groups.
+@ml-hclust 1
+One merge removes one group.
+Two merges remove two.
+So: | 5 - 2 = 3
+@ml-hclust 2
+Start with 8 groups.
+Each merge removes one.
+So: | 8 - 1 = 7
+@ml-hclust 3
+Gaps: 1, 4, 4.
+The smallest gap is 1.
+It is between 1 and 2.
+@ml-hclust 4
+Distances to 6: 5 and 4.
+Single linkage takes the smallest.
+That is 4.
+@ml-hclust 5
+Distances to 6: 5 and 4.
+Complete linkage takes the largest.
+That is 5.
+@ml-hclust 6
+Distances: 5 and 4.
+So: | (5 + 4) / 2
+That is 4.5.
+@ml-hclust 7
+Look from 0.5 to 3.5.
+1, 2 and 3 are inside.
+That is 3.
+@ml-hclust 8
+It needs 3.
+It has 3.
+So it is core.
+@ml-hclust 9
+Its own count is below 3.
+It is within eps of a core.
+So it is a border point.
+@ml-hclust 10
+Only itself is near.
+It is not near any core.
+DBSCAN calls it noise.
+@ml-hclust 11
+The set is {0, 1, -1}.
+Remove -1.
+Two remain.
+@ml-hclust 12
+Count the -1 values.
+There are two.
+So 2.
+@ml-hclust 13
+Square and add: 1 + 1.
+Take the root of 2.
+So: | \sqrt{2} \approx 1.41
+With eps = 2 it is inside.
+@ml-hclust 14
+A core needs more neighbours.
+Fewer points qualify.
+More points stay noise.
+@ml-hclust 15
+The radius is tiny.
+Counts stay at 1.
+No core points.
+@ml-hclust 16
+The tree holds all levels.
+Draw a line across.
+Count the branches it cuts.
+@ml-hclust 17
+It does not take k.
+It needs a radius.
+And a crowd size.
+@ml-hclust 18
+Rings are not round blobs.
+k-means cuts them apart.
+DBSCAN follows the ring.
+@ml-hclust 19
+One radius covers all columns.
+Big units dominate.
+Scale first.

@@ -86,3 +86,83 @@ The result lists both words.
 `re.IGNORECASE` treats capitals and small letters the same.
 `Cat`, `cat` and `CAT` all match.
 So the count is 3.
+@py-nlp 0
+Split at spaces.
+I, love, hot, coffee.
+That is 4.
+@py-nlp 1
+List the words.
+Repeats count once.
+to, be, or, not.
+@py-nlp 2
+split() cuts at spaces.
+The list has three items.
+len gives 3.
+@py-nlp 3
+Read the list.
+"go" is first and third.
+count gives 2.
+@py-nlp 4
+Words: the, coffee, is, a, delight.
+Remove the, is, a.
+Two remain.
+@py-nlp 5
+Only letters change case.
+G becomes g.
+The ! stays.
+@py-nlp 6
+Good reviews: 6.
+All: 10.
+So: | 6 / 10 = 0.6
+@py-nlp 7
+Bad reviews: 4.
+All: 10.
+So: | 4 / 10 = 0.4
+@py-nlp 8
+Count of the word: 3.
+Words in the class: 8.
+So: | 3 / 8 = 0.375
+@py-nlp 9
+Add 1 to the count.
+Add the vocabulary size to the total.
+So: | 4 / 10 = 0.4
+@py-nlp 10
+Count is 0, plus 1.
+Total is 8 plus 2.
+So: | 1 / 10 = 0.1
+@py-nlp 11
+So: | 0.2 \cdot 0.4 = 0.08
+Multiply by the prior.
+So: | 0.08 \cdot 0.5 = 0.04
+@py-nlp 12
+Compare the two.
+0.03 is bigger.
+So good.
+@py-nlp 13
+Add the scores: 0.04.
+Divide good by the sum.
+So: | 0.03 / 0.04 = 0.75
+@py-nlp 14
+Each probability is below 1.
+Hundreds of them shrink fast.
+Logs turn products into sums.
+@py-nlp 15
+A lemma is the base word.
+mice is plural.
+The base is mouse.
+@py-nlp 16
+spaCy finds names.
+Rome is a city.
+So a location.
+@py-nlp 17
+Both use the same words.
+Counts ignore order.
+So they match.
+@py-nlp 18
+Collect all words.
+tea repeats.
+Three unique words.
+@py-nlp 19
+Training texts are memorised.
+New texts show real skill.
+So hold some out.

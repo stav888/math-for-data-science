@@ -118,3 +118,243 @@ So the network is convolutional.
 A transformer looks at many words together.
 It decides which ones matter for each word.
 That is called attention.
+@nn-cnn 0
+So: | 6 - 3 = 3
+Add 1.
+The size is 4.
+@nn-cnn 1
+So: | 28 - 3 = 25
+Add 1.
+The size is 26.
+@nn-cnn 2
+So: | 28 - 5 = 23
+Add 1.
+The size is 24.
+@nn-cnn 3
+Blocks of 2.
+So: | 26 / 2 = 13
+13 per side.
+@nn-cnn 4
+Three rows.
+Three columns.
+So: | 3 \cdot 3 = 9
+@nn-cnn 5
+9 filter values.
+1 bias.
+So: | 9 + 1 = 10
+@nn-cnn 6
+One filter has 10.
+There are 16 filters.
+So: | 16 \cdot 10 = 160
+@nn-cnn 7
+Multiply matching cells.
+So: | 1 \cdot 1 + 2 \cdot 0 + 3 \cdot 0 + 4 \cdot 1
+That is 5.
+@nn-cnn 8
+Look at the four values.
+They are 1, 9, 4, 2.
+The largest is 9.
+@nn-cnn 9
+Add: 16.
+There are 4 values.
+So: | 16 / 4 = 4
+@nn-cnn 10
+All pixels are 5.
+So: | -5 + 0 + 5
+The sum is 0.
+@nn-cnn 11
+Only the last product is not zero.
+So: | 9 \cdot 1 = 9
+The sum is 9.
+@nn-cnn 12
+relu is max(0, x).
+x is -4.
+So 0.
+@nn-cnn 13
+Left column is subtracted.
+Right column is added.
+A left to right change is a vertical edge.
+@nn-cnn 14
+The edge runs sideways.
+Above and below differ.
+So compare rows.
+@nn-cnn 15
+Count the digits.
+There are ten.
+So 10.
+@nn-cnn 16
+One channel.
+So: | 28 \cdot 28
+That is 784.
+@nn-cnn 17
+The model knows the training data.
+New data is worse.
+That is overfitting.
+@nn-cnn 18
+Augmented data adds variety.
+Dropout silences units.
+Both help.
+@nn-cnn 19
+Look for size reduction.
+Pooling takes blocks.
+It halves each side.
+@nn-genai 0
+So: | 0.5 + 0.3 = 0.8
+So: | 1 - 0.8
+That is 0.2.
+@nn-genai 1
+Look at the probabilities.
+Take the largest.
+No randomness.
+@nn-genai 2
+0.7 is biggest.
+It belongs to coffee.
+So coffee.
+@nn-genai 3
+Both scores match.
+They share 1 equally.
+So 0.5 each.
+@nn-genai 4
+Scores are divided by T.
+A bigger T shrinks the gaps.
+The shares even out.
+@nn-genai 5
+Sort by probability.
+Keep the first 2.
+The rest are removed.
+@nn-genai 6
+Sum of kept: 0.8.
+Divide by the sum.
+So: | 0.6 / 0.8 = 0.75
+@nn-genai 7
+split() cuts at spaces.
+"to be or not" gives four.
+So 4.
+@nn-genai 8
+Look up "like".
+The list has coffee and tea.
+The length is 2.
+@nn-genai 9
+So: | 0.25 + 0.25 = 0.5
+So: | 1 - 0.5
+That is 0.5.
+@nn-genai 10
+So: | 0.3 \cdot 10 = 3
+So: | 0.7 \cdot 20 = 14
+So: | 3 + 14 = 17
+@nn-genai 11
+So: | 1 \cdot 3 = 3
+So: | 2 \cdot 4 = 8
+So: | 3 + 8 = 11
+@nn-genai 12
+Vectors encode use.
+Same direction, similar use.
+So similar.
+@nn-genai 13
+So: | 0.5 \cdot 0 = 0
+So: | 0.5 \cdot 1 = 0.5
+The total is 0.5.
+@nn-genai 14
+So: | 0.5 \cdot 0.5 = 0.25
+So: | 0.5 \cdot 1 = 0.5
+So: | 0.25 + 0.5 = 0.75
+@nn-genai 15
+Noise is added on purpose.
+The true noise is known.
+The model learns to guess it.
+@nn-genai 16
+The model continues text.
+Your text comes first.
+That is the prompt.
+@nn-genai 17
+Start from a trained model.
+Show new examples.
+Update the weights.
+@nn-genai 18
+Fluency is not proof.
+Find the source.
+Compare.
+@nn-genai 19
+Both share the window.
+So: | 1000 - 700
+That is 300.
+@nn-rag 0
+Each chunk holds 100.
+So: | 1000 / 100
+That is 10.
+@nn-rag 1
+One chunk covers 200.
+The next starts 150 later.
+So: | 200 - 150 = 50
+@nn-rag 2
+Same direction.
+The angle is 0.
+cos 0 is 1.
+@nn-rag 3
+The dot product is 0.
+So the similarity is 0.
+They share nothing.
+@nn-rag 4
+So: | 1 \cdot 1 + 1 \cdot 0 + 0 \cdot 1
+Only the first term counts.
+The result is 1.
+@nn-rag 5
+The lengths multiply to 2.
+So: | 1 / 2
+That is 0.5.
+@nn-rag 6
+Compare the three.
+0.7 is largest.
+So B.
+@nn-rag 7
+Sort: 0.7, 0.4, 0.2.
+Keep two.
+The second is 0.4.
+@nn-rag 8
+Split at the dot.
+Drop the empty piece.
+Two remain.
+@nn-rag 9
+Make two sets.
+The common words are books and open.
+The size is 2.
+@nn-rag 10
+Documents are cut first.
+Then turned into vectors.
+Search, then answer.
+@nn-rag 11
+Questions arrive later.
+Chunks are known now.
+Embed them once.
+@nn-rag 12
+Embed the question.
+Compare with stored chunks.
+Take the best.
+@nn-rag 13
+No chunk supports it.
+The prompt says to admit it.
+So say so.
+@nn-rag 14
+TF-IDF matches words.
+Embeddings match meaning.
+So use those.
+@nn-rag 15
+Answers can be wrong.
+The source is shown.
+The reader checks.
+@nn-rag 16
+Three chunks.
+So: | 3 \cdot 120
+That is 360.
+@nn-rag 17
+The model stays.
+Vectors describe the text.
+Recompute changed ones.
+@nn-rag 18
+Code gets shared.
+Prompts get logged.
+Keep the key outside.
+@nn-rag 19
+Extra chunks are weaker matches.
+They add noise.
+And cost.

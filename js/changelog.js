@@ -3,6 +3,17 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+  { date: "2026-12-17", title: "8 new Python lessons with interactive visualizers", items: [
+    ["K-Nearest Neighbours: click the board and watch the neighbours vote.", "#/l/ml-knn"],
+    ["Support Vector Machines: move the line and find the widest margin.", "#/l/ml-svm"],
+    ["Decision trees and Gini: build a split with coloured blocks.", "#/l/ml-gini"],
+    ["Hierarchical clustering and DBSCAN: change eps and see the groups.", "#/l/ml-hclust"],
+    ["NLP, spaCy and Naive Bayes: type a sentence and see how it is scored.", "#/l/py-nlp"],
+    ["CNNs and Keras: paint pixels and slide a filter.", "#/l/nn-cnn"],
+    ["Generative AI: play with temperature and top-k.", "#/l/nn-genai"],
+    ["RAG: ask a question and see which text is retrieved.", "#/l/nn-rag"],
+    ["The regression lesson now has a live linear regression tool.", "#/l/ml-regression"]
+  ] },
     { date: "2026-12-17", title: "Eight new data-science lessons", items: [
       ["Exponentials & Logarithms: 20 exercises with Show Steps.", "#/l/logarithms"],
       ["Expected Value & Variance: 20 exercises with Show Steps.", "#/l/expected-value"],

@@ -168,10 +168,10 @@
   const pathLessons = p => (p.modules || []).flatMap(id => (modById(id) || { lessons: [] }).lessons);
   const pathTasks = p => (p.courses || []).flatMap(c => c.tasks);
   function pathProgress(p) {
-    const lessons = pathLessons(p), tasks = pathTasks(p);
-    const total = lessons.length + tasks.length;
-    const done = lessons.filter(l => isDone(l.id)).length + tasks.filter(t => practiceDone(t.id)).length;
-    return { lessons, tasks, total, done, pct: total ? Math.round(100 * done / total) : 0 };
+    const lessons = pathLessons(p);
+    const total = lessons.length;
+    const done = lessons.filter(l => isDone(l.id)).length;
+    return { lessons, tasks: [], total, done, pct: total ? Math.round(100 * done / total) : 0 };
   }
 
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -572,12 +572,13 @@
       <p class="lead">${esc(p.blurb)}</p>
       <p class="path-meta">${s.done} of ${s.total} done</p>
       <div class="meter on" style="--p:${s.pct / 100}"><span></span></div>
-      ${(p.related || []).map(id => {
-        const m = modById(id);
-        if (!m) return "";
+      ${(() => {
+        const id = (p.related || [])[0] || (p.modules || [])[0];
+        const m = id && modById(id);
+        if (!m || !m.img) return "";
         return `<h2>Topics</h2>
-        <figure class="topic-img topic-img-lesson"><figcaption class="topic-img-cap"><a href="#/m/${m.id}">${esc(m.title)}</a></figcaption><a class="topic-img-link" href="#/m/${m.id}">${m.img ? `<img src="${m.img}" alt="${esc(m.title)} explained in one picture" loading="lazy">` : ""}</a></figure>`;
-      }).join("")}
+        <figure class="topic-img topic-img-lesson"><figcaption class="topic-img-cap"><a href="#/m/${m.id}">${esc(m.title)}</a></figcaption><a class="topic-img-link" href="#/m/${m.id}"><img src="${m.img}" alt="${esc(m.title)} explained in one picture" loading="lazy"></a></figure>`;
+      })()}
       ${(p.modules || []).length ? `<h2>Topics</h2>
       <ul class="lesson-list">
         ${(p.modules || []).map(id => {
@@ -587,12 +588,6 @@
           return `<li class="${done === m.lessons.length ? "done" : ""}"><a href="#/m/${m.id}"><div><b>${esc(m.title)}</b><span>${done} / ${m.lessons.length} lessons${NOTEBOOKS[m.id] ? " · notebook" : ""}</span></div></a></li>`;
         }).join("")}
       </ul>` : ""}
-      ${(p.courses || []).map(c => `
-        <h2>${esc(c.title)}</h2>
-        <p class="path-meta">${c.tasks.filter(t => practiceDone(t.id)).length} of ${c.tasks.length} practices solved</p>
-        <ol class="practice-grid">
-          ${c.tasks.map((t, i) => `<li><a class="psq ${practiceDone(t.id) ? "ok" : ""}" href="#/pr/${t.id}"><b>${i + 1}</b><span>${esc(t.title)}</span></a></li>`).join("")}
-        </ol>`).join("")}
       ${lessons.length ? "" : ""}`;
     requestAnimationFrame(() => main.querySelectorAll(".meter").forEach(el => el.classList.add("on")));
     renderSidebar(null);

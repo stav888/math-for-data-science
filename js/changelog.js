@@ -3,6 +3,9 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-17", title: "Colored code in About this topic", items: [
+      ["The code block in the “About this topic” box now uses the same syntax colors as the notebooks and guided lessons.", "#/l/py-floats"]
+    ] },
     { date: "2026-12-17", title: "Twenty exercises in every lesson", items: [
       ["Guided lessons now show 20 exercise cubes instead of 5. Ten extra places are repeats of existing questions, so every answer stays correct.", "#/l/ml-trees"],
       ["Shuffle still moves only the blue selection. The 20 questions and their colors stay where they are.", "#/l/ml-trees"]

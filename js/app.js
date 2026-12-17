@@ -1041,6 +1041,14 @@
           el.dataset.hl = "1";
         });
       }
+      // Color the code block in "About this topic" with the same notebook highlighter.
+      if (window.NOTEBOOK && window.NOTEBOOK.highlight) {
+        main.querySelectorAll(".topic-box pre.hl code").forEach(el => {
+          if (el.dataset.hl) return;
+          el.innerHTML = window.NOTEBOOK.highlight(el.textContent);
+          el.dataset.hl = "1";
+        });
+      }
       if (moved) { moved = false; const gi = box.querySelector(".g-input"); if (gi && !gi.disabled) gi.focus({ preventScroll: true }); }
     }
     render();
@@ -1075,7 +1083,7 @@
         return `<aside class="topic-box topic-box-open" aria-label="About this topic">
           <h2 class="topic-box-h">About this topic</h2>
           <p>${x.what}</p>
-          ${x.code ? `<pre><code>${x.code}</code></pre>` : ""}
+          ${x.code ? `<pre class="hl"><code>${x.code}</code></pre>` : ""}
           ${x.points ? `<ul>${x.points.map(p => `<li>${p}</li>`).join("")}</ul>` : ""}
           <p class="topic-why"><b>Why it matters:</b> ${x.why}</p></aside>`;
       })() : ""}

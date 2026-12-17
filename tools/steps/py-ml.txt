@@ -1,0 +1,324 @@
+@ml-first 0
+The label is the answer we want to predict.
+The words of the email are inputs.
+So the label is spam / not spam.
+@ml-first 1
+25% of 200 go to testing: | 0.25 \times 200 = 50
+The rest is for training.
+So: | 200 - 50 = 150
+@ml-first 2
+Accuracy is right answers out of all.
+Divide: | \frac{45}{50}
+That gives 0.9.
+@ml-first 3
+Count the votes of the 5 neighbours.
+Apple gets 3 and lemon gets 2.
+The majority is apple.
+@ml-first 4
+`predict` is asked about rows in `X`.
+The model has already learned.
+It returns its guesses.
+@ml-first 5
+The split is chosen with random numbers.
+`random_state` fixes their starting point.
+So every run gives the same split.
+@ml-first 6
+A model learns from inputs and answers.
+Features are the inputs.
+In a table each one is a column.
+@ml-first 7
+The examples come with the right answers.
+The answers guide the learning.
+This is called supervised learning.
+@ml-first 8
+Compare the lists item by item.
+They match at positions 0, 1 and 3.
+So it prints 3.
+@ml-first 9
+`len(X)` is 120.
+A quarter is: | 120 \times 0.25 = 30
+Left over: | 120 - 30 = 90
+@ml-regression 0
+The rule is: | rent = 1000 + 50 \times size
+Put in 40: | 50 \times 40 = 2000
+Add: | 1000 + 2000 = 3000
+@ml-regression 1
+MAE is the average size of the misses.
+Add: | 100 + 300 + 200 = 600
+Divide by 3: | 200
+@ml-regression 2
+`R²` of 0 is no better than the average.
+Below 0 is worse than it.
+Closer to 1 is better, so 0.85.
+@ml-regression 3
+The lazy guess misses by 400.
+The model misses by 390.
+The gain is tiny, so it is barely useful.
+@ml-regression 4
+`coef` is 3 and `intercept` is 10.
+Multiply: | 3 \times 5 = 15
+Add: | 15 + 10 = 25
+@ml-regression 5
+The differences are: | |10-13| = 3, \; |20-15| = 5
+The average is: | \frac{3 + 5}{2} = 4
+It prints 4.
+@ml-regression 6
+The prediction is weight times feature, plus others.
+Raise the feature by 1.
+The prediction changes by the weight.
+@ml-regression 7
+RMSE squares each miss before averaging.
+Squaring makes big misses much bigger.
+So big misses are punished more.
+@ml-regression 8
+sklearn expects a table.
+Rows are examples and columns are features.
+One feature gives `(rows, 1)`.
+@ml-regression 9
+A baseline is a very simple guess.
+It needs no features at all.
+For regression, always predict the average.
+@ml-curves 0
+Train is 0.60 and test is 0.58.
+Both are low and close together.
+The model is too simple: underfitting.
+@ml-curves 1
+Train is 0.99 but test is 0.55.
+The large gap means it memorised the noise.
+That is overfitting.
+@ml-curves 2
+Degree 3 goes up to `x³`.
+The columns are 1, x, x², x³.
+Count them: 4.
+@ml-curves 3
+Alpha 0 lets the coefficients grow freely.
+A small penalty keeps them smaller.
+The calmer curve does better on new data.
+@ml-curves 4
+The data ends at 6.
+10 is outside it, so this is extrapolation.
+A high degree curve can shoot off there.
+@ml-curves 5
+`degree` is 3.
+Add 1: | 3 + 1 = 4
+It prints 4.
+@ml-curves 6
+A high degree gives a very flexible curve.
+It can follow every bit of noise.
+That is overfitting.
+@ml-curves 7
+The penalty punishes large coefficients.
+A bigger alpha punishes more.
+So the coefficients get smaller.
+@ml-curves 8
+Both Ridge and Lasso shrink coefficients.
+Ridge rarely reaches exactly zero.
+Lasso can set some to zero.
+@ml-curves 9
+The train score rises with the degree.
+So it cannot choose for us.
+Compare test or cross-validation scores.
+@ml-curves 10
+Inside the data range is interpolation.
+Outside it we go beyond what was seen.
+That is extrapolation.
+@ml-classify 0
+Precision asks how many "yes" answers were right.
+The model said yes 10 times, 8 correct.
+Divide: | \frac{8}{10} = 0.8
+@ml-classify 1
+Recall asks how many real cases were found.
+There were 16 and it found 8.
+Divide: | \frac{8}{16} = 0.5
+@ml-classify 2
+"Fine" is right for 99 of the payments.
+It is wrong only for the 1 fraud.
+Accuracy: | \frac{99}{100} = 0.99
+@ml-classify 3
+Missing a sick patient is a missed real case.
+Recall measures how many real cases are found.
+So recall matters most.
+@ml-classify 4
+`tp` is 30 and `fp` is 10.
+The sum is: | 30 + 10 = 40
+Divide: | \frac{30}{40} = 0.75
+@ml-classify 5
+`tp` is 30 and `fn` is 30.
+The sum is: | 30 + 30 = 60
+Divide: | \frac{30}{60} = 0.5
+@ml-classify 6
+"Positive" means the model said yes.
+"False" means it was wrong.
+So it said yes, but the truth is no.
+@ml-classify 7
+The name has "regression" in it.
+But it gives the probability of a class.
+So it is used for classification.
+@ml-classify 8
+A lower threshold says "yes" more often.
+More real cases are found, so recall rises.
+More false alarms lower precision.
+@ml-classify 9
+Check which values are at least 0.5.
+They are 0.7, 0.5 and 0.9.
+So it prints 3.
+@ml-features 0
+The known ages are 20, 30, 40.
+The median is the middle one.
+So the gap gets 30.
+@ml-features 1
+One-hot makes a column per category.
+The cities are Haifa, Eilat and Tel Aviv.
+So 3 columns.
+@ml-features 2
+The order is Eilat, Haifa, Tel Aviv.
+Tel Aviv is the third.
+So the 1 is third: `[0, 0, 1]`.
+@ml-features 3
+The mean used the test rows too.
+The training now knows something about the test.
+That is leaked information.
+@ml-features 4
+The ages are 20, 30, 40.
+The median is the middle one.
+It prints 30.
+@ml-features 5
+A `set` removes repeats.
+It keeps Haifa, Eilat and Tel Aviv.
+So it prints 3.
+@ml-features 6
+A new city has no column of its own.
+`ignore` means no error is raised.
+All its city columns are zeros.
+@ml-features 7
+Scaling changes the size of numbers.
+One-hot turns words into columns.
+So the numbers step is scaling.
+@ml-features 8
+Values like the mean are learned from data.
+The pipeline learns them on training data only.
+Then it reuses them for new rows.
+@ml-features 9
+An extreme value pulls the mean a lot.
+It barely moves the median.
+So use the median when there are extremes.
+@ml-trees 0
+Is the weight above 120? 150 is.
+Is sweet above 4? 6 is.
+So it returns apple.
+@ml-trees 1
+Train accuracy is perfect: 1.00.
+Test accuracy is much lower: 0.70.
+The tree memorised: overfitting.
+@ml-trees 2
+60 trees say yes and 41 say no.
+The majority wins.
+So the answer is yes.
+@ml-trees 3
+Add the scores: | 0.8 + 0.9 + 0.7 + 0.8 + 0.8 = 4.0
+Divide by 5: | \frac{4.0}{5}
+The average is 0.8.
+@ml-trees 4
+Depth is how far you go from the root.
+Each level is one question.
+So it limits the questions in a row.
+@ml-trees 5
+Bad on train means it did not learn enough.
+Bad on test follows from that.
+This is underfitting.
+@ml-trees 6
+A deep tree can memorise the rows.
+A shallow tree must keep to the main pattern.
+So limit its depth.
+@ml-trees 7
+A forest is made of trees.
+An estimator here is one tree.
+So it is the number of trees.
+@ml-trees 8
+The votes are yes, no, yes, yes, no.
+Count the "yes" ones.
+There are 3.
+@ml-trees 9
+Add: | 0.9 + 0.7 + 0.8 = 2.4
+Divide by 3: | \frac{2.4}{3} = 0.8
+It prints 0.8.
+@ml-pipeline 0
+Subtract the mean: | 70 - 50 = 20
+Divide by the std: | \frac{20}{10}
+The scaled value is 2.
+@ml-pipeline 1
+The model should get prepared numbers.
+So scaling comes first.
+Then the model.
+@ml-pipeline 2
+Each of the 3 values pairs with all 4 others.
+Multiply: | 3 \times 4 = 12
+So 12 combinations.
+@ml-pipeline 3
+You chose using the test scores.
+So the test is no longer unseen.
+The score is too optimistic.
+@ml-pipeline 4
+The mean of 10, 20, 30 is 20.
+Scaled values are centred around 0.
+Their sum is 0.
+@ml-pipeline 5
+The test set should stay unseen.
+Using it lets information slip into training.
+That is data leakage.
+@ml-pipeline 6
+A grid search tries many settings.
+It remembers the best one.
+`best_params_` holds it.
+@ml-pipeline 7
+Distances add up differences of all columns.
+A column with big numbers would dominate.
+So k nearest neighbours needs scaling most.
+@ml-pipeline 8
+A trained model sits and waits.
+Deploying puts it into use.
+It answers new requests.
+@ml-pipeline 9
+The list has 3 items, so `len` is 3.
+Multiply: | 3 \times 5 = 15
+It prints 15.
+@ml-cluster 0
+Distance from 3 to 0 is 3.
+Distance from 3 to 10 is 7.
+The nearer centre is 0.
+@ml-cluster 1
+Add the points: | 1 + 2 + 6 = 9
+Divide by 3: | \frac{9}{3} = 3
+The new centre is 3.
+@ml-cluster 2
+From k=1 to 2 inertia drops by 500.
+From 2 to 3 it drops by 300.
+From 3 to 4 only by 10, so the elbow is 3.
+@ml-cluster 3
+13 columns are hard to draw.
+PCA keeps most of the variation in fewer columns.
+So the data is easier to see and use.
+@ml-cluster 4
+Add: | 2 + 4 + 9 = 15
+Divide by 3: | \frac{15}{3} = 5
+It prints 5.
+@ml-cluster 5
+The distances from 12 are: 12, 2, 8.
+The smallest is 2.
+`argmin` gives its position: 1.
+@ml-cluster 6
+k-means puts every point in a group.
+A label is the group number.
+So `labels_` gives each point's group.
+@ml-cluster 7
+More centres means a closer one for each point.
+So the distances get shorter.
+Inertia keeps falling.
+@ml-cluster 8
+PCA follows the biggest variation.
+A column with big numbers would take over.
+So scale the columns first.
+@ml-cluster 9
+Each component keeps part of the variation.
+The ratio says how big that part is.
+So it shows how much each one keeps.

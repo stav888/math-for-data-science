@@ -1,0 +1,120 @@
+@pa-metrics 0
+The events came from `a, b, a, c, a`.
+Daily active users counts each person once.
+They are a, b and c, so 3.
+@pa-metrics 1
+Conversion is buyers out of visitors.
+Divide: | \frac{25}{500} = 0.05
+As a percent that is 5.
+@pa-metrics 2
+From visit to cart: | 1000 - 300 = 700
+From cart to pay: | 300 - 270 = 30
+The biggest drop is visit → cart.
+@pa-metrics 3
+ARPU is the revenue per user.
+Divide: | \frac{900}{300} = 3
+So each user brings 3 on average.
+@pa-metrics 4
+The column holds `a, b, a, a`.
+`nunique` counts different values.
+They are a and b, so 2.
+@pa-metrics 5
+`revenue` is 600 and `payers` is 20.
+Divide: | \frac{600}{20} = 30
+It prints 30 (Python shows `30.0`).
+@pa-metrics 6
+`steps[2]` is 100.
+`steps[1]` is 400.
+Divide: | \frac{100}{400} = 0.25
+@pa-metrics 7
+M means monthly.
+AU means active users.
+So MAU is monthly active users.
+@pa-metrics 8
+An event is one action.
+A log keeps a list of them.
+Each one says who did what and when.
+@pa-metrics 9
+A total of sign-ups can only go up.
+It looks good even if users leave.
+That is often a vanity metric.
+@pa-cohorts 0
+200 users joined and 80 came back.
+Retention is the part that stayed.
+Divide: | \frac{80}{200} = 0.4
+@pa-cohorts 1
+The user started in month 3.
+Now it is month 5.
+Age: | 5 - 3 = 2
+@pa-cohorts 2
+Churn is the part that left.
+Divide: | \frac{20}{400} = 0.05
+As a percent that is 5.
+@pa-cohorts 3
+Compare month-1 retention: 20%, 28%, 35%.
+Each later cohort keeps more users.
+So newer users stay better.
+@pa-cohorts 4
+`start` is 250 and `still` is 100.
+Divide: | \frac{100}{250} = 0.4
+It prints 0.4.
+@pa-cohorts 5
+`transform("min")` gives each row its user's first month.
+User `a` has months 2 and 5, so both rows get 2.
+The item at position 1 is 2.
+@pa-cohorts 6
+This is a simple subtraction.
+Work it out: | 7 - 4 = 3
+It prints 3.
+@pa-cohorts 7
+Young cohorts have not lived through all months.
+There is nothing to measure yet.
+So that month has not happened.
+@pa-cohorts 8
+A row is one cohort.
+The columns are its ages.
+So the row shows how it fades over time.
+@pa-cohorts 9
+A retention table has two directions.
+Rows are cohorts and columns are ages.
+`pivot_table` builds that grid.
+@pa-abtest 0
+A has 40 buyers from 800 users.
+Divide: | \frac{40}{800} = 0.05
+As a percent that is 5.
+@pa-abtest 1
+The gap is: | 6 - 5 = 1
+Compare it with A, not with 100.
+Lift: | \frac{1}{5} = 20\%
+@pa-abtest 2
+The p-value is 0.40.
+Such a gap happens often by luck alone.
+So it could easily be chance.
+@pa-abtest 3
+A test should differ only in the version.
+Here new users and old users also differ.
+So the comparison is unfair.
+@pa-abtest 4
+Dividing by 1000 moves the point 3 places.
+Work it out: | \frac{90}{1000} = 0.09
+It prints 0.09.
+@pa-abtest 5
+`a` is 10 and `b` is 12.
+The top is: | 12 - 10 = 2
+Divide by `a`: | \frac{2}{10} = 0.2
+@pa-abtest 6
+Deciding later invites wishful choices.
+You need to know what counts as success.
+So fix the metric and the sample size first.
+@pa-abtest 7
+A small p-value says the gap is probably real.
+It does not say the gap is big.
+0.01% may be too small to matter.
+@pa-abtest 8
+Each colour is one more chance to get lucky.
+With 20 tries, luck is likely somewhere.
+So you may see a false winner.
+@pa-abtest 9
+People behave differently on weekends.
+A whole week includes every day.
+So both kinds of days are covered.

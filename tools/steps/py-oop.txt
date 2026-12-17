@@ -88,3 +88,43 @@ A static method gets neither of them.
 `print` turns an object into text.
 It does this by calling `str`.
 `str` calls the method `__str__`.
+@py-errors 0
+`"hi"` is text, which `int` accepts as a type.
+But the content is not a number.
+Right type with a bad value is a `ValueError`.
+@py-errors 1
+Python tries `10 / 0`.
+Dividing by zero raises `ZeroDivisionError`.
+The `except` block sets `x` to $-1$.
+@py-errors 2
+Try each text: `"4"`, `"7"` and `"2"` become numbers.
+`"x"` and `""` raise `ValueError` and are skipped.
+So `ok` is 3.
+@py-errors 3
+The list has positions 0, 1 and 2.
+Position 5 does not exist.
+That raises `IndexError`.
+@py-errors 4
+The dictionary has only the key `"a"`.
+Asking for `"b"` fails.
+A missing key raises `KeyError`.
+@py-errors 5
+`"5"` is a text and `5` is a number.
+`+` cannot mix these types.
+That is a `TypeError`.
+@py-errors 6
+`1 / 0` raises `ZeroDivisionError`.
+The `except` block catches it.
+It sets `x` to `"inf"` and prints `inf`.
+@py-errors 7
+The `try` block prints `a` with no error.
+So the `except` block is skipped.
+`finally` always runs and prints `c`.
+@py-errors 8
+`safe_int("7")` returns 7.
+`safe_int("x")` fails and returns 0.
+Add: | 7 + 0 = 7
+@py-errors 9
+`raise` creates a `ValueError` with a message.
+`except ... as e` catches it.
+Printing `e` shows `bad age`.

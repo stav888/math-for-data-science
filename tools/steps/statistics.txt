@@ -1,0 +1,499 @@
+@descriptive-statistics 0
+Add all the salaries: | 8 + 9 + 10 + 11 + 62 = 100
+Count them: | n = 5
+Divide: | \frac{100}{5} = 20
+@descriptive-statistics 1
+Sort the values: | 8,\ 9,\ 10,\ 11,\ 62
+With 5 values, the middle one is the third.
+So the median is: | 10
+@descriptive-statistics 2
+The standard deviation measures distance from the mean.
+Both lists have mean 50.
+In the first, the values are 1 away: | -1,\ 0,\ 1
+In the second, they are 40 away: | -40,\ 0,\ 40
+So $[10, 50, 90]$ has the larger spread.
+@descriptive-statistics 3
+Find the mean: | \frac{2 + 4 + 6}{3} = 4
+Find the deviations and square them: | (-2)^2,\ 0^2,\ 2^2 = 4,\ 0,\ 4
+Divide the sum by $n - 1$: | s^2 = \frac{8}{2} = 4
+Take the square root: | s = 2
+@descriptive-statistics 4
+Find the IQR: | 60 - 40 = 20
+Multiply by 1.5: | 1.5 \times 20 = 30
+Add to $Q_3$: | 60 + 30 = 90
+@descriptive-statistics 5
+Add the salaries: | 10 + 20 + 30 = 60
+Count them: | n = 3
+Divide: | \frac{60}{3} = 20
+@descriptive-statistics 6
+Sort the values: | 1,\ 4,\ 9
+Find the middle position, the second of three.
+So the median is: | 4
+@descriptive-statistics 7
+Spread shows how far the numbers sit from each other.
+In the first list the range is: | 5 - 5 = 0
+In the second list it is: | 9 - 1 = 8
+So $[1, 5, 9]$ has the larger spread.
+@descriptive-statistics 8
+Add the squared gaps: | 1 + 0 + 1 = 2
+Divide by $n - 1$: | s^2 = \frac{2}{3 - 1} = 1
+Take the square root: | s = 1
+@descriptive-statistics 9
+Find the IQR: | 20 - 10 = 10
+Multiply by 1.5: | 1.5 \times 10 = 15
+Add to $Q_3$: | 20 + 15 = 35
+@inferential-statistics 0
+A sample mean wobbles around the true mean.
+The wobble is measured by: | SE = \frac{\sigma}{\sqrt{n}}
+A larger $n$ makes this smaller.
+So 10,000 users give a more accurate estimate.
+@inferential-statistics 1
+Use the formula: | SE = \frac{\sigma}{\sqrt{n}}
+Put in the numbers: | \frac{30}{\sqrt{100}}
+Take the root and divide: | \frac{30}{10} = 3
+@inferential-statistics 2
+The standard error depends on the root of $n$: | SE = \frac{\sigma}{\sqrt{n}}
+To halve it, the root must double: | \sqrt{n_{new}} = 2\sqrt{n}
+Square both sides: | n_{new} = 4n
+So you need 4 times more data.
+@inferential-statistics 3
+Take many samples and record each mean.
+The Central Limit Theorem says these means look more and more normal.
+Their spread is $\sigma / \sqrt{n}$, which gets smaller.
+So the histogram becomes bell-shaped and narrower.
+@inferential-statistics 4
+The wobble of the mean is: | \frac{\sigma}{\sqrt{n}}
+A bigger $n$ divides by a bigger number.
+Less wobble means a more accurate estimate.
+@inferential-statistics 5
+Write the formula: | SE = \frac{\sigma}{\sqrt{n}}
+Put in the numbers: | \frac{20}{\sqrt{16}}
+Calculate: | \frac{20}{4} = 5
+@inferential-statistics 6
+You want: | SE_{new} = \frac{SE}{4}
+So the root of $n$ must grow 4 times: | \sqrt{n_{new}} = 4\sqrt{n}
+Square both sides: | n_{new} = 16n
+So you need 16 times more data.
+@inferential-statistics 7
+Each sample gives one mean, and many samples give many means.
+By the Central Limit Theorem their histogram approaches a normal curve.
+The spread shrinks as $\sigma / \sqrt{n}$.
+So it becomes bell-shaped and narrower.
+@inferential-statistics 8
+Use the formula: | \bar{x} = \frac{\text{total}}{n}
+Put in the numbers: | \frac{300}{10}
+Divide: | 30
+@inferential-statistics 9
+The population is everyone you care about.
+Measuring everyone is usually too costly.
+So you measure a part of them.
+That part, the people actually measured, is the sample.
+@confidence-intervals 0
+Use the formula: | \text{margin} = 1.96 \times SE
+Put in $SE = 0.15$: | 1.96 \times 0.15
+Multiply: | 0.294
+@confidence-intervals 1
+The width depends on: | 2 \times z \times \frac{s}{\sqrt{n}}
+A higher confidence raises $z$ and widens it.
+More variability raises $s$ and widens it.
+More data raises $n$, so it gets narrower.
+@confidence-intervals 2
+Write the formula: | 1.96\sqrt{\frac{\hat p(1-\hat p)}{n}}
+Inside the root: | \frac{0.5 \times 0.5}{400} = 0.000625
+Take the root: | 0.025
+Multiply by 1.96: | 1.96 \times 0.025 = 0.049
+@confidence-intervals 3
+The true mean is one fixed number, we just do not know it.
+Each new sample gives a different interval.
+If we repeat this many times, about 95 of 100 intervals contain the true mean.
+So the 95% describes the method, not one interval.
+@confidence-intervals 4
+Use the formula: | 1.96 \times SE
+Put in $SE = 2$: | 1.96 \times 2
+Multiply: | 3.92
+@confidence-intervals 5
+The width grows with $z$ and shrinks with $\sqrt{n}$: | \frac{z \cdot s}{\sqrt{n}}
+Asking for 99% makes $z$ bigger.
+A smaller sample makes $n$ smaller.
+Only collecting more data narrows the interval.
+@confidence-intervals 6
+The margin is half of the width.
+Find the width: | 14 - 10 = 4
+Halve it: | \frac{4}{2} = 2
+@confidence-intervals 7
+The true mean is fixed and does not move.
+The interval changes from sample to sample.
+95% is the share of such intervals that catch the true mean.
+@confidence-intervals 8
+An interval is: | \text{mean} \pm \text{margin}
+The upper end uses plus: | 50 + 3
+Result: | 53
+@confidence-intervals 9
+An interval is: | \text{mean} \pm \text{margin}
+The lower end uses minus: | 50 - 3
+Result: | 47
+@skewness-kurtosis 0
+A few mansions form a long tail to the right.
+Big values pull the mean up a lot.
+The median only cares about the middle position.
+So the mean is larger than the median.
+@skewness-kurtosis 1
+Picture the scores: most sit near the top, 90 to 100.
+A few fails stretch far to the left.
+The skew is named after the side of the long tail.
+So it is left-skewed.
+@skewness-kurtosis 2
+Excess kurtosis compares tails with a normal curve, which has 0.
+A value of 5 is well above 0, so the tails are heavy.
+Heavy tails mean rare extreme days happen more often than the normal model says.
+@skewness-kurtosis 3
+$\log_{10}$ counts how many times 10 is multiplied.
+Find each value: | \log_{10}10 = 1, \quad \log_{10}100 = 2, \quad \log_{10}1000 = 3
+Add them: | 1 + 2 + 3 = 6
+@skewness-kurtosis 4
+A right tail holds a few very large values.
+These raise the mean a lot.
+The median barely moves.
+So usually the mean is larger than the median.
+@skewness-kurtosis 5
+Most scores pile up at the high end.
+The tail runs towards the low end, near 0.
+The side of the tail names the skew.
+So the shape is left-skewed.
+@skewness-kurtosis 6
+Kurtosis describes the tails.
+Excess kurtosis 0 matches the normal curve.
+Above 0 means heavier tails.
+So extreme values are more common than under a normal curve.
+@skewness-kurtosis 7
+Find the first log: | \log_{10}10 = 1
+Find the second: | \log_{10}1000 = 3
+Add: | 1 + 3 = 4
+@skewness-kurtosis 8
+Skewness measures the lack of symmetry.
+Positive means a right tail, negative a left tail.
+A value near 0 means neither side is longer.
+So the data are roughly symmetric.
+@skewness-kurtosis 9
+Ask which power of 10 gives 100. | 10^x = 100
+Since $10 \times 10 = 100$: | 10^2 = 100
+So: | \log_{10}100 = 2
+@hypothesis-testing 0
+The extreme results are 9 heads (10 ways) and 10 heads (1 way): | 10 + 1 = 11
+All possible results: | 2^{10} = 1024
+Divide: | \frac{11}{1024} \approx 0.011
+@hypothesis-testing 1
+Compare the p-value with the threshold: | 0.011 \lt 0.05
+Such a result would be rare if the coin were fair.
+So we reject $H_0$: there is evidence of bias.
+This is evidence, not proof.
+@hypothesis-testing 2
+The p-value is computed assuming $H_0$ is true.
+It asks how often data this extreme would appear.
+So $p = 0.03$ means 3% of the time, if $H_0$ is true.
+It is not the chance that $H_0$ is true.
+@hypothesis-testing 3
+The null hypothesis says the new design is no better, and this is really true.
+The test still announced a winner, so it rejected a true null.
+That false alarm is a Type I error.
+@hypothesis-testing 4
+Each test has this chance of a false alarm: | \alpha = 0.05
+Multiply by the number of tests: | 20 \times 0.05
+Expected false positives: | 1
+@hypothesis-testing 5
+Only one result has 10 heads: | 1
+All results: | 2^{10} = 1024
+Divide: | \frac{1}{1024} \approx 0.000977
+Round to 4 places: | 0.001
+@hypothesis-testing 6
+Compare with the line: | 0.001 \lt 0.05
+A result like this is very unlikely with a fair coin.
+So you reject the fair-coin claim.
+@hypothesis-testing 7
+Start by assuming the null hypothesis is true.
+The p-value counts how often data at least this extreme would appear.
+$p = 0.20$ means this happens 20% of the time.
+That is not surprising, and it is not the chance that the null is true.
+@hypothesis-testing 8
+The truth: the two versions are the same, so the null is true.
+You declared a winner, so you rejected the null.
+Rejecting a true null is a Type I error.
+@hypothesis-testing 9
+Every null is true, so any "win" is a false alarm.
+Chance per test: | 0.05
+Multiply by the number of tests: | 20 \times 0.05 = 1
+@statistical-tests 0
+The data are numbers: order values.
+There are two groups.
+The customers in the groups are different people, so they are not paired.
+That calls for a two-sample t-test.
+@statistical-tests 1
+The data are numbers: typing speed.
+The same 25 people are measured before and after.
+Each person forms a pair.
+So use a paired t-test.
+@statistical-tests 2
+Write the formula: | t = \frac{\bar{x} - \mu_0}{s / \sqrt{n}}
+Top part: | 52 - 50 = 2
+Bottom part: | \frac{8}{\sqrt{64}} = 1
+Divide: | t = \frac{2}{1} = 2
+@statistical-tests 3
+Payment method is a category: card, cash or app.
+Country is also a category.
+We ask whether two categories are related.
+That is a chi-square test of independence.
+@statistical-tests 4
+First term: | \frac{(60 - 50)^2}{50} = \frac{100}{50} = 2
+Second term: | \frac{(40 - 50)^2}{50} = \frac{100}{50} = 2
+Add: | 2 + 2 = 4
+@statistical-tests 5
+The data are numbers: money spent.
+New and returning customers are two separate groups.
+We compare their averages.
+So use a two-sample t-test.
+@statistical-tests 6
+The data are numbers: weight.
+The same 15 people are measured twice.
+The two values of each person belong together.
+So use a paired t-test.
+@statistical-tests 7
+Write the formula: | t = \frac{\bar{x} - \mu_0}{s / \sqrt{n}}
+Top part: | 20 - 16 = 4
+Bottom part: | \frac{8}{\sqrt{16}} = 2
+Divide: | \frac{4}{2} = 2
+@statistical-tests 8
+Transport is a category and city is a category.
+The data are counts of people in each combination.
+We ask if the two are related.
+So use a chi-square test of independence.
+@statistical-tests 9
+Find the gap: | 30 - 20 = 10
+Square it: | 10^2 = 100
+Divide by the expected count: | \frac{100}{20} = 5
+@correlation 0
+The sign is negative, so as one value rises the other falls.
+The size is $0.8$, close to 1, so the link is strong.
+$r$ describes straight lines.
+So it is a strong decreasing linear relationship.
+@correlation 1
+The explained share is: | r^2
+Put in $r = 0.6$: | 0.6^2
+Result: | 0.36
+@correlation 2
+The points form a U-shape that is symmetric around 0.
+On the left, $y$ falls as $x$ grows. On the right, it rises.
+These two trends cancel out.
+So Pearson's $r$ is about 0.
+@correlation 3
+Spearman looks only at ranks.
+$e^x$ always rises when $x$ rises.
+So the ranks of $x$ and $y$ match perfectly.
+That gives $\rho = 1$.
+@correlation 4
+Correlation does not show which thing causes which.
+Look for something that affects both.
+Hot weather raises ice cream sales and makes more people swim.
+So a third factor drives both.
+@correlation 5
+The sign of $0.9$ is positive: the line goes up.
+The size is close to 1: the points sit near a line.
+So it is a strong upward line.
+@correlation 6
+The explained share is $r^2$: | 0.5^2
+Multiply: | 0.5 \times 0.5
+Result: | 0.25
+@correlation 7
+A U-shape goes down and then up.
+Pearson's $r$ looks for one straight trend.
+The falling and rising halves cancel.
+So $r$ is often near 0.
+@correlation 8
+Spearman replaces values with ranks.
+$x^3$ always rises when $x$ rises.
+Both lists then have the same order.
+So $\rho = 1$.
+@correlation 9
+Two things moving together does not mean one causes the other.
+Sunny hot weather sells ice cream.
+Sun also causes sunburn.
+So a third factor, the weather, can drive both.
+@linear-regression 0
+Start with the line: | \text{price} = 50 + 3 \cdot \text{size}
+Put in size 100: | 50 + 3 \cdot 100
+Calculate: | 350
+@linear-regression 1
+The slope is the number in front of size: | 3
+Raise the size by 1 m² and the prediction rises by 3.
+Prices are in thousands.
+So each extra m² goes with about 3 thousand more.
+@linear-regression 2
+Residual means the miss: | \text{actual} - \text{predicted}
+The prediction for 100 m² is: | 350
+Subtract: | 340 - 350 = -10
+@linear-regression 3
+Write the formula: | R^2 = 1 - \frac{SS_{res}}{SS_{tot}}
+Put in the numbers: | 1 - \frac{20}{100}
+Calculate: | 1 - 0.2 = 0.8
+@linear-regression 4
+A good fit leaves residuals scattered with no shape.
+A U-shape means the misses follow a pattern.
+A straight line cannot follow that pattern.
+So the true relationship is curved.
+@linear-regression 5
+Look at how wide the residuals spread.
+It is narrow for cheap flats and wide for expensive ones.
+So the variance is not the same everywhere.
+This is called heteroscedasticity.
+@linear-regression 6
+The data come from listings, not from an experiment.
+Other things, like location, may change together with size.
+The coefficient shows that they move together.
+So it is not enough to claim cause.
+@linear-regression 7
+Start with the line: | \text{price} = 20 + 2 \cdot \text{size}
+Put in size 10: | 20 + 2 \cdot 10
+Calculate: | 40
+@linear-regression 8
+Residual is: | \text{actual} - \text{predicted}
+Put in the numbers: | 45 - 40
+Result: | 5
+@linear-regression 9
+Write the formula: | R^2 = 1 - \frac{SS_{res}}{SS_{tot}}
+Put in the numbers: | 1 - \frac{25}{100}
+Calculate: | 0.75
+@sampling 0
+Only 2% answered, and they chose to answer by themselves.
+People with strong feelings reply more often.
+The quiet middle is missing.
+This is voluntary-response bias.
+@sampling 1
+A proportional stratified sample keeps the same shares.
+Premium users are: | 10\% = 0.1
+Multiply by the sample size: | 0.1 \times 500 = 50
+@sampling 2
+Fraud cases are only 2% of the data.
+A random cut may leave very few in the test set.
+The split must keep the same share of each class.
+In scikit-learn this is done with `stratify=y`.
+@sampling 3
+In real use you only know the past.
+A random split mixes future rows into training.
+So the model would peek at the future.
+Train on earlier months and test on later ones.
+@sampling 4
+The link is open and nobody is chosen at random.
+People decide by themselves whether to answer.
+Those who care most answer more.
+This is voluntary-response bias.
+@sampling 5
+Keep the population share: | 10\% = 0.1
+Multiply by the sample size: | 0.1 \times 200
+Premium users: | 20
+@sampling 6
+The rare class is lost by chance in a plain random split.
+We want the same class mix in train and test.
+Passing `stratify=y` to the split does this.
+@sampling 7
+A forecast is about the future.
+The test should imitate that situation.
+So train on earlier months.
+Then test on the later ones.
+@sampling 8
+Every person has the same chance in a simple random sample.
+The chance is: | \frac{\text{sample size}}{\text{population}}
+Put in the numbers: | \frac{100}{1000} = 0.1
+@sampling 9
+Friends are picked because they are easy to reach.
+They are not chosen at random.
+They are also not the whole population.
+So this is a convenience sample.
+@test-assumptions 0
+The t-test needs independent observations.
+It needs sample means that are roughly normal.
+Student's version also needs similar variances.
+No rule asks for exactly 30 people, so that is not an assumption.
+@test-assumptions 1
+The same 40 users were measured twice.
+So each "before" value has a matching "after" value.
+An independent test assumes the two groups are unrelated.
+The samples are paired, so the wrong test was used.
+@test-assumptions 2
+Compare the spreads: | s_A = 1, \quad s_B = 4
+The group sizes also differ: 40 and 15.
+The pooled t-test assumes equal spreads.
+Welch's t-test does not, so it fits best.
+@test-assumptions 3
+There are only 8 values per group.
+The data are skewed with one huge value.
+A t-test is not reliable here, and deleting data without a reason is wrong.
+Use the rank-based Mann–Whitney U test.
+@test-assumptions 4
+With 10,000 rows, a normality test notices tiny differences.
+A small p-value does not mean the differences are large.
+The histogram already looks like a bell.
+The CLT keeps a test on the means reasonable.
+@test-assumptions 5
+Use the formula: | E = \frac{\text{row} \times \text{column}}{\text{total}}
+Put in the numbers: | \frac{20 \times 30}{200}
+Calculate: | \frac{600}{200} = 3
+@test-assumptions 6
+The test needs independent groups and a numeric outcome.
+It wants similar spreads, or else Welch's version.
+The formula works with different group sizes.
+So equal size is not required.
+@test-assumptions 7
+Paired values come from the same person.
+An independent test treats them as unrelated.
+That ignores the link between them.
+So the problem: the samples are paired, not independent.
+@test-assumptions 8
+Very different spreads break the pooled version.
+The groups are not said to be paired.
+Welch's t-test handles unequal spreads.
+So it is a better default.
+@test-assumptions 9
+Use the formula: | E = \frac{\text{row} \times \text{column}}{\text{total}}
+Put in the numbers: | \frac{40 \times 25}{200}
+Calculate: | \frac{1000}{200} = 5
+@nonparametric 0
+Sort the values: | 3,\ 5,\ 7,\ 100
+Number them from 1: | 1,\ 2,\ 3,\ 4
+So 100 gets rank: | 4
+@nonparametric 1
+Star ratings are ordered scores, not exact measurements.
+There are 4 separate groups, one per app version.
+The rank test for several groups is Kruskal–Wallis.
+@nonparametric 2
+Count the shuffles at least as extreme: | 320
+Divide by all shuffles: | \frac{320}{10000}
+Result: | 0.032
+@nonparametric 3
+Sort the values: | 1,\ 4,\ 8
+Number them from 1: | 1,\ 2,\ 3
+So 8 gets rank: | 3
+@nonparametric 4
+Star ratings are ordered scores.
+There are 3 separate groups, one per menu.
+For more than two groups, the rank test is Kruskal–Wallis.
+@nonparametric 5
+Count the extreme shuffles: | 400
+Divide by the total: | \frac{400}{10000}
+Result: | 0.04
+@nonparametric 6
+Ranks only keep the order of the values.
+A huge outlier becomes just the highest rank.
+So it cannot pull the result far.
+A rank test helps when one outlier would wreck the mean.
+@nonparametric 7
+There are two values, already sorted: | 2,\ 9
+With an even count, average the two middle ones: | \frac{2 + 9}{2}
+Result: | 5.5
+@nonparametric 8
+The sign test looks at each pair.
+It notes only whether the difference is plus or minus.
+The size of the gap is ignored.
+So it uses only which value is larger.
+@nonparametric 9
+The two tied values cover ranks 2 and 3.
+Average these ranks: | \frac{2 + 3}{2}
+Each one gets: | 2.5

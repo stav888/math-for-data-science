@@ -1,0 +1,440 @@
+@python-basics 0
+Look inside the brackets first: | `print(7 + 3)`
+Python calculates the sum: | 7 + 3 = 10
+Then `print` shows the result: | 10
+@python-basics 1
+The sign `**` means "to the power of".
+So multiply 2 by itself 3 times: | 2 \times 2 \times 2
+`print` shows: | 8
+@python-basics 2
+The sign `//` divides and keeps only the whole part.
+First divide: | 7 \div 2 = 3.5
+Drop the fraction: | 3
+@python-basics 3
+Put 20 in the box `price`.
+Put 3 in the box `quantity`.
+Replace the names with their values: | `total = 20 * 3`
+So `total` is: | 60
+@python-basics 4
+Start with the first line: | `count = 5`
+The right side uses the old value: | 5 + 1 = 6
+The result goes back into `count`: | `count = 6`
+@python-basics 5
+The goal is to show a result, so the first gap is `print`.
+A total price is price times amount, so the second gap is `*`.
+The finished line: | `print(price * count)`
+Check it: | 20 \times 3 = 60
+@python-basics 6
+A name is text, so it needs quotes: `"Dana"`.
+Store it in the box: | `name = "Dana"`
+To show the box content, use its name without quotes: | `print(name)`
+@python-basics 7
+Multiplication comes before subtraction.
+First: | 4 \times 2 = 8
+Then: | 12 - 8 = 4
+@python-basics 8
+Brackets come first: | 12 - 4 = 8
+Then multiply: | 8 \times 2
+The result: | 16
+@python-basics 9
+The first line sets `a` to 5.
+`b` is calculated right then: | 5 + 3 = 8
+Changing `a` later does not change `b`.
+So it prints: | 8
+@python-basics 10
+Start with `x` equal to 4.
+The right side uses the old value: | 4 \times 3 = 12
+`x` now holds 12, so it prints: | 12
+@python-basics 11
+`2 ** 5` means five 2s multiplied.
+Write it out: | 2 \times 2 \times 2 \times 2 \times 2
+The result: | 32
+@python-basics 12
+Replace the names with values: | `7 + 5 * 2`
+Multiply first: | 5 \times 2 = 10
+Then add: | 7 + 10 = 17
+@py-types 0
+Look at how the value is written: `3.0`.
+It has a decimal point.
+A number with a decimal point has the type `float`, even when the fraction is zero.
+@py-types 1
+`%` gives what is left after dividing.
+5 fits into 17 three times: | 3 \times 5 = 15
+The remainder is: | 17 - 15 = 2
+@py-types 2
+`a` holds the text `"12"`, not a number.
+`int(a)` turns it into the number 12.
+Multiply: | 12 \times 2 = 24
+@py-types 3
+`""` is a text with nothing in it.
+Empty things count as False.
+So `bool("")` gives: | `False`
+@py-types 4
+`//` divides and drops the fraction.
+First divide: | 9 \div 2 = 4.5
+Keep the whole part: | 4
+@py-types 5
+`%` gives the remainder.
+2 fits into 9 four times: | 4 \times 2 = 8
+What is left: | 9 - 8 = 1
+@py-types 6
+A single `/` is normal division.
+It keeps the fraction and returns a `float`.
+So: | 9 \div 2 = 4.5
+@py-types 7
+The division `3 / 1` uses a single `/`.
+That always returns a `float`, here `3.0`.
+The name of its type is: | `float`
+@py-types 8
+`str(4)` turns the number 4 into the text `"4"`.
+Now both sides are text.
+`+` glues texts together: | `"3" + "4"`
+The result is: | `34`
+@py-types 9
+`round(7.856, 1)` keeps one digit after the point.
+The next digit is 5, followed by 6, so round up.
+The result: | 7.9
+@py-floats 0
+Computers store decimals in binary, with tiny errors.
+The sum is a bit more than 0.3: | `0.30000000000000004`
+`==` needs the two values to be exactly equal.
+So the second line prints `False`.
+@py-floats 1
+The raw sum is: | `0.30000000000000004`
+`round(..., 1)` keeps one digit after the point.
+So it prints: | 0.3
+@py-floats 2
+The two values differ only by a tiny error.
+`math.isclose` allows a very small difference.
+So it prints: | `True`
+@py-floats 3
+The difference is: | 100.5 - 100.0 = 0.5
+`rel_tol=0.01` allows 1% of the bigger value: | 0.01 \times 100.5 = 1.005
+0.5 is within that limit, so it prints `True`.
+@py-floats 4
+Subtract the two values: the gap is tiny, about $10^{-17}$.
+`abs` makes the gap positive.
+The check asks if the gap is smaller than a very small limit.
+It is, so it prints `True`.
+@py-floats 5
+`Decimal` from a text keeps the exact digits.
+The sum is exactly: | 0.1 + 0.2 = 0.3
+Both sides are equal, so it prints `True`.
+@py-floats 6
+Calculated floats can carry tiny errors.
+So `==` can fail even when the math is right.
+Cutting to `int` or text loses or keeps the wrong details.
+Use `math.isclose` or a small tolerance.
+@py-floats 7
+The left side is: | `0.30000000000000004`
+The right side is `0.3`.
+They are not exactly equal, so it prints `False`.
+@py-floats 8
+Add first: | `0.30000000000000004`
+Round to one digit after the point.
+It prints: | 0.3
+@py-floats 9
+The two numbers are almost equal.
+`isclose` accepts a tiny difference.
+It prints: | `True`
+@py-floats 10
+Each `Decimal` is built from text, so it is exact.
+Their sum is exactly `Decimal("0.3")`.
+The comparison prints `True`.
+@py-floats 11
+`==` can fail because of tiny errors.
+Rounding and text comparison can also mislead.
+The tool made for this is: | `math.isclose(a, b)`
+@py-floats 12
+Find the gap: | 0.5
+Find the allowed gap, 1% of 100.5: | 1.005
+The gap is smaller, so it prints `True`.
+@py-imports 0
+`import math` loads the math tools.
+`math.sqrt(9)` asks which number times itself is 9: | 3 \times 3 = 9
+So it prints the root, 3 (Python shows it as `3.0`).
+@py-imports 1
+The import brings in the name `sqrt` directly.
+So no `math.` is needed.
+The root of 16 is 4, since $4 \times 4 = 16$ (shown as `4.0`).
+@py-imports 2
+`m` is a short name for `math`.
+`floor` rounds down.
+So 3.8 becomes: | 3
+@py-imports 3
+The standard library is what comes with Python itself.
+`pandas`, `numpy` and `matplotlib` are installed separately.
+So the answer is `math`.
+@py-imports 4
+`np.array([1, 2, 3])` makes a numpy list of numbers.
+`.sum()` adds them: | 1 + 2 + 3
+It prints: | 6
+@py-imports 5
+`from math import pi, ceil` brings in those two names only.
+The name `math` itself is not defined by this line.
+So write `pi` on its own.
+@py-imports 6
+An import loads code that someone already wrote.
+That code has been tested.
+So the benefit is reusing it instead of writing it again.
+@py-imports 7
+Find the root of 81: | \sqrt{81} = 9.0
+`int` removes the `.0`.
+It prints: | 9
+@py-imports 8
+`floor` rounds down to a whole number.
+The number is 7.9.
+Going down gives: | 7
+@py-imports 9
+`ceil` rounds up to a whole number.
+The number is 4.2.
+Going up gives: | 5
+@py-imports 10
+`sqrt` was imported by name, so the call works.
+The root of 25 is 5.
+`sqrt` returns a `float`, so it prints `5.0`.
+@py-imports 11
+Ask which module needs no extra installation.
+`numpy`, `matplotlib` and `pandas` are add-on packages.
+`math` comes with Python.
+@py-imports 12
+`as np` gives numpy a short name.
+The name is created where the import runs: in this file.
+So `np` means numpy only in that file.
+@py-if 0
+A comparison answers yes or no.
+Is 7 bigger than 5? Yes.
+So it prints `True`.
+@py-if 1
+The score is 72.
+Check the condition: | 72 \ge 70
+It is true, so the first block runs and prints `pass`.
+@py-if 2
+Check the first condition: is 15 bigger than 20? No.
+Check the next one: is 15 bigger than 10? Yes.
+Run that block: | `grade = 2`
+The `else` part is skipped.
+@py-if 3
+Check the first part: is 16 at least 18? No.
+`and` needs both parts to be true.
+One part is already false, so it prints `False`.
+@py-if 4
+A condition starts with `if`.
+"18 or more" is written with `>=`.
+The finished line: | `if age >= 18:`
+With age 25 the text `adult` is printed.
+@py-if 5
+`x` is 0.
+In a condition, 0 counts as False.
+So the `else` block runs and prints `no`.
+@py-if 6
+Is 25 bigger than 30? No.
+Is 25 bigger than 20? Yes.
+So it prints `warm` and stops checking.
+@py-if 7
+`!=` means "is not equal".
+5 and 5 are equal.
+So the answer is `False`.
+@py-if 8
+Check the first part: `7 > 3` is true.
+Check the second part: `7 < 5` is false.
+`and` needs both, so it prints `False`.
+@py-if 9
+Check the first part: `7 < 3` is false.
+Check the second part: `7 > 5` is true.
+`or` needs at least one, so it prints `True`.
+@py-if 10
+Find the remainder of 14 divided by 2: | 14 \bmod 2 = 0
+The condition `0 == 0` is true.
+So it prints `even`.
+@py-operators 0
+`//` counts how many whole times 60 fits.
+Three times: | 3 \times 60 = 180
+The next one, 240, is too big, so it prints 3.
+@py-operators 1
+`%` gives the remainder.
+5 fits into 23 four times: | 4 \times 5 = 20
+The remainder: | 23 - 20 = 3
+@py-operators 2
+A chain means both checks must hold: | `1 < x and x < 5`
+`1 < 7` is true.
+`7 < 5` is false.
+So it prints `False`.
+@py-operators 3
+`name` is an empty text, which counts as False.
+`or` then moves on to the second value.
+So it prints `guest`.
+@py-operators 4
+Whole hours come from `//`.
+Minutes left over come from `%`.
+The line: | `print(minutes // 60, minutes % 60)`
+Check it: | 135 = 2 \times 60 + 15
+@py-operators 5
+The pattern is: value, then `if`, condition, `else`, other value.
+So the line is: | `label = "pass" if score >= 60 else "fail"`
+71 is at least 60, so the label is `pass`.
+@py-operators 6
+Whole hours: | 135 \,//\, 60 = 2
+Multiply by 100: | 2 \times 100 = 200
+Remainder: | 135 \bmod 60 = 15
+Add: | 200 + 15 = 215
+@py-operators 7
+Powers are calculated from right to left.
+First: | 3^2 = 9
+Then: | 2^9 = 512
+@py-operators 8
+`range(1, 21)` gives the numbers 1 to 20.
+Keep those divisible by 3: | 3,\ 6,\ 9,\ 12,\ 15,\ 18
+Each one adds 1, so the sum is: | 6
+@py-operators 9
+Check the chain: 18 is at most 40, and 40 is below 65.
+So the condition is `True`.
+`int(True)` turns it into: | 1
+@py-operators 10
+`None` is one special object meaning "no value".
+To ask if something is that object, use `is`.
+So write: | `x is None`
+@py-operators 11
+Python treats empty things as False.
+A number other than 0 counts as True.
+Any non-empty text counts as True, even `"0"` or `"False"`.
+So only the empty list counts as False.
+@py-match 0
+`match` compares `code` with each case in order.
+`case 200` does not fit 404.
+`case 404` fits.
+So it prints `b` and stops.
+@py-match 1
+The value of `day` is `"Sun"`.
+The sign between the two texts means "or": | `case "Sat" | "Sun":`
+`"Sun"` fits this case, so it prints `rest`.
+@py-match 2
+The list starts with `"take"`, so the case fits.
+`*items` collects all the rest: | `["key", "map"]`
+Its length is: | 2
+@py-match 3
+`match` tries every case in order.
+None of them fits.
+There is no `case _` to catch the rest.
+So nothing happens and the code moves on.
+@py-match 4
+The block starts with the keyword `match`.
+The catch-all pattern is `_`.
+So the lines are: | `match code:`
+And the last case is: | `case _:`
+@py-match 5
+`f(2)` fits `case 1 | 2`, so it returns 10.
+`f(7)` falls to `case _`, so it returns 0.
+Add: | 10 + 0 = 10
+@py-match 6
+`[3, 4]` has two items, so it fits `[a, b]`: | 3 + 4 = 7
+`[1]` has one item, so it goes to `case _` and gives $-1$.
+Add: | 7 + (-1) = 6
+@py-match 7
+`x` takes the first item, 9.
+`*rest` takes the others: | `[8, 7, 6]`
+Its length is: | 3
+@py-match 8
+`f(9)` is a whole number above 5, so it gives 1.
+`f(2)` is a whole number but not above 5, so it gives 2.
+`f("a")` is not a number, so it gives 3.
+Combine: | 1 \cdot 100 + 2 \cdot 10 + 3 = 123
+@py-match 9
+A catch-all must fit any value.
+In `match` this is the underscore.
+So the line is: | `case _:`
+@py-match 10
+One yes / no check is simplest with `if`.
+`match` shines when there are many options.
+It can also check the shape of a list.
+@py-loops 0
+`range(5)` starts at 0.
+It stops before 5: | 0,\ 1,\ 2,\ 3,\ 4
+Count them: | 5
+@py-loops 1
+`range(1, 4)` starts at 1.
+It stops before 4: | 1,\ 2,\ 3
+The last number is: | 3
+@py-loops 2
+Start with `total = 0`.
+The loop gives `i` the values: | 1,\ 2,\ 3,\ 4
+Add them one by one: | 1,\ 3,\ 6,\ 10
+At the end `total` is 10.
+@py-loops 3
+Start with `count = 0`.
+Check each number against 20: only 45 and 30 are bigger.
+Each of them adds 1.
+So `count` is 2.
+@py-loops 4
+The numbers come from `range`.
+`range` stops before its end, so to reach 4 write 5.
+The line: | `for n in range(1, 5):`
+Check the sum: | 1 + 2 + 3 + 4 = 10
+@py-loops 5
+`n` starts at 0.
+`range(10)` runs the loop 10 times.
+Each round adds 1, so it prints 10.
+@py-loops 6
+`range(2, 8)` starts at 2 and stops before 8.
+The list is: | 2,\ 3,\ 4,\ 5,\ 6,\ 7
+Its length is: | 6
+@py-loops 7
+Start at 0.
+Step forward by 3 each time: | 0,\ 3,\ 6,\ 9
+The next one, 12, is past 10.
+So it prints `[0, 3, 6, 9]`.
+@py-loops 8
+Each item is squared: | 4,\ 16,\ 36
+Add them: | 4 + 16 + 36
+`total` is: | 56
+@py-loops 9
+The loop goes over the letters of `banana`.
+Look for the letter `a`: b, **a**, n, **a**, n, **a**.
+It appears 3 times, so it prints 3.
+@py-loops 10
+`p` starts at 1.
+`i` takes the values 1, 2, 3, 4.
+Multiply one by one: | 1,\ 2,\ 6,\ 24
+It prints 24.
+@py-while 0
+`n` starts at 1.
+It doubles while it is below 20: | 2,\ 4,\ 8,\ 16,\ 32
+32 is not below 20, so the loop stops and prints 32.
+@py-while 1
+`n` is 3: not above 6, so keep going.
+`n` is 8: above 6, so `break` runs.
+The loop stops with `n` still 8.
+@py-while 2
+The loop goes over 1 to 5.
+When `n` is 3, `continue` skips the adding.
+Add the others: | 1 + 2 + 4 + 5 = 12
+@py-while 3
+Halve while `n` is above 10, keeping whole numbers.
+The values are: | 100,\ 50,\ 25,\ 12,\ 6
+6 is not above 10, so it prints 6.
+@py-while 4
+`i` starts at 0.
+It grows by 2 while it is below 5: | 2,\ 4,\ 6
+6 is not below 5, so it prints 6.
+@py-while 5
+`n` starts at 1 and triples each round: | 3,\ 9,\ 27,\ 81
+Each round adds 1 to `count`.
+81 is not below 50, so the loop stops after 4 rounds.
+@py-while 6
+The loop checks the square of each number.
+$7^2 = 49$ is not above 50.
+$8^2 = 64$ is above 50, so `break` runs.
+It prints `n`, which is 8.
+@py-while 7
+`continue` skips every number that 3 does not divide.
+What remains: | 3,\ 6,\ 9
+Add them: | 3 + 6 + 9 = 18
+@py-while 8
+Start with 50.
+`x -= 8` takes away 8: | 42
+`x *= 2` doubles it: | 84
+@py-while 9
+We do not know how many tries the user needs.
+A `for` loop is for a known list or count.
+`while` repeats until the condition is met.
+So use `while not valid`.

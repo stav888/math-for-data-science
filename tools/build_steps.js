@@ -1,5 +1,5 @@
 // tools/steps/<module>.txt -> js/steps/<module>.js
-// Format: "@<lesson id> <index>" then 3-7 lines "text | display math (optional)".
+// Format: "@<lesson id> <index>" then 3-7 lines "text | display math or `code` (optional)".
 const fs = require('fs'), path = require('path');
 const { ctx, unique } = require('./steps_lib');
 const dir = path.join(__dirname, 'steps'), out = path.join(__dirname, '..', 'js', 'steps');
@@ -12,7 +12,11 @@ for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.txt'))) {
     const [head, ...lines] = block.trim().split('\n');
     const [lid, i] = head.split(' ');
     const item = (lessons.get(lid) || [])[+i];
-    const steps = lines.filter(Boolean).map(x => { const at = x.indexOf(' | '); return at < 0 ? [x] : [x.slice(0, at), x.slice(at + 3)]; });
+    const steps = lines.filter(Boolean).map(x => { const at = x.indexOf(' | '); const code = t => t.replace(/`([^`]+)`/g, (m, c) => '<code>' + c.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</code>');
+      if (at < 0) return [code(x)];
+      const t = code(x.slice(0, at)), m = x.slice(at + 3);
+      // a second column in backticks is a line of code, not math
+      return /^`[^`]+`$/.test(m) ? [t + '<br>' + code(m)] : [t, m]; });
     if (!item || steps.length < 3 || steps.length > 7) { console.log('BAD', id, head, steps.length); bad++; continue; }
     (data[lid] ||= {})[item[0]] = steps;
   }

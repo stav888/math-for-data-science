@@ -1,0 +1,316 @@
+@python-lists 0
+The list is `[4, 8, 6]`.
+`len` counts the items.
+There are 3.
+@python-lists 1
+`sum` adds all the items.
+Write it out: | 4 + 8 + 6
+The result is 18.
+@python-lists 2
+Positions start at 0.
+So the positions are: 0 holds 4, 1 holds 8, 2 holds 6.
+`scores[1]` is 8.
+@python-lists 3
+The loop runs once for each item.
+There are 3 items.
+Each round prints one line, so 3 lines.
+@python-lists 4
+Add the items: | 4 + 8 + 6 = 18
+Count them: | 3
+Divide: | \frac{18}{3} = 6
+@python-lists 5
+Adding to the end of a list is done with `append`.
+Counting the items is done with `len`.
+The lines: | `tasks.append("test")`
+Then `print(len(tasks))` shows 3.
+@python-lists 6
+Positions start at 0.
+Position 0 is 4 and position 1 is 7.
+So it prints 7.
+@python-lists 7
+The slice `1:3` starts at position 1.
+It stops before position 3.
+So it takes `[7, 1]`.
+@python-lists 8
+The list starts with 2 items.
+`append(9)` adds one more.
+`len` is now 3.
+@python-lists 9
+The biggest value is 8.
+The smallest value is 2.
+Subtract: | 8 - 2 = 6
+@python-lists 10
+`sorted` puts the numbers in order, smallest first.
+The input is `[3, 1, 2]`.
+It prints `[1, 2, 3]`.
+@py-tuples-sets 0
+Unpacking gives `w` the value 4 and `h` the value 7.
+Multiply: | 4 \times 7
+The result is 28.
+@py-tuples-sets 1
+A set keeps each value once.
+The list has `a`, `b`, `a`, `c`, `b`.
+The different ones are `a`, `b`, `c`, so the length is 3.
+@py-tuples-sets 2
+`&` keeps what is in both sets.
+Both hold 3 and 4.
+So the length is 2.
+@py-tuples-sets 3
+`t[1]` is the second item: 20.
+`t[-1]` is the last item: 30.
+Add: | 20 + 30 = 50
+@py-tuples-sets 4
+The right side is built first: `(2, 1)`.
+Then it is unpacked into `a` and `b`.
+So the values are swapped: `2 1`.
+@py-tuples-sets 5
+A set removes repeats.
+What is left is 1, 2, 3.
+So the length is 3.
+@py-tuples-sets 6
+`|` joins the two sets.
+The result holds 1, 2, 3, 4.
+`sorted` returns `[1, 2, 3, 4]`.
+@py-tuples-sets 7
+`-` removes from the first set what is in the second.
+`b` is removed, leaving `a` and `c`.
+Sorted: | `['a', 'c']`
+@py-tuples-sets 8
+`in` asks if a value is inside.
+The set holds 1, 5 and 9.
+5 is there, so it prints `True`.
+@py-tuples-sets 9
+A list can be changed after it is made.
+A tuple cannot be changed.
+So use a tuple when the values should stay fixed.
+@py-slicing 0
+`nums[1:3]` starts at position 1.
+It stops before position 3.
+So it gives `[6, 7]`.
+@py-slicing 1
+`::2` means take every second item.
+Start at position 0: positions 0, 2, 4.
+The values are `[5, 7, 9]`.
+@py-slicing 2
+`b = a` does not copy the list.
+Both names point to the same list.
+After adding 3 it has 3 items, so `len(b)` is 3.
+@py-slicing 3
+`head` takes the first item, 10.
+`*rest` takes the others: `[20, 30, 40]`.
+The length is 3.
+@py-slicing 4
+The last two items start at position `-2`.
+`pop(0)` removes the first item.
+So the lines are: | `print(nums[-2:])`
+Then `nums.pop(0)` leaves `[20, 30, 40]`.
+@py-slicing 5
+A star collects all the remaining items.
+The line: | `head, *rest = [4, 5, 6]`
+The second gap is `rest`, so `print(rest)` shows `[5, 6]`.
+@py-slicing 6
+`[1::2]` starts at position 1 and takes every second item.
+That gives: | 2,\ 4,\ 6
+Add them: | 2 + 4 + 6 = 12
+@py-slicing 7
+`a[:]` makes a copy.
+Adding 4 changes only the copy.
+Add the lengths: | 3 + 4 = 7
+@py-slicing 8
+`insert(1, "x")` gives `a, x, b, c, d`.
+`remove("c")` gives `a, x, b, d`.
+The length is 4 and `d` is at position 3.
+Combine: | 4 \times 10 + 3 = 43
+@py-slicing 9
+`first` takes 4 and `last` takes 8.
+`middle` takes the rest: `[9, 6, 2]`.
+Add: | 9 + 6 + 2 = 17
+@py-slicing 10
+A step of $-1$ walks backwards.
+Start at the last letter `n` and go to `p`.
+The result is `nohtyp`.
+@py-slicing 11
+`append` adds one item, even if it is a list.
+`insert` adds one item at a chosen place.
+`extend` adds every item of another list to the end.
+@py-dicts 0
+A dictionary is looked up by key.
+The key is `"age"`.
+Its value is 31.
+@py-dicts 1
+Read the old value of `"pears"`: 4.
+Add 3: | 4 + 3 = 7
+Store it back, so the value is 7.
+@py-dicts 2
+`.values()` gives 10, 4 and 6.
+`sum` adds them: | 10 + 4 + 6
+The result is 20.
+@py-dicts 3
+Each colour adds 1 to its own count.
+`get(c, 0)` starts from 0 for a new colour.
+`red` appears 3 times, so the count is 3.
+@py-dicts 4
+To read a key that may be missing, use `get`.
+The second value is what to return if it is missing.
+The line: | `print(prices.get("tea", 0))`
+It prints 7, because `tea` exists.
+@py-dicts 5
+The dictionary starts with 2 keys.
+`d["c"] = 3` adds a new key.
+`len` is 3.
+@py-dicts 6
+Assigning to `d["a"]` replaces its value with 10.
+`d["b"]` is still 2.
+Add: | 10 + 2 = 12
+@py-dicts 7
+The key `"y"` is not in `d`.
+`get` then returns the second value.
+It prints 0.
+@py-dicts 8
+`.keys()` gives the keys, not the values.
+`list` turns them into a list.
+The result is `['tea', 'coffee']`.
+@py-dicts 9
+The values are 12, 15 and 10.
+Add them: | 12 + 15 + 10
+The result is 37.
+@py-dicts 10
+`in` on a dictionary checks the keys.
+`"tea"` is a key here.
+So it prints `True`.
+@py-dict-set 0
+There is no key `"y"`.
+`get` returns the fallback value.
+It prints 0.
+@py-dict-set 1
+`&` keeps the values in both sets.
+Only 3 is in both.
+So the length is 1.
+@py-dict-set 2
+`|` joins the sets without repeats.
+The result is 1, 2, 3, 4.
+So the length is 4.
+@py-dict-set 3
+`update` adds new keys and replaces old ones.
+`"b"` already exists, so it gets the new value.
+It prints 9.
+@py-dict-set 4
+"On both days" means in both sets.
+The sign for that is `&`.
+The line: | `print(mon & tue)`
+The result holds `avi`.
+@py-dict-set 5
+`setdefault` creates an empty list if the letter is new.
+It returns that list, so `append` adds the word to it.
+The line: | `groups.setdefault(w[0], []).append(w)`
+Both words start with `t`, so they share one list.
+@py-dict-set 6
+`get("a", 0)` finds 3.
+`get("b", 10)` finds no `b`, so it gives 10.
+Add: | 3 + 10 = 13
+@py-dict-set 7
+Words with `a`: `ant`, `ape`, so 2.
+Words with `b`: `bee`, `bat`, so 2.
+Combine: | 2 \times 10 + 2 = 22
+@py-dict-set 8
+`x - y` keeps what is only in `x`: `{1, 2}`, so 2.
+`x ^ y` keeps what is in exactly one set: `{1, 2, 5}`, so 3.
+Combine: | 2 \times 10 + 3 = 23
+@py-dict-set 9
+Both dictionaries are merged into one.
+The later value of `b` wins: 5.
+Add the values: | 1 + 5 + 7 = 13
+@py-dict-set 10
+There is no `has` method.
+The word `in` checks the keys.
+So write: | `"k" in d`
+@py-dict-set 11
+Searching a list checks items one by one.
+A set jumps almost straight to the value.
+So many lookups become much faster.
+@py-comprehensions 0
+Take each `n` from `[1, 2, 3]`.
+Multiply each by 2: | 2,\ 4,\ 6
+The result is `[2, 4, 6]`.
+@py-comprehensions 1
+The `if` keeps only the items that pass the test: | `p < 20`
+Check each number: 12 and 8 pass, 45 and 30 do not.
+Keep them in their order.
+The result is `[12, 8]`.
+@py-comprehensions 2
+Test each score against 70: 72 passes, 90 passes, 81 passes.
+55 and 64 do not.
+So the length is 3.
+@py-comprehensions 3
+Keep the even numbers: 2 and 4.
+Square them: | 4,\ 16
+Add: | 4 + 16 = 20
+@py-comprehensions 4
+A square is a power of 2, written `**`.
+The numbers 1 to 4 come from `range(1, 5)`.
+The line: | `squares = [n ** 2 for n in range(1, 5)]`
+The result is `[1, 4, 9, 16]`.
+@py-comprehensions 5
+Take each `x` from `[1, 2, 3]`.
+Add 1 to each: | 2,\ 3,\ 4
+The result is `[2, 3, 4]`.
+@py-comprehensions 6
+`range(10)` gives 0 to 9.
+Keep the numbers above 6.
+They are 7, 8, 9.
+@py-comprehensions 7
+Check which words begin with `he`.
+`hi` does not. `hello` and `hey` do.
+So the length is 2.
+@py-comprehensions 8
+`range(4)` gives 0, 1, 2, 3.
+Double each: | 0,\ 2,\ 4,\ 6
+Add: | 12
+@py-comprehensions 9
+The curly braces with `key: value` build a dictionary.
+Each word is a key and its length is the value.
+The result is `{'ab': 2, 'abc': 3}`.
+@py-comprehensions 10
+The loop takes each letter of `abc`.
+`.upper()` makes it a capital.
+The result is `['A', 'B', 'C']`.
+@py-loop-patterns 0
+Start with `total = 0`.
+Add each value: | 5,\ 15,\ 30
+At the end `total` is 30.
+@py-loop-patterns 1
+Check each number against 29: 31, 33 and 30 are bigger.
+28 and 25 are not.
+So `count` is 3.
+@py-loop-patterns 2
+`zip` pairs the items: (2, 10), (1, 50), (3, 4).
+Multiply each pair: | 20,\ 50,\ 12
+Add: | 20 + 50 + 12 = 82
+@py-loop-patterns 3
+The outer loop runs 4 times.
+The inner loop runs 5 times each round.
+Multiply: | 4 \times 5 = 20
+@py-loop-patterns 4
+`best` starts at 0.
+3 is bigger, then 9 is bigger.
+4 is not bigger than 9, so it prints 9.
+@py-loop-patterns 5
+Check each number against 10: 12 and 30 pass.
+5 and 8 do not.
+So `n` is 2.
+@py-loop-patterns 6
+`out` starts empty.
+Each round adds `x * 10`.
+The result is `[10, 20, 30]`.
+@py-loop-patterns 7
+`enumerate` gives a position and a letter.
+Positions start at 0: first (0, a), then (1, b).
+Each pair is printed on its own line.
+@py-loop-patterns 8
+`zip` pairs the items: (1, 4), (2, 5), (3, 6).
+Multiply each pair: | 4,\ 10,\ 18
+Add: | 4 + 10 + 18 = 32
+@py-loop-patterns 9
+When `i` is 0 the inner loop runs 0 times.
+When `i` is 1 it runs once, and when `i` is 2 it runs twice.
+Add: | 0 + 1 + 2 = 3

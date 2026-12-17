@@ -1,0 +1,88 @@
+@py-strings 0
+`len` counts the characters in a text.
+The letters are: D, a, n, a.
+So the answer is 4.
+@py-strings 1
+`+` glues two texts together.
+It adds no space between them: | `"data" + "set"`
+The result is `dataset`.
+@py-strings 2
+The quotes make `"5"` a text, not a number.
+`+` on texts glues them.
+So the result is `55`.
+@py-strings 3
+The part inside `{ }` is calculated first.
+Put in the values: | 3 \times 20 = 60
+The text shows `Total: 60`.
+@py-strings 4
+An f-string starts with the letter `f` before the quotes.
+The braces hold the variable `name`.
+The line: | `print(f"Hello, {name}!")`
+@py-strings 5
+Multiplying a text repeats it.
+Repeat `ab` three times: | `"ab" + "ab" + "ab"`
+The result is `ababab`.
+@py-strings 6
+`len` counts every character, spaces too.
+`data` has 4 and `science` has 7.
+Add the space: | 4 + 1 + 7 = 12
+@py-strings 7
+Positions start at 0, so `word[0]` is `p`.
+`-1` means the last letter, `n`.
+Glue them: | `pn`
+@py-strings 8
+`.upper()` makes every letter a capital.
+Apply it to `Hello`.
+The result is `HELLO`.
+@py-strings 9
+`.strip()` removes spaces from both ends.
+What is left is `hi`.
+Its length is 2.
+@py-strings 10
+The first braces give the name, `Noa`.
+The second braces calculate: | 30 + 1 = 31
+It prints `Noa is 31`.
+@py-strings 11
+`.split(",")` cuts the text at every comma.
+The pieces are `a`, `b` and `c`.
+They come back as a list: | `['a', 'b', 'c']`
+@py-regex 0
+`\d+` matches a whole run of digits.
+The matches are: 3, 12, 100.
+So the length is 3.
+@py-regex 1
+`\D` means any character that is not a digit.
+Each one is replaced with nothing: the dash and the space go.
+Only the digits stay: | `"0501234"`
+@py-regex 2
+`(\d+) kg` looks for digits followed by ` kg`.
+`group(1)` is the part inside the brackets: `72`.
+`int` turns that text into the number 72.
+@py-regex 3
+`\d` matches one digit at a time.
+The digits are 1, then 22, then 333.
+Count them: | 1 + 2 + 3 = 6
+@py-regex 4
+`[aeiou]` matches one vowel.
+Look through `data`: the vowels are the two letters `a`.
+The result is `['a', 'a']`.
+@py-regex 5
+`\d` matches each digit.
+Every digit is replaced by `#`.
+`a1b2` becomes `a#b#`.
+@py-regex 6
+`\d{3}` means exactly three digits.
+`fullmatch` needs the whole text to fit.
+`1234` has four digits, so it prints `False`.
+@py-regex 7
+The pattern is a word, then `@`, then a word.
+The match is `dana@site`.
+`group(2)` is the second bracket: `site`.
+@py-regex 8
+The `?` makes the letter `u` optional.
+So both `color` and `colour` match.
+The result lists both words.
+@py-regex 9
+`re.IGNORECASE` treats capitals and small letters the same.
+`Cat`, `cat` and `CAT` all match.
+So the count is 3.

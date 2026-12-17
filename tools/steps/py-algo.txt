@@ -90,6 +90,7 @@ Count: 2, 5, 8, 12, 16, 23.
 @algo-search 2
 Each check halves what is left: 15, 7, 3, 1.
 That is 4 checks in the worst case.
+So the answer is 4.
 @algo-search 3
 `index` finds the position of a value.
 Positions start at 0.

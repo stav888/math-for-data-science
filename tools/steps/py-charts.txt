@@ -1,0 +1,120 @@
+@viz-first 0
+The points are (1, 10), (2, 30), (3, 20).
+Look for the biggest `y` value: 30.
+It sits at `x = 2`.
+@viz-first 1
+Each point needs one `x` and one `y`.
+So the lists must be the same length.
+With 5 `x` values you need 5 `y` values.
+@viz-first 2
+The 4 drinks are separate groups.
+There is no time order between them.
+Separate groups are compared with bars.
+@viz-first 3
+`title` names the whole chart.
+The letter `y` points to the up-and-down axis.
+So `ylabel` names the vertical axis.
+@viz-first 4
+`plot` draws lines and `scatter` draws dots.
+`hist` groups values into ranges.
+Vertical bars come from `plt.bar`.
+@viz-first 5
+The letter `x` points to the left-to-right axis.
+A label is a name.
+So `xlabel` names the horizontal axis.
+@viz-first 6
+A legend explains which line is which.
+It reads the `label=` of each line.
+Without a label there is nothing to show.
+@viz-first 7
+The biggest value is 9.
+The smallest value is 2.
+Subtract: | 9 - 2 = 7
+@viz-first 8
+The biggest sale is 9.
+Its position in the list is 1.
+The name at position 1 is `latte`.
+@viz-first 9
+The measurements follow time, hour after hour.
+We want to see the change.
+A line chart shows change over time.
+@viz-dist 0
+The 0 to 5 range is the first bin.
+Count the values in it: 1, 2, 2.
+So the bar is 3 tall.
+@viz-dist 1
+Read the dots from left to right.
+As one value grows, the other grows too.
+That is a positive relation.
+@viz-dist 2
+The values are already sorted: 2, 4, 9, 11, 30.
+The median is the middle one.
+It is the third value, 9.
+@viz-dist 3
+The first number is the rows: 2.
+The second is the columns: 3.
+Multiply: | 2 \times 3 = 6
+@viz-dist 4
+Keep the values below 5.
+They are 1, 3 and 4.
+Each adds 1, so it prints 3.
+@viz-dist 5
+Sort the values: | 5,\ 6,\ 8,\ 12,\ 20
+The median is the middle one.
+It is 8.
+@viz-dist 6
+Each bar covers a wide range.
+Many different values fall together.
+So the details of the shape are hidden.
+@viz-dist 7
+A cloud has no clear slope.
+Knowing one value says little about the other.
+So there is little or no linear relation.
+@viz-dist 8
+`rows` is 3 and `cols` is 2.
+Multiply: | 3 \times 2
+It prints 6.
+@viz-dist 9
+The whiskers cover the typical values.
+A dot beyond them is unusual.
+It may be an outlier.
+@viz-seaborn 0
+The function has `x=` and `y=`.
+`x` is the horizontal axis.
+Here `x="size"`.
+@viz-seaborn 1
+`hue` picks the colour from a column.
+Each different value gets its own colour.
+3 cities give 3 colours.
+@viz-seaborn 2
+The bar shows the average.
+Add the prices: | 100 + 200 + 600 = 900
+Divide by 3: | 300
+@viz-seaborn 3
+Strength is the size without the sign.
+The sizes are 0.2, 0.5, 0.9 and 0.
+The biggest is $-0.9$.
+@viz-seaborn 4
+City `a` has the prices 10 and 30.
+Average: | \frac{10 + 30}{2} = 20
+It prints 20.
+@viz-seaborn 5
+`nunique` counts different values.
+They are `a`, `b` and `c`.
+So it prints 3.
+@viz-seaborn 6
+Seaborn is a helper for making charts.
+It draws through another chart library.
+That library is Matplotlib.
+@viz-seaborn 7
+A coloured table of numbers is a heatmap.
+`legend` only names lines.
+The function is `sns.heatmap`.
+@viz-seaborn 8
+`annot` is short for annotate, to write on.
+It works on each cell.
+So the number is written in each cell.
+@viz-seaborn 9
+The diagonal compares a column with itself.
+Every value matches perfectly.
+A perfect match gives 1.

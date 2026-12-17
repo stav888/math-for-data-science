@@ -170,6 +170,7 @@ So the count is 1.
 @pd-clean 9
 Count the gaps per column: `a` has 1, `b` has 2.
 Add them: | 1 + 2 = 3
+So the total is 3.
 @pd-transform 0
 Find the IQR: | 60 - 40 = 20
 Multiply by 1.5: | 30
@@ -226,6 +227,7 @@ So the answer is 3.
 @pd-groupby 3
 Group `a` has the values 1 and 3.
 Average: | \frac{1 + 3}{2} = 2
+So it prints 2.
 @pd-groupby 4
 `count` counts rows per group.
 Group `a` has two rows.

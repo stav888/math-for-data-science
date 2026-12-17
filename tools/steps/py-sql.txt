@@ -1,0 +1,161 @@
+@sql-select 0
+`SELECT name` chooses the column.
+`FROM pets` chooses the table.
+`WHERE age > 3` keeps only older pets.
+@sql-select 1
+Check each age against 3.
+4, 5 and 8 pass.
+So 3 rows come back.
+@sql-select 2
+`ORDER BY age DESC` sorts from big to small.
+The order is 8, 5, 4, 2, 1.
+`LIMIT 1` keeps the first: 8.
+@sql-select 3
+`'Mi%'` means: starts with `Mi`.
+After that any letters may follow.
+Only `Mika` starts with `Mi`.
+@sql-select 4
+The goal is each value only once.
+The word for that is `DISTINCT`.
+Write it right after `SELECT`.
+@sql-select 5
+The signs `<` and `>` together mean "smaller or bigger".
+That is the same as not equal.
+So SQL writes `<>`.
+@sql-select 6
+`LIMIT` cuts the number of rows.
+If there are fewer rows, you get them all.
+So at most 5 rows.
+@sql-select 7
+The star stands for "everything".
+After `SELECT` come column names.
+So it means all columns.
+@sql-select 8
+A column name is written without quotes.
+A text value goes in single quotes.
+So write `city = 'Haifa'`.
+@sql-select 9
+First say what you want: `SELECT`.
+Then the table and filter: `FROM`, `WHERE`.
+Sorting comes last: `ORDER BY`.
+@sql-group 0
+`AVG` adds and divides.
+Add: | 10 + 20 + 30 = 60
+Divide by 3: | 20
+@sql-group 1
+`GROUP BY city` makes one group per city.
+`COUNT(*)` counts the rows in it.
+Haifa appears 3 times.
+@sql-group 2
+There is one result row per group.
+The groups are Haifa and Eilat.
+So 2 rows.
+@sql-group 3
+`WHERE` filters rows before grouping.
+A count exists only after grouping.
+Filtering groups is done with `HAVING`.
+@sql-group 4
+`COUNT` counts rows.
+To add the values use `SUM`.
+The other words are not SQL functions.
+@sql-group 5
+`MAX` means maximum.
+It looks at all values in the column.
+It returns the largest one.
+@sql-group 6
+`COUNT` of a column counts only real values.
+An empty value is `NULL`.
+Such rows are skipped.
+@sql-group 7
+`AS` gives a new name.
+Here the name is `total`.
+It labels the result column.
+@sql-group 8
+`WHERE` chooses rows first.
+Then `GROUP BY` groups what is left.
+So it runs before grouping.
+@sql-group 9
+Keep the rows where the key is `"h"`.
+Their values are 10 and 20.
+Add: | 30
+@sql-join 0
+`orders.customer_id` holds the customer number.
+`customers.id` is the number of each customer.
+Match these two columns.
+@sql-join 1
+An inner join keeps matching pairs.
+There are 3 orders and each has a customer.
+So 3 rows.
+@sql-join 2
+A left join keeps every customer.
+Customers 1 and 2 give 3 rows of orders.
+Customer 3 has none but gets one row with `NULL`.
+Total: | 3 + 1 = 4
+@sql-join 3
+`NULL` means "no value".
+It cannot be compared with `=`.
+Use `total IS NULL`.
+@sql-join 4
+A join needs a rule to pair rows.
+`ON` introduces that rule.
+It is the matching condition.
+@sql-join 5
+`AS s` comes after the table name.
+It gives a short name.
+Later you can write `s.name`.
+@sql-join 6
+A left join keeps every left row.
+Some have no partner on the right.
+Those columns get `NULL`.
+@sql-join 7
+Without a condition nothing limits the pairs.
+Every left row meets every right row.
+That is why the result gets huge.
+@sql-join 8
+The column holds the key of another table.
+That other key is "foreign" to this table.
+It is called a foreign key.
+@sql-join 9
+`grades` is `[1, 1, 2]`.
+Every one of them is in `students`.
+Count: 3.
+@sql-more 0
+`CASE` checks the condition.
+Is 60 at least 60? Yes.
+So the value is `pass`.
+@sql-more 1
+The average is: | \frac{10 + 20 + 60}{3} = 30
+Count the amounts above 30.
+Only 60, so 1.
+@sql-more 2
+The running total adds up to the current day.
+Day 1: 5. Day 2: 15.
+Day 3: | 15 + 20 = 35
+@sql-more 3
+A CTE is written before the main query.
+It gives the helper a name.
+It starts with `WITH`.
+@sql-more 4
+`CASE` opens the expression.
+The branches use `WHEN` and `ELSE`.
+It closes with `END`.
+@sql-more 5
+`PARTITION BY` cuts the rows into groups.
+The calculation restarts in each group.
+So each rep is calculated separately.
+@sql-more 6
+`RANK` follows the `ORDER BY` order.
+It numbers the rows: 1, 2, 3 and so on.
+So it gives the position.
+@sql-more 7
+A subquery is a query inside a query.
+The database must know where it starts and ends.
+So it goes inside parentheses.
+@sql-more 8
+`WITH` creates a temporary named result.
+It is not stored in the database.
+It lives only for that one query.
+@sql-more 9
+The total grows: 100, 400, 650.
+It prints only when the amount is 250.
+At that point the total is 650.

@@ -1,0 +1,265 @@
+@py-functions 0
+Put the values in: `w` is 3 and `h` is 4.
+The function multiplies them: | 3 \times 4
+It returns 12.
+@py-functions 1
+No tax is given, so the default 0.17 is used.
+Calculate: | 100 \times (1 + 0.17)
+The result is 117.
+@py-functions 2
+`double(5)` returns: | 2 \times 5 = 10
+Then add 1: | 10 + 1
+So `y` is 11.
+@py-functions 3
+Add the values: | 2 + 4 + 9 = 15
+Count them: | 3
+Divide: | \frac{15}{3} = 5
+@py-functions 4
+The function must send back a result, so write `return`.
+Doubling means times 2.
+The line: | `return n * 2`
+So `double(21)` gives 42.
+@py-functions 5
+Start with the inner call: `double(3)` gives 6.
+Then `double(6)` gives 12.
+It prints 12.
+@py-functions 6
+`f` calculates `x * 2` but does not return it.
+A function with no `return` gives back `None`.
+So it prints `None`.
+@py-functions 7
+`area(3, 4)` gives 12.
+`area(1, 2)` gives 2.
+Add: | 12 + 2 = 14
+@py-functions 8
+`name` receives `"Avi"`.
+The function glues the texts: | `"Hi " + name`
+It prints `Hi Avi`.
+@py-functions 9
+`n` is $-5$.
+The check `n > 0` is false.
+So the function skips the block and returns $-1$.
+@py-functions 10
+`s` starts at 0.
+Add each number: | 4,\ 9,\ 15
+The function returns 15.
+@py-func-args 0
+Only `name` is given.
+`greeting` takes its default, `"Hi"`.
+The result is `"Hi Noa"`.
+@py-func-args 1
+Names decide, not order: `w` is 5 and `h` is 2.
+Calculate: | 5 \times 10 + 2
+It prints 52.
+@py-func-args 2
+`*args` collects all the values into a tuple.
+There are 4 values.
+So `len` gives 4.
+@py-func-args 3
+`a` is 1.
+`b` is not given, so it is 10.
+Add: | 1 + 10 = 11
+@py-func-args 4
+`a` is 1.
+`b` is given as 2, which replaces the default.
+Add: | 1 + 2 = 3
+@py-func-args 5
+Match by name: `a` is 9 and `b` is 1.
+Subtract: | 9 - 1
+It prints 8.
+@py-func-args 6
+All four numbers go into `args`.
+`sum` adds them: | 1 + 2 + 3 + 4
+It prints 10.
+@py-func-args 7
+`x = 100` inside the function makes a new local variable.
+The outer `x` is not touched.
+The return value of `f()` is not used.
+So it prints 5.
+@py-func-args 8
+`*args` packs the values into a tuple.
+The function returns that tuple.
+It prints `(7, 8)`.
+@py-func-args 9
+A variable made inside a function is local.
+It is created when the function runs.
+It disappears when the function ends.
+@py-lambda 0
+`f` takes `x` and returns `x * x + 1`.
+Put in 3: | 3 \times 3 + 1
+It prints 10.
+@py-lambda 1
+`key=len` sorts by length.
+The lengths are: kiwi 4, fig 3, banana 6.
+The shortest comes first, so `[0]` is `fig`.
+@py-lambda 2
+Keep numbers that are at least 4.
+They are 8, 9 and 4.
+So the length is 3.
+@py-lambda 3
+`a` is 4 and `b` is 5.
+Multiply: | 4 \times 5
+It prints 20.
+@py-lambda 4
+`key=abs` sorts by size without the sign.
+The sizes are: 3, 5, 1.
+From small to large: 1, 3, then $-5$.
+@py-lambda 5
+`map(str, ...)` applies `str` to every item.
+Each number becomes a text.
+It prints `['1', '2']`.
+@py-lambda 6
+`key=len` compares the lengths.
+kiwi 4, fig 3, banana 6.
+The longest is `banana`.
+@py-lambda 7
+`any` asks if at least one value is true.
+Check `x > 10`: 12 passes.
+So it prints `True`.
+@py-lambda 8
+`all` asks if every value is true.
+Check `x > 2`: 3, 12 and 5 all pass.
+So it prints `True`.
+@py-lambda 9
+`key` picks the second item of each pair: 2, 9, 5.
+Sorted by it: b, c, a.
+`[-1]` takes the last: `('a', 9)`.
+@py-iterators 0
+`iter` makes an object that hands out one value at a time.
+The first `next` takes 4.
+The second `next` prints 5.
+@py-iterators 1
+The iterator has no values.
+The second argument of `next` is a fallback.
+It prints `empty`.
+@py-iterators 2
+`zip` pairs items side by side.
+It stops at the shorter one, which has 2.
+So the length is 2.
+@py-iterators 3
+`all` needs every value to be true.
+0 counts as false.
+So it prints `False`.
+@py-iterators 4
+First make an iterator with `iter`.
+Take values from it with `next`.
+The lines: | `it = iter([7, 8, 9])`
+After one `next(it)`, the printed value is 8.
+@py-iterators 5
+`zip` pairs each name with its age.
+The second list is `ages`.
+The line: | `print(dict(zip(names, ages)))`
+@py-iterators 6
+`range(5, 10)` hands out 5, 6, 7 and so on.
+Two `next` calls use up 5 and 6.
+The third one gives 7.
+@py-iterators 7
+`zip` pairs: (1, 4), (2, 5), (3, 6).
+Multiply each pair: | 4,\ 10,\ 18
+Add: | 32
+@py-iterators 8
+Counting starts at 1: h is 1, e is 2.
+The first `l` is at 3.
+It prints 3 and `break` stops the loop.
+@py-iterators 9
+`t > 20` gives `True` or `False` for each value.
+25 and 31 are `True`.
+`sum` counts `True` as 1, so it prints 2.
+@py-iterators 10
+`any` looks for at least one true value.
+An empty list has none.
+So the answer is `False`.
+@py-iterators 11
+A zip object hands out each pair once.
+After the end it is empty.
+To walk it again, make a new one.
+@py-generators 0
+The generator hands out 5, 10 and 20.
+`sum` takes them all.
+Add: | 5 + 10 + 20 = 35
+@py-generators 1
+The generator gives the squares: 1, 4, 9.
+Two `next` calls use 1 and 4.
+The third one prints 9.
+@py-generators 2
+`range(5)` gives 0 to 4.
+Add them: | 0 + 1 + 2 + 3 + 4
+It prints 10.
+@py-generators 3
+`g` yields `a` and then `b`.
+`list` collects them.
+It prints `['a', 'b']`.
+@py-generators 4
+`g(4)` yields the squares of 0 to 3.
+They are: | 0,\ 1,\ 4,\ 9
+Add: | 14
+@py-generators 5
+The first `next` takes 7.
+The next value in line is 8.
+So it prints 8.
+@py-generators 6
+Go over the letters of `hey`.
+Keep letters that are not `e`.
+It prints `['h', 'y']`.
+@py-generators 7
+`nat()` counts 1, 2, 3 and so on.
+The list takes four values: `[1, 2, 3, 4]`.
+`[-1]` takes the last one, 4.
+@py-generators 8
+We choose 2 letters out of 4, order does not matter.
+The pairs: ab, ac, ad, bc, bd, cd.
+Count them: | 6
+@py-generators 9
+A list holds all lines at once in memory.
+A generator produces one line only when asked.
+So it keeps only one value at a time.
+@py-closures 0
+`make(10)` returns a function `add` that remembers `n = 10`.
+Call it with 5: | 5 + 10
+It prints 15.
+@py-closures 1
+`t` remembers its own counter `c`.
+The first call makes it 1.
+The second call makes it 2 and prints it.
+@py-closures 2
+The `@` sign gives the function to the decorator.
+The result replaces the old name.
+So it means: | `hi = shout(hi)`
+@py-closures 3
+The wrapper replaces the original function.
+`@wraps` copies the name and docs to the wrapper.
+Without it, the original name is lost.
+@py-closures 4
+`mult` multiplies by the remembered number `k`.
+`maker` must hand back the inner function with `return`.
+The lines: | `return x * k`
+Then `return mult`, so `maker(3)(5)` is 15.
+@py-closures 5
+The inner function changes a variable from outside.
+Python needs the word `nonlocal` for that.
+The line: | `nonlocal n`
+The second call prints 2.
+@py-closures 6
+`maker(3)` returns a function with `k = 3`.
+Call it with 14: | 14 \times 3
+It prints 42.
+@py-closures 7
+`total` is kept between calls.
+After `a(5)` it is 5, after `a(10)` it is 15.
+`a(1)` makes it 16.
+@py-closures 8
+`@twice` makes `inc` run two times in a row.
+First: | 1 + 4 = 5
+Then: | 5 + 4 = 9
+@py-closures 9
+`@wraps` keeps the original name, `hello`.
+Count its letters: h, e, l, l, o.
+It prints 5.
+@py-closures 10
+An inner function can use variables of the outer one.
+It keeps them even after the outer function ended.
+That function is called a closure.
+@py-closures 11
+The `@` line runs when the function is defined.
+It passes the function to the decorator.
+The name now points to the returned function.

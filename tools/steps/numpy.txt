@@ -1,0 +1,121 @@
+@py-numpy 0
+NumPy applies the math to each item.
+Multiply each by 2: | 20,\ 40,\ 60
+It prints `[20 40 60]`.
+@py-numpy 1
+Add the values: | 10 + 20 + 30 = 60
+Count them: | 3
+Divide: | \frac{60}{3} = 20
+@py-numpy 2
+Multiply item by item: | 10,\ 60,\ 60
+Add the results: | 10 + 60 + 60
+The bill is 130.
+@py-numpy 3
+Check each value against 30.
+31 and 35 give `True`, the others `False`.
+`sum` counts the `True` values: | 2
+@py-numpy 4
+The number is added to every item.
+Add 10: | 11,\ 12,\ 13
+It prints `[11 12 13]`.
+@py-numpy 5
+The array holds 2, 4 and 6.
+`sum` adds them: | 2 + 4 + 6
+It prints 12.
+@py-numpy 6
+Arrays multiply item by item.
+Calculate: | 4,\ 10,\ 18
+It prints `[ 4 10 18]`.
+@py-numpy 7
+`a > 10` keeps 15, 25 and 35.
+Add them: | 15 + 25 + 35 = 75
+Divide by 3: | 25
+@py-numpy 8
+Check each value: is it above 2?
+3, 8 and 9 are, 1 is not.
+So the count is 3.
+@py-numpy 9
+The array has two rows: `[1, 2]` and `[3, 4]`.
+`max` looks at every value.
+The biggest is 4.
+@np-arrays 0
+`reshape(3, 4)` asks for rows, then columns.
+The first number is 3 rows.
+The second number is 4 columns.
+@np-arrays 1
+The first index is the row: 1 is the second row.
+The second index is the column: 2 is the third one.
+The second row is `[4, 5, 6]`, so it prints 6.
+@np-arrays 2
+`:` means every row.
+Column 1 holds 2 and 5.
+Add: | 2 + 5 = 7
+@np-arrays 3
+`arange(5)` starts at 0.
+It stops before 5.
+It prints `[0 1 2 3 4]`.
+@np-arrays 4
+The table has 3 rows and 4 columns.
+`size` counts all the cells.
+Multiply: | 3 \times 4 = 12
+@np-arrays 5
+`arange(6)` makes 6 values.
+`reshape(3, 2)` puts them in 3 rows of 2.
+`shape` prints `(3, 2)`.
+@np-arrays 6
+The rows are: `0 1 2 3`, `4 5 6 7`, `8 9 10 11`.
+Row 2 is the last one.
+Column 1 in it is 9.
+@np-arrays 7
+`m[0]` asks for the first row.
+The values start at 0.
+The row is `[0 1 2 3]`.
+@np-arrays 8
+`:` takes all rows.
+3 is the last column.
+It holds 3, 7 and 11.
+@np-arrays 9
+`1:` takes rows 1 and 2.
+`2:` takes columns 2 and 3.
+The values are: | 6,\ 7,\ 10,\ 11
+Add: | 34
+@np-broadcast 0
+`axis=0` adds down each column.
+First column: | 1 + 3 + 5 = 9
+Second column: | 2 + 4 + 6 = 12
+@np-broadcast 1
+The row `[10, 100]` is added to every row.
+`r[1, 1]` is the second row, second column.
+Add: | 4 + 100 = 104
+@np-broadcast 2
+`np.where` keeps `x` where it is positive, else 0.
+The result is: | [0,\ 5,\ 0,\ 3]
+Add: | 8
+@np-broadcast 3
+`axis=1` adds across each row.
+First row: | 1 + 2 + 3 = 6
+Second row: | 4 + 5 + 6 = 15
+@np-broadcast 4
+`axis=0` looks down each column.
+The columns are (1, 4), (2, 5), (3, 6).
+The biggest of each: 4, 5, 6.
+@np-broadcast 5
+The column array gives 10 for row 0 and 100 for row 1.
+First row: | 1 \cdot 10 = 10, \quad 2 \cdot 10 = 20
+Second row: | 3 \cdot 100 = 300, \quad 4 \cdot 100 = 400
+@np-broadcast 6
+Check each value: is it above 0?
+The answers are yes, no, yes.
+`np.where` writes 1 or 0: `[1 0 1]`.
+@np-broadcast 7
+`cumsum` keeps a running total.
+The totals are: | 2,\ 4,\ 6
+It prints `[2 4 6]`.
+@np-broadcast 8
+`clip` limits values to the range 0 to 10.
+$-5$ becomes 0 and 12 becomes 10.
+The result is `[ 0  3 10]`.
+@np-broadcast 9
+Subtracting the mean centers the values around 0.
+Dividing by the spread does not move that center.
+So the mean of `z` is 0.

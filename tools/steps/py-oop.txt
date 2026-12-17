@@ -1,0 +1,90 @@
+@py-classes 0
+`Box(3, 5)` sets `w = 3` and `h = 5`.
+`area` multiplies them: | 3 \times 5
+It returns 15.
+@py-classes 1
+`n` starts at 0.
+Each `add()` raises it by 1.
+Three calls give 3.
+@py-classes 2
+`Dog` has only `pass`, so it has no own `legs`.
+It inherits `legs` from `Animal`.
+So the answer is 4.
+@py-classes 3
+`a.x` is 3 and `b.x` is 4.
+Each object keeps its own value.
+Add: | 3 + 4 = 7
+@py-classes 4
+`__init__` sets `n` to 10.
+`half` divides: | 10 / 2
+It prints `5.0`, which is 5.
+@py-classes 5
+The balance starts at 100.
+Take 30: | 100 - 30 = 70
+Take 20: | 70 - 20 = 50
+@py-classes 6
+`B` has its own `hi` method.
+It replaces the one from `A`.
+So it prints `B`.
+@py-classes 7
+`print` uses `__repr__` to show the object.
+It builds the text from `self.x`.
+It prints `Pt(5)`.
+@py-classes 8
+`@dataclass` writes `__init__` and `__repr__` for you.
+The text shows the class name and each field.
+It prints `Item(name='tea', qty=2)`.
+@py-classes 9
+A method is called on an object, like `b.area()`.
+Python passes that object in as the first value.
+We call it `self`.
+@py-oop-more 0
+`kind` belongs to the class itself.
+Both objects read the same value.
+So it prints `True`.
+@py-oop-more 1
+`len` calls the method `__len__`.
+It returns the length of `items`.
+The list has 3 items.
+@py-oop-more 2
+The method builds a new object of the class.
+So it needs the class as its first value.
+That is what `@classmethod` gives.
+@py-oop-more 3
+Python searches the parents from left to right.
+`Swimmer` is written first.
+So its `move()` is used.
+@py-oop-more 4
+A property needs the line `@property` above the method.
+Area is width times height.
+The line: | `return self.w * self.h`
+`Rect(6, 7).area` gives 42.
+@py-oop-more 5
+`super()` reaches the parent class.
+`hi()` of the parent returns 1.
+The line: | `return super().hi() + 10`
+So it prints 11.
+@py-oop-more 6
+`n` is shared by the whole class.
+Each new object adds 1.
+Three objects give 3.
+@py-oop-more 7
+`@property` lets you read `area` without brackets.
+Multiply: | 6 \times 7
+It prints 42.
+@py-oop-more 8
+`+` calls the method `__add__`.
+It adds the two `x` values: | 20 + 22
+It prints 42.
+@py-oop-more 9
+`K.hi` first asks the parent, which returns 1.
+Then it adds 10: | 1 + 10
+It prints 11.
+@py-oop-more 10
+A normal method gets `self`.
+A class method gets `cls`.
+A static method gets neither of them.
+@py-oop-more 11
+`print` turns an object into text.
+It does this by calling `str`.
+`str` calls the method `__str__`.

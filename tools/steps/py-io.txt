@@ -1,0 +1,171 @@
+@py-errors 0
+`"hi"` is text, which `int` accepts as a type.
+But the content is not a number.
+Right type with a bad value is a `ValueError`.
+@py-errors 1
+Python tries `10 / 0`.
+Dividing by zero raises `ZeroDivisionError`.
+The `except` block sets `x` to $-1$.
+@py-errors 2
+Try each text: `"4"`, `"7"` and `"2"` become numbers.
+`"x"` and `""` raise `ValueError` and are skipped.
+So `ok` is 3.
+@py-errors 3
+The list has positions 0, 1 and 2.
+Position 5 does not exist.
+That raises `IndexError`.
+@py-errors 4
+The dictionary has only the key `"a"`.
+Asking for `"b"` fails.
+A missing key raises `KeyError`.
+@py-errors 5
+`"5"` is a text and `5` is a number.
+`+` cannot mix these types.
+That is a `TypeError`.
+@py-errors 6
+`1 / 0` raises `ZeroDivisionError`.
+The `except` block catches it.
+It sets `x` to `"inf"` and prints `inf`.
+@py-errors 7
+The `try` block prints `a` with no error.
+So the `except` block is skipped.
+`finally` always runs and prints `c`.
+@py-errors 8
+`safe_int("7")` returns 7.
+`safe_int("x")` fails and returns 0.
+Add: | 7 + 0 = 7
+@py-errors 9
+`raise` creates a `ValueError` with a message.
+`except ... as e` catches it.
+Printing `e` shows `bad age`.
+@py-files 0
+The mode `"a"` keeps the old lines.
+It adds new lines at the end.
+Count: | 3 + 2 = 5
+@py-files 1
+`strip` removes the newline, `split` cuts at the space.
+`qty` is the text `"5"`.
+`int` makes it a number: | 5 \times 2 = 10
+@py-files 2
+`splitlines` gives `"3"`, `"4"`, `"5"`.
+`int` turns each into a number.
+Add: | 3 + 4 + 5 = 12
+@py-files 3
+`"w"` erases the file first.
+`"r"` only reads.
+`"a"` means append: add to the end.
+@py-files 4
+`strip` removes the newline at the end.
+`split` cuts at the space.
+The result is `['apples', '3']`.
+@py-files 5
+`splitlines` cuts at every newline.
+The lines are `a`, `b`, `c`.
+So the length is 3.
+@py-files 6
+The file is written with two lines: 5 and 7.
+Reading it gives one line per round.
+Add: | 5 + 7 = 12
+@py-files 7
+The first block writes the line `one`.
+Mode `"a"` adds the line `two`.
+The file now has 2 lines.
+@py-files 8
+`join` glues the list items.
+It puts `-` between them.
+The result is `2024-05-01`.
+@py-files 9
+`endswith` checks the end of the text.
+`report.csv` ends with `.csv`.
+It prints `True`.
+@py-with 0
+`with` manages the file for you.
+When the block ends, Python runs the cleanup.
+The cleanup closes the file.
+@py-with 1
+`__name__` tells how the file was started.
+When you run it directly, it is the main program.
+Its value is `__main__`.
+@py-with 2
+`assert` checks that `n > 0`.
+3 is above 0, so nothing happens.
+The function returns 3.
+@py-with 3
+The `yield` runs inside `try`.
+`finally` runs no matter what happens.
+So `end` is printed even after an error.
+@py-with 4
+The keyword that opens a managed block is `with`.
+`as` names the open file.
+The line: | `with open(path) as f:`
+It prints `hi`.
+@py-with 5
+To check an assumption, use `assert`.
+To count the numbers, use `len`.
+The lines: | `assert len(nums) > 0`
+Then `sum(nums) / len(nums)` gives: | 6 / 2 = 3
+@py-with 6
+Three lines are written: `a`, `b`, `c`.
+`readlines` returns one item per line.
+So the length is 3.
+@py-with 7
+Entering the block adds `"in"` to the list.
+An error happens inside the block.
+`finally` still adds `"out"`, so the length is 2.
+@py-with 8
+The list is empty, so `len(n) > 0` is false.
+`assert` raises `AssertionError`.
+The `except` block prints 1.
+@py-with 9
+With `b = 2` we add: | 10 / 2 = 5
+With `b = 0` the assert fails, so we add 100.
+With `b = 5` we add: | 10 / 5 = 2
+Total: | 5 + 100 + 2 = 107
+@py-with 10
+An error can stop your code in the middle.
+`with` still runs the cleanup.
+So the file gets closed.
+@py-with 11
+A file can be run directly or imported.
+The check is true only when run directly.
+So the code inside runs only then.
+@py-json-csv 0
+`row["sales"]` is the text `"120"`.
+Multiplying a text repeats it.
+It prints `120120`.
+@py-json-csv 1
+`json.loads` turns the text into a dictionary.
+`d["scores"]` is `[7, 9, 4]`.
+The biggest is 9.
+@py-json-csv 2
+JSON writes "nothing" as `null`.
+Python writes "nothing" as `None`.
+So `null` becomes `None`.
+@py-json-csv 3
+`d["b"]` is the list `[2, 3]`.
+Position `[1]` is the second item.
+It is 3.
+@py-json-csv 4
+`json.dumps` writes JSON text.
+JSON uses double quotes and `true` in lowercase.
+It prints `{"ok": true}`.
+@py-json-csv 5
+`json.loads` turns JSON into Python values.
+`null` matches `None`.
+It prints `None`.
+@py-json-csv 6
+The text has three lines: the header and two data lines.
+`csv.reader` returns every line.
+So the length is 3.
+@py-json-csv 7
+`DictReader` uses the first line as the keys.
+The `y` values are `"2"` and `"4"`.
+Turn into numbers and add: | 2 + 4 = 6
+@py-json-csv 8
+The csv module reads everything as text.
+So `rows[0]["x"]` is `"5"`.
+Its type name is `str`.
+@py-json-csv 9
+The JSON is a list of three dictionaries.
+The `n` values are 2, 5 and 1.
+The biggest is 5.

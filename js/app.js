@@ -422,7 +422,7 @@
       <section class="next-step" aria-labelledby="nextTitle">
         <p class="next-kicker">${resumed ? "Continue where you stopped" : doneN ? "Your next lesson" : "Start here"}</p>
         <h2 id="nextTitle">${esc(l.title)}</h2>
-        <p class="next-meta">${esc(l.module.title)} · lesson ${l.index + 1} of ${l.module.lessons.length}${askIdx.length ? ` · 5 of ${askIdx.length} questions, a new mix each visit` : ""}</p>
+        <p class="next-meta">${esc(l.module.title)} · lesson ${l.index + 1} of ${l.module.lessons.length}${askIdx.length ? ` · 20 of ${askIdx.length} questions, a new mix each visit` : ""}</p>
         ${askIdx.length ? `<div class="next-steps" aria-label="${stepsDone} of ${askIdx.length} questions done">${askIdx.map(k => `<span class="${(gdone[l.id] || []).includes(k) ? "on" : ""}"></span>`).join("")}</div>` : ""}
         <a class="btn big" href="#/l/${l.id}">${resumed ? "Continue" : "Start"} <span aria-hidden="true">→</span></a>
       </section>` : `
@@ -766,7 +766,7 @@
     const steps = window.GUIDED[l.id];
     const bank = [];
     steps.forEach((st, idx) => { if (st.ask) bank.push(idx); });
-    bank.splice(10);
+    bank.splice(20);
     const mix = a => {
       const b = a.slice();
       for (let k = b.length - 1; k > 0; k--) {
@@ -782,7 +782,7 @@
     // Five exercises. Prefer questions with saved progress on a fresh visit so colors show on enter.
     // After Shuffle, keep overlapping questions on the same number so a green mark does not look like it jumped.
     const drawFive = (current, must) => {
-      const n = Math.min(5, bank.length);
+      const n = Math.min(20, bank.length);
       const cur = new Set(current || []);
       const force = must != null && bank.indexOf(must) >= 0 ? must : null;
       const need = n - (force == null ? 0 : 1);
@@ -815,7 +815,7 @@
     const saved = Array.isArray(gshown[l.id]) ? gshown[l.id].filter(x => bank.indexOf(x) >= 0) : [];
     let shown = focusSrc != null
       ? drawFive(saved.length ? saved : null, focusSrc)
-      : (saved.length >= Math.min(5, bank.length) ? saved.slice(0, Math.min(5, bank.length)) : drawFive(null, null));
+      : (saved.length >= Math.min(20, bank.length) ? saved.slice(0, Math.min(20, bank.length)) : drawFive(null, null));
     if (focusSrc != null && shown.indexOf(focusSrc) < 0) shown = drawFive(shown, focusSrc);
     let i = 0;
     if (focusSrc != null) { const at = shown.indexOf(focusSrc); if (at >= 0) i = at; }
@@ -842,7 +842,7 @@
           return `<button class="ex-sq${sc ? " " + sc : ""}${k === i ? " cur" : ""}" data-sq="${k}" ${k === i ? 'aria-current="step"' : ""}
             title="Exercise ${k + 1}${sc === "ok" ? " (done)" : sc === "mid" ? " (tried)" : ""}" aria-label="Exercise ${k + 1}${label}">${k + 1}</button>`;
         }).join("")}</nav>
-        ${bank.length > 5 ? `<button type="button" class="btn ghost small g-shuffle" data-shuffle>Shuffle</button>` : ""}
+        ${bank.length >= 20 ? `<button type="button" class="btn ghost small g-shuffle" data-shuffle>Shuffle</button>` : ""}
         </div>
         <div class="g-card ${motion}">
           ${a && window.STATS ? `<p class="dc-tally g-tally corner" aria-live="polite">${window.STATS.tallyHtml("g:" + l.id + ":" + src)}</p>` : ""}

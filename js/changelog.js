@@ -3,6 +3,10 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-17", title: "Twenty exercises in every lesson", items: [
+      ["Guided lessons now show 20 exercise cubes instead of 5. Ten extra places are repeats of existing questions, so every answer stays correct.", "#/l/ml-trees"],
+      ["Shuffle still moves only the blue selection. The 20 questions and their colors stay where they are.", "#/l/ml-trees"]
+    ] },
     { date: "2026-12-16", title: "Clearer exercise cube colors", items: [
       ["Selected cube uses a ring so the soft level fill stays visible (no solid paint over the transparency).", "#/l/ml-trees"],
       ["Calmer green / amber / blue fills. Your five cubes and their colors come back when you enter the lesson — not only after Shuffle.", "#/l/ml-trees"]

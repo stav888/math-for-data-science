@@ -576,8 +576,7 @@
         const id = (p.related || [])[0] || (p.modules || [])[0];
         const m = id && modById(id);
         if (!m || !m.img) return "";
-        return `<h2>Topics</h2>
-        <figure class="topic-img topic-img-lesson"><figcaption class="topic-img-cap"><a href="#/m/${m.id}">${esc(m.title)}</a></figcaption><a class="topic-img-link" href="#/m/${m.id}"><img src="${m.img}" alt="${esc(m.title)} explained in one picture" loading="lazy"></a></figure>`;
+        return `<figure class="topic-img topic-img-lesson"><img src="${m.img}" alt="${esc(m.title)} explained in one picture" loading="lazy"></figure>`;
       })()}
       ${(p.modules || []).length ? `<h2>Topics</h2>
       <ul class="lesson-list">

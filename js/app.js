@@ -572,12 +572,6 @@
       <p class="lead">${esc(p.blurb)}</p>
       <p class="path-meta">${s.done} of ${s.total} done</p>
       <div class="meter on" style="--p:${s.pct / 100}"><span></span></div>
-      ${(() => {
-        const id = (p.related || [])[0] || (p.modules || [])[0];
-        const m = id && modById(id);
-        if (!m || !m.img) return "";
-        return `<figure class="topic-img topic-img-lesson"><img src="${m.img}" alt="${esc(m.title)} explained in one picture" loading="lazy"></figure>`;
-      })()}
       ${(p.modules || []).length ? `<h2>Topics</h2>
       <ul class="lesson-list">
         ${(p.modules || []).map(id => {

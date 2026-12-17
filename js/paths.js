@@ -195,7 +195,7 @@
       level: "beginner",
       title: "Data Cleaning with Python",
       blurb: "The cleaning path: missing values, duplicates, types, outliers and messy text. Each practice is a small function you can reuse.",
-      modules: [],
+      modules: ["pandas"],
       related: ["pandas"],
       courses: [
         {
@@ -259,7 +259,7 @@
       level: "beginner",
       title: "Intro to Data Analysis",
       blurb: "Ask one question about a table, then answer it with a count, a mean, a share, or a group comparison. No chart library yet: the number is the answer.",
-      modules: [],
+      modules: ["pandas"],
       related: ["pandas"],
       courses: [
         {
@@ -323,7 +323,7 @@
       level: "beginner",
       title: "Feature Engineering",
       blurb: "Make new columns a model can use: totals, bins, a 0–1 scale, one-hot labels, and pieces of a date.",
-      modules: [],
+      modules: ["pandas"],
       related: ["pandas"],
       courses: [{
         id: "feat-build",
@@ -368,7 +368,7 @@
       level: "intermediate",
       title: "Machine Learning Essentials",
       blurb: "The ideas behind a first model, in plain Python: a prediction, the error, a train/test split, accuracy, and the gap that means overfitting. You write each step yourself; scikit-learn has its own topic.",
-      modules: [],
+      modules: ["py-ml"],
       related: ["numpy"],
       courses: [{
         id: "ml-core",
@@ -413,7 +413,7 @@
       level: "beginner",
       title: "Reading and Building Charts",
       blurb: "Behind a plotting library: turn a series into bar heights, a running total, and the place of the peak. The same numbers a chart would draw.",
-      modules: [],
+      modules: ["py-charts"],
       related: ["pandas"],
       courses: [{
         id: "chart-numbers",
@@ -453,7 +453,7 @@
       level: "beginner",
       title: "Clean Code in Python",
       blurb: "Small functions with one job and a name that says what they return. The checks care about the result, and the name is the design.",
-      modules: [],
+      modules: ["py-funcs"],
       related: ["py-funcs"],
       courses: [{
         id: "cc-fns",
@@ -488,7 +488,7 @@
       level: "intermediate",
       title: "Working with API Data",
       blurb: "An API answer is a dict. Read a field, a nested name, an error, and build the query string. No network call: the payload is already here, which is the part you control.",
-      modules: [],
+      modules: ["py-io"],
       related: ["py-io"],
       courses: [{
         id: "api-json",

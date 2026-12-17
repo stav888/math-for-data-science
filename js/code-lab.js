@@ -107,9 +107,9 @@ def _lab_run(code):
         </div>
         <div class="vlab-grid"></div>
         <div class="vlab-detail"></div>
-        <h4>How much the values still move</h4>
+        <details class="vlab-more"><summary>How much the values still move</summary>
         <p class="vlab-note">Largest change in one sweep (log scale). Near 0 means the values have settled.</p>
-        <div class="vlab-bars"></div>
+        <div class="vlab-bars"></div></details>
       </div>`;
     cell.replaceWith(lab);
     lab.append(cell, panel);

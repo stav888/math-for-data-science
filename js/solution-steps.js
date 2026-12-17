@@ -1,5 +1,12 @@
 // Step-by-step solutions (3-7 steps). Keyed by lesson id, then by the question text.
-// Trial run: only Linear Algebra, lesson 6 (linear-systems). Each step is [text, optional display math].
+// Each step is [text, optional display math]. Other modules are generated into js/steps/.
+// Stable id of a question: its text and prompt, ignoring the "Practice again N." label of repeats.
+window.solKey = s => {
+  const x = String(s.t).replace(/<p><b>Practice again \d+\.<\/b><\/p>/g, "") + "|" + s.ask.q + "|" + (s.ask.template || "");
+  let h = 5381;
+  for (let i = 0; i < x.length; i++) h = (h * 33 ^ x.charCodeAt(i)) >>> 0;
+  return "q" + h.toString(36);
+};
 (() => {
   const R = String.raw;
   window.SOLUTION_STEPS = {

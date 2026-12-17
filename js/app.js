@@ -872,7 +872,7 @@
 
     function render() {
       const src = shown[i], s = steps[src], a = s.ask;
-      const solSteps = a && ((window.SOLUTION_STEPS || {})[l.id] || {})[a.q];
+      const solSteps = a && (t => t[window.solKey(s)] || t[a.q])((window.SOLUTION_STEPS || {})[l.id] || {});
       const routeWord = solSteps ? "Steps" : "the way";
       const motion = dir > 0 ? "slide-next" : dir < 0 ? "slide-prev" : "enter";
       gpos[l.id] = i; localStorage.setItem(GKEY, JSON.stringify(gpos));

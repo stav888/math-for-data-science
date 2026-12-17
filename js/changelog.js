@@ -3,6 +3,9 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+  { date: "2026-12-17", title: "Live picture beside the code", items: [
+    ["Values and the Bellman Equation: edit the code and the 3 × 3 grid redraws itself (Full notes tab).", "#/l/rl-values"]
+  ] },
   { date: "2026-12-17", title: "8 new Python lessons with interactive visualizers (in the Full notes tab)", items: [
     ["K-Nearest Neighbours: click the board and watch the neighbours vote.", "#/l/ml-knn"],
     ["Support Vector Machines: move the line and find the widest margin.", "#/l/ml-svm"],

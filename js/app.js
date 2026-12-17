@@ -1208,6 +1208,7 @@
       runDemos(main);
       typeset(main);
       if (window.NOTEBOOK) window.NOTEBOOK.enhanceCodeBlocks(main.querySelector(".content"), { notebook: NOTEBOOKS[l.module.id] ? `#/nb/${l.module.id}` : null });
+      if (window.CODE_LAB) window.CODE_LAB.attach(l.id, main.querySelector(".content"));
     }
     const goNotes = main.querySelector("[data-goto-notes]");
     if (goNotes) goNotes.onclick = () => { localStorage.setItem("m4ds-mode", "notes"); lessonView(l, "notes"); };

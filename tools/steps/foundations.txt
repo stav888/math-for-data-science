@@ -376,3 +376,83 @@ Put them in: | t = \frac{-20}{-10} = 2
 The highest point is at: | t = 2
 Put it in: | h = -5 \cdot 2^2 + 20 \cdot 2
 Work it out: | h = -20 + 40 = 20
+@logarithms 0
+Write it out: | 2^5 = 2\cdot2\cdot2\cdot2\cdot2
+Multiply step by step: | 2, 4, 8, 16, 32
+So: | 2^5 = 32
+@logarithms 1
+Write it out: | 10^3 = 10\cdot10\cdot10
+Multiply: | 100\cdot10
+So: | 1000
+@logarithms 2
+Each step down in the power divides by 5. | 5^2=25,\ 5^1=5
+Divide once more: | 5 \div 5 = 1
+So: | 5^0 = 1
+@logarithms 3
+Flip it: | 2^{-2} = \frac{1}{2^2}
+Square: | \frac14
+As a decimal: | 0.25
+@logarithms 4
+Ask which power: | 2^x = 16
+Count the twos: | 2,4,8,16
+Four twos, so: | \log_2 16 = 4
+@logarithms 5
+Ask which power: | 10^x = 1000
+Three tens make a thousand. | 10^3 = 1000
+So: | \log_{10} 1000 = 3
+@logarithms 6
+Ask which power: | 3^x = 9
+Try two: | 3^2 = 9
+So: | \log_3 9 = 2
+@logarithms 7
+Ask which power: | 5^x = 1
+Power zero gives one. | 5^0 = 1
+So: | \log_5 1 = 0
+@logarithms 8
+Split the product: | \log_2 8 + \log_2 4
+Find each: | 3 + 2
+Add: | 5
+@logarithms 9
+Split: | \log_{10}100 + \log_{10}1000
+Find each: | 2 + 3
+Add: | 5
+@logarithms 10
+Use the quotient rule: | \log_2 32 - \log_2 4
+Find each: | 5 - 2
+Subtract: | 3
+@logarithms 11
+Bring the power down: | 4\log_3 3
+The log of the base is one: | \log_3 3 = 1
+So: | 4
+@logarithms 12
+Ask which power: | e^x = e
+The power is one. | e^1 = e
+So: | \ln e = 1
+@logarithms 13
+Ask which power: | e^x = 1
+Power zero: | e^0 = 1
+So: | \ln 1 = 0
+@logarithms 14
+Use the power rule: | 5\ln e
+ln e is one. | \ln e = 1
+So: | 5
+@logarithms 15
+Look at the powers of a positive base. | b^x > 0
+They are never zero or negative.
+So the log needs a positive number.
+@logarithms 16
+Write the rule: | y = 100 \cdot 2^t
+Put t = 3: | 100 \cdot 8
+So: | 800
+@logarithms 17
+Write the equation: | 2^t = 64
+Take the log: | t = \log_2 64
+So: | t = 6
+@logarithms 18
+Take log base 10: | x = \log_{10} 10000
+Count the zeros. | 10^4 = 10000
+So: | x = 4
+@logarithms 19
+Write the rule: | y = 1000 \cdot 0.5^t
+Put t = 2: | 1000 \cdot 0.25
+So: | 250

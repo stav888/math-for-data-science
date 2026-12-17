@@ -1,6 +1,14 @@
 // "In plain words": a no-formula explanation of every lesson, shown at Beginner level.
 // idea = the idea in everyday language, eg = an everyday example, pre = basics lesson to read first.
 window.PLAIN = {
+  "logarithms": {"idea":"A logarithm counts how many times you multiply to reach a number.","eg":"Money that doubles every year: the log says how many years until it is 8 times bigger (3).","pre":"powers-roots"},
+  "expected-value": {"idea":"The expected value is what you get on average if you repeat something many times.","eg":"A ticket that wins 10 one time in five is worth 2 on average.","pre":"probability-rules"},
+  "combinatorics": {"idea":"Counting rules tell you how many ways something can happen.","eg":"3 shirts and 2 pairs of trousers make 6 outfits.","pre":"sample-space"},
+  "markov-chains": {"idea":"Tomorrow depends only on today, through fixed chances.","eg":"If it is sunny today, tomorrow is sunny 9 times out of 10.","pre":"conditional-probability"},
+  "logistic-regression": {"idea":"Several inputs each push the prediction up or down; for yes/no the result is squeezed into a chance.","eg":"Price of a flat from size and rooms; chance of passing from hours studied.","pre":"linear-regression"},
+  "likelihood-cross-entropy": {"idea":"Pick the explanation under which what you saw is least surprising.","eg":"7 heads in 10 flips: the best guess for the coin is 0.7.","pre":"probability-rules"},
+  "time-series": {"idea":"Look at how a number moves over time to see where it is heading.","eg":"Ice cream sales rise every summer and slowly grow year by year.","pre":"descriptive-statistics"},
+  "lagrange": {"idea":"Get the most out of something while keeping to a limit.","eg":"With 20 metres of fence, a square gives the largest garden.","pre":"gradient"},
   "graphing-functions": { idea: "A formula can be drawn as a picture. A few special points (where it crosses the axes, and where it turns) are enough to sketch it.", eg: "A thrown ball goes up, turns at the top and comes down: its height over time draws an upside-down U.", pre: "graphs-coordinates" },
   // Linear algebra
   "vectors": { idea: "A vector is just a short list of numbers that describes one thing. A flat can be described by its rooms, its size and its age: three numbers in a fixed order.", eg: "A recipe list “2 eggs, 1 cup flour, 3 spoons sugar” is a vector: [2, 1, 3].", pre: "python-lists" },

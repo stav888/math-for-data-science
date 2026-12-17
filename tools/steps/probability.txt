@@ -266,3 +266,243 @@ That is a binomial distribution.
 This is binomial: 50 people, $p = 0.2$.
 The mean is: | np = 50 \times 0.2
 Result: | 10
+@expected-value 0
+Multiply each value: | 10\cdot0.2 + 0\cdot0.8
+Compute: | 2 + 0
+So: | E[X] = 2
+@expected-value 1
+Add the faces: | 1+2+3+4+5+6 = 21
+Each has chance one sixth: | 21 \div 6
+So: | 3.5
+@expected-value 2
+Write both outcomes: | 6\cdot0.5 + (-4)\cdot0.5
+Compute: | 3 - 2
+So: | 1
+@expected-value 3
+Multiply: | 1\cdot0.5 + 2\cdot0.3 + 3\cdot0.2
+Compute: | 0.5 + 0.6 + 0.6
+So: | 1.7
+@expected-value 4
+Use the rule: | E[aX] = aE[X]
+Put the numbers in: | 3\cdot4
+So: | 12
+@expected-value 5
+Use the rule: | E[aX+b] = aE[X]+b
+Put the numbers in: | 2\cdot4+1
+So: | 9
+@expected-value 6
+Means of a sum add: | E[X+Y]=E[X]+E[Y]
+Put them in: | 2+5
+So: | 7
+@expected-value 7
+Add the means: | 3.5+3.5+3.5+3.5
+Same as: | 4\cdot3.5
+So: | 14
+@expected-value 8
+Find the mean: | \mu = 1
+Square the distances: | (0-1)^2 = 1,\ (2-1)^2 = 1
+Average them: | 0.5\cdot1+0.5\cdot1 = 1
+@expected-value 9
+Find the mean: | \mu = 5
+Square the distances: | (2-5)^2 = 9,\ (8-5)^2 = 9
+Average them: | 9
+@expected-value 10
+The mean is the only value: | \mu = 7
+The distance is zero: | 7-7=0
+So: | \mathrm{Var}=0
+@expected-value 11
+Use the shortcut: | E[X^2]-(E[X])^2
+Put them in: | 13 - 9
+So: | 4
+@expected-value 12
+Use the rule: | a^2\,\mathrm{Var}(X)
+Put them in: | 4\cdot3
+So: | 12
+@expected-value 13
+Every value moves the same way.
+Distances from the mean stay.
+So: | \mathrm{Var} = 3
+@expected-value 14
+Use the definition: | \sigma=\sqrt{\mathrm{Var}}
+Put it in: | \sqrt{16}
+So: | 4
+@expected-value 15
+They are independent.
+Add the variances: | 2+5
+So: | 7
+@expected-value 16
+Multiply: | 1\cdot0.3+0\cdot0.7
+Compute: | 0.3
+So the mean equals p.
+@expected-value 17
+Use the formula: | p(1-p)
+Put it in: | 0.3\cdot0.7
+So: | 0.21
+@expected-value 18
+Each view adds p on average.
+Multiply: | 200\cdot0.1
+So: | 20
+@expected-value 19
+Try the ends: | 0\cdot1 = 0
+Try the middle: | 0.5\cdot0.5 = 0.25
+Compare: | 0.9\cdot0.1=0.09
+@combinatorics 0
+Choose a shirt: | 3
+Then trousers: | 4
+Multiply: | 3\cdot4=12
+@combinatorics 1
+First digit: | 10
+Second digit: | 10
+Multiply: | 100
+@combinatorics 2
+Each flip has two results.
+Five flips: | 2^5
+So: | 32
+@combinatorics 3
+Depths: | 3
+Rates: | 5
+Multiply: | 15
+@combinatorics 4
+Write it out: | 4\cdot3\cdot2\cdot1
+Multiply: | 12\cdot2
+So: | 24
+@combinatorics 5
+First place has 5 choices, then 4, and so on. | 5!
+Multiply: | 5\cdot4\cdot3\cdot2\cdot1
+So: | 120
+@combinatorics 6
+Count the orders of an empty list.
+There is exactly one: do nothing.
+So: | 0! = 1
+@combinatorics 7
+Write the top: | 6! = 6\cdot5!
+Cancel: | \frac{6\cdot5!}{5!}
+So: | 6
+@combinatorics 8
+Gold has 6 choices: | 6
+Silver has the rest: | 5
+Multiply: | 30
+@combinatorics 9
+President: | 10
+Secretary: | 9
+Multiply: | 90
+@combinatorics 10
+First letter: | 4
+Next two: | 3, 2
+Multiply: | 24
+@combinatorics 11
+Swap two chosen items.
+Prizes: swapping changes who won.
+In the other cases the set is the same.
+@combinatorics 12
+Ordered picks: | 5\cdot4=20
+Each pair counted twice: | 20\div2
+So: | 10
+@combinatorics 13
+Use the formula: | \frac{6\cdot5}{2\cdot1}
+Compute: | \frac{30}{2}
+So: | 15
+@combinatorics 14
+Ordered picks: | 5\cdot4\cdot3=60
+Divide by the orders: | 60\div6
+So: | 10
+@combinatorics 15
+Ordered pairs: | 8\cdot7=56
+Halve: | 56\div2
+So: | 28
+@combinatorics 16
+All sequences: | 2^3=8
+With two heads: | \binom32=3
+Divide: | 3\div8=0.375
+@combinatorics 17
+Choose 2 of 4 positions: | \binom42
+Compute: | \frac{4\cdot3}{2}
+So: | 6
+@combinatorics 18
+All pairs: | \binom42=6
+Pairs with the ace: | 3
+Divide: | 3\div6=0.5
+@combinatorics 19
+All results: | 6\cdot6=36
+Doubles: | 6
+Divide: | 6\div36 \approx 0.17
+@markov-chains 0
+The two options cover everything.
+Subtract: | 1-0.9
+So: | 0.1
+@markov-chains 1
+Add the known ones: | 0.2+0.5=0.7
+Subtract from one: | 1-0.7
+So: | 0.3
+@markov-chains 2
+Recall the definition.
+The past is summed up in the current state.
+History adds nothing more.
+@markov-chains 3
+Rows: | 3
+Columns: | 3
+Multiply: | 9
+@markov-chains 4
+First step: | 0.9
+Second step: | 0.9
+Multiply: | 0.81
+@markov-chains 5
+Through sunny: | 0.9\cdot0.9=0.81
+Through rainy: | 0.1\cdot0.5=0.05
+Add: | 0.86
+@markov-chains 6
+Sunny in two days: | 0.86
+Everything adds to one.
+So: | 1-0.86=0.14
+@markov-chains 7
+First step: | 0.5
+Second step: | 0.5
+Multiply: | 0.25
+@markov-chains 8
+From sunny: | 0.5\cdot0.9=0.45
+From rainy: | 0.5\cdot0.5=0.25
+Add: | 0.7
+@markov-chains 9
+From sunny nothing comes.
+From rainy: | 1\cdot0.5
+So: | 0.5
+@markov-chains 10
+Stay active: | 50\cdot0.8=40
+Return: | 50\cdot0.1=5
+Add: | 45
+@markov-chains 11
+Active next month: | 45
+The total is 100.
+So: | 100-45=55
+@markov-chains 12
+Use the formula: | \frac{b}{a+b}
+Put them in: | \frac{0.6}{0.8}
+So: | 0.75
+@markov-chains 13
+Share of A: | 0.75
+Shares add to one.
+So: | 0.25
+@markov-chains 14
+Use the formula: | \frac{0.3}{0.6}
+Divide: | 0.5
+Symmetry gives half each.
+@markov-chains 15
+The equation is: | \pi P = \pi
+One step gives the same vector.
+So nothing changes.
+@markov-chains 16
+Absorbing means never leaving.
+The chance to stay is one.
+The other entry is zero.
+@markov-chains 17
+Stay once: | 0.5
+Three times: | 0.5^3
+So: | 0.125
+@markov-chains 18
+Still in A: | 0.125
+The rest were absorbed.
+So: | 1-0.125=0.875
+@markov-chains 19
+Chance to leave each step: | 0.5
+Expected wait: | 1\div0.5
+So: | 2

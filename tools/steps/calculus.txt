@@ -289,3 +289,83 @@ Total: | 0.7
 Each trapezoid follows the curve with a straight top.
 Narrower trapezoids follow the curve more closely.
 So the error gets smaller, while the true area stays the same.
+@lagrange 0
+Use the rule: | y=10-x
+Put x in: | 10-3
+So: | 7
+@lagrange 1
+Substitute: | x(10-x)
+The top is in the middle: | x=5
+So: | 25
+@lagrange 2
+Substitute: | x(8-x)
+Differentiate: | 8-2x=0
+So: | x=4
+@lagrange 3
+The rule is: | x+y=10
+Best is a square: | x=y=5
+Area: | 25
+@lagrange 4
+Differentiate by x: | \partial f/\partial x=y
+At the point: | y=5
+So: | 5
+@lagrange 5
+Differentiate: | 2x
+Put x in: | 2\cdot3
+So: | 6
+@lagrange 6
+Differentiate by y.
+Only the y term stays.
+So: | 3
+@lagrange 7
+The condition is: | \nabla f=\lambda\nabla g
+A multiple points along the same line.
+So they are parallel.
+@lagrange 8
+Gradients: | (y,x)=\lambda(1,1)
+So x equals y: | x=y=3
+Then: | \lambda=3
+@lagrange 9
+Gradients: | (2x,2y)=\lambda(1,1)
+So: | x=y
+With the rule: | x=2
+@lagrange 10
+The best point: | (2,2)
+Put it in: | 4+4
+So: | 8
+@lagrange 11
+From the gradient: | 2x=\lambda
+Put x in: | 2\cdot2
+So: | 4
+@lagrange 12
+One more unit adds about lambda.
+Add: | 25+5
+So: | 30
+@lagrange 13
+Use: | \Delta f\approx\lambda\,\Delta c
+Put them in: | 4\cdot0.5
+So: | 2
+@lagrange 14
+Lambda is the gain from relaxing.
+The gain is zero.
+So the limit is not binding the value.
+@lagrange 15
+It prices the limit.
+One more unit of budget is worth lambda.
+Economists call that the shadow price.
+@lagrange 16
+Squares: | 0.36,\ 0.64
+Add them.
+So: | 1
+@lagrange 17
+The data is projected on the direction.
+We want the spread to be kept.
+So maximise the variance.
+@lagrange 18
+Maximise variance with length one.
+The gradients give: | Sw=\lambda w
+That is the eigenvalue equation.
+@lagrange 19
+Large weights are restricted.
+A penalty is the multiplier form of a limit.
+So it is a budget on weights.

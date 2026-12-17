@@ -497,3 +497,243 @@ So it uses only which value is larger.
 The two tied values cover ranks 2 and 3.
 Average these ranks: | \frac{2 + 3}{2}
 Each one gets: | 2.5
+@logistic-regression 0
+Put the values in: | 5+2\cdot4+3\cdot1
+Multiply: | 5+8+3
+Add: | 16
+@logistic-regression 1
+Put them in: | 100+10\cdot3-2\cdot5
+Multiply: | 100+30-10
+So: | 120
+@logistic-regression 2
+Put them in: | 1+0.5\cdot10+0\cdot99
+Compute: | 1+5+0
+So: | 6
+@logistic-regression 3
+Write it: | e = y - \hat y
+Put them in: | 23-20
+So: | 3
+@logistic-regression 4
+The coefficient is: | b_1=2
+Multiply by the change: | 2\cdot4
+So: | 8
+@logistic-regression 5
+The coefficient is: | 3
+Times the change: | 3\cdot10
+So: | 30
+@logistic-regression 6
+Raise age by one.
+The other inputs stay the same.
+The prediction moves by the coefficient.
+@logistic-regression 7
+Both carry the same information.
+Many splits of the credit fit equally well.
+So the coefficients swing.
+@logistic-regression 8
+Put it in: | \frac{1}{1+e^0}
+Simplify: | \frac{1}{2}
+So: | 0.5
+@logistic-regression 9
+Put it in: | -6+2\cdot4
+Compute: | -6+8
+So: | 2
+@logistic-regression 10
+Set the score to zero: | -6+2x=0
+Move the constant: | 2x=6
+So: | x=3
+@logistic-regression 11
+Look at: | e^{-z} \to 0
+The bottom becomes one.
+So the probability nears one.
+@logistic-regression 12
+Write it: | \frac{p}{1-p}
+Put it in: | \frac{0.8}{0.2}
+So: | 4
+@logistic-regression 13
+Write it: | \frac{0.2}{0.8}
+Divide.
+So: | 0.25
+@logistic-regression 14
+Use: | p=\frac{o}{1+o}
+Put it in: | \frac{3}{4}
+So: | 0.75
+@logistic-regression 15
+One unit multiplies the odds.
+Multiply: | 2\cdot3
+So: | 6
+@logistic-regression 16
+Compare: | 0.7 > 0.5
+Above the threshold means yes.
+So the class is yes.
+@logistic-regression 17
+Compare: | 0.7 < 0.9
+Below the threshold means no.
+So the class is no.
+@logistic-regression 18
+Check each against the threshold.
+Above are: | 0.6,\ 0.9
+So: | 2
+@logistic-regression 19
+A probability lives between zero and one.
+A line goes on forever.
+So it leaves the range.
+@likelihood-cross-entropy 0
+Each head has: | 0.6
+Independent flips multiply: | 0.6\cdot0.6
+So: | 0.36
+@likelihood-cross-entropy 1
+Head: | 0.6
+Tail: | 0.4
+Multiply: | 0.24
+@likelihood-cross-entropy 2
+Each head: | 0.5
+Multiply three: | 0.5^3
+So: | 0.125
+@likelihood-cross-entropy 3
+The likelihood is: | p^3
+It grows with p.
+So the largest p wins.
+@likelihood-cross-entropy 4
+Count heads: | 7
+Count flips: | 10
+Divide: | 0.7
+@likelihood-cross-entropy 5
+Clicks: | 30
+Views: | 200
+Divide: | 0.15
+@likelihood-cross-entropy 6
+Heads: | 0
+Flips: | 5
+Divide: | 0
+@likelihood-cross-entropy 7
+The estimate is the sample mean.
+Add: | 2+4+9=15
+Divide: | 15\div3=5
+@likelihood-cross-entropy 8
+A likelihood is a product of many terms.
+The log of a product is a sum.
+Sums are easier and safer to compute.
+@likelihood-cross-entropy 9
+The log is an increasing function.
+Order is kept.
+So the best p stays.
+@likelihood-cross-entropy 10
+A probability is at most one. | \ln 1 = 0
+Smaller numbers have negative logs.
+So it is never positive.
+@likelihood-cross-entropy 11
+Each factor is below one.
+The product shrinks fast.
+It can round to zero, so we add logs.
+@likelihood-cross-entropy 12
+Use the yes term: | -\ln p
+Put it in: | -\ln 1
+So: | 0
+@likelihood-cross-entropy 13
+Use the yes term: | -\ln 0.5
+Rewrite: | \ln 2
+So: | 0.69
+@likelihood-cross-entropy 14
+Use the no term: | -\ln(1-p)
+Put it in: | -\ln 0.1
+So: | 2.30
+@likelihood-cross-entropy 15
+The loss is: | -\ln p
+It grows as p falls.
+So the smallest p costs most.
+@likelihood-cross-entropy 16
+Add: | 0.1+0.5+0.3=0.9
+Count: | 3
+Divide: | 0.3
+@likelihood-cross-entropy 17
+Loss measures surprise.
+Compare: | 0.2 < 0.6
+So A fits better.
+@likelihood-cross-entropy 18
+Loss is the negative log-likelihood.
+A minus flips the direction.
+So small loss means high likelihood.
+@likelihood-cross-entropy 19
+The labels are one for the true class, zero elsewhere.
+All other terms vanish.
+Only the true class term stays.
+@time-series 0
+The peak comes back on a fixed cycle.
+A fixed cycle is a season.
+So it is seasonality.
+@time-series 1
+Look at the long run.
+The values keep rising.
+That is a trend.
+@time-series 2
+The pattern repeats each year.
+A year has twelve months.
+So: | 12
+@time-series 3
+The pattern repeats each week.
+A week has seven days.
+So: | 7
+@time-series 4
+Add: | 10+12+14=36
+Divide by three.
+So: | 12
+@time-series 5
+Take the last two: | 4, 8
+Add: | 12
+Divide: | 6
+@time-series 6
+Take the last three.
+Add: | 36
+Divide: | 12
+@time-series 7
+Each point averages more values.
+Single spikes matter less.
+Real changes also show later.
+@time-series 8
+Write it: | y_t-y_{t-1}
+Put them in: | 26-20
+So: | 6
+@time-series 9
+First: | 7-4=3
+Next: | 10-7=3
+All equal three.
+@time-series 10
+Lag one means one step back.
+Before fifteen comes: | 11
+So: | 11
+@time-series 11
+Change: | 110-100=10
+Divide by the old: | 10\div100
+In percent: | 10
+@time-series 12
+Use: | 0.5\cdot14+0.5\cdot10
+Compute: | 7+5
+So: | 12
+@time-series 13
+Use: | 0.2\cdot150+0.8\cdot100
+Compute: | 30+80
+So: | 110
+@time-series 14
+Use: | 1\cdot55+0\cdot40
+The old part vanishes.
+So: | 55
+@time-series 15
+The past has weight one minus alpha.
+Small alpha makes it large.
+So the line remembers more.
+@time-series 16
+The naive rule repeats the last value.
+The last value is: | 80
+So: | 80
+@time-series 17
+Errors: | 3,\ 1
+Add: | 4
+Divide: | 2
+@time-series 18
+Use the same day last season.
+The season is a week.
+So: | 7
+@time-series 19
+A real forecast only knows the past.
+The test must come after the training.
+So hold out the latest part.

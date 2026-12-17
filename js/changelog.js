@@ -3,6 +3,16 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-17", title: "Eight new data-science lessons", items: [
+      ["Exponentials & Logarithms: 20 exercises with Show Steps.", "#/l/logarithms"],
+      ["Expected Value & Variance: 20 exercises with Show Steps.", "#/l/expected-value"],
+      ["Counting: Permutations & Combinations: 20 exercises with Show Steps.", "#/l/combinatorics"],
+      ["Markov Chains: 20 exercises with Show Steps.", "#/l/markov-chains"],
+      ["Multiple & Logistic Regression: 20 exercises with Show Steps.", "#/l/logistic-regression"],
+      ["Maximum Likelihood & Cross-Entropy: 20 exercises with Show Steps.", "#/l/likelihood-cross-entropy"],
+      ["Time Series Basics: 20 exercises with Show Steps.", "#/l/time-series"],
+      ["Constrained Optimization & Lagrange Multipliers: 20 exercises with Show Steps.", "#/l/lagrange"]
+    ] },
     { date: "2026-12-17", title: "New lesson: Graphing Lines & Parabolas", items: [
       ["Start Here has a new lesson: intercepts, the highest or lowest point, and symmetry, with a picture, a worked example, sliders to try and 20 exercises.", "#/l/graphing-functions"]
     ] },

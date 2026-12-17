@@ -846,6 +846,7 @@
         </div>
         <div class="g-card ${motion}">
           ${a && window.STATS ? `<p class="dc-tally g-tally corner" aria-live="polite">${window.STATS.tallyHtml("g:" + l.id + ":" + src)}</p>` : ""}
+          <p class="g-step">Exercise ${i + 1} of ${shown.length}</p>
           <div class="g-text">${s.t}</div>
           ${s.demo ? `<div data-demo="${s.demo}"></div>` : ""}
           ${a ? `<div class="g-ask"><p class="g-q">${a.q}</p>${level() === "beginner" && (a.hint || (a.route && a.route.length > 1)) ? `<p class="g-tip"><b>${a.hint ? "Tip" : "Start here"}:</b> ${a.hint || a.route[0]}</p>` : ""}${a.type === "build"
@@ -1005,11 +1006,10 @@
       }));
       const shuf = $("[data-shuffle]");
       if (shuf) shuf.addEventListener("click", () => {
-        const keep = shown[i];
-        shown = drawFive(shown);
-        // Stay on the same question when it is still in the new five, so the green “done” square does not look like it jumped onto another exercise number.
-        const at = shown.indexOf(keep);
-        i = at >= 0 ? at : 0;
+        // Shuffle only moves the blue selection to a different cube.
+        // The five questions and their colors stay fixed — nothing is re-drawn.
+        const pool = shown.map((_, k) => k).filter(k => k !== i);
+        if (pool.length) i = pool[Math.floor(Math.random() * pool.length)];
         dir = 0; moved = true; render();
       });
       next.addEventListener("click", e => {

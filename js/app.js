@@ -900,8 +900,7 @@
             ? `<div class="g-opts">${a.options.map((o, k) => `<button class="g-opt" data-o="${k}"><span class="g-key">${k + 1}</span><span>${o}</span></button>`).join("")}</div>`
             : `<input class="g-input" type="text" inputmode="decimal" placeholder="Your answer (e.g. 0.25, 1/4, 25%)" autocomplete="off">`}</div>` : ""}
           <div class="g-feedback" aria-live="polite"></div>
-          ${solSteps ? `<div class="g-route g-steps" hidden>${solSteps.map(([text, math], n) => `<details class="g-sol"${n === 0 ? " open" : ""}><summary>Step ${n + 1}</summary><p>${text}</p>${math ? `<div>$$${math}$$</div>` : ""}</details>`).join("")}</div>`
-            : a && a.route ? `<div class="g-route" hidden><div class="g-route-title">The way to the answer</div><ol>${a.route.map(r => `<li>${r}</li>`).join("")}</ol></div>` : ""}
+          ${!solSteps && a && a.route ? `<div class="g-route" hidden><div class="g-route-title">The way to the answer</div><ol>${a.route.map(r => `<li>${r}</li>`).join("")}</ol></div>` : ""}
           ${a && a.example ? `<div class="g-example" hidden><div class="g-route-title">Worked example</div>${a.example}</div>` : ""}
           <div class="g-nav">
             <button class="btn ghost" data-back ${i === 0 ? "disabled" : ""}>&larr; Back</button>
@@ -911,6 +910,7 @@
             ${a ? `<button class="btn ghost" data-reveal hidden>Show answer</button><button class="btn" data-check disabled>Check</button>` : ""}
             <button class="btn" data-next ${a ? "hidden" : ""}>${i === shown.length - 1 ? "Finish lesson" : "Continue &rarr;"}</button>
           </div>
+          ${solSteps ? `<div class="g-route g-steps" hidden>${solSteps.map(([text, math], n) => `<details class="g-sol"${n === 0 ? " open" : ""}><summary>Step ${n + 1}</summary><p>${text}</p>${math ? `<div>$$${math}$$</div>` : ""}</details>`).join("")}</div>` : ""}
         </div>`;
       const $ = sel => box.querySelector(sel);
       const fb = $(".g-feedback"), check = $("[data-check]"), next = $("[data-next]"), reveal = $("[data-reveal]");

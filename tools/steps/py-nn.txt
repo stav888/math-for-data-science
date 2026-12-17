@@ -1,0 +1,120 @@
+@nn-neuron 0
+Multiply each input by its weight: | 2 \times 3 = 6, \; 4 \times 0.5 = 2
+Add the bias: | 6 + 2 + 1
+The sum is 9.
+@nn-neuron 1
+-4 is negative, so relu gives 0.
+5 is positive, so it stays 5.
+Add: | 0 + 5 = 5
+@nn-neuron 2
+Put `z = 0` into the formula.
+Any number to the power 0 is 1.
+So: | \frac{1}{1 + 1} = 0.5
+@nn-neuron 3
+Each neuron has one weight per input.
+There are 3 inputs and 5 neurons.
+So: | 3 \times 5 = 15
+@nn-neuron 4
+`@` multiplies pairs and adds them.
+The pairs give: | 1 \cdot 2 + 2 \cdot 0 + 3 \cdot 1
+That is 5.
+@nn-neuron 5
+`np.maximum` compares each value with 0.
+-1 becomes 0.
+4 stays 4, so `[0 4]`.
+@nn-neuron 6
+`np.exp(0)` is 1.
+So: | \frac{1}{1 + 1}
+It prints 0.5.
+@nn-neuron 7
+The shapes are (5, 3) and (3, 2).
+The inner numbers match: 3 and 3.
+The outer ones stay: (5, 2).
+@nn-neuron 8
+The bias is added after the weights.
+It moves the sum up or down.
+So it shifts the threshold.
+@nn-neuron 9
+`relu` can give any number from 0 up.
+`sigmoid` squeezes every number.
+Its values are between 0 and 1.
+@nn-learning 0
+The difference is: | 7 - 10 = -3
+Square it: | (-3)^2
+The loss is 9.
+@nn-learning 1
+Rate times gradient: | 0.1 \times 5 = 0.5
+Subtract from `w`: | 2 - 0.5
+The new w is 1.5.
+@nn-learning 2
+The update subtracts rate times gradient.
+The rate is positive and the gradient negative.
+Subtracting a negative makes the weight larger.
+@nn-learning 3
+Changes along a chain are multiplied.
+Loss per h is 4 and h per w is 3.
+So: | 4 \times 3 = 12
+@nn-learning 4
+Rate times gradient: | 0.5 \times (-4) = -2
+Subtract it: | 1 - (-2) = 3
+It prints 3.0.
+@nn-learning 5
+The differences are -2 and 0.
+Their squares are 4 and 0.
+The mean is: | \frac{4 + 0}{2} = 2
+@nn-learning 6
+Each step halves `w`.
+The values are 4, 2, then 1.
+It prints 1.0.
+@nn-learning 7
+The gradient is the slope of the loss.
+A slope of 0 means no rise or fall.
+So it is flat there.
+@nn-learning 8
+It compares guesses with the truth.
+A bigger number means a worse guess.
+So it measures how wrong the predictions are.
+@nn-learning 9
+The rate sets the size of each step.
+Tiny steps move very little.
+So training is slow.
+@nn-train 0
+XOR needs exactly one input to be 1.
+Here both are 1.
+So the result is 0.
+@nn-train 1
+First the model makes guesses: forward.
+Then gradients are found: backward.
+Last the weights move: step.
+@nn-train 2
+An epoch uses all examples once.
+Each step uses 100 of them.
+So: | \frac{1000}{100} = 10
+@nn-train 3
+`zero_grad` clears old gradients.
+`backward` computes new ones.
+`opt.step()` applies them to the weights.
+@nn-train 4
+`True` is 1 and `False` is 0.
+`^` gives 1 when the two bits differ.
+1 and 0 differ, so 1.
+@nn-train 5
+Multiply first: | 2 \times 4 = 8, \; 4 \times 1 = 4
+Add: | 8 + 4 + 4 + 1
+It prints 17.
+@nn-train 6
+Steps per epoch: | 200 \div 50 = 4
+Times 3 epochs: | 4 \times 3 = 12
+It prints 12.
+@nn-train 7
+`backward` does not replace gradients.
+It adds to what is already there.
+So we clear them first.
+@nn-train 8
+Images have patterns in small areas.
+A convolution looks at small areas.
+So the network is convolutional.
+@nn-train 9
+A transformer looks at many words together.
+It decides which ones matter for each word.
+That is called attention.

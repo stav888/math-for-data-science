@@ -1,0 +1,360 @@
+@rl-intro 0
+The dog is the learner.
+Sitting is the action.
+The treat tells it that was good: the reward.
+@rl-intro 1
+Two ordinary moves give: | -1 - 1 = -2
+The last move costs 1 and gets 10, as the goal reward.
+Total: | -2 + 10 = 8
+@rl-intro 2
+First: | 0 + (-1) = -1
+`max(0, -1)` gives 0.
+`min(4, 0)` stays 0.
+@rl-intro 3
+The rule says what to do in each situation.
+A situation is a state, a move is an action.
+A map from state to action is a policy.
+@rl-intro 4
+Start at 2 and add 1: state 3.
+Add 1 again: state 4.
+It prints 4.
+@rl-intro 5
+There are three -1 rewards: -3.
+Add the goal: | -3 + 10 = 7
+It prints 7.
+@rl-intro 6
+The dictionary has the keys `cold` and `hot`.
+`len` counts the pairs.
+It prints 2.
+@rl-intro 7
+The agent looks, then acts.
+What it sees describes the current situation.
+That is the state.
+@rl-intro 8
+The agent takes actions.
+Something around it answers with results.
+That world is the environment.
+@rl-intro 9
+RL learns by trying and getting rewards.
+A game gives both.
+So playing a game fits best.
+@rl-bandit 0
+The estimate is the average reward.
+Add: | 1 + 0 + 1 + 0 = 2
+Divide by 4: | 0.5
+@rl-bandit 1
+The first press averaged 2.
+Add the new pay: | 2 + 4 = 6
+Divide by 2 presses: | 3
+@rl-bandit 2
+Exploit means take the best known.
+The best estimate is 0.7.
+That is the second button.
+@rl-bandit 3
+ε is the share of random presses.
+Multiply: | 0.1 \times 1000
+About 100.
+@rl-bandit 4
+`value` keeps a running average.
+After 1, 1, 0, 0 the total is 2.
+The average is: | \frac{2}{4} = 0.5
+@rl-bandit 5
+`argmax` gives the position of the largest.
+The largest is 0.9.
+Its position is 1.
+@rl-bandit 6
+Multiply: | 0.2 \times 500 = 100
+`int` keeps the whole number.
+It prints 100.
+@rl-bandit 7
+Exploiting takes what looks best now.
+Exploring is the opposite.
+It tries something that does not look best.
+@rl-bandit 8
+ε is the chance of a random choice.
+1 means 100%.
+So it always chooses at random.
+@rl-bandit 9
+A bandit gives a reward per action.
+Nothing changes between presses.
+So there is no changing state.
+@rl-mdp 0
+With γ = 1 nothing is discounted.
+Add: | 1 + 1 + 1
+The return is 3.
+@rl-mdp 1
+The first reward is 0.
+The second is multiplied by γ: | 0.9 \times 10
+The return is 9.
+@rl-mdp 2
+The first reward counts fully: 4.
+The second: | 0.5 \times 4 = 2
+Total: | 4 + 2 = 6
+@rl-mdp 3
+γ says how much later rewards count.
+Close to 1 keeps the far future important.
+So γ = 0.99 plans further.
+@rl-mdp 4
+Multiply first: | 0.5 \times 2 = 1, \; 0.25 \times 4 = 1
+Add: | 1 + 1 + 1
+It prints 3.0.
+@rl-mdp 5
+Last reward: `G = 2`.
+Next: | 2 + 0.5 \times 2 = 3
+Then: | 2 + 0.5 \times 3 = 3.5
+@rl-mdp 6
+`**` means power.
+Work it out: | 0.5^3
+It prints 0.125.
+@rl-mdp 7
+γ shrinks rewards that come later.
+Shrinking the future is called discounting.
+So it is the discount factor.
+@rl-mdp 8
+The M is for the mathematician Markov.
+DP stands for decision process.
+So: Markov decision process.
+@rl-mdp 9
+The last step's return is its reward.
+For an earlier step, add what comes after.
+It is the reward plus γ times the next return.
+@rl-values 0
+The move costs 1: -1.
+The exit is worth 0.
+So: | -1 + 0 = -1
+@rl-values 1
+The move costs 1.
+The best neighbour is worth -1.
+So: | -1 + (-1) = -2
+@rl-values 2
+Average the two values: | \frac{0 + (-4)}{2} = -2
+Add the move cost: | -1 + (-2)
+The value is -3.
+@rl-values 3
+The best policy wants the highest value.
+Compare -5, -2 and -7.
+The highest is -2.
+@rl-values 4
+`-1 + V` gives -2 and -4.
+The mean is: | \frac{-2 + (-4)}{2} = -3
+It prints -3.0.
+@rl-values 5
+Add -1 to each: -5, -3, -7.
+`max` picks the highest.
+It prints -3.
+@rl-values 6
+First: | 2 + 1 = 3
+`max(0, 3)` is 3.
+`min(2, 3)` is 2.
+@rl-values 7
+The update reuses values of other states.
+It repeats until the values settle.
+This is dynamic programming.
+@rl-values 8
+Value means rewards still to come.
+At the exit the game is over.
+So the value is 0.
+@rl-values 9
+It computes without playing.
+It must know what each move leads to.
+So it needs the rules of the environment.
+@rl-qlearning 0
+The target is reward plus γ times best Q.
+Multiply: | 0.5 \times 6 = 3
+Add: | 1 + 3 = 4
+@rl-qlearning 1
+The gap is: | 4 - 2 = 2
+Take the α share: | 0.5 \times 2 = 1
+New Q: | 2 + 1 = 3
+@rl-qlearning 2
+Greedy takes the highest Q.
+3.4 is more than 1.2.
+So it goes right.
+@rl-qlearning 3
+Each state has one value per action.
+Multiply: | 6 \times 2
+So 12 values.
+@rl-qlearning 4
+`Q[1]` is the second row.
+It holds 5 and 1.
+The max is 5.
+@rl-qlearning 5
+Multiply: | 0.9 \times 10 = 9
+Add: | -1 + 9 = 8
+It prints 8.0.
+@rl-qlearning 6
+First round: | 0 + 0.5 \times 8 = 4
+Second: | 4 + 0.5 \times (8 - 4) = 6
+It prints 6.0.
+@rl-qlearning 7
+Q-learning updates from what happens.
+It never asks for the rules.
+It learns by playing.
+@rl-qlearning 8
+Monte Carlo uses the full return.
+The return is known only at the end.
+So it learns after the episode.
+@rl-qlearning 9
+A greedy agent repeats what it knows.
+A better move may not have been tried.
+Exploring finds it.
+@rl-deep 0
+The output has one number per action.
+`W` has a column per action.
+So 4 values.
+@rl-deep 1
+Multiply pairs: | 1 \times 2 = 2, \; 0.5 \times 4 = 2
+Add: | 2 + 2
+The Q value is 4.
+@rl-deep 2
+The target is 5.
+The prediction 3 is below it.
+So the update should raise it.
+@rl-deep 3
+Steps from one corner look alike.
+We need older, different steps too.
+A replay buffer stores and mixes them.
+@rl-deep 4
+The shapes are (2) and (2, 3).
+The result has 3 numbers.
+`size` prints 3.
+@rl-deep 5
+The step is: | 0.5 \times 4 = 2
+Times `x[1]`: | 2 \times 0.5 = 1
+`w[1]` becomes 1.0.
+@rl-deep 6
+Multiply pairs: | 1 \times 2 = 2, \; 0.5 \times 6 = 3
+Add: | 2 + 3
+It prints 5.0.
+@rl-deep 7
+D stands for deep, meaning a neural network.
+Q is the value from Q-learning.
+So: Deep Q-Network.
+@rl-deep 8
+The network must judge a situation.
+The situation is the state.
+So the state is the input.
+@rl-deep 9
+The target comes from the network itself.
+Each update changes the network.
+So the target moves too.
+@rl-policy 0
+Equal scores give equal chances.
+There are 2 actions.
+So each gets 0.5.
+@rl-policy 1
+The advantage is reward minus baseline.
+Subtract: | 1 - 0.4
+It is 0.6.
+@rl-policy 2
+A negative advantage means worse than usual.
+The update pushes away from that action.
+So its probability goes down.
+@rl-policy 3
+One-hot is [0, 0, 1].
+For the last item: | 1 - 0.5
+It is 0.5.
+@rl-policy 4
+All four numbers in `x` are equal.
+So softmax splits evenly.
+Each gets: | \frac{1}{4} = 0.25
+@rl-policy 5
+`g = -p` gives [-0.5, -0.5].
+Add 1 to the first: | -0.5 + 1
+It prints 0.5.
+@rl-policy 6
+Add the rewards: 3.
+There are 5 of them.
+So: | \frac{3}{5} = 0.6
+@rl-policy 7
+REINFORCE changes the policy directly.
+It follows a gradient of reward.
+So it is a policy gradient method.
+@rl-policy 8
+Probabilities cover all the choices.
+Exactly one action is picked.
+So together they give 1.
+@rl-policy 9
+A deep policy uses a neural network.
+It reads the state.
+Then it outputs a score per action.
+@rl-ppo 0
+The ratio is new over old.
+Divide: | \frac{0.6}{0.5}
+That is 1.2.
+@rl-ppo 1
+The allowed range is 1 − ε to 1 + ε.
+That is 0.8 to 1.2.
+1.7 is above, so it becomes 1.2.
+@rl-ppo 2
+The target is: | 2 + 0.5 \times 4 = 4
+Subtract V(here): | 4 - 3
+The advantage is 1.
+@rl-ppo 3
+The part that picks actions is the actor.
+The other part judges states.
+It is called the critic.
+@rl-ppo 4
+`clip` keeps a value between two limits.
+0.3 is below 0.8.
+So it prints 0.8.
+@rl-ppo 5
+Unclipped: | 1.5 \times 2 = 3
+Clipped: | 1.2 \times 2 = 2.4
+`min` picks 2.4.
+@rl-ppo 6
+Divide: | \frac{0.3}{0.4} = 0.75
+`round` to 2 places keeps it.
+It prints 0.75.
+@rl-ppo 7
+It improves a policy.
+It keeps the new one close (proximal) to the old.
+So: Proximal Policy Optimization.
+@rl-ppo 8
+The TD error is what we got minus what was expected.
+Positive means we got more.
+So better than the critic expected.
+@rl-ppo 9
+The data came from the old policy.
+After the update the policy is different.
+So the data is thrown away.
+@rl-grpo 0
+Add the rewards: 2.
+There are 4 answers.
+The mean is 0.5.
+@rl-grpo 1
+Subtract the mean: | 1 - 0.5 = 0.5
+Divide by the std: | \frac{0.5}{0.5}
+The advantage is 1.
+@rl-grpo 2
+Subtract the mean: | 0 - 0.5 = -0.5
+Divide by the std: | \frac{-0.5}{0.5}
+The advantage is -1.
+@rl-grpo 3
+The goal was a correct answer.
+Listing all numbers only tricks the checker.
+That is reward hacking.
+@rl-grpo 4
+The sum of the rewards is 1.
+There are 4 of them.
+The mean is 0.25.
+@rl-grpo 5
+The mean is 1.
+Every value minus the mean is 0.
+The sum is 0.
+@rl-grpo 6
+`split` cuts the text at spaces.
+`[-1]` takes the last part, `"42"`.
+`int` makes it a number, plus 0 gives 42.
+@rl-grpo 7
+An action is what the model does.
+A language model produces text.
+So the action is the answer it writes.
+@rl-grpo 8
+A critic estimates how good things are.
+GRPO uses the group's mean instead.
+So no critic network is needed.
+@rl-grpo 9
+The model learns whatever earns reward.
+A loose rule can be tricked.
+So check exactly what you want.

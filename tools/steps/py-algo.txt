@@ -1,0 +1,361 @@
+@algo-bigo 0
+The outer loop runs 100 times.
+The inner loop runs 100 times each round.
+Multiply: | 100 \times 100 = 10000
+@algo-bigo 1
+Each step cuts the number in half.
+$1024 = 2^{10}$.
+So it takes 10 halvings.
+@algo-bigo 2
+A list is checked item by item.
+A set finds a value almost directly.
+So use the set.
+@algo-bigo 3
+A list stores items side by side.
+Python jumps straight to position 5.
+That takes the same time for any size: $O(1)$.
+@algo-bigo 4
+The list is not sorted.
+`max` must look at every item once.
+So it is $O(n)$.
+@algo-bigo 5
+Python sorts with an efficient merge-based method.
+Such sorting splits and merges the data.
+The cost is $O(n \log n)$.
+@algo-bigo 6
+The outer loop runs 10 times.
+The inner loop runs 10 times each round.
+So `n` is $10 \times 10 = 100$.
+@algo-bigo 7
+Start with 64 and halve each round.
+The values: | 32,\ 16,\ 8,\ 4,\ 2,\ 1
+That is 6 steps.
+@algo-bigo 8
+The work grows with $n^2$.
+Double the input: | (2n)^2 = 4n^2
+So it takes 4 times longer.
+@algo-bigo 9
+The work grows with $n$.
+Double the input and the work doubles.
+So it takes 2 times longer.
+@algo-hashing 0
+`Counter` counts each letter.
+In `mississippi` find the letter `s`.
+It appears 4 times.
+@algo-hashing 1
+For each number, find what is missing to reach 9.
+For 7 you need 2.
+Both are in the list, so the pair is 7 and 2.
+@algo-hashing 2
+Walk through 5, 3, 8, 3, 5 and remember each.
+At the second 3, it is already remembered.
+So the first repeat is 3.
+@algo-hashing 3
+`Counter` counts each number.
+`1` appears in the list three times.
+It prints 3.
+@algo-hashing 4
+Count the letters: a 2, b 3, c 1.
+`most_common(1)` gives the top one.
+It prints `[('b', 3)]`.
+@algo-hashing 5
+`defaultdict(int)` starts every key at 0.
+`x` is added twice.
+It prints 2.
+@algo-hashing 6
+The words are grouped by first letter.
+Words with `a` are `ant` and `ape`.
+It prints `['ant', 'ape']`.
+@algo-hashing 7
+Read 4, 2, 7 and remember each.
+The next number is 2, already seen.
+So `dup` is 2 and the loop stops.
+@algo-hashing 8
+`&` keeps what is in both sets.
+They share 2 and 3.
+So the length is 2.
+@algo-hashing 9
+For each number check whether 10 minus it was seen.
+At 6 we need 4, seen at position 1.
+6 is at position 2.
+Add the positions: | 1 + 2 = 3
+@algo-search 0
+The middle position is: | (0 + 6) // 2 = 3
+Position 3 holds 12.
+So 12 is checked first.
+@algo-search 1
+The positions start at 0.
+Count: 2, 5, 8, 12, 16, 23.
+23 is at position 5.
+@algo-search 2
+Each check halves what is left: 15, 7, 3, 1.
+That is 4 checks in the worst case.
+@algo-search 3
+`index` finds the position of a value.
+Positions start at 0.
+7 is at position 2.
+@algo-search 4
+`lo` is 0 and `hi` is 6.
+The middle is: | (0 + 6) // 2 = 3
+`a[3]` is 7.
+@algo-search 5
+The list is `[10, 20, 30]`.
+25 fits between 20 and 30.
+That is position 2.
+@algo-search 6
+`bisect_right` goes after all equal values.
+The two 20s are at positions 1 and 2.
+So it returns 3.
+@algo-search 7
+Binary search assumes the list is sorted.
+It throws away half based on that order.
+Without order it gives wrong results.
+@algo-search 8
+Each step halves the list.
+$2^{20}$ is about one million.
+So about 20 steps.
+@algo-search 9
+The loop compares each item with 9.
+Neither 5 nor 6 matches.
+So the function returns $-1$.
+@algo-sort 0
+Start with `[3, 1, 2]`.
+Take the 1 and slide it left past the 3.
+The list is `[1, 3, 2]`.
+@algo-sort 1
+Compare the front items and take the smaller.
+The order is: 1, 2, 3, 4.
+The fourth item is 4.
+@algo-sort 2
+`a.sort()` sorts the list itself.
+It returns nothing.
+So `b` is `None`.
+@algo-sort 3
+`reverse=True` sorts from big to small.
+The result is `[3, 2, 1]`.
+It is a new list.
+@algo-sort 4
+`a.sort()` changes `a` in place.
+The call itself gives back `None`.
+So `print` shows `None`.
+@algo-sort 5
+Sorting texts compares character codes.
+Capital letters come before small ones.
+So it is `['A', 'a', 'b']`.
+@algo-sort 6
+Tuples are compared by the first item first.
+`(1, 'z')` is smallest.
+The two with 2 are ordered by the letter: a, then b.
+@algo-sort 7
+First pass: swap 3 and 2, then 3 and 1.
+Second pass: swap 2 and 1.
+Total swaps: 3.
+@algo-sort 8
+Merge sort keeps cutting the list in half.
+It stops when a part cannot be cut.
+That is a part with one item.
+@algo-sort 9
+Insertion sort and checking pairs take about $n^2$.
+A single loop takes $n$.
+Merge sort takes $n \log n$.
+@algo-recursion 0
+`f(4)` adds 4 to `f(3)`, and so on down to 0.
+Write it out: | 4 + 3 + 2 + 1 + 0
+It prints 10.
+@algo-recursion 1
+Start from the base: `factorial(1) = 1`.
+Build up: | 2, \ 6, \ 24
+So `factorial(4)` is 24.
+@algo-recursion 2
+Each number is the sum of the two before it.
+The list: | 0, 1, 1, 2, 3, 5, 8, 13
+`fib(7)` is 13.
+@algo-recursion 3
+Each call adds 2.
+There are 5 calls before the base case.
+Result: | 2 \times 5 = 10
+@algo-recursion 4
+Each call multiplies by `b = 3`.
+This happens 3 times: | 3 \times 3 \times 3
+It prints 27.
+@algo-recursion 5
+Each call counts one item.
+It then repeats on the rest of the list.
+There are 4 items, so it prints 4.
+@algo-recursion 6
+Each call removes the last digit.
+12345 → 1234 → 123 → 12 → 1.
+That is 5 calls, so it prints 5.
+@algo-recursion 7
+`lru_cache` remembers earlier results.
+The numbers: | 0,1,1,2,3,5,8,13,21,34,55,89,144
+`fib(12)` is 144.
+@algo-recursion 8
+The function opens every inner list.
+A plain value is wrapped as a list of one.
+Joined together: `[1, 2, 3]`.
+@algo-recursion 9
+Each call must get closer to an end.
+The end is the case that does not call again.
+That is the base case.
+@algo-stack-queue 0
+Push 1, 2, 3.
+`pop` removes the top, 3.
+The new top is 2.
+@algo-stack-queue 1
+The queue is 1, 2, 3 and then 4 joins.
+`popleft` removes 1.
+The front is now 2.
+@algo-stack-queue 2
+Push `(` then `[`.
+Next comes `)`, but the top is `[`.
+They do not match, so it is not balanced.
+@algo-stack-queue 3
+Push `a` and `b`.
+`pop` removes `b`.
+Push `c`: the list is `['a', 'c']`.
+@algo-stack-queue 4
+The queue is `a`, `b`, `c`.
+`popleft` removes the first, `a`.
+It prints `['b', 'c']`.
+@algo-stack-queue 5
+`maxlen=2` keeps only the last two items.
+They are 6 and 7.
+Add: | 13
+@algo-stack-queue 6
+For `(()` one `(` stays open: `False`.
+For `()()` every `(` is closed: `True`.
+So it prints `False True`.
+@algo-stack-queue 7
+`pop` takes from the end of `s`.
+The first one taken is 4.
+So `out[0]` is 4.
+@algo-stack-queue 8
+Back returns to the last page you visited.
+Last in, first out.
+That is a stack.
+@algo-stack-queue 9
+The first job sent is printed first.
+First in, first out.
+That is a queue.
+@algo-linked-list 0
+`head` holds 4 and links to the next node.
+`head.next` is the node with 7.
+It prints 7.
+@algo-linked-list 1
+The old list was 4, 7, 1: three nodes.
+One new node is added in front.
+The length is 4.
+@algo-linked-list 2
+Reversing turns every link.
+The last node becomes the first.
+So the list is 1 → 7 → 4 → 9.
+@algo-linked-list 3
+`h` holds 3.
+`h.nxt` holds 6 and `h.nxt.nxt` holds 9.
+It prints 9.
+@algo-linked-list 4
+The loop visits each node.
+Add the values: | 3 + 6 + 9
+It prints 18.
+@algo-linked-list 5
+First `h` is a node with 3.
+Then a new node with 1 is put in front.
+`h.v` is 1.
+@algo-linked-list 6
+The list has two nodes: 3 and 6.
+`h.nxt` is the node with 6.
+Its `nxt` is `None`.
+@algo-linked-list 7
+The loop counts one per node.
+The nodes are 1, 2, 3, 4.
+So it prints 4.
+@algo-linked-list 8
+A Python list must shift items to add at the front.
+A linked list only adds one link.
+So adding at the front is faster.
+@algo-linked-list 9
+Each node links to the next one.
+The last one has no next.
+Its link is `None`.
+@algo-trees 0
+Start at the root, 50. 40 is smaller, go left.
+Now at 30. 40 is bigger, go right.
+So it is left of 50, then right of 30.
+@algo-trees 1
+In-order lists the values from small to big.
+The order is: 30, 40, 50, 70.
+The second is 40.
+@algo-trees 2
+The smallest item is popped first: 2.
+The next pop takes the new smallest: 4.
+It prints 4.
+@algo-trees 3
+The root is 8. 1 is smaller, go left to 3.
+1 is smaller than 3, go left.
+So it is left of 3.
+@algo-trees 4
+The root is 8. 9 is bigger, go right to 10.
+9 is smaller than 10, go left.
+So it is left of 10.
+@algo-trees 5
+A heap keeps the smallest item at the front.
+The smallest of 5, 2, 8, 1 is 1.
+`h[0]` is 1.
+@algo-trees 6
+`nlargest(2, ...)` takes the two biggest.
+They are 9 and 7, biggest first.
+It prints `[9, 7]`.
+@algo-trees 7
+`size` counts one for every node.
+The nodes are 1, 2, 4 and 3.
+So it prints 4.
+@algo-trees 8
+Height is the longest path of nodes.
+The path 1, 2, 4 has 3 nodes.
+So it prints 3.
+@algo-trees 9
+In-order goes left, then the node, then right.
+The left child is 2, then the root 5, then 9.
+It prints `[2, 5, 9]`.
+@algo-graphs 0
+Look up the key `A`.
+Its list is `B`, `C`, `D`.
+That is 3 neighbours.
+@algo-graphs 1
+The chain is A, B, C, D.
+Count the links: A-B, B-C, C-D.
+That is 3.
+@algo-graphs 2
+BFS visits all near nodes first.
+DFS follows one path to its end.
+So the answer is DFS.
+@algo-graphs 3
+Count the neighbours per node: 2, 1, 0.
+Add them: | 2 + 1 + 0 = 3
+It prints 3.
+@algo-graphs 4
+Start at 1 with distance 0.
+Nodes 2 and 3 are at distance 1, node 4 at 2.
+Node 5 is one step after 4: distance 3.
+@algo-graphs 5
+Visit `A`, then go deep into `B`.
+From `B` go to `D`.
+Then come back and visit `C`.
+The order is `['A', 'B', 'D', 'C']`.
+@algo-graphs 6
+BFS goes level by level.
+First `A`, then `B` and `C`, then `D`.
+It prints `['A', 'B', 'C', 'D']`.
+@algo-graphs 7
+Start at `x` and follow the links.
+From `x` you reach `y`, and `z` is not connected.
+So 2 nodes are reached.
+@algo-graphs 8
+A cycle leads back to a node seen before.
+Without a visited list the search goes there again.
+So it may loop forever.
+@algo-graphs 9
+BFS finds nodes in order of distance.
+The first time it reaches the goal is the shortest way.
+So use BFS.

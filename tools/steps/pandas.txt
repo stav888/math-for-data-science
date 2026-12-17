@@ -1,0 +1,332 @@
+@py-pandas 0
+Each column lists one value per row.
+`city` has four entries.
+So `df` has 4 rows.
+@py-pandas 1
+The values are 120, 80, 150, 90.
+Add them: | 440
+Divide by 4: | \frac{440}{4} = 110
+@py-pandas 2
+The condition is `sales > 100`.
+Check each value: 120 and 150 pass.
+So `big` has 2 rows.
+@py-pandas 3
+`groupby` puts the Haifa rows together.
+Their sales are 120 and 150.
+Add: | 120 + 150 = 270
+@py-pandas 4
+`shape` gives (rows, columns).
+`shape[0]` is the number of rows.
+Each column has 3 values, so it prints 3.
+@py-pandas 5
+`df["b"]` picks the column `b`.
+Its values are 4, 5, 6.
+Add: | 4 + 5 + 6 = 15
+@py-pandas 6
+The condition `a > 1` is checked per row.
+The values 2 and 3 pass.
+So the length is 2.
+@py-pandas 7
+A new column `c` is `a` times 10.
+It holds 10, 20, 30.
+The maximum is 30.
+@py-pandas 8
+`columns` holds the column names.
+`list` turns them into a list.
+It prints `['a', 'b']`.
+@py-pandas 9
+Group the rows by `g`.
+Group `x` has the values 1 and 3.
+Add: | 1 + 3 = 4
+@pd-read-csv 0
+CSV is a table written as text.
+`read_csv` loads the table.
+pandas stores tables in a `DataFrame`.
+@pd-read-csv 1
+The first line of the text is the header.
+There are two data lines: Dana and Avi.
+`shape[0]` is 2.
+@pd-read-csv 2
+The sales values are 120, 80 and 100.
+Add them: | 300
+Divide by 3: | 100
+@pd-read-csv 3
+`loc[1, "name"]` means row label 1, column `name`.
+Labels start at 0, so row 1 is the second one.
+It is `Avi`.
+@pd-read-csv 4
+`to_csv` writes the header first.
+`index=False` leaves out the row numbers.
+So the text starts with `x`.
+@pd-read-csv 5
+`read_json` builds a table from the JSON list.
+`df["name"]` picks the names.
+`tolist` gives `['Dana', 'Avi']`.
+@pd-read-csv 6
+`read_csv` expects a file or something like a file.
+A plain text is read as a file name.
+`io.StringIO` wraps the text as a file.
+So use: | `pd.read_csv(io.StringIO(csv_text))`
+@pd-read-csv 7
+The first line is the header.
+The data lines are Dana, Avi and Noa.
+So it prints 3.
+@pd-read-csv 8
+The scores are 91, 78 and 85.
+Average: | \frac{91 + 78 + 85}{3} \approx 84.67
+`int` drops the fraction: | 84
+@pd-read-csv 9
+The first line gives the column names.
+The names are `city` and `sales`.
+It prints `['city', 'sales']`.
+@pd-read-csv 10
+The CSV text has one header line.
+It has one line per row: 2 rows.
+Total: | 1 + 2 = 3
+@pd-read-csv 11
+The JSON holds three records with `x`.
+The values are 1, 2 and 3.
+Add: | 6
+@pd-read-csv 12
+In the browser there is often no real file.
+`read_csv` wants a file-like object.
+`StringIO` makes a text behave like a file.
+@pd-select 0
+`iloc` counts positions from 0.
+Positions 0, 1, 2 are the first, second and third.
+So `iloc[2]` is the third row.
+@pd-select 1
+Check the age first: 35, 41 and 50 are above 30.
+Then check the city of those: TA, Haifa, Haifa.
+Only one row has both, so the answer is 1.
+@pd-select 2
+`ascending=False` sorts from big to small.
+The order is 150, 120, 90, 80.
+`iloc[0]` takes the first: 150.
+@pd-select 3
+The values are 5, 6, 7, 8.
+Position 2 is the third value.
+It is 7.
+@pd-select 4
+$-1$ means the last row.
+The last value of `n` is 8.
+It prints 8.
+@pd-select 5
+`a > 2` is true for 5 and 9.
+`b == 2` is true for the first two rows.
+Both hold only for the row with 5, so it prints 1.
+@pd-select 6
+`a > 6` is true only for the 9 row.
+`b == 2` is true for the first two rows.
+With `or`, all three rows count.
+@pd-select 7
+`isin` checks each value against the list.
+`x`, `z` and `x` are in it, `y` is not.
+`sum` counts the `True` values: 3.
+@pd-select 8
+`sort_values` sorts from small to big.
+The order is 10, 20, 30.
+The first one is 10.
+@pd-select 9
+`nlargest(2, "s")` keeps the two biggest rows.
+They are 50 and 30.
+Add: | 80
+@pd-clean 0
+`isna` marks the missing values.
+The list has `None` three times.
+So it prints 3.
+@pd-clean 1
+The mean ignores the gap: | \frac{4 + 8}{2} = 6
+Fill the gap with 6.
+Add: | 4 + 6 + 8 = 18
+@pd-clean 2
+Keep the first time each name appears.
+They are Dana, Avi and Noa.
+So 3 rows remain.
+@pd-clean 3
+`dropna` removes the missing value.
+What is left: 1 and 3.
+Add: | 4
+@pd-clean 4
+`fillna(0)` puts 0 in the gap.
+The values are 1, 0, 3.
+Add: | 4
+@pd-clean 5
+`mean` skips the missing value.
+The values used are 2 and 4.
+Average: | \frac{2 + 4}{2} = 3
+@pd-clean 6
+The first two rows are exactly equal (1, 5).
+One of them is removed.
+Two rows are left.
+@pd-clean 7
+The column holds texts.
+`astype(int)` turns them into numbers.
+Add: | 10 + 20 = 30
+@pd-clean 8
+`"x"` is not a number.
+`errors="coerce"` turns it into a missing value.
+So the count is 1.
+@pd-clean 9
+Count the gaps per column: `a` has 1, `b` has 2.
+Add them: | 1 + 2 = 3
+@pd-transform 0
+Find the IQR: | 60 - 40 = 20
+Multiply by 1.5: | 30
+Add to $Q_3$: | 60 + 30 = 90
+@pd-transform 1
+The minimum is 10 and the maximum is 50.
+Put 30 in the formula: | \frac{30 - 10}{50 - 10}
+Calculate: | \frac{20}{40} = 0.5
+@pd-transform 2
+Find the different colours: red, green, blue.
+Green appears twice but counts once.
+So there are 3 columns.
+@pd-transform 3
+The values are 1 to 8.
+The 0.75 quantile is: | 6.25
+The 0.25 quantile is: | 2.75
+Subtract: | 6.25 - 2.75 = 3.5
+@pd-transform 4
+The minimum is 0 and the maximum is 10.
+Position 1 holds 5.
+Scale it: | \frac{5 - 0}{10 - 0} = 0.5
+@pd-transform 5
+The mean is: | \frac{10 + 20 + 30}{3} = 20
+Position 0 holds 10.
+Subtract: | 10 - 20 = -10
+@pd-transform 6
+The bins are 0 to 10 and 10 to 30.
+5 falls in the first bin: `low`.
+25 falls in the second bin: `high`.
+@pd-transform 7
+The column `c` has the values `a`, `b`, `c`.
+`get_dummies` replaces it with one column per value.
+So there are 3 columns.
+@pd-transform 8
+`map` replaces each value using the dictionary.
+`S` becomes 1 and `M` becomes 2.
+It prints `[1, 2]`.
+@pd-transform 9
+Each value is compared with 100.
+150 and 200 give 1, 50 gives 0.
+The sum is 2.
+@pd-groupby 0
+Take the rows of city A.
+Their sales are 10, 30 and 50.
+Add: | 90
+@pd-groupby 1
+The rows of B have sales 20 and 40.
+Add them: | 60
+Divide by 2: | 30
+@pd-groupby 2
+`value_counts` counts each city.
+`A` appears in the list three times.
+So the answer is 3.
+@pd-groupby 3
+Group `a` has the values 1 and 3.
+Average: | \frac{1 + 3}{2} = 2
+@pd-groupby 4
+`count` counts rows per group.
+Group `a` has two rows.
+It prints 2.
+@pd-groupby 5
+Group `b` has one value, 2.
+Its maximum is that value.
+It prints 2.
+@pd-groupby 6
+`value_counts` counts each letter.
+`x` appears three times.
+It prints 3.
+@pd-groupby 7
+The table has rows by `g` and columns by `h`.
+For `b` there is only an `x` row, no `y` row.
+`fill_value=0` puts 0 there.
+@pd-groupby 8
+`transform("sum")` gives each row its group total.
+For group `a` it is: | 1 + 3 = 4
+Row 1 has `v = 3`: | \frac{3}{4} = 0.75
+@pd-groupby 9
+`nunique` counts different values.
+They are `a`, `b` and `c`.
+So it prints 3.
+@pd-merge 0
+Orders have customers 1, 2, 2, 5.
+Customer 5 is not in the table, so it is dropped.
+The other orders are kept: 3 rows.
+@pd-merge 1
+A left merge keeps all 4 orders.
+Only customer 5 has no match.
+So 1 row has a missing name.
+@pd-merge 2
+Stacking puts one table under the other.
+Add the rows: | 4 + 6 = 10
+The answer is 10.
+@pd-merge 3
+`a` has keys 1, 2, 3 and `b` has 2, 3, 4.
+The shared keys are 2 and 3.
+An inner merge gives 2 rows.
+@pd-merge 4
+A left merge keeps every row of `a`.
+`a` has 3 rows.
+Each key appears once in `b`, so no rows are added.
+@pd-merge 5
+An outer merge keeps all keys from both sides.
+The keys are 1, 2, 3, 4.
+So there are 4 rows.
+@pd-merge 6
+The left merge keeps keys 1, 2, 3.
+Key 1 has no partner in `b`.
+So `y` is missing once.
+@pd-merge 7
+`concat` stacks the rows.
+`a` has 2 rows and `b` has 3.
+Total: | 5
+@pd-merge 8
+Match `id` in `a` with `cust` in `b`.
+Only the value 2 matches.
+That row has `x = 8`.
+@pd-merge 9
+An inner merge keeps only matched orders.
+2 orders have no matching customer.
+Subtract: | 10 - 2 = 8
+@pd-text-dates 0
+`strip` removes spaces: `ab`, `cde`, `f`.
+The lengths are 2, 3 and 1.
+Add: | 6
+@pd-text-dates 1
+The text becomes a real date: 15 March 2024.
+`.dt.month` gives the month number.
+March is 3.
+@pd-text-dates 2
+From 1 January to 31 January.
+Subtract the day numbers: | 31 - 1 = 30
+The answer is 30 days.
+@pd-text-dates 3
+`.str.upper()` works on every item.
+The letters become capitals.
+It prints `['AB', 'CD']`.
+@pd-text-dates 4
+Check which texts contain `tea`.
+`tea` and `green tea` do, `coffee` does not.
+The count is 2.
+@pd-text-dates 5
+Split each text at `-`.
+`str[1]` takes the second piece.
+They stay texts: `['1', '2']`.
+@pd-text-dates 6
+The date is 4 July 2024.
+`.dt.day` gives the day of the month.
+It is 4.
+@pd-text-dates 7
+The date is 4 July 2024.
+`day_name` gives the weekday.
+That day was a Thursday.
+@pd-text-dates 8
+The dates are 1 and 11 January.
+Subtract: | 11 - 1 = 10
+`.days` gives 10.
+@pd-text-dates 9
+Group by the month of `d`.
+Month 2 has the values 2 and 3.
+Add: | 2 + 3 = 5

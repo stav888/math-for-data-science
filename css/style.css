@@ -2107,9 +2107,13 @@ button.vz-cell { cursor: pointer; }
 .vlab-detail li span { min-width: 4.2em; }
 .vlab-more { margin-top: 6px; }
 .vlab-more summary { cursor: pointer; font-weight: 600; color: var(--accent); }
-.vlab-bar { display: grid; grid-template-columns: 3em 1fr 4em; gap: 8px; align-items: center; width: 100%; padding: 1px 0; border: 0; background: none; font: inherit; font-size: .8rem; color: var(--ink); cursor: pointer; text-align: right; }
-.vlab-bar i { height: 9px; border-radius: 5px; background: var(--accent-tint); overflow: hidden; }
-.vlab-bar b { display: block; height: 100%; background: #f5a524; }
+.vlab-detail:has(+ .vlab-more[open]) { display: none; }
+.vlab-more p { font-size: .8rem; line-height: 1.3; }
+.vlab-bars { display: flex; gap: 2px; }
+.vlab-bar { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0; border: 0; background: none; font: inherit; font-size: .62rem; color: var(--ink); cursor: pointer; }
+.vlab-bar i { order: -1; display: flex; align-items: flex-end; width: 70%; height: 52px; border-radius: 3px; background: var(--accent-tint); overflow: hidden; }
+.vlab-bar b { display: block; width: 100%; height: var(--w); background: #f5a524; }
+.vlab-bar em { order: -2; }
 .vlab-bar.on { font-weight: 700; color: var(--accent); }
 @media (max-width: 1100px) { .vlab { grid-template-columns: minmax(0, 1fr); width: auto; } }
 @media (min-width: 1101px) and (max-width: 1500px) { .vlab { grid-template-columns: minmax(0, 1fr) 380px; width: min(100% + 398px, 50vw + 50% - 40px); } }

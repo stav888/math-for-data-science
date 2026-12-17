@@ -161,7 +161,7 @@ def _lab_run(code):
       $(".vlab-bars").innerHTML = marks.map((i, k) => {
         const w = values[k] > 0 ? Math.max(1, Math.min(100, (Math.log10(values[k]) - bottom) / (top - bottom) * 100)) : 0;
         const label = values[k] === 0 ? "0" : values[k] < 0.001 ? values[k].toExponential(0) : values[k].toFixed(3);
-        return `<button type="button" class="vlab-bar" data-i="${i}" aria-label="Sweep ${i}: change ${label}"><span>${i}</span><i><b style="width:${w}%"></b></i><em>${label}</em></button>`;
+        return `<button type="button" class="vlab-bar" data-i="${i}" aria-label="Sweep ${i}: change ${label}"><span>${i}</span><i><b style="--w:${w}%"></b></i><em>${label}</em></button>`;
       }).join("");
     }
 

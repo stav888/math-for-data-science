@@ -265,7 +265,28 @@ main:has(.python-home) { max-width: 1120px; }
 .py-home-facts span { color: var(--ink-soft); font-size: .86rem; }
 .python-home .resume { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 0 0 24px; }
 .python-home .path-filters { margin-top: 28px; }
-.python-home .path-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.python-home .path-level-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px; align-items: start; margin-top: 18px; }
+.python-home .path-level-col h3 { margin: 0; padding: 0 0 8px; border-bottom: 2px solid var(--rule-strong); font-size: 1.05rem; display: flex; justify-content: space-between; align-items: baseline; }
+.python-home .path-level-col h3 > span:last-child { font-size: .78rem; font-weight: 550; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.python-home .level-topics { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; }
+.python-home .level-topics a { text-decoration: none; font-size: .78rem; font-weight: 650; padding: 3px 8px; border: 1px solid currentColor; border-radius: 999px; }
+.python-home .level-topics a:hover { text-decoration: none; background: color-mix(in srgb, currentColor 12%, transparent); }
+.python-home .path-topic-line { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.python-home .path-topic-line a { text-decoration: none; font-size: .75rem; font-weight: 650; }
+.python-home .path-topic-line a:hover { text-decoration: underline; }
+.lvl-beginner { color: #0f7a68; }
+.lvl-intermediate { color: #a15c00; }
+.python-home .path-level-col.lvl-beginner > h3 { border-bottom-color: #0f7a68; }
+.python-home .path-level-col.lvl-intermediate > h3 { border-bottom-color: #a15c00; }
+.python-home .path-card.lvl-beginner { border-top-color: #0f7a68; }
+.python-home .path-card.lvl-intermediate { border-top-color: #a15c00; }
+.python-home .path-level-col .path-cards { grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
+html[data-theme="dark"] .lvl-beginner { color: #5dccb4; }
+html[data-theme="dark"] .lvl-intermediate { color: #f0b429; }
+html[data-theme="dark"] .python-home .path-level-col.lvl-beginner > h3 { border-bottom-color: #5dccb4; }
+html[data-theme="dark"] .python-home .path-card.lvl-beginner { border-top-color: #5dccb4; }
+html[data-theme="dark"] .python-home .path-level-col.lvl-intermediate > h3 { border-bottom-color: #f0b429; }
+html[data-theme="dark"] .python-home .path-card.lvl-intermediate { border-top-color: #f0b429; }
 .python-home .path-card { display: flex; flex-direction: column; min-height: 248px; padding: 18px 20px; border: 1px solid var(--rule); border-top: 3px solid var(--accent); background: var(--paper); transition: border-color .15s, box-shadow .15s, transform .15s; }
 .python-home .path-card:hover { border-color: var(--rule-strong); border-top-color: var(--accent); box-shadow: 0 5px 18px rgba(25, 40, 60, .08); transform: translateY(-1px); }
 .python-home .path-card.done { border-top-color: var(--good); }
@@ -281,7 +302,7 @@ main:has(.python-home) { max-width: 1120px; }
 @media (max-width: 720px) {
   .py-home-hero { grid-template-columns: 1fr; gap: 18px; padding: 21px 18px; }
   .py-home-facts > div { flex-direction: column; gap: 3px; padding: 10px 12px; }
-  .python-home .path-cards { grid-template-columns: 1fr; }
+  .python-home .path-level-cols { grid-template-columns: 1fr; gap: 22px; }
   .python-home .path-card { min-height: 0; }
   .python-home .resume { align-items: flex-start; flex-direction: column; }
 }
@@ -1976,3 +1997,17 @@ main:has(.sqc) > .crumbs { flex: none; margin: 0 0 8px; }
 @media (max-width: 800px) {
   .python-home .py-doors { grid-template-columns: 1fr; }
 }
+
+/* Keep the English level order left-to-right inside the RTL page. */
+.python-home .path-level-cols { direction: ltr; }
+.python-home .path-level-col { direction: rtl; }
+
+/* Topic chips follow the requested left alignment within each level column. */
+.python-home .level-topics { justify-content: flex-start; direction: ltr; }
+.python-home .level-topics a { direction: rtl; }
+
+/* Keep Python path card content aligned with the left edge in the English layout. */
+.python-home .path-cards { direction: ltr; }
+.python-home .path-card { direction: ltr; text-align: left; }
+.python-home .path-card-top, .python-home .path-card .path-meta, .python-home .path-card .path-topic-line, .python-home .path-card .path-actions { justify-content: flex-start; }
+.python-home .path-card-top { flex-direction: row; }

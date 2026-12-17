@@ -192,7 +192,7 @@
     },
     {
       id: "cleaning",
-      level: "beginner",
+      level: "intermediate",
       title: "Data Cleaning with Python",
       blurb: "The cleaning path: missing values, duplicates, types, outliers and messy text. Each practice is a small function you can reuse.",
       modules: ["pandas"],
@@ -256,7 +256,7 @@
     },
     {
       id: "analysis",
-      level: "beginner",
+      level: "intermediate",
       title: "Intro to Data Analysis",
       blurb: "Ask one question about a table, then answer it with a count, a mean, a share, or a group comparison. No chart library yet: the number is the answer.",
       modules: ["pandas"],
@@ -320,7 +320,7 @@
     },
     {
       id: "features",
-      level: "beginner",
+      level: "intermediate",
       title: "Feature Engineering",
       blurb: "Make new columns a model can use: totals, bins, a 0–1 scale, one-hot labels, and pieces of a date.",
       modules: ["pandas"],
@@ -485,7 +485,7 @@
     },
     {
       id: "apis",
-      level: "intermediate",
+      level: "beginner",
       title: "Working with API Data",
       blurb: "An API answer is a dict. Read a field, a nested name, an error, and build the query string. No network call: the payload is already here, which is the part you control.",
       modules: ["py-io"],

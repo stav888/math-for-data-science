@@ -464,6 +464,68 @@
 
   function pathFilter() { return localStorage.getItem("m4ds-path-filter") || "all"; }
 
+  // One level per topic. A path sits in that column only when every topic on it is that level.
+  const TOPIC_LEVEL = {
+    python: "beginner", "py-text": "beginner", "py-collections": "beginner", "py-funcs": "beginner",
+    "py-oop": "beginner", "py-io": "beginner", "py-charts": "beginner",
+    numpy: "intermediate", pandas: "intermediate", "py-algo": "intermediate", "py-product": "intermediate",
+    "py-ml": "intermediate", "py-nn": "intermediate", "py-rl": "intermediate"
+  };
+  const topicLevel = id => TOPIC_LEVEL[id] || "beginner";
+  const levelWord = name => name.charAt(0).toUpperCase() + name.slice(1);
+  function pathLevelName(p) {
+    const names = [...new Set((p.modules || []).map(topicLevel))];
+    return names.length === 1 ? names[0] : (p.level || "beginner");
+  }
+
+  function pathCardHtml(p) {
+    const s = pathProgress(p);
+    const level = pathLevelName(p);
+    const practices = s.tasks.length;
+    const notebooks = (p.modules || []).filter(id => NOTEBOOKS[id]).length;
+    const bits = [];
+    if (p.modules.length) bits.push(`${p.modules.length} topic${p.modules.length === 1 ? "" : "s"} · ${s.lessons.length} lessons`);
+    if (practices) bits.push(`${practices} practice${practices === 1 ? "" : "s"}`);
+    if (notebooks) bits.push(`${notebooks} notebook${notebooks === 1 ? "" : "s"}`);
+    const topicLinks = (p.modules || []).map(id => {
+      const m = modById(id);
+      return m ? `<a class="lvl lvl-${topicLevel(id)}" href="#/m/${m.id}">${esc(m.title)}</a>` : "";
+    }).filter(Boolean).join("");
+    return `<li class="path-card lvl-${level}${s.pct === 100 ? " done" : ""}">
+      <div class="path-card-top"><span class="lvl lvl-${level}">${esc(levelWord(level))}</span><span class="path-card-count">${s.pct === 100 ? "Complete" : `${s.done} / ${s.total} done`}</span></div>
+      <h2><a href="#/path/${p.id}">${esc(p.title)}</a></h2>
+      <p>${esc(p.blurb)}</p>
+      ${topicLinks ? `<p class="path-topic-line">${topicLinks}</p>` : ""}
+      <p class="path-meta">${bits.map(x => `<span>${esc(x)}</span>`).join("")}</p>
+      <div class="meter" role="progressbar" aria-label="${esc(p.title)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${s.pct}" style="--p:${s.pct / 100}"><span></span></div>
+      <p class="path-actions"><a class="btn" href="#/path/${p.id}">${s.done ? "Continue learning" : "Explore path"}<span aria-hidden="true"> →</span></a></p>
+    </li>`;
+  }
+
+  // Intermediate in its own column; every other level shares the columns beside it.
+  function pathLevelCols(paths) {
+    const groups = new Map();
+    for (const p of paths) {
+      const name = pathLevelName(p);
+      if (!groups.has(name)) groups.set(name, []);
+      groups.get(name).push(p);
+    }
+    const names = [...groups.keys()].sort((a, b) => {
+      if (a === "beginner") return -1;
+      if (b === "beginner") return 1;
+      return a.localeCompare(b);
+    });
+    return names.map(name => {
+      const list = groups.get(name);
+      const topics = modules.filter(m => m.track === "python" && topicLevel(m.id) === name);
+      return `<section class="path-level-col lvl-${name}" data-level="${esc(name)}" aria-labelledby="lvl-${esc(name)}">
+        <h3 id="lvl-${esc(name)}"><span class="lvl lvl-${name}">${esc(levelWord(name))}</span> <span>${topics.length} topics</span></h3>
+        <ul class="level-topics">${topics.map(m => `<li><a class="lvl lvl-${name}" href="#/m/${m.id}">${esc(m.title)}</a></li>`).join("")}</ul>
+        <ol class="path-cards">${list.map(pathCardHtml).join("")}</ol>
+      </section>`;
+    }).join("");
+  }
+
   function pythonHome() {
     const filter = pathFilter();
     // SQL has its own top-level category now, so keep its legacy practice
@@ -531,25 +593,9 @@
           <button data-pfilter="all" class="${filter === "all" ? "on" : ""}" aria-pressed="${filter === "all"}">All paths</button>
         </div>
         ${paths.length ? "" : `<p class="lead">Nothing is in progress yet. Switch to All paths and start one.</p>`}
-        <ol class="path-cards">
-          ${paths.map(p => {
-            const s = pathProgress(p);
-            const practices = s.tasks.length;
-            const notebooks = (p.modules || []).filter(id => NOTEBOOKS[id]).length;
-            const bits = [];
-            if (p.modules.length) bits.push(`${p.modules.length} topic${p.modules.length === 1 ? "" : "s"} · ${s.lessons.length} lessons`);
-            if (practices) bits.push(`${practices} practice${practices === 1 ? "" : "s"}`);
-            if (notebooks) bits.push(`${notebooks} notebook${notebooks === 1 ? "" : "s"}`);
-            return `<li class="path-card${s.pct === 100 ? " done" : ""}">
-              <div class="path-card-top"><span class="lvl">${esc(p.level)}</span><span class="path-card-count">${s.pct === 100 ? "Complete" : `${s.done} / ${s.total} done`}</span></div>
-              <h2><a href="#/path/${p.id}">${esc(p.title)}</a></h2>
-              <p>${esc(p.blurb)}</p>
-              <p class="path-meta">${bits.map(x => `<span>${esc(x)}</span>`).join("")}</p>
-              <div class="meter" role="progressbar" aria-label="${esc(p.title)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${s.pct}" style="--p:${s.pct / 100}"><span></span></div>
-              <p class="path-actions"><a class="btn" href="#/path/${p.id}">${s.done ? "Continue learning" : "Explore path"}<span aria-hidden="true"> →</span></a></p>
-            </li>`;
-          }).join("")}
-        </ol>
+        <div class="path-level-cols">
+          ${pathLevelCols(paths)}
+        </div>
       </details>
       <p class="footer-note">Original lessons and practices for this site. Progress stays in this browser.</p>
     </div>`;
@@ -567,7 +613,7 @@
     const lessons = pathLessons(p);
     main.innerHTML = `
       <div class="crumbs"><a href="#/python">My learning</a> / ${esc(p.title)}</div>
-      <p class="lvl">${esc(p.level)}</p>
+      <p class="lvl lvl-${pathLevelName(p)}">${esc(levelWord(pathLevelName(p)))}</p>
       <h1>${esc(p.title)}</h1>
       <p class="lead">${esc(p.blurb)}</p>
       <p class="path-meta">${s.done} of ${s.total} done</p>

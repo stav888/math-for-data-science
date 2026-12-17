@@ -2083,7 +2083,7 @@ button.vz-cell { cursor: pointer; }
 .vz-prompt { white-space: pre-wrap; font-size: .82rem; margin: 12px 0 0; }
 
 /* live picture beside a code cell */
-.vlab { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 18px; align-items: start; margin: 14px 0 18px; --lab-w: min(1340px, 100vw - 60px); width: var(--lab-w); margin-left: calc((100% - var(--lab-w)) / 2); }
+.vlab { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 18px; align-items: start; margin: 14px 0 18px; width: min(100% + 458px, 50vw + 50% - 40px); }
 .content .vlab > .lesson-cell { margin: 0; min-width: 0; }
 .vlab-panel { padding: 10px 14px; border: 1px solid var(--rule); border-top: 3px solid var(--accent); border-radius: 8px; background: var(--paper); font-size: .9rem; }
 .vlab-panel h3 { margin: 0 0 2px; font-size: 1.05rem; }
@@ -2111,4 +2111,5 @@ button.vz-cell { cursor: pointer; }
 .vlab-bar i { height: 9px; border-radius: 5px; background: var(--accent-tint); overflow: hidden; }
 .vlab-bar b { display: block; height: 100%; background: #f5a524; }
 .vlab-bar.on { font-weight: 700; color: var(--accent); }
-@media (max-width: 1100px) { .vlab { grid-template-columns: minmax(0, 1fr); width: auto; margin-left: 0; } }
+@media (max-width: 1100px) { .vlab { grid-template-columns: minmax(0, 1fr); width: auto; } }
+@media (min-width: 1101px) and (max-width: 1500px) { .vlab { grid-template-columns: minmax(0, 1fr) 380px; width: min(100% + 398px, 50vw + 50% - 40px); } }

@@ -244,6 +244,67 @@ print(f(10))   # 13</code></pre>`,
   ]
 },
 {
+  id: "graphing-functions",
+  title: "Graphing Lines & Parabolas",
+  summary: "Find where a graph crosses the axes, and its highest or lowest point.",
+  tags: ["graphs", "linear", "quadratic", "parabola", "vertex", "intercepts", "basics"],
+  body: R`
+<p>Two shapes appear again and again: a <b>straight line</b> $y = mx + b$ and a <b>parabola</b> $y = ax^2 + bx + c$, a U-shaped curve. A few special points are enough to draw either one.</p>
+<figure style="margin:14px 0"><svg viewBox="0 0 340 300" role="img" aria-label="The line y = x + 2 and the parabola y = x squared minus 2x minus 8 with intercepts, lowest point and axis of symmetry" style="width:100%;max-width:460px;height:auto"><path d="M20 150H320M140 24V290" stroke="currentColor" stroke-opacity=".4" fill="none"/><path d="M170 24V290" stroke="#f5a524" stroke-dasharray="5 4" fill="none"/><path d="M20 178L25 175.7L30 173.3L35 171L40 168.7L45 166.3L50 164L55 161.7L60 159.3L65 157L70 154.7L75 152.3L80 150L85 147.7L90 145.3L95 143L100 140.7L105 138.3L110 136L115 133.7L120 131.3L125 129L130 126.7L135 124.3L140 122L145 119.7L150 117.3L155 115L160 112.7L165 110.3L170 108L175 105.7L180 103.3L185 101L190 98.7L195 96.3L200 94L205 91.7L210 89.3L215 87L220 84.7L225 82.3L230 80L235 77.7L240 75.3L245 73L250 70.7L255 68.3L260 66L265 63.7L270 61.3L275 59L280 56.7L285 54.3L290 52L295 49.7L300 47.3L305 45L310 42.7L315 40.3L320 38" stroke="#22b8a6" stroke-width="2.5" fill="none"/><path d="M50 52L54 66.7L58 80.9L62 94.6L66 107.8L70 120.4L74 132.6L78 144.3L82 155.5L86 166.2L90 176.4L94 186.2L98 195.4L102 204.1L106 212.3L110 220L114 227.2L118 233.9L122 240.2L126 245.9L130 251.1L134 255.8L138 260.1L142 263.8L146 267L150 269.8L154 272L158 273.8L162 275L166 275.8L170 276L174 275.8L178 275L182 273.8L186 272L190 269.8L194 267L198 263.8L202 260.1L206 255.8L210 251.1L214 245.9L218 240.2L222 233.9L226 227.2L230 220L234 212.3L238 204.1L242 195.4L246 186.2L250 176.4L254 166.2L258 155.5L262 144.3L266 132.6L270 120.4L274 107.8L278 94.6L282 80.9L286 66.7L290 52" stroke="#4a90ff" stroke-width="2.5" fill="none"/><circle cx="80" cy="150" r="4" fill="currentColor"/><text x="72" y="142" text-anchor="end" font-size="12" fill="currentColor">(−2, 0)</text><circle cx="260" cy="150" r="4" fill="currentColor"/><text x="268" y="164" text-anchor="start" font-size="12" fill="currentColor">(4, 0)</text><circle cx="140" cy="262" r="4" fill="currentColor"/><text x="132" y="266" text-anchor="end" font-size="12" fill="currentColor">(0, −8)</text><circle cx="170" cy="276" r="4" fill="currentColor"/><text x="178" y="290" text-anchor="start" font-size="12" fill="currentColor">lowest (1, −9)</text><circle cx="140" cy="122" r="4" fill="currentColor"/><text x="132" y="116" text-anchor="end" font-size="12" fill="currentColor">(0, 2)</text><text x="176" y="34" font-size="12" fill="#f5a524">x = 1</text><text x="260" y="43.6" font-size="12" fill="#22b8a6">y = x + 2</text></svg><figcaption>A line (green) and a parabola, y = x² − 2x − 8 (blue). The dashed line is the axis of symmetry.</figcaption></figure>
+<h2>Intercepts: where the graph crosses the axes</h2>
+<ul>
+  <li><b>y-intercept:</b> put $x = 0$. For a line it is $b$, for a parabola it is $c$.</li>
+  <li><b>x-intercept:</b> put $y = 0$ and solve for $x$.</li>
+</ul>
+
+<h2>The vertex: lowest or highest point</h2>
+<p>The turning point of a parabola is its <b>vertex</b>.</p>
+$$x = -\frac{b}{2a}$$
+<p>Put that $x$ back into the equation to get $y$. If $a > 0$ the parabola opens up and the vertex is a <b>minimum</b>. If $a < 0$ it opens down and the vertex is a <b>maximum</b>. The vertical line through the vertex is the <b>axis of symmetry</b>: the two halves are mirror images.</p>
+
+<h2>How many x-intercepts?</h2>
+<p>Look at $b^2 - 4ac$, called the <b>discriminant</b>: positive means two, zero means one, negative means none.</p>
+
+<h2>Line or parabola?</h2>
+<table>
+  <tr><th>Feature</th><th>Line</th><th>Parabola</th></tr>
+  <tr><td>Shape</td><td>straight</td><td>U or upside-down U</td></tr>
+  <tr><td>y-intercept</td><td>one, at $b$</td><td>one, at $c$</td></tr>
+  <tr><td>x-intercepts</td><td>one, if the slope is not 0</td><td>0, 1 or 2</td></tr>
+  <tr><td>Highest or lowest point</td><td>none</td><td>the vertex</td></tr>
+</table>
+
+<h2>Worked example: $y = x^2 - 2x - 8$</h2>
+<ol>
+  <li><b>y-intercept:</b> at $x = 0$, $y = -8$.</li>
+  <li><b>Vertex:</b> $x = -(-2) / 2 = 1$, then $y = 1 - 2 - 8 = -9$. Since $a = 1 > 0$, it is a minimum.</li>
+  <li><b>x-intercepts:</b> $x^2 - 2x - 8 = (x - 4)(x + 2) = 0$, so $x = 4$ or $x = -2$.</li>
+  <li><b>Sketch:</b> mark the points, then draw a smooth U that is symmetric around $x = 1$.</li>
+</ol>
+
+<h2>Why it matters</h2>
+<p>Training a model often means finding the lowest point of an error curve. For one number and squared error, that curve is a parabola.</p>
+
+<h2>Try it in Python</h2>
+<pre><code>a, b, c = 1, -2, -8
+x = -b / (2 * a)
+print(x, a * x**2 + b * x + c)   # 1.0 -9.0
+d = b**2 - 4 * a * c
+print((-b - d**0.5) / (2 * a), (-b + d**0.5) / (2 * a))   # -2.0 4.0</code></pre>`,
+  quiz: [
+    { q: "What is the y-intercept of $y = 5x + 3$?", options: ["5", "3", "8", "−3"], answer: 1, explain: "At x = 0, y = 3." },
+    { q: "Where does $y = x - 4$ cross the x-axis?", options: ["x = −4", "x = 0", "x = 4", "x = 1"], answer: 2, explain: "Set y = 0: x − 4 = 0, so x = 4." },
+    { q: "The graph of $y = x^2$ is a...", options: ["line", "parabola", "circle", "single point"], answer: 1, explain: "A squared term gives a parabola." },
+    { q: "Which parabola opens downward?", options: ["$y = x^2 - 9$", "$y = 2x^2$", "$y = -x^2 + 4$", "$y = x^2 + x$"], answer: 2, explain: "The number in front of x² is negative." },
+    { q: "What is the y-intercept of $y = 2x^2 - 3x + 7$?", options: ["2", "−3", "7", "0"], answer: 2, explain: "At x = 0 only the 7 is left." },
+    { q: "What is the axis of symmetry of $y = x^2 - 4x$?", options: ["x = −2", "x = 2", "x = 4", "y = 2"], answer: 1, explain: "x = −b / (2a) = 4 / 2 = 2." },
+    { q: "If $a > 0$, the vertex is a...", options: ["maximum", "minimum", "y-intercept", "x-intercept"], answer: 1, explain: "The parabola opens up, so the vertex is the lowest point." },
+    { q: "The discriminant is negative. How many x-intercepts are there?", options: ["0", "1", "2", "3"], answer: 0, explain: "The parabola never reaches the x-axis." },
+    { q: "What are the x-intercepts of $y = (x - 1)(x - 5)$?", options: ["−1 and −5", "1 and 5", "0 and 5", "1 and −5"], answer: 1, explain: "Each bracket is zero at one of them: x = 1 or x = 5." },
+    { q: "Which graph has no highest and no lowest point?", options: ["$y = x^2$", "$y = -x^2$", "$y = 3x + 1$", "$y = x^2 - 1$"], answer: 2, explain: "A line with a slope keeps rising or falling forever." }
+  ]
+},
+{
   id: "sums-averages",
   title: "Sums & Averages",
   summary: "Adding up a list, and the Σ symbol you will see everywhere.",

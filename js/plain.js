@@ -1,6 +1,7 @@
 // "In plain words": a no-formula explanation of every lesson, shown at Beginner level.
 // idea = the idea in everyday language, eg = an everyday example, pre = basics lesson to read first.
 window.PLAIN = {
+  "graphing-functions": { idea: "A formula can be drawn as a picture. A few special points (where it crosses the axes, and where it turns) are enough to sketch it.", eg: "A thrown ball goes up, turns at the top and comes down: its height over time draws an upside-down U.", pre: "graphs-coordinates" },
   // Linear algebra
   "vectors": { idea: "A vector is just a short list of numbers that describes one thing. A flat can be described by its rooms, its size and its age: three numbers in a fixed order.", eg: "A recipe list “2 eggs, 1 cup flour, 3 spoons sugar” is a vector: [2, 1, 3].", pre: "python-lists" },
   "linear-combinations": { idea: "You can stretch vectors (multiply them by a number) and add them together. A linear combination is any mix you can make that way.", eg: "Walk 3 blocks east and 2 blocks north: your position is 3 × “east” + 2 × “north”.", pre: "arithmetic" },

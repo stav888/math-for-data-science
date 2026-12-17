@@ -3,6 +3,9 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-17", title: "New lesson: Graphing Lines & Parabolas", items: [
+      ["Start Here has a new lesson: intercepts, the highest or lowest point, and symmetry, with a picture, a worked example, sliders to try and 20 exercises.", "#/l/graphing-functions"]
+    ] },
     { date: "2026-12-17", title: "Show Steps: step-by-step solutions", items: [
       ["Every guided lesson question now has a Show Steps button under it, with a short step-by-step solution.", "#/l/linear-systems"],
       ["The Explore challenges in the Statistics Lab and the Algebra Lab have Show Steps too.", "#/lab/statistics/explore"]

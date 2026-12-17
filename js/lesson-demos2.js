@@ -208,6 +208,15 @@
     return out;
   } });
 
+  mk("graphing-functions", { exprF: `Graph <span class="dm-math">y = {a}x² + {b}x + {c}</span>`, expr: `Graph<br><span class="dm-math">y = {a}x² + {b}x + {c}</span>`, graph: ({ a, b, c }) => { const f = t => a * t * t + b * t + c, h = a ? -b / (2 * a) : 0, d = b * b - 4 * a * c; const roots = a ? (d >= 0 ? [(-b - Math.sqrt(d)) / (2 * a), (-b + Math.sqrt(d)) / (2 * a)] : []) : b ? [-c / b] : []; const reach = Math.max(3, ...roots.map(r => Math.abs(r - h) + 1)); return { xr: [h - reach, h + reach], fn: [{ f }], pts: [[0, c], ...roots.map(r => [r, 0]), ...(a ? [[h, f(h)]] : [])], note: a ? "Dots: the intercepts and the vertex." : "a = 0 gives a straight line." }; }, fields: [n("a", "a", 1), n("b", "b", -2), n("c", "c", -8)], solve: ({ a, b, c }) => {
+    const out = [["y-intercept", `x = 0 gives y = <b>${R(c)}</b>`]];
+    if (!a) return out.concat([["Line", `a = 0, so this is a line with slope <b>${R(b)}</b>`], ["x-intercept", b ? `x = <b>${R(-c / b)}</b>` : c ? "none: the line is flat" : "every x: the line is the x-axis"]]);
+    const h = -b / (2 * a), d = b * b - 4 * a * c;
+    out.push(["Vertex", `x = −b ÷ (2a) = ${R(h)}, y = <b>${R(a * h * h + b * h + c)}</b> (a ${a > 0 ? "minimum" : "maximum"})`], ["Discriminant", `b² − 4ac = <b>${R(d)}</b>`]);
+    out.push(["x-intercepts", d < 0 ? "none" : d === 0 ? `one: x = <b>${R(h)}</b>` : `x = <b>${L([(-b - Math.sqrt(d)) / (2 * a), (-b + Math.sqrt(d)) / (2 * a)].sort((p, q) => p - q))}</b>`]);
+    return out;
+  } });
+
   mk("sums-averages", { graph: ({ x }) => { if (!x || !x.length) return null; const m = mean(x); return { xr: rngOf(x.concat([m])), pts: dots(x, "#4a90ff"), segs: [[m, 0, m, 0.4, "#f56565", true]], note: "Blue dots: your numbers. Red marker: the mean." }; }, exprF: `Find the sum, mean, median and spread of <span class="dm-math">{x}</span>`, expr: `Find the sum, mean, median and spread of <span class="dm-math">{x}</span>`, fields: [l("x", "numbers (separate with commas)", "4, 8, 6, 5, 7")], solve: ({ x }) => {
     const s = sum(x), m = s / x.length;
     return [["Add up", `Σx = ${x.map(R).join(" + ")} = <b>${R(s)}</b>`], ["Count", `n = ${x.length}`], ["Mean", `Σx ÷ n = ${R(s)} ÷ ${x.length} = <b>${R(m)}</b>`],

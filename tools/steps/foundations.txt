@@ -294,3 +294,85 @@ Result: | 9
 Add the values: | 0 + 0 + 6 = 6
 Count all of them, zeros too: | n = 3
 Divide: | \frac{6}{3} = 2
+@graphing-functions 0
+The y-axis is where x = 0.
+Put it in: | y = 2 \cdot 0 - 6
+So: | y = -6
+@graphing-functions 1
+Set y to zero: | 0 = 2x - 6
+Add 6 to both sides: | 2x = 6
+Divide by 2: | x = 3
+@graphing-functions 2
+Compare with the general form: | y = mx + b
+The number next to x is m.
+So: | m = -3
+@graphing-functions 3
+Set y to zero: | 0 = -4x + 12
+Move the x term: | 4x = 12
+Divide by 4: | x = 3
+@graphing-functions 4
+Look for the highest power of x.
+It is x squared.
+So the graph is a parabola.
+@graphing-functions 5
+Find the number in front of x squared: | a = -2
+It is negative.
+So the parabola opens down.
+@graphing-functions 6
+Find a: | a = 4
+a is positive, so the curve opens up.
+The vertex is the lowest point: a minimum.
+@graphing-functions 7
+Put x = 0: | y = 0^2 + 4 \cdot 0 - 7
+The first two terms are zero.
+So: | y = -7
+@graphing-functions 8
+Read the numbers: | a = 1,\ b = -6
+Use the formula: | x = -\frac{b}{2a}
+Put them in: | x = \frac{6}{2} = 3
+@graphing-functions 9
+Put x = 3: | y = 3^2 - 6 \cdot 3 + 5
+Work out each term: | y = 9 - 18 + 5
+So: | y = -4
+@graphing-functions 10
+Read the numbers: | a = -1,\ b = 8
+Use the formula: | x = -\frac{b}{2a}
+Put them in: | x = \frac{-8}{-2} = 4
+@graphing-functions 11
+The vertex is at: | x = 4
+Put it in: | y = -(4^2) + 8 \cdot 4 - 1
+Work it out: | y = -16 + 32 - 1 = 15
+@graphing-functions 12
+Set y to zero: | x^2 - 5x + 6 = 0
+Factor: | (x - 2)(x - 3) = 0
+So: | x = 2 \text{ or } x = 3
+The larger one is 3.
+@graphing-functions 13
+Set y to zero: | x^2 + 2x - 15 = 0
+Factor: | (x + 5)(x - 3) = 0
+So: | x = -5 \text{ or } x = 3
+The smaller one is −5.
+@graphing-functions 14
+Read the numbers: | a = 1,\ b = 4,\ c = 4
+Put them in: | 4^2 - 4 \cdot 1 \cdot 4
+So: | 16 - 16 = 0
+@graphing-functions 15
+Put the numbers in: | 2^2 - 4 \cdot 1 \cdot 5
+Work it out: | 4 - 20 = -16
+It is negative, so there are 0 x-intercepts.
+@graphing-functions 16
+The vertex is halfway between the intercepts.
+Add them: | 1 + 7 = 8
+Halve: | 8 / 2 = 4
+@graphing-functions 17
+Distance from the point to the axis: | 2 - 0 = 2
+Go the same distance to the other side: | 2 + 2 = 4
+So y is 5 again at x = 4.
+@graphing-functions 18
+Read the numbers: | a = -5,\ b = 20
+Use the vertex formula: | t = -\frac{b}{2a}
+Put them in: | t = \frac{-20}{-10} = 2
+@graphing-functions 19
+The highest point is at: | t = 2
+Put it in: | h = -5 \cdot 2^2 + 20 \cdot 2
+Work it out: | h = -20 + 40 = 20

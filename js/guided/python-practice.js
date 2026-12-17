@@ -1014,10 +1014,11 @@ Object.keys(window.PY_PRACTICE).forEach(id => {
   (own[id] || []).forEach((s, k) => {
     if (l.quiz.length >= 10 || !s.ask || s.ask.type === "build") return;
     const a = s.ask, pre = (s.t.match(/<pre>[\s\S]*?<\/pre>/) || [""])[0];
-    if (a.type === "choice") l.quiz.push({ q: a.q + pre, options: a.options, answer: a.answer, explain: a.explain });
+    const ctx = ((window.QUIZ_CTX || {})[id] || {})[a.q], q = (ctx ? ctx + " " : "") + a.q + pre;
+    if (a.type === "choice") l.quiz.push({ q, options: a.options, answer: a.answer, explain: a.explain });
     else {
       const [opts, ans] = shuffle(numberOptions(a.answer), 0, hash(a.q + k));
-      l.quiz.push({ q: a.q + pre, options: opts.map(String), answer: ans, explain: a.explain });
+      l.quiz.push({ q, options: opts.map(String), answer: ans, explain: a.explain });
     }
   });
 });

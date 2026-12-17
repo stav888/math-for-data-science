@@ -412,8 +412,8 @@
     if (track === "python" && window.PY_PATHS) { pythonHome(); return; }
     const l = resumeTarget();
     const steps = l && window.GUIDED && window.GUIDED[l.id];
-    const askIdx = steps ? steps.map((s, k) => s.ask ? k : -1).filter(k => k >= 0).slice(0, 10) : [];
-    const at = l ? Math.min(gpos[l.id] || 0, askIdx.length ? Math.min(4, askIdx.length - 1) : 0) : 0;
+    const askIdx = steps ? steps.map((s, k) => s.ask ? k : -1).filter(k => k >= 0).slice(0, 20) : [];
+    const at = l ? Math.min(gpos[l.id] || 0, askIdx.length ? askIdx.length - 1 : 0) : 0;
     const resumed = !!(l && (gpos[l.id] || 0) > 0);
     // One clear next step (big card); everything else waits behind "All topics".
     const doneN = tAll().filter(x => isDone(x.id)).length, totalN = tAll().length;
@@ -422,7 +422,7 @@
       <section class="next-step" aria-labelledby="nextTitle">
         <p class="next-kicker">${resumed ? "Continue where you stopped" : doneN ? "Your next lesson" : "Start here"}</p>
         <h2 id="nextTitle">${esc(l.title)}</h2>
-        <p class="next-meta">${esc(l.module.title)} · lesson ${l.index + 1} of ${l.module.lessons.length}${askIdx.length ? ` · 20 of ${askIdx.length} questions, a new mix each visit` : ""}</p>
+        <p class="next-meta">${esc(l.module.title)} · lesson ${l.index + 1} of ${l.module.lessons.length}${askIdx.length ? ` · ${askIdx.length} questions, in a mixed order` : ""}</p>
         ${askIdx.length ? `<div class="next-steps" aria-label="${stepsDone} of ${askIdx.length} questions done">${askIdx.map(k => `<span class="${(gdone[l.id] || []).includes(k) ? "on" : ""}"></span>`).join("")}</div>` : ""}
         <a class="btn big" href="#/l/${l.id}">${resumed ? "Continue" : "Start"} <span aria-hidden="true">→</span></a>
       </section>` : `
@@ -890,7 +890,7 @@
         <div class="g-card ${motion}">
           ${a && window.STATS ? `<p class="dc-tally g-tally corner" aria-live="polite">${window.STATS.tallyHtml("g:" + l.id + ":" + src)}</p>` : ""}
           <p class="g-step">Exercise ${i + 1} of ${shown.length}</p>
-          <div class="g-text">${s.t}</div>
+          <div class="g-text">${s.t}${(a && ((window.STEP_CTX || {})[l.id] || {})[a.q]) || ""}</div>
           ${s.demo ? `<div data-demo="${s.demo}"></div>` : ""}
           ${a ? `<div class="g-ask"><p class="g-q">${a.q}</p>${level() === "beginner" && (a.hint || (a.route && a.route.length > 1)) ? `<p class="g-tip"><b>${a.hint ? "Tip" : "Start here"}:</b> ${a.hint || (solSteps ? solSteps[0][0] : a.route[0])}</p>` : ""}${a.type === "build"
             ? `<div class="g-build"><pre class="g-code"><code>${(() => { let n = 0; return esc(a.template).replace(/___/g, () => `<button type="button" class="g-slot" data-slot="${n++}" aria-label="Gap ${n}"></button>`); })()}</code></pre>

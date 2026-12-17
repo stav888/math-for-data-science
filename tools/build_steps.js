@@ -12,7 +12,7 @@ for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.txt'))) {
     const [head, ...lines] = block.trim().split('\n');
     const [lid, i] = head.split(' ');
     const item = (lessons.get(lid) || [])[+i];
-    const steps = lines.filter(Boolean).map(x => { const at = x.indexOf(' | '); const code = t => t.replace(/`([^`]+)`/g, (m, c) => '<code>' + c.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</code>');
+    const steps = lines.filter(Boolean).map(x => { const at = x.search(/ \| (?=(?:[^`]*`[^`]*`)*[^`]*$)/); const code = t => t.replace(/`([^`]+)`/g, (m, c) => '<code>' + c.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</code>');
       if (at < 0) return [code(x)];
       const t = code(x.slice(0, at)), m = x.slice(at + 3);
       // a second column in backticks is a line of code, not math

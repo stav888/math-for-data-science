@@ -389,7 +389,7 @@ Add them: | 4 + 16 + 36
 `total` is: | 56
 @py-loops 9
 The loop goes over the letters of `banana`.
-Look for the letter `a`: b, **a**, n, **a**, n, **a**.
+Look for the letter `a`: b, <b>a</b>, n, <b>a</b>, n, <b>a</b>.
 It appears 3 times, so it prints 3.
 @py-loops 10
 `p` starts at 1.

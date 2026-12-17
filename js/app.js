@@ -1326,6 +1326,9 @@
   const readLast = () => { try { return JSON.parse(sessionStorage.getItem(LASTKEY)) || null; } catch (e) { return null; } };
   const writeLast = v => { try { sessionStorage.setItem(LASTKEY, JSON.stringify(v)); } catch (e) { } };
   let shownHash = null;
+  // Where each page was left, so coming back to it does not jump to the top.
+  const spots = new Map();
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   const statsLinkEl = document.getElementById("statsLink");
   if (statsLinkEl) statsLinkEl.addEventListener("click", () => {
     if (!/^#\/stats/.test(location.hash)) return;
@@ -1335,6 +1338,7 @@
     const h = location.hash.replace(/^#\/?/, "");
     const [kind, id, extra] = h.split("/");
     // Leaving a page: remember how far down it was scrolled.
+    if (shownHash) spots.set(shownHash, window.scrollY);
     const lastPlace = readLast();
     if (lastPlace && shownHash && shownHash === lastPlace.h) { lastPlace.y = window.scrollY; writeLast(lastPlace); }
     setMenu(false);
@@ -1464,7 +1468,10 @@
       if (back) { main.focus({ preventScroll: true }); requestAnimationFrame(() => window.scrollTo(0, prev.y || 0)); shownHash = here; return; }
     }
     shownHash = here;
-    window.scrollTo(0, 0);
+    const y = extra == null && spots.get(here) || 0;
+    window.scrollTo(0, y);
+    // Pictures and formulas can still grow the page: apply the place once more.
+    if (y) requestAnimationFrame(() => window.scrollTo(0, y));
     main.focus({ preventScroll: true });
   }
 

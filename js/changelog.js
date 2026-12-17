@@ -3,6 +3,10 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+    { date: "2026-12-17", title: "Show Steps: step-by-step solutions", items: [
+      ["Every guided lesson question now has a Show Steps button under it, with a short step-by-step solution.", "#/l/linear-systems"],
+      ["The Explore challenges in the Statistics Lab and the Algebra Lab have Show Steps too.", "#/lab/statistics/explore"]
+    ] },
     { date: "2026-12-17", title: "Python paths in level columns", items: [
       ["On My learning, each topic sits in the column of its own level: Intermediate in amber, Beginner in teal. A path stays in that column only when its topics match.", "#/python"]
     ] },

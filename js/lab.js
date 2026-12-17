@@ -628,7 +628,7 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
   function explore(body, opts) {
     let i = Math.min(get("xpos", 0), EXPLORE.length - 1);
     const draw = () => {
-      const c = EXPLORE[i], solved = !!get("x:" + c.id);
+      const c = EXPLORE[i], solved = !!get("x:" + c.id), steps = (window.LAB_STEPS || {})[c.id];
       body.innerHTML = `
         <div class="lab-steps">${EXPLORE.map((x, k) => `<button class="${k === i ? "cur " : ""}${get("x:" + x.id) ? "ok" : ""}" data-go="${k}" aria-label="Challenge ${k + 1}: ${x.title}">${k + 1}</button>`).join("")}</div>
         <article class="lab-card">
@@ -645,9 +645,12 @@ assert abs(float(p_welch) - stats.ttest_ind(_a, _b, equal_var=False).pvalue) < 1
             <div class="lab-fb" aria-live="polite"></div>
           </div>
           <div class="lab-why" ${solved ? "" : "hidden"}><b>Why:</b> ${c.why}</div>
-          <div class="lab-nav">${i > 0 ? `<button class="btn ghost" data-prev>Back</button>` : "<span></span>"}<button class="btn" data-next ${solved ? "" : "hidden"}>${i < EXPLORE.length - 1 ? "Continue" : "Finish"}</button></div>
+          <div class="lab-nav">${i > 0 ? `<button class="btn ghost" data-prev>Back</button>` : "<span></span>"}${steps ? `<button class="btn ghost" data-steps>Show Steps</button>` : ""}<button class="btn" data-next ${solved ? "" : "hidden"}>${i < EXPLORE.length - 1 ? "Continue" : "Finish"}</button></div>
+          ${steps ? `<div class="g-route g-steps" hidden>${steps.map(([text, math], n) => `<details class="g-sol"${n === 0 ? " open" : ""}><summary>Step ${n + 1}</summary><p>${text}</p>${math ? `<div>$$${math}$$</div>` : ""}</details>`).join("")}</div>` : ""}
         </article>`;
       const state = c.widget(body.querySelector(".lab-widget"));
+      const sb = body.querySelector("[data-steps]");
+      if (sb) sb.onclick = () => { const p = body.querySelector(".g-steps"); p.hidden = !p.hidden; sb.textContent = p.hidden ? "Show Steps" : "Hide Steps"; };
       if (window.renderMathInElement) opts.typeset(body);
       const fb = body.querySelector(".lab-fb"), attempt = String(Date.now());
       let tries = 0;

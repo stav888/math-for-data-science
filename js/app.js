@@ -572,7 +572,12 @@
       <p class="lead">${esc(p.blurb)}</p>
       <p class="path-meta">${s.done} of ${s.total} done</p>
       <div class="meter on" style="--p:${s.pct / 100}"><span></span></div>
-      ${(p.related || []).length ? `<p class="path-meta">Uses the ideas in ${p.related.map(id => { const m = modById(id); return m ? `<a href="#/m/${m.id}">${esc(m.title)}</a>` : ""; }).join(", ")}.</p>` : ""}
+      ${(p.related || []).map(id => {
+        const m = modById(id);
+        if (!m) return "";
+        return `<h2>Topics</h2>
+        <figure class="topic-img topic-img-lesson"><figcaption class="topic-img-cap"><a href="#/m/${m.id}">${esc(m.title)}</a></figcaption><a class="topic-img-link" href="#/m/${m.id}">${m.img ? `<img src="${m.img}" alt="${esc(m.title)} explained in one picture" loading="lazy">` : ""}</a></figure>`;
+      }).join("")}
       ${(p.modules || []).length ? `<h2>Topics</h2>
       <ul class="lesson-list">
         ${(p.modules || []).map(id => {
@@ -599,11 +604,13 @@
     const prev = index > 0 ? c.tasks[index - 1] : null;
     const next = c.tasks[index + 1] || null;
     const code = prcode[t.id] != null ? prcode[t.id] : t.starter;
+    const tm = modById(c.module);
     main.innerHTML = `
       <div class="crumbs"><a href="#/python">My learning</a> / <a href="#/path/${p.id}">${esc(p.title)}</a> / ${esc(c.title)}</div>
       <h1>${esc(t.title)}</h1>
       <p class="lead">${esc(t.prompt)}</p>
       <p class="path-meta">Practice ${index + 1} of ${c.tasks.length}${practiceDone(t.id) ? " · solved" : ""}</p>
+      ${tm && tm.img ? `<figure class="topic-img topic-img-lesson"><figcaption class="topic-img-cap"><a href="#/m/${tm.id}">${esc(tm.title)}</a></figcaption><a class="topic-img-link" href="#/m/${tm.id}"><img src="${tm.img}" alt="${esc(tm.title)} explained in one picture" loading="lazy"></a></figure>` : ""}
       <div class="practice">
         <textarea id="prCode" spellcheck="false" aria-label="Your Python function">${esc(code)}</textarea>
         <div class="practice-bar">

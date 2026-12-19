@@ -1104,7 +1104,9 @@
     const quiz = l.quiz || [];
     const hasDemo = !!(window.TRYDEMOS && window.TRYDEMOS[l.id]);
     const hasGuided = !!(window.GUIDED && window.GUIDED[l.id]);
-    const mode = hasGuided ? (forceMode || localStorage.getItem("m4ds-mode") || "guided") : "notes";
+    const hasLevels = hasGuided && !!(window.LEVELS && window.LEVELS[l.id]);
+    let mode = hasGuided ? (forceMode || localStorage.getItem("m4ds-mode") || "guided") : "notes";
+    if (mode === "levels" && !hasLevels) mode = "guided";
     main.innerHTML = `
       <div class="crumbs"><a href="${TRACKS[track].home}">Home</a> / <a href="#/m/${l.module.id}">${esc(l.module.title)}</a> / Lesson ${l.index + 1}</div>
       <h1>${esc(l.title)}</h1>
@@ -1118,7 +1120,7 @@
           ${pre && !isDone(pre.id) ? `<p class="plain-pre">New to this? Start with the basics lesson <a href="#/l/${pre.id}">${esc(pre.title)}</a>.</p>` : ""}</aside>`;
       })() : ""}
       <div class="lesson-split${hasDemo ? " has-demo" : ""}"><div class="lesson-col">
-      ${hasGuided ? `<div class="tabs"><button data-mode="guided" class="${mode === "guided" ? "on" : ""}">Guided lesson</button><button data-mode="notes" class="${mode === "notes" ? "on" : ""}">Full notes, code &amp; quiz</button></div>` : ""}
+      ${hasGuided ? `<div class="tabs"><button data-mode="guided" class="${mode === "guided" ? "on" : ""}">Guided lesson</button>${hasLevels ? `<button data-mode="levels" class="${mode === "levels" ? "on" : ""}">Beginner &rarr; Expert</button>` : ""}<button data-mode="notes" class="${mode === "notes" ? "on" : ""}">Full notes, code &amp; quiz</button></div>` : ""}
       ${NOTEBOOKS[l.module.id] && mode !== "guided" ? `<p class="py-bar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg>
         <span>Practice in Python: ${mode === "guided" && hasGuided ? `the code in the <button class="inline-link" data-goto-notes>full notes</button> runs right on the page, and` : "press ▶ on any code below to run it here, or"} the ${esc(l.module.title)} notebook has exercises with answer checks.</span>
         <a class="btn ghost small" href="#/nb/${l.module.id}">Open the notebook</a></p>` : ""}
@@ -1132,7 +1134,7 @@
           <p class="topic-why"><b>Why it matters:</b> ${x.why}</p></aside>`;
       })() : ""}
       ${mode === "notes" && window.LESSON_VIZ && window.LESSON_VIZ[l.id] ? `<section class="viz" aria-label="Interactive visualizer"></section>` : ""}
-      ${mode === "guided" ? `<section class="guided"></section>` : `
+      ${mode === "levels" ? `<section class="levels"></section>` : mode === "guided" ? `<section class="guided"></section>` : `
       <article class="content">${l.body}</article>
       ${quiz.length ? `<section class="quiz"><h2>Check yourself</h2>
         ${quiz.map((q, qi) => `
@@ -1187,6 +1189,10 @@
       lessonView(l, b.dataset.mode);
     }));
 
+    if (mode === "levels") {
+      typeset(main.querySelector(".lead"));
+      window.renderLevels(main.querySelector(".levels"), l, typeset, parseNum);
+    }
     if (mode === "guided") {
       typeset(main.querySelector(".lead"));
       const box = main.querySelector(".guided");

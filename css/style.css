@@ -2119,3 +2119,31 @@ button.vz-cell { cursor: pointer; }
 @media (min-width: 1101px) and (max-width: 1500px) { .vlab { grid-template-columns: minmax(0, 1fr) 380px; } }
 /* Lesson pages: keep the left margin of the wide page, but do not stretch boxes across it */
 .lesson-split:not(.has-demo) .lesson-col > :not(.content), .lesson-split:not(.has-demo) .content > :not(.vlab) { max-width: 900px; }
+
+/* Beginner -> Expert tab */
+.lv-wrap { display: grid; gap: 22px; margin-top: 18px; }
+.lv-card { border: 1px solid var(--rule); border-radius: 12px; padding: 20px 22px; background: var(--paper, transparent); }
+.lv-card.lv-b { border-top: 4px solid #22b8a6; }
+.lv-card.lv-a { border-top: 4px solid #f5a524; }
+.lv-card.lv-e { border-top: 4px solid #f56565; }
+.lv-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; }
+.lv-badge { font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; color: #fff; }
+.lv-b .lv-badge { background: #22b8a6; }
+.lv-a .lv-badge { background: #d98a0b; }
+.lv-e .lv-badge { background: #e04848; }
+.lv-sub { color: var(--ink-soft); font-size: .86rem; }
+.lv-ok { margin-left: auto; color: #1f9d55; font-weight: 650; font-size: .86rem; }
+.lv-title { margin: 6px 0 8px; font-size: 1.2rem; }
+.lv-body p, .lv-body li { line-height: 1.6; }
+.lv-body ul, .lv-body ol { padding-left: 1.2em; }
+.lv-q { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--rule); }
+.lv-opts { display: grid; gap: 8px; margin-top: 8px; }
+.lv-opt { text-align: left; padding: 9px 12px; border: 1px solid var(--rule); border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.lv-opt:hover { border-color: var(--accent); }
+.lv-opt.right { border-color: #1f9d55; background: rgba(31,157,85,.12); }
+.lv-opt.wrong { border-color: #e04848; background: rgba(224,72,72,.1); }
+.lv-num { display: flex; gap: 8px; margin-top: 8px; }
+.lv-input { padding: 8px 10px; border: 1px solid var(--rule); border-radius: 8px; background: none; color: inherit; font: inherit; width: 180px; }
+.lv-fb { margin: 10px 0 0; }
+.lv-fb.good { color: #1f9d55; }
+.lv-fb.bad { color: #e04848; }

@@ -1,0 +1,165 @@
+// Beginner -> Advanced -> Expert explanations: math foundations (own wording).
+(function () {
+const R = String.raw, C = G.choice;
+const N = (q, answer, explain, hint, tol) => G.num(q, answer, explain, hint, tol);
+
+LV("arithmetic", {
+  b: { h: "Numbers, signs and the order of work", t: R`
+    <p>Arithmetic is four moves: add, subtract, multiply, divide. When one line has several moves, we agree on an order so everyone gets the same answer.</p>
+    <ol><li>Brackets first.</li><li>Then powers and roots.</li><li>Then multiplication and division, left to right.</li><li>Then addition and subtraction, left to right.</li></ol>
+    <p><b>Example.</b> $2 + 3 \times 4$: multiply first ($3\times4=12$), then add: $14$. Not $20$.</p>
+    <p><b>Negative numbers</b> live on the other side of zero on the number line. Subtracting a number moves you left; adding a negative also moves you left. So $5 + (-2) = 3$.</p>`,
+    q: N("What is 2 + 3 × 4?", 14, "Multiply first: 3 × 4 = 12, then 2 + 12 = 14.", "Which operation comes first?") },
+  a: { h: "Sign rules, powers and why the order exists", t: R`
+    <p><b>Sign rules.</b> Same signs multiply or divide to a positive; different signs give a negative. A tidy way to remember: each minus sign is a "flip", and two flips cancel.</p>
+    <ul><li>$(-3)\times(-4)=12$</li><li>$(-3)\times 4=-12$</li><li>$-12\div(-3)=4$</li></ul>
+    <p><b>Powers bind tighter than a minus in front.</b> $-3^2$ means $-(3^2)=-9$, while $(-3)^2=9$. Brackets change the meaning, so read them carefully.</p>
+    <p><b>Why the order exists.</b> Multiplication is repeated addition, and a power is repeated multiplication. We do the "stronger" operation first so that $2+3\times4$ reads as "2 plus three fours". Writing a long expression with the order in mind, and brackets only where you need to override it, keeps code and formulas unambiguous.</p>
+    <p><b>Common traps:</b> forgetting that division is left to right ($24\div 4\times 2=12$, not $3$), and dropping brackets around a negative number being squared.</p>`,
+    q: N("What is −3² (the minus sign is not inside brackets)?", -9, "The power happens first: 3² = 9, then the minus sign flips it to −9.", "Square first, sign after.") },
+  e: { h: "Properties, integer division and floating-point reality", t: R`
+    <p><b>Laws behind the rules.</b> Addition and multiplication are <i>commutative</i> ($a+b=b+a$) and <i>associative</i> (regrouping does not matter), and multiplication <i>distributes</i> over addition: $a(b+c)=ab+ac$. Subtraction and division have none of these laws, which is exactly why their order matters. You can rewrite them as adding the opposite and multiplying by the inverse to regain the laws.</p>
+    <p><b>Why negative times negative is positive.</b> Distributivity forces it: $0=(-1)\cdot(1+(-1))=-1+(-1)(-1)$, so $(-1)(-1)=1$. It is a consequence, not a convention.</p>
+    <p><b>Integer division and remainders.</b> $17=5\cdot3+2$. The pair (quotient 3, remainder 2) is what code returns from <code>divmod(17, 5)</code>. For negative numbers languages differ: Python floors ($-17//5=-4$ with remainder $3$), some others truncate toward zero.</p>
+    <p><b>Computers use binary fractions.</b> $0.1$ cannot be stored exactly, so $0.1+0.2$ is $0.30000000000000004$. Compare floats with a tolerance, never with exact equality, and count money in whole cents.</p>`,
+    q: N("In Python, what is 17 // 5 (floor division)?", 3, "5 goes into 17 three whole times (15), with remainder 2.", "How many whole 5s fit in 17?") }
+});
+
+LV("fractions-percent", {
+  b: { h: "Parts of a whole", t: R`
+    <p>A fraction $\frac{a}{b}$ says: cut a whole into $b$ equal parts and take $a$ of them. A <b>decimal</b> and a <b>percent</b> are just other names for the same amount.</p>
+    <table class="lv-tab"><tr><td>Fraction</td><td>Decimal</td><td>Percent</td></tr><tr><td>1/2</td><td>0.5</td><td>50%</td></tr><tr><td>1/4</td><td>0.25</td><td>25%</td></tr><tr><td>3/4</td><td>0.75</td><td>75%</td></tr></table>
+    <p><b>Percent</b> means "out of 100". To find 20% of 50, work out $0.20\times 50=10$.</p>`,
+    q: N("What is 20% of 50?", 10, "20% = 0.20, and 0.20 × 50 = 10.", "Turn the percent into a decimal first.") },
+  a: { h: "Operations with fractions, increases and decreases", t: R`
+    <ul><li><b>Add or subtract</b> only after a common denominator: $\frac13+\frac14=\frac{4}{12}+\frac{3}{12}=\frac7{12}$.</li>
+    <li><b>Multiply</b> top by top and bottom by bottom: $\frac23\cdot\frac45=\frac8{15}$.</li>
+    <li><b>Divide</b> by multiplying by the flipped fraction.</li></ul>
+    <p><b>Percent change</b> $=\dfrac{\text{new}-\text{old}}{\text{old}}\times100\%$. Price 80 → 100 is a $25\%$ rise. Going back from 100 to 80 is only a $20\%$ fall, because the base changed. Percent changes never "undo" each other directly.</p>
+    <p><b>Multiplier trick:</b> a 15% rise multiplies by $1.15$; a 15% fall multiplies by $0.85$. Two steps multiply: $1.15\times0.85=0.9775$, so a rise then a fall of 15% leaves you 2.25% lower.</p>`,
+    q: N("A price rises from 80 to 100. By what percent did it rise?", 25, "(100 − 80) ÷ 80 = 0.25 = 25%.", "Divide the change by the OLD value.") },
+  e: { h: "Percentage points, compounding and base-rate thinking", t: R`
+    <p><b>Percent versus percentage points.</b> If a click rate goes from 4% to 5%, it rose by <i>1 percentage point</i> and by <i>25 percent</i>. Reports that mix the two mislead readers. Always say which one you mean.</p>
+    <p><b>Compounding.</b> Growth by $r$ per period for $n$ periods multiplies by $(1+r)^n$. At 5% a year, money doubles in about $\ln 2/\ln 1.05\approx14.2$ years. The "rule of 72" ($72/\text{rate}$) is a quick mental version.</p>
+    <p><b>Averaging percentages.</b> The mean of 10% and 30% is not automatically 20% overall. Weight each percent by the size of its group: 10% of 900 people and 30% of 100 people gives $(90+30)/1000=12\%$.</p>
+    <p><b>Base rates.</b> "A test is 90% accurate" tells little until you know how common the thing is. This is the doorway to Bayes' theorem: a rare event gives mostly false alarms even from a good test.</p>`,
+    q: N("10% of 900 people and 30% of 100 people have a trait. What percent of all 1000 people have it?", 12, "90 + 30 = 120 out of 1000 = 12%.", "Add the counts, then divide by the total.") }
+});
+
+LV("powers-roots", {
+  b: { h: "Repeated multiplication and its undo button", t: R`
+    <p>A power is repeated multiplication: $2^5=2\cdot2\cdot2\cdot2\cdot2=32$. The small number (the <b>exponent</b>) says how many times to use the big number (the <b>base</b>).</p>
+    <p>A square root undoes squaring: $\sqrt{49}=7$ because $7^2=49$.</p>
+    <p>Handy facts: any number to the power 1 is itself, and anything (except 0) to the power 0 is 1.</p>`,
+    q: N("What is 2⁵?", 32, "2 × 2 × 2 × 2 × 2 = 32.", "Multiply five 2s.") },
+  a: { h: "Exponent rules and roots as powers", t: R`
+    <ul><li>Same base, multiply: $a^m\cdot a^n=a^{m+n}$.</li><li>Same base, divide: $a^m/a^n=a^{m-n}$.</li><li>Power of a power: $(a^m)^n=a^{mn}$.</li><li>Negative exponent: $a^{-n}=1/a^n$.</li></ul>
+    <p>A root is a fractional power: $\sqrt{a}=a^{1/2}$, $\sqrt[3]{a}=a^{1/3}$. So $8^{2/3}=(\sqrt[3]{8})^2=4$.</p>
+    <p><b>Trap:</b> $(a+b)^2\neq a^2+b^2$. It is $a^2+2ab+b^2$. And $\sqrt{a+b}\neq\sqrt a+\sqrt b$.</p>
+    <p><b>Scientific notation</b> writes a number as $m\times10^k$ with $1\le m<10$. Multiplying two such numbers adds the exponents.</p>`,
+    q: N("What is 8^(2/3)?", 4, "Cube root of 8 is 2, and 2² = 4.", "Take the cube root first.") },
+  e: { h: "Why a⁰ = 1, irrational roots and growth rates", t: R`
+    <p><b>Why $a^0=1$.</b> The rule $a^m/a^n=a^{m-n}$ with $m=n$ gives $a^n/a^n=a^0$, and anything divided by itself is 1. The definition is forced by consistency.</p>
+    <p><b>Irrational roots.</b> $\sqrt2$ cannot be written as a fraction. Proof sketch: if $\sqrt2=p/q$ in lowest terms, then $p^2=2q^2$, so $p$ is even, so $q$ is even too, which contradicts "lowest terms".</p>
+    <p><b>Real exponents.</b> $2^{\sqrt2}$ is defined as the limit of $2^{r}$ for rational $r$ approaching $\sqrt2$, or via $e^{x\ln2}$. This is why exponentials are smooth curves, not dotted lines.</p>
+    <p><b>Why it matters in data work.</b> Exponentials grow faster than any polynomial, which is why compound growth, viral spread and overfitted models can surprise you. Taking logs turns multiplication into addition, which is the trick behind log-scales and log-likelihoods.</p>`,
+    q: C("What does a⁰ equal for any non-zero a?", ["0", "1", "a", "undefined"], 1, "a^n / a^n = a^0 and anything divided by itself is 1.") }
+});
+
+LV("variables-equations", {
+  b: { h: "A letter for a number you do not know yet", t: R`
+    <p>A <b>variable</b> is a letter standing in for a number. An <b>equation</b> says two sides are equal. To solve it, do the same thing to both sides until the letter is alone.</p>
+    <p><b>Example.</b> $x+5=12$. Subtract 5 from both sides: $x=7$.</p>
+    <p><b>Example.</b> $3x=21$. Divide both sides by 3: $x=7$.</p>
+    <p>Think of a balanced scale: whatever you add or remove on one side, do on the other.</p>`,
+    q: N("Solve 3x = 21.", 7, "Divide both sides by 3.", "Undo the multiplication.") },
+  a: { h: "Multi-step equations, formulas and inequalities", t: R`
+    <p><b>Plan:</b> (1) expand brackets, (2) collect the letters on one side, (3) isolate with inverse operations.</p>
+    <p>$2(x-3)+4=x+9$ → $2x-6+4=x+9$ → $2x-2=x+9$ → $x=11$.</p>
+    <p><b>Rearranging formulas</b> is the same skill with more letters: from $d=vt$ get $t=d/v$.</p>
+    <p><b>Inequalities</b> work the same way with one extra rule: multiplying or dividing by a <i>negative</i> flips the sign. $-2x<6$ gives $x>-3$.</p>
+    <p><b>Check by substituting</b> your answer back. It takes five seconds and catches most slips.</p>`,
+    q: N("Solve 2(x − 3) + 4 = x + 9.", 11, "2x − 2 = x + 9, so x = 11.", "Expand the bracket first.") },
+  e: { h: "Structure of solutions: none, one or infinitely many", t: R`
+    <p>A linear equation $ax=b$ has exactly one solution if $a\neq0$. If $a=0$ and $b\neq0$ it has none; if $a=0$ and $b=0$ every number works. Whenever you cancel the variable and get a true statement like $5=5$, expect infinitely many solutions; a false one like $5=7$ means none.</p>
+    <p><b>Systems.</b> Two lines meet at one point, are parallel (no solution), or coincide (infinitely many). Linear algebra later generalises this to matrices and rank.</p>
+    <p><b>Extraneous solutions.</b> Squaring both sides can add solutions that do not fit the original: $\sqrt{x}=x-2$ gives $x=4$ and $x=1$ after squaring, but only $x=4$ works. Always check.</p>
+    <p><b>In code,</b> equations you cannot solve by hand are solved numerically (for example <code>scipy.optimize.fsolve</code>), which finds an approximate root by repeated improvement.</p>`,
+    q: C("Solving a linear equation, you reach 5 = 7. What does that mean?", ["x = 0", "There is no solution", "Infinitely many solutions", "x = 2"], 1, "A false statement after cancelling means no x can satisfy the equation.") }
+});
+
+LV("graphs-coordinates", {
+  b: { h: "Points, axes and slope", t: R`
+    <p>A point is two numbers $(x,y)$: how far across, then how far up. The horizontal line is the <b>x-axis</b>, the vertical one the <b>y-axis</b>.</p>
+    <p><b>Slope</b> tells how steep a line is: $\text{slope}=\dfrac{\text{rise}}{\text{run}}=\dfrac{y_2-y_1}{x_2-x_1}$. From $(0,1)$ to $(2,5)$ the slope is $(5-1)/(2-0)=2$: up 2 for every 1 across.</p>`,
+    q: N("What is the slope of the line through (0, 1) and (2, 5)?", 2, "(5 − 1) ÷ (2 − 0) = 2.", "Rise over run.") },
+  a: { h: "Line equations, intercepts and distance", t: R`
+    <p>The line with slope $m$ and y-intercept $b$ is $y=mx+b$. The <b>x-intercept</b> is where $y=0$: $x=-b/m$.</p>
+    <p>Parallel lines have equal slopes. Perpendicular lines have slopes multiplying to $-1$.</p>
+    <p><b>Distance</b> between two points: $\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$ (Pythagoras). The <b>midpoint</b> averages the coordinates.</p>
+    <p><b>Reading data plots:</b> a scatter plot is a list of points; a rising cloud means a positive relationship, a falling one a negative relationship.</p>`,
+    q: N("What is the distance between (0, 0) and (3, 4)?", 5, "√(3² + 4²) = √25 = 5.", "Use Pythagoras.") },
+  e: { h: "Vectors, dimensions and why the plane generalises", t: R`
+    <p>A point in the plane is a vector in $\mathbb{R}^2$. A dataset row with ten features is a point in $\mathbb{R}^{10}$. Distance, slope as a direction, and lines as sets of points all generalise: the Pythagorean distance becomes the Euclidean norm.</p>
+    <p><b>Line as a set.</b> $\{(x,y): ax+by=c\}$ works in any orientation, including vertical lines that $y=mx+b$ cannot express. In higher dimensions the same equation describes a plane or hyperplane, the boundary a linear classifier draws.</p>
+    <p><b>Scaling matters.</b> If x is in metres and y in millimetres, "distance" is dominated by y. Standardise features before using distance-based methods such as k-nearest neighbours or clustering.</p>`,
+    q: C("Why standardise features before computing distances between data points?", ["To make the numbers smaller", "So no single large-scale feature dominates the distance", "To remove all outliers", "Because distance only works for integers"], 1, "Large-unit features would otherwise decide almost the whole distance.") }
+});
+
+LV("functions-basics", {
+  b: { h: "A machine with an input and an output", t: R`
+    <p>A <b>function</b> takes an input and gives exactly one output. $f(x)=2x+1$ is a machine that doubles then adds one: $f(3)=7$.</p>
+    <p>The set of allowed inputs is the <b>domain</b>; the set of outputs is the <b>range</b>.</p>
+    <p>Every input must give <i>one</i> output. A table is a function if no input appears with two different outputs.</p>`,
+    q: N("If f(x) = 2x + 1, what is f(3)?", 7, "2 × 3 + 1 = 7.", "Replace x by 3.") },
+  a: { h: "Composition, inverses and the vertical-line test", t: R`
+    <p><b>Composition</b> chains machines: $(g\circ f)(x)=g(f(x))$. With $f(x)=x+1$ and $g(x)=x^2$, $g(f(3))=16$ but $f(g(3))=10$. Order matters.</p>
+    <p><b>Inverse</b> undoes a function: for $f(x)=2x+1$, $f^{-1}(y)=(y-1)/2$. Only functions that never repeat an output can be inverted.</p>
+    <p><b>Vertical-line test:</b> a graph is a function if no vertical line touches it twice. A circle fails it.</p>
+    <p><b>Domain limits:</b> no division by zero, no square root of a negative (in real numbers), no logarithm of zero or negatives.</p>`,
+    q: N("With f(x) = x + 1 and g(x) = x², what is g(f(3))?", 16, "f(3) = 4, then g(4) = 16.", "Work from the inside out.") },
+  e: { h: "Functions as the language of models", t: R`
+    <p>A machine-learning model is a function from features to a prediction. Training chooses the function from a family (lines, trees, networks) by minimising an error measure.</p>
+    <p><b>Properties that matter.</b> <i>Monotonic</i> (always rising or always falling), <i>convex</i> (a bowl shape, so one global minimum), <i>continuous</i> and <i>differentiable</i> (needed for gradient methods). Convex losses are easy to optimise; neural-network losses are not, which is why initialisation and learning rates matter.</p>
+    <p><b>Higher-order functions.</b> Code treats functions as values: <code>map</code>, <code>sorted(key=...)</code> and callbacks. The maths view (a function is an object you can pass around) and the code view are the same idea.</p>`,
+    q: C("Why do data scientists like convex loss functions?", ["They are always zero", "Any local minimum is the global minimum", "They need no data", "They are not differentiable"], 1, "A bowl shape has one lowest point, so gradient descent cannot get stuck elsewhere.") }
+});
+
+LV("graphing-functions", {
+  b: { h: "Sketching with a few key points", t: R`
+    <p>You can draw most simple graphs from just a few special points: where it crosses the y-axis (put $x=0$), where it crosses the x-axis (put $y=0$), and, for a parabola, its turning point.</p>
+    <p><b>Line:</b> $y=2x-6$ crosses the y-axis at $-6$ and the x-axis at $3$.</p>
+    <p><b>Parabola:</b> $y=x^2$ is a U shape with its lowest point at $(0,0)$.</p>`,
+    q: N("Where does y = 2x − 6 cross the x-axis? (x)", 3, "Set y = 0: 2x = 6, so x = 3.", "Put y = 0.") },
+  a: { h: "Vertex, discriminant and transformations", t: R`
+    <p>For $y=ax^2+bx+c$ the turning point (<b>vertex</b>) is at $x=-b/(2a)$. If $a>0$ the parabola opens upward (a minimum); if $a<0$ downward (a maximum).</p>
+    <p>The <b>discriminant</b> $b^2-4ac$ counts the x-intercepts: positive → two, zero → one (touching), negative → none.</p>
+    <p><b>Transformations:</b> $y=f(x)+k$ moves up by $k$; $y=f(x-h)$ moves right by $h$ (it feels backwards); $y=-f(x)$ flips over the x-axis; $y=a\,f(x)$ stretches vertically.</p>`,
+    q: N("For y = x² − 4x + 5, at which x is the vertex?", 2, "x = −b/(2a) = 4/2 = 2.", "Use x = −b/(2a).") },
+  e: { h: "Completing the square, symmetry and fitting curves", t: R`
+    <p><b>Completing the square</b> rewrites $x^2-4x+5=(x-2)^2+1$: the vertex $(2,1)$ and the minimum value $1$ can be read off directly. It is also how the quadratic formula is derived.</p>
+    <p><b>Symmetry.</b> A parabola is symmetric about its axis $x=-b/(2a)$, so if you know one point you automatically know its mirror image.</p>
+    <p><b>Fitting.</b> Three non-collinear points fix exactly one parabola. In data work you rarely want a perfect fit through every point; least squares finds the curve that is closest overall, and a polynomial of too high degree will chase noise (overfitting).</p>
+    <p><b>Beyond parabolas.</b> The same shifting and stretching rules apply to every function family (exponential, logarithm, sine), which makes graph sketching a reusable skill.</p>`,
+    q: N("Write y = x² − 4x + 5 as (x − 2)² + k. What is k?", 1, "(x − 2)² = x² − 4x + 4, so we need +1 more.", "Expand (x − 2)² and compare.") }
+});
+
+LV("sums-averages", {
+  b: { h: "Total, count and the average", t: R`
+    <p>The <b>sum</b> adds a list of numbers. The <b>mean</b> (average) shares the total evenly: $\text{mean}=\text{sum}/\text{count}$.</p>
+    <p>Scores 6, 8, 10: sum 24, count 3, mean 8.</p>
+    <p>The <b>median</b> is the middle value when sorted. It does not care about extreme values.</p>`,
+    q: N("What is the mean of 6, 8 and 10?", 8, "24 ÷ 3 = 8.", "Add them, then divide by how many.") },
+  a: { h: "Sigma notation, weighted means and outliers", t: R`
+    <p>The sigma sign is shorthand for a sum: $\sum_{i=1}^{n} x_i=x_1+x_2+\dots+x_n$. The mean is $\bar x=\frac1n\sum x_i$.</p>
+    <p><b>Weighted mean:</b> $\dfrac{\sum w_ix_i}{\sum w_i}$. A course graded 30% homework (90) and 70% exam (70) gives $0.3\cdot90+0.7\cdot70=76$.</p>
+    <p><b>Outliers.</b> One huge value drags the mean but barely moves the median: for 1, 2, 3, 4, 100 the mean is 22 and the median is 3. For skewed data (income, house prices) report the median.</p>
+    <p>A useful identity: the deviations from the mean always sum to zero.</p>`,
+    q: N("A course is 30% homework (score 90) and 70% exam (score 70). What is the final grade?", 76, "0.3 × 90 + 0.7 × 70 = 27 + 49 = 76.", "Multiply each score by its weight, then add.") },
+  e: { h: "Running means, numerical stability and vectorised sums", t: R`
+    <p><b>Running mean.</b> You can update a mean without storing all data: $\bar x_{n}=\bar x_{n-1}+\frac{x_n-\bar x_{n-1}}{n}$. This is the idea behind streaming statistics and the moving average in time series.</p>
+    <p><b>Numerical stability.</b> Adding a huge list of floats loses small digits. Libraries use pairwise summation (<code>numpy.sum</code>) or compensated summation (<code>math.fsum</code>) to keep the error tiny. The naive formula $\mathrm{E}[x^2]-\mathrm{E}[x]^2$ for variance can even go negative from rounding; use a stable algorithm (Welford) instead.</p>
+    <p><b>Vectorised view.</b> A sum is a dot product with a vector of ones, a mean is a dot product with $\frac1n$ ones, and a weighted mean is a dot product with the weights. In NumPy these are single fast calls, not loops.</p>`,
+    q: N("Mean so far of 2 values is 10. A third value 16 arrives. What is the new mean? (use the running-mean update)", 12, "10 + (16 − 10)/3 = 12.", "Add (new − old mean) divided by the new count.") }
+});
+})();

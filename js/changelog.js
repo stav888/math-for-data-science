@@ -3,6 +3,10 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+  { date: "2026-12-19", title: "New explanation screens with questions across math and Python", items: [
+    ["Powers and roots, percent, graphs, functions, divisibility and primes: new short screens with questions.", "#/l/powers-roots"],
+    ["Probability, vectors, eigenvalues, Newton method, plus Python loops, lists, functions and pandas basics."]
+  ] },
   { date: "2026-12-17", title: "Live picture beside the code", items: [
     ["Values and the Bellman Equation: edit the code and the 3 × 3 grid redraws itself (Full notes tab).", "#/l/rl-values"]
   ] },

@@ -412,7 +412,7 @@
     if (track === "python" && window.PY_PATHS) { pythonHome(); return; }
     const l = resumeTarget();
     const steps = l && window.GUIDED && window.GUIDED[l.id];
-    const askIdx = steps ? steps.map((s, k) => s.ask ? k : -1).filter(k => k >= 0).slice(0, 20) : [];
+    const askIdx = steps ? steps.map((s, k) => s.ask ? k : -1).filter(k => k >= 0).slice(0, 24) : [];
     const at = l ? Math.min(gpos[l.id] || 0, askIdx.length ? askIdx.length - 1 : 0) : 0;
     const resumed = !!(l && (gpos[l.id] || 0) > 0);
     // One clear next step (big card); everything else waits behind "All topics".
@@ -807,7 +807,7 @@
     const steps = window.GUIDED[l.id];
     const bank = [];
     steps.forEach((st, idx) => { if (st.ask) bank.push(idx); });
-    bank.splice(20);
+    bank.splice(24);
     const mix = a => {
       const b = a.slice();
       for (let k = b.length - 1; k > 0; k--) {

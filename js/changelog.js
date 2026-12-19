@@ -6,7 +6,8 @@
   { date: "2026-12-19", title: "New explanation screens with questions across math and Python", items: [
     ["SciPy ideas (optimise, integrate, curve fit, solve, stats), web API basics and more Python and pandas screens.", "#/l/gradient-descent"],
     ["Powers and roots, percent, graphs, functions, divisibility and primes: new short screens with questions.", "#/l/powers-roots"],
-    ["Probability, vectors, eigenvalues, Newton method, plus Python loops, lists, functions and pandas basics."]
+    ["Probability, vectors, eigenvalues, Newton method, plus Python loops, lists, functions and pandas basics."],
+    ["SQL joins and grouping, machine learning basics, neural nets, algorithms (Big-O, sorting, graphs), Bayes, graph shifts, rates and Python regex, closures, files and plotting.", "#/l/sql-join"]
   ] },
   { date: "2026-12-17", title: "Live picture beside the code", items: [
     ["Values and the Bellman Equation: edit the code and the 3 × 3 grid redraws itself (Full notes tab).", "#/l/rl-values"]

@@ -154,7 +154,7 @@ add("py-if", [
 if x > 20: print("big")
 elif x > 10: print("mid")
 else: print("small")</code></pre>`,
-    ask: C("What is printed?", ["big", "mid", "small", "nothing"], 1, "x > 20 is false; x > 10 is true.", null, ["Check in order."], R`x = 5 → small.`) }
+    ask: C("Which word does the elif example print?", ["big", "mid", "small", "nothing"], 1, "x > 20 is false; x > 10 is true.", null, ["Check in order."], R`x = 5 → small.`) }
 ]);
 add("py-numpy", [
   { t: R`<p>NumPy does math on a whole array at once, no loop needed.</p><pre><code>import numpy as np

@@ -58,6 +58,7 @@
       </article>`;
     }).join("") + `</div>`;
     typeset(box);
+    if (window.mountLvw) window.mountLvw(box);
 
     const refreshLocks = () => {
       box.querySelectorAll(".lv-tabbtn").forEach(tb => {

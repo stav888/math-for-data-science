@@ -2173,3 +2173,53 @@ button.vz-cell { cursor: pointer; }
 .lv-grid { border-collapse: collapse; margin: 10px 0; }
 .lv-grid th, .lv-grid td { border: 1px solid var(--rule); padding: 6px 12px; text-align: left; }
 .lv-grid th { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+
+/* Interactive widgets in the Beginner -> Expert tab (arithmetic) */
+.lvw { margin: 16px 0 6px; }
+.lvw-h { margin: 18px 0 4px; font-size: 1rem; }
+.lvw-box { border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; background: color-mix(in srgb, var(--paper) 94%, var(--accent-tint)); }
+.lvw-label { margin: 0 0 8px; color: var(--ink-soft); font-size: .92rem; }
+.lvw-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.lvw-in { flex: 1 1 220px; min-width: 0; font: 1.05rem var(--mono); padding: 8px 10px; border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--paper); color: var(--ink); }
+.lvw-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.lvw-chip { font: .85rem var(--mono); padding: 4px 10px; border: 1px solid var(--rule-strong); border-radius: 999px; background: var(--paper); color: var(--ink); cursor: pointer; }
+.lvw-chip:hover, .lvw-chip.on { background: var(--accent-tint); border-color: var(--accent); color: var(--accent); }
+.lvw-err { color: var(--bad); margin: 6px 0; font-weight: 600; }
+.lvw-trace { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 8px; }
+.lvw-trace li { display: grid; gap: 2px; padding: 8px 10px; border-left: 3px solid var(--rule-strong); background: var(--paper); border-radius: 0 8px 8px 0; }
+.lvw-rung { font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-faint); }
+.lvw-note { color: var(--ink-soft); font-size: .92rem; }
+.lvw-line { font: 1.1rem var(--mono); }
+.lvw-line mark, .lvw-trace mark { background: var(--warn-tint); color: var(--ink); padding: 0 3px; border-radius: 4px; }
+.lvw-start { border-left-color: var(--accent) !important; }
+.lvw-final { border-left-color: var(--good) !important; font: 1.15rem var(--mono); }
+.lvw-doneTag { font: 700 .72rem var(--sans); color: var(--good); background: var(--good-tint); padding: 2px 8px; border-radius: 999px; margin-left: 8px; }
+.lvw-py { margin: 6px 0 0; color: var(--ink-soft); }
+.lvw-svg { width: 100%; max-width: 560px; color: var(--ink); display: block; }
+.lvw-fields label { display: inline-flex; gap: 6px; align-items: center; font-size: .92rem; }
+.lvw-fields input, .lvw-fields select { padding: 5px 8px; border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--paper); color: var(--ink); font: 1rem var(--mono); width: auto; }
+.lvw-fields input[type=number] { width: 4.5em; }
+.lvw-read { margin: 6px 0 0; }
+.lvw-grid { border-collapse: collapse; margin: 6px 0 10px; font: 1rem var(--mono); }
+.lvw-grid th, .lvw-grid td { border: 1px solid var(--rule-strong); padding: 6px 16px; text-align: center; }
+.lvw-grid .pos, .pos { color: var(--good); font-weight: 700; }
+.lvw-grid .neg, .neg { color: var(--bad); font-weight: 700; }
+.lvw-slide { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.lvw-traps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.lvw-trap { border: 1px solid var(--rule); border-radius: 12px; padding: 12px 14px; background: var(--paper); }
+.lvw-trap h4 { margin: 0 0 6px; font-size: .98rem; }
+.lvw-eq { font: 1.05rem var(--mono); margin: 4px 0; }
+.lvw-bad { color: var(--bad); }
+.lvw-good { color: var(--good); }
+.lvw-prob { margin: 10px 0; }
+.lvw-big { font: 1.4rem var(--mono); }
+.lvw-fb { margin: 6px 0; padding: 8px 10px; border-radius: 8px; }
+.lvw-fb.good { background: var(--good-tint); color: var(--good); }
+.lvw-fb.bad { background: var(--bad-tint); color: var(--bad); }
+.lvw-stats { margin: 10px 0 4px; color: var(--ink-soft); font-size: .92rem; }
+.lvw-hist { display: flex; gap: 5px; min-height: 14px; margin: 0; }
+.lvw-dot { width: 12px; height: 12px; border-radius: 3px; }
+.lvw-dot.g { background: var(--good); }
+.lvw-dot.p { background: var(--bad); opacity: .7; }
+.lvw-trace li.lvw-final { display: flex; align-items: baseline; gap: 8px; }
+.lvw-doneTag { margin-left: auto; }

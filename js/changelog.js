@@ -3,6 +3,11 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+  { date: "2026-12-20", title: "Numbers & Order of Operations: interactive tools", items: [
+    ["Step-by-step solver: type any expression and watch one operation at a time, with the Python version at the end.", "#/l/arithmetic"],
+    ["Number line you can move, a sign-rule slider, four classic traps you can step through, and practice problems that never run out (hint after one miss, full solution after two).", "#/l/arithmetic"],
+    "All three tabs (Beginner, Advanced, Expert) are now open from the start."
+  ] },
   { date: "2026-12-20", title: "Numbers & Order of Operations: one step at a time", items: [
     ["In Beginner, Advanced and Expert, each idea is its own step with a check before Next. Advanced opens after Beginner, and Expert after Advanced.", "#/l/arithmetic"]
   ] },

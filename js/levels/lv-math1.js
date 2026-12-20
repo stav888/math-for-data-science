@@ -29,12 +29,15 @@ LV("arithmetic", {
     { h: "Negative numbers on a line", t: R`
       <p>Zero sits in the middle. Numbers to the right are positive, numbers to the left are negative. Adding moves you right. Subtracting moves you left.</p>
       ${LINE}
-      <p>The blue dot is $2$. The coral dot is $-3$. Start at $2$ and subtract $5$: five steps left, past zero, land on $-3$.</p>`,
+      <p>The blue dot is $2$. The coral dot is $-3$. Start at $2$ and subtract $5$: five steps left, past zero, land on $-3$.</p>
+      <div class="lvw" data-lvw="numline"></div>`,
       q: N("What is $2 - 5$?", -3, "Five steps left from 2 land on −3.", "Move left on the line.") },
     { h: "One order for every line", t: R`
       <p>$2 + 3 \times 4$ is $20$ if you go left to right, and $14$ if you multiply first. One line needs one answer, so everyone uses the same ladder. Do the highest rung that still has work:</p>
       <ol class="lv-ladder"><li><b>Brackets</b></li><li><b>Powers and roots</b></li><li><b>Multiply and divide</b>, left to right</li><li><b>Add and subtract</b>, left to right</li></ol>
-      <p>Multiplication is repeated addition, so it sits on a higher rung. That is why $2 + 3 \times 4$ reads as "two plus three fours".</p>`,
+      <p>Multiplication is repeated addition, so it sits on a higher rung. That is why $2 + 3 \times 4$ reads as "two plus three fours".</p>
+      <h4 class="lvw-h">Try it: watch one operation at a time</h4>
+      <div class="lvw" data-lvw="solver"></div>`,
       q: C("In $2 + 3 \\times 4$, which operation runs first?", ["Add $2 + 3$", "Multiply $3 \\times 4$", "Go strictly left to right", "There is no agreed order"], 1, "Multiply is above add on the ladder, so $3 \\times 4 = 12$, then $2 + 12 = 14$.", "Which rung is higher?") },
     { h: "A line with no brackets", t: R`
       <div class="lv-ex"><b>Worked: $10 - 4 \times 2 + 6 \div 3$</b>
@@ -46,7 +49,11 @@ LV("arithmetic", {
       <div class="lv-ex"><b>Worked: $(7 + 3) \times 2 - 4$</b>
         <ol class="lv-calc"><li>Brackets first: $7 + 3 = 10$.</li><li>The line is $10 \times 2 - 4$.</li><li>Multiply: $20$. Then subtract: $16$.</li></ol>
         <p>Without the brackets, $7 + 3 \times 2 - 4$ is $9$. The brackets moved the addition above the multiply.</p></div>`,
-      q: N("What is $(5 + 1) \\times 3 - 2$?", 16, "Bracket: 5 + 1 = 6. Multiply: 6 × 3 = 18. Subtract: 18 − 2 = 16.", "Brackets, then multiply, then subtract.") }
+      q: N("What is $(5 + 1) \\times 3 - 2$?", 16, "Bracket: 5 + 1 = 6. Multiply: 6 × 3 = 18. Subtract: 18 − 2 = 16.", "Brackets, then multiply, then subtract.") },
+    { h: "Practice that never runs out", t: R`
+      <p>Pick a level and keep going. A wrong answer gives a hint; a second miss shows every step. Green dots are answers right the first time.</p>
+      <div class="lvw" data-lvw="practice"></div>`,
+      q: N("What is $15 - 3 \\times 2 + 1$?", 10, "Multiply first: 3 × 2 = 6. Then 15 − 6 + 1 = 10, left to right.", "Multiply, then go left to right.") }
   ] },
   a: { h: "Sign rules, powers and why the order exists", steps: [
     { h: "Sign rules", t: R`
@@ -54,7 +61,8 @@ LV("arithmetic", {
       <table class="lv-grid"><tr><th>Operation</th><th>Result</th><th>Example</th></tr>
         <tr><td>same signs</td><td>positive</td><td>$(-3)\times(-4)=12$</td></tr>
         <tr><td>different signs</td><td>negative</td><td>$(-3)\times 4=-12$</td></tr>
-        <tr><td>divide</td><td>same rule</td><td>$-12\div(-3)=4$</td></tr></table>`,
+        <tr><td>divide</td><td>same rule</td><td>$-12\div(-3)=4$</td></tr></table>
+      <div class="lvw" data-lvw="signs"></div>`,
       q: N("What is $(-3) \\times 4$?", -12, "Different signs give a negative product: −12.", "One flip, so the result is negative.") },
     { h: "A minus in front of a power", t: R`
       <p>A power binds tighter than a minus sign written in front of it. $-3^2$ means $-(3^2) = -9$. With brackets, $(-3)^2 = (-3)\times(-3) = 9$. The brackets are the whole difference.</p>`,
@@ -69,7 +77,11 @@ LV("arithmetic", {
       q: N("What is $4 + (2 + 3)^2$?", 29, "Bracket: 2 + 3 = 5. Power: 5² = 25. Add: 4 + 25 = 29.", "Finish the bracket, then the power, then the add.") },
     { h: "A fraction bar is a hidden bracket", t: R`
       <p>In $\dfrac{6+2}{4-2}$ the top and the bottom are each finished first: $\dfrac{8}{2} = 4$. In a calculator or in code, write <code>(6+2)/(4-2)</code>. Without those brackets, <code>6+2/4-2</code> is a different line.</p>`,
-      q: N("What is $(6 + 2) / (4 - 2)$?", 4, "Top: 8. Bottom: 2. 8 ÷ 2 = 4.", "Work out each side of the bar before you divide.") }
+      q: N("What is $(6 + 2) / (4 - 2)$?", 4, "Top: 8. Bottom: 2. 8 ÷ 2 = 4.", "Work out each side of the bar before you divide.") },
+    { h: "Four traps that catch almost everyone", t: R`
+      <p>Each card shows the common wrong answer (struck out) and the right one. Press <b>Step through it</b> to watch the line shrink.</p>
+      <div class="lvw" data-lvw="traps"></div>`,
+      q: N("What is $10 - 4 + 2$?", 8, "Same rung, left to right: 10 − 4 = 6, then 6 + 2 = 8.", "Do not add first.") }
   ] },
   e: { h: "Properties, integer division and floating-point reality", steps: [
     { h: "The laws, and a fast product", t: R`

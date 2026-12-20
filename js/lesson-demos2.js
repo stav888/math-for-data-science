@@ -184,6 +184,36 @@
     return out;
   } });
 
+  mk("factorization", { exprF: `Find the prime factors, HCF and LCM of <span class="dm-math">{a}</span> and <span class="dm-math">{b}</span>`, expr: `Prime factors, HCF and LCM<br><span class="dm-math">a = {a}</span><br><span class="dm-math">b = {b}</span>`, fields: [n("a", "a", 24), n("b", "b", 36)], solve: ({ a, b }) => {
+    if (!Number.isInteger(a) || !Number.isInteger(b) || a < 1 || b < 1) return "Use whole numbers of at least 1.";
+    const pf = n => { const out = []; let x = n, d = 2; while (d * d <= x) { while (x % d === 0) { out.push(d); x /= d; } d++; } if (x > 1) out.push(x); return out; };
+    const g = gcd(a, b), l = a / g * b;
+    return [
+      ["Prime factors of a", `${R(a)} = <b>${pf(a).join(" × ") || "1"}</b>`],
+      ["Prime factors of b", `${R(b)} = <b>${pf(b).join(" × ") || "1"}</b>`],
+      ["HCF (biggest shared factor)", `<b>${R(g)}</b>`],
+      ["LCM (smallest shared multiple)", `<b>${R(l)}</b>`],
+      ["Check", `HCF × LCM = ${R(g)} × ${R(l)} = ${R(g * l)}, and a × b = ${R(a * b)}.`]
+    ];
+  } });
+
+  mk("irrational-numbers", { exprF: `Turn <span class="dm-math">{t}/{b}</span> into a decimal, and place √<span class="dm-math">{n}</span>`, expr: `Fraction to decimal, and place a square root<br><span class="dm-math">{t}/{b}</span><br>√<span class="dm-math">{n}</span>`, fields: [n("t", "top", 1), n("b", "bottom", 3), Object.assign(n("n", "under √", 20), { opt: 1 })], solve: ({ t, b, n }) => {
+    if (!Number.isInteger(t) || !Number.isInteger(b) || b === 0) return "Use whole numbers, and a bottom that is not 0.";
+    let d = Math.abs(b) / gcd(t, b); while (d % 2 === 0) d /= 2; while (d % 5 === 0) d /= 5;
+    const kind = d === 1 ? "terminating" : "repeating";
+    const out = [
+      ["Decimal", `${R(t)}/${R(b)} = <b>${R(t / b)}</b> (${kind})`],
+      ["Kind", kind === "terminating" ? "The decimal stops, so it is rational." : "The decimal repeats, so it is still rational."]
+    ];
+    if (n === null) return out;
+    if (!Number.isInteger(n) || n < 0) return out.concat([["Square root", "Use a whole number of at least 0 under the root."]]);
+    const lo = Math.floor(Math.sqrt(n)), hi = lo + 1, s = Math.sqrt(n);
+    if (lo * lo === n) out.push(["Square root", `√${R(n)} = <b>${R(lo)}</b> (a perfect square, so rational)`]);
+    else out.push(["Square root", `√${R(n)} ≈ <b>${R(s)}</b>, between ${R(lo)} and ${R(hi)} (not a perfect square, so irrational)`],
+      ["Check the squares", `${R(lo)}² = ${R(lo * lo)} < ${R(n)} < ${R(hi * hi)} = ${R(hi)}²`]);
+    return out;
+  } });
+
   mk("variables-equations", { graph: ({ a, b, c }) => { if (!a) return null; const x = (c - b) / a; return { xr: [x - 4, x + 4], fn: [{ f: t => a * t + b }, { f: () => c, c: "#f56565", dash: true }], pts: [[x, c]], note: "Blue: y = ax + b. Dashed red: y = c. They meet at the solution x." }; }, exprF: `Solve <span class="dm-math">{a}x + {b} = {c}</span> for x`, expr: `Solve <span class="dm-math">{a}x + {b} = {c}</span> for x`, fields: [n("a", "a", 3), n("b", "b", 4), n("c", "c", 19)], solve: ({ a, b, c }) => {
     if (!a) return "a can't be 0 (then x disappears).";
     const x = (c - b) / a;

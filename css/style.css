@@ -2216,6 +2216,19 @@ button.vz-cell { cursor: pointer; }
 .lvw-trace li { display: grid; gap: 2px; padding: 8px 10px; border-left: 3px solid var(--rule-strong); background: var(--paper); border-radius: 0 8px 8px 0; }
 .lvw-rung { font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-faint); }
 .lvw-note { color: var(--ink-soft); font-size: .92rem; }
+.lvw-tree { text-align: center; }
+.lvw-tree-root { display: inline-block; font: 1.25rem var(--mono); padding: 6px 14px; border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--paper); }
+.lvw-tree-conn { width: 1px; height: 14px; margin: 0 auto; background: var(--rule-strong); }
+.lvw-tree-leaves { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0; }
+.lvw-hcf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 10px 0; }
+.lvw-hcf-grid > div { border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; background: var(--sand); display: grid; gap: 4px; }
+.lvw-hcf-grid span { color: var(--ink-soft); font-size: .85rem; }
+.lvw-hcf-grid b { font: 1.35rem var(--mono); font-weight: 500; }
+.lvw-dec-val { font: 1.35rem var(--mono); margin: 10px 0 4px; }
+.lvw-dec-kind { margin: 0 0 8px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--rule); display: inline-block; }
+.lvw-dec-kind.terminating { border-color: var(--accent); color: var(--accent); background: var(--accent-tint); }
+.lvw-dec-kind.repeating { color: var(--ink-soft); }
+.lvw-bracket .lvw-fb { min-height: 1.4em; }
 .lvw-line { font: 1.1rem var(--mono); }
 .lvw-line mark, .lvw-trace mark { background: var(--accent-tint); color: var(--ink); padding: 0 3px; border-radius: 4px; }
 .lvw-start { border-left-color: var(--accent) !important; }

@@ -3,6 +3,10 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+  { date: "2026-12-20", title: "Two new Math lessons from the CodeSignal gap map", items: [
+    ["Factors, Primes & Divisibility: factor trees, divisibility shortcuts, HCF/LCM, with interactive tools and Guided steps.", "#/l/factorization"],
+    ["Rational & Irrational Numbers: terminating vs repeating decimals, placing square roots, and why √2 is not a fraction.", "#/l/irrational-numbers"]
+  ] },
   { date: "2026-12-20", title: "Every Math lesson now has exercises in its Beginner → Expert steps", items: [
     ["All 50 Math lessons got step-by-step practice built from their own questions, with hints and a full solution.", "#/l/powers-roots"],
     ["The three lessons with hand-written exercises (Numbers & Order of Operations, Vectors, Linear Regression) keep theirs.", "#/l/arithmetic"]

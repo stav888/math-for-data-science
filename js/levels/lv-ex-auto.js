@@ -52,9 +52,10 @@
       };
     });
   };
-  // Math only: these are the lessons defined by lv-math1..lv-math5.
+  // Math only: these are the lessons defined by lv-math1..lv-math6.
   const MATH = {
-    arithmetic: 1, "fractions-percent": 1, "powers-roots": 1, "variables-equations": 1,
+    arithmetic: 1, "fractions-percent": 1, "powers-roots": 1, factorization: 1,
+    "irrational-numbers": 1, "variables-equations": 1,
     "graphs-coordinates": 1, "functions-basics": 1, "graphing-functions": 1, "sums-averages": 1,
     vectors: 1, "linear-combinations": 1, "dot-product": 1, matrices: 1,
     "linear-transformations": 1, "linear-systems": 1, eigen: 1, svd: 1, norms: 1, distances: 1,

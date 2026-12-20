@@ -1,6 +1,8 @@
 // "In plain words": a no-formula explanation of every lesson, shown at Beginner level.
 // idea = the idea in everyday language, eg = an everyday example, pre = basics lesson to read first.
 window.PLAIN = {
+  "factorization": {"idea":"Every whole number above 1 is built from primes. Split it into primes and you can read off shared factors (HCF) and shared multiples (LCM).","eg":"Simplifying 18/24: both divide by 6, so it becomes 3/4.","pre":"arithmetic"},
+  "irrational-numbers": {"idea":"A rational number is a fraction: its decimal stops or repeats. An irrational number is not a fraction: its decimal goes on forever with no repeating block.","eg":"√2 is the diagonal of a 1-by-1 square; it never settles into a neat fraction.","pre":"fractions-percent"},
   "logarithms": {"idea":"A logarithm counts how many times you multiply to reach a number.","eg":"Money that doubles every year: the log says how many years until it is 8 times bigger (3).","pre":"powers-roots"},
   "expected-value": {"idea":"The expected value is what you get on average if you repeat something many times.","eg":"A ticket that wins 10 one time in five is worth 2 on average.","pre":"probability-rules"},
   "combinatorics": {"idea":"Counting rules tell you how many ways something can happen.","eg":"3 shirts and 2 pairs of trousers make 6 outfits.","pre":"sample-space"},

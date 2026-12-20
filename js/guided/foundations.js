@@ -61,6 +61,42 @@ Object.assign(GUIDED, {
       ["Power 0 means: multiply no 7s at all.", "The starting value of a product is 1.", "So 7⁰ = 1."], R`$100^0 = 1$ too.`) }
 ],
 
+"factorization": [
+  { t: R`<p>A <b>factor</b> divides a number with no leftover. The factors of 12 are 1, 2, 3, 4, 6 and 12. They come in pairs: $1\times12$, $2\times6$, $3\times4$.</p>`,
+    ask: Q("How many factors does 12 have?", 6, "1, 2, 3, 4, 6 and 12: six in total.", "List the factor pairs.",
+      ["Pairs: 1×12, 2×6, 3×4.", "That is six numbers.", "Answer: 6."], R`Factors of 8: 1, 2, 4, 8 → four.`) },
+  { t: R`<p>A <b>prime</b> has exactly two factors: 1 and itself. 2, 3, 5, 7, 11… A number with more factors is <b>composite</b>. The number 1 is neither.</p>`,
+    ask: CQ("Which of these is prime?", ["9", "15", "17", "21"], 2, "17 has only the factors 1 and 17.", "Try dividing by 2, 3 and 5.",
+      ["9 = 3×3, 15 = 3×5, 21 = 3×7.", "17 has no smaller factors.", "So 17 is prime."], R`$13$ is prime; $25 = 5\times5$ is not.`) },
+  { t: R`<p>A <b>factor tree</b> splits a number until every leaf is prime. For 48: keep splitting to get $48 = 2^4 \times 3$.</p>`,
+    ask: CQ("What is 48 as a product of primes?", ["$2^4 \\times 3$", "$2^3 \\times 6$", "$4 \\times 12$", "$2^2 \\times 3^2$"], 0, "48 = 2×2×2×2×3 = 2⁴ × 3.", "Keep splitting until every factor is prime.",
+      ["48 = 6 × 8, then split both.", "6 = 2×3 and 8 = 2×2×2.", "Altogether: 2⁴ × 3."], R`$60 = 2^2 \\times 3 \\times 5$.`) },
+  { t: R`<p><b>Divisibility by 3:</b> add the digits. If that sum is a multiple of 3, so is the number. For 132: $1+3+2 = 6$.</p>`,
+    ask: CQ("Is 132 divisible by 3?", ["No, it is odd", "Yes, because 1+3+2 = 6", "No, because it ends in 2", "Only if it ends in 0"], 1, "The digits add to 6, a multiple of 3.", "Add the digits.",
+      ["Add: 1 + 3 + 2 = 6.", "6 is a multiple of 3.", "So 132 is divisible by 3."], R`$141$: $1+4+1 = 6$, so yes.`) },
+  { t: R`<p>The <b>HCF</b> is the biggest number that divides both. For 24 and 36 it is 12. You use it to simplify a fraction: divide top and bottom by the HCF.</p>`,
+    ask: Q("What is the HCF of 24 and 36?", 12, "The largest number dividing both is 12.", "List common factors, pick the largest.",
+      ["Factors of 24 include 12.", "36 ÷ 12 = 3, so 12 divides both.", "Answer: 12."], R`HCF of 18 and 24 is 6.`) }
+],
+
+"irrational-numbers": [
+  { t: R`<p>A <b>rational</b> number is a fraction of two whole numbers. The same value can be a decimal or a percent: $\frac{1}{2} = 0.5 = 50\%$.</p>`,
+    ask: CQ("Which of these is a rational number?", ["$\\sqrt{2}$", "$\\pi$", "$\\frac{3}{7}$", "A decimal that never repeats"], 2, "3/7 is a fraction, so it is rational.", "Look for a fraction of two whole numbers.",
+      ["√2 and π are not fractions.", "3/7 is a fraction of whole numbers.", "So 3/7 is rational."], R`$0.25 = 1/4$ is rational too.`) },
+  { t: R`<p>Divide the top by the bottom. $\frac{1}{4} = 0.25$ <b>stops</b>. $\frac{2}{3} = 0.666\ldots$ <b>repeats</b>. Both are still rational.</p>`,
+    ask: CQ("The decimal 0.121212… is…", ["irrational", "rational", "a whole number", "not a real number"], 1, "It repeats the block 12, so it is a fraction.", "A repeating decimal is always rational.",
+      ["The block 12 repeats forever.", "Repeating decimals come from fractions.", "So it is rational."], R`$0.333\\ldots = 1/3$.`) },
+  { t: R`<p>An <b>irrational</b> number is not a fraction. Its decimal never stops and never repeats. $\sqrt{2}$ and $\pi$ are irrational. For a whole number $n$, $\sqrt{n}$ is either a whole number or irrational.</p>`,
+    ask: CQ("Which of these is irrational?", ["$\\sqrt{36}$", "$\\sqrt{49}$", "$\\sqrt{20}$", "$\\sqrt{100}$"], 2, "20 is not a perfect square, so √20 is irrational.", "Which number is not a perfect square?",
+      ["36, 49 and 100 are perfect squares.", "20 is not.", "So √20 is irrational."], R`$\\sqrt{9} = 3$ is rational; $\\sqrt{10}$ is not.`) },
+  { t: R`<p>To place $\sqrt{50}$, compare squares: $7^2 = 49$ and $8^2 = 64$. So $\sqrt{50}$ sits between 7 and 8.</p>`,
+    ask: Q("Between which two whole numbers does √50 lie? Give the smaller one.", 7, "7² = 49 and 8² = 64, so √50 is between 7 and 8.", "Find the perfect squares around 50.",
+      ["7² = 49, just under 50.", "8² = 64, above 50.", "So the smaller whole number is 7."], R`$\\sqrt{30}$ sits between 5 and 6.`) },
+  { t: R`<p>A long list of decimal digits is <b>not</b> proof of irrationality. $\frac{1}{17}$ has a long repeating block but is still rational.</p>`,
+    ask: CQ("A decimal shows 50 digits with no obvious pattern. Is it certainly irrational?", ["Yes, long means irrational", "No, the repeating block may be longer than 50 digits", "Yes, unless it is π", "Only if it is negative"], 1, "A rational can have a very long repeating block.", "Think of 1/17.",
+      ["You only saw 50 digits.", "The repeat might start later.", "So you cannot be sure yet."], R`$1/17$ repeats every 16 digits.`) }
+],
+
 "variables-equations": [
   { t: R`<p>A <b>variable</b> is a letter that holds a number. If $x = 3$, then $2x + 1$ means $2 \times 3 + 1$.</p>`,
     ask: Q("If x = 3, what is 2x + 1?", 7, "2 × 3 + 1 = 6 + 1 = 7.", "Replace x with 3.",

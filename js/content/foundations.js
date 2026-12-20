@@ -4,7 +4,7 @@ COURSE.modules.push({
   id: "foundations",
   title: "Start Here: The Basics",
   icon: "start",
-  desc: "Zero experience needed. Arithmetic, fractions, powers, equations, graphs, functions and averages.",
+  desc: "Zero experience needed. Arithmetic, fractions, factors, irrational numbers, powers, equations, graphs, functions and averages.",
   lessons: [
 {
   id: "arithmetic",
@@ -123,6 +123,84 @@ print((3**2 + 4**2) ** 0.5)   # 5.0</code></pre>`,
     { q: "What is $\\sqrt{100} - \\sqrt{36}$?", options: ["4", "8", "64", "2"], answer: 0, explain: "sqrt(100) = 10 and sqrt(36) = 6, so 10 - 6 = 4." },
     { q: "What is $(-2)^4$?", options: ["-16", "16", "-8", "8"], answer: 1, explain: "Multiply -2 four times: (-2)(-2)(-2)(-2) = 16. An even power makes a negative base positive." },
     { q: "If $x^2 = 25$, what are the possible values of $x$?", options: ["Only 5", "Only -5", "5 and -5", "12.5"], answer: 2, explain: "Both 5 x 5 = 25 and (-5) x (-5) = 25, so x can be 5 or -5." }
+  ]
+},
+{
+  id: "factorization",
+  title: "Factors, Primes & Divisibility",
+  summary: "Break a number into primes, then read off HCF, LCM and divisibility.",
+  tags: ["factors", "primes", "hcf", "lcm", "divisibility", "basics"],
+  body: R`
+<p>A <b>factor</b> divides a number exactly. The factors of 12 are 1, 2, 3, 4, 6 and 12. A <b>prime</b> number has only two factors, 1 and itself: 2, 3, 5, 7, 11…</p>
+
+<h2>Break a number into primes</h2>
+<p>A factor tree splits a number until only primes are left. For 48: $48 = 2 \times 2 \times 2 \times 2 \times 3 = 2^4 \times 3$. Every whole number above 1 has exactly one such prime factorization.</p>
+
+<h2>Divisibility shortcuts</h2>
+<ul>
+  <li><b>2:</b> the last digit is even.</li>
+  <li><b>3:</b> the digits add to a multiple of 3.</li>
+  <li><b>5:</b> the last digit is 0 or 5.</li>
+  <li><b>9:</b> the digits add to a multiple of 9.</li>
+</ul>
+<p>132 is divisible by 3 because $1+3+2 = 6$.</p>
+
+<h2>HCF and LCM</h2>
+<ul>
+  <li>The <b>HCF</b> is the biggest number dividing both: $\mathrm{HCF}(24,36) = 12$.</li>
+  <li>The <b>LCM</b> is the smallest number both divide into: $\mathrm{LCM}(24,36) = 72$.</li>
+</ul>
+<p>HCF simplifies fractions ($\frac{18}{24} = \frac{3}{4}$); LCM gives a common bottom for adding them.</p>
+
+<h2>Try it in Python</h2>
+<pre><code>import math
+print(math.gcd(24, 36))   # 12
+print(24 * 36 // math.gcd(24, 36))  # 72, the LCM</code></pre>`,
+  quiz: [
+    { q: "How many factors does 12 have?", options: ["4", "5", "6", "12"], answer: 2, explain: "1, 2, 3, 4, 6 and 12, so six." },
+    { q: "Which of these is prime?", options: ["9", "15", "17", "21"], answer: 2, explain: "17 has only the factors 1 and 17." },
+    { q: "What is 48 as a product of primes?", options: ["$2^4 \\times 3$", "$2^3 \\times 6$", "$4 \\times 12$", "$2^2 \\times 3^2$"], answer: 0, explain: "48 = 2 × 2 × 2 × 2 × 3 = 2^4 × 3." },
+    { q: "Is 132 divisible by 3?", options: ["No, it is odd", "Yes, because 1+3+2 = 6", "No, because it ends in 2", "Only if it ends in 0"], answer: 1, explain: "The digits add to 6, a multiple of 3." },
+    { q: "What is the HCF of 24 and 36?", options: ["6", "12", "18", "72"], answer: 1, explain: "The largest number dividing both is 12." },
+    { q: "What is the LCM of 24 and 36?", options: ["12", "48", "72", "864"], answer: 2, explain: "The smallest common multiple is 72." },
+    { q: "Simplify 18/24 to lowest terms.", options: ["9/12", "3/4", "6/8", "2/3"], answer: 1, explain: "Divide both by their HCF, 6." },
+    { q: "Is 145 divisible by 5?", options: ["No, it is odd", "Yes, it ends in 5", "Only if it ends in 0", "No, the digits do not add to 5"], answer: 1, explain: "A number is divisible by 5 when its last digit is 0 or 5." },
+    { q: "What is 1/6 + 1/8 as a fraction over 24?", options: ["5/24", "6/24", "7/24", "8/24"], answer: 2, explain: "LCM of 6 and 8 is 24: 4/24 + 3/24 = 7/24." },
+    { q: "What is the smallest prime factor of 91?", options: ["3", "5", "7", "13"], answer: 2, explain: "91 = 7 × 13, so the smallest prime factor is 7." }
+  ]
+},
+{
+  id: "irrational-numbers",
+  title: "Rational & Irrational Numbers",
+  summary: "Decimals that stop or repeat, and numbers that never do.",
+  tags: ["rational", "irrational", "decimals", "square roots", "basics"],
+  body: R`
+<p>A <b>rational</b> number is a fraction $\frac{a}{b}$ of two whole numbers. Its decimal either <b>stops</b> ($\frac{1}{4} = 0.25$) or <b>repeats</b> ($\frac{2}{3} = 0.666\ldots$).</p>
+
+<h2>Irrational numbers</h2>
+<p>An <b>irrational</b> number is not a fraction. Its decimal goes on forever with no repeating block. $\sqrt{2} = 1.41421\ldots$ and $\pi = 3.14159\ldots$ are irrational.</p>
+
+<h2>Square roots of whole numbers</h2>
+<p>For a whole number n, $\sqrt{n}$ is either a whole number (when n is a perfect square) or irrational. $\sqrt{49} = 7$, but $\sqrt{20}$ is irrational. To place $\sqrt{20}$, note $4^2 = 16 < 20 < 25 = 5^2$, so it lies between 4 and 5.</p>
+
+<h2>A long decimal is not proof</h2>
+<p>$\frac{1}{17}$ has a long repeating block but is still rational. No finite peek at decimal digits proves irrationality; you must prove no fraction exists.</p>
+
+<h2>Try it in Python</h2>
+<pre><code>print(1 / 4)     # 0.25, stops
+print(2 / 3)     # 0.6666666666666666, repeats
+print(20 ** 0.5) # 4.47213595499958, irrational</code></pre>`,
+  quiz: [
+    { q: "Which of these is a rational number?", options: ["$\\sqrt{2}$", "$\\pi$", "$\\frac{3}{7}$", "A decimal that never repeats"], answer: 2, explain: "3/7 is a fraction, so it is rational." },
+    { q: "The decimal 0.121212… is…", options: ["irrational", "rational", "a whole number", "not a real number"], answer: 1, explain: "It repeats the block 12, so it is a fraction (4/33)." },
+    { q: "Which fraction has a terminating decimal?", options: ["$\\frac{1}{6}$", "$\\frac{1}{7}$", "$\\frac{3}{8}$", "$\\frac{2}{9}$"], answer: 2, explain: "8 = 2³, so 3/8 = 0.375 stops." },
+    { q: "Which of these is irrational?", options: ["$\\sqrt{36}$", "$\\sqrt{49}$", "$\\sqrt{20}$", "$\\sqrt{100}$"], answer: 2, explain: "20 is not a perfect square, so √20 is irrational." },
+    { q: "Between which two whole numbers does √50 lie?", options: ["5 and 6", "6 and 7", "7 and 8", "8 and 9"], answer: 2, explain: "7² = 49 and 8² = 64, so √50 is between 7 and 8." },
+    { q: "A decimal shows 50 digits with no pattern. Is it certainly irrational?", options: ["Yes, long means irrational", "No, the repeating block may be longer", "Yes, unless it is π", "Only if it is negative"], answer: 1, explain: "A rational can have a very long repeating block." },
+    { q: "What is the smallest whole number greater than √120?", options: ["10", "11", "12", "13"], answer: 1, explain: "11² = 121, so √120 is just under 11." },
+    { q: "Why can a computer not store √2 exactly?", options: ["It is negative", "It needs infinitely many non-repeating digits", "Computers only store integers", "Because it is a fraction"], answer: 1, explain: "An infinite non-repeating decimal cannot fit in finite digits." },
+    { q: "Which number lies between 1/3 and 1/2?", options: ["$\\frac{5}{12}$", "$\\frac{2}{5}$", "$\\frac{3}{5}$", "$\\frac{1}{4}$"], answer: 0, explain: "Their average is 5/12." },
+    { q: "What is 1/4 as a decimal?", options: ["0.14", "0.25", "0.4", "2.5"], answer: 1, explain: "1 divided by 4 is 0.25." }
   ]
 },
 {

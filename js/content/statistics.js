@@ -12,21 +12,24 @@ COURSE.modules.push({
   summary: "Summarizing a dataset: center, spread and position.",
   tags: ["mean", "median", "mode", "variance", "standard deviation", "iqr", "quantile", "outlier"],
   body: R`
+<p><b>Descriptive statistics</b> turn a raw list of numbers into a short story: where the data sits, how spread out it is, and which points look unusual. You are not yet claiming anything about a larger population — only summarizing what you have.</p>
+
 <h2>Measures of central tendency</h2>
 <ul>
   <li><b>Mean</b>: $\bar{x} = \frac{1}{n}\sum x_i$, the balance point; sensitive to outliers.</li>
   <li><b>Median</b>: the middle value after sorting, robust to outliers.</li>
   <li><b>Mode</b>: the most frequent value, useful for categorical data.</li>
 </ul>
-<p>Salaries $[30, 32, 35, 38, 400]$ (thousands): mean = 107, median = 35. The median describes a "typical" person much better.</p>
+<p>Salaries $[30, 32, 35, 38, 400]$ (thousands): the mean is $\mathbf{107}$, the median is $\mathbf{35}$. One extreme salary pulls the average far above a "typical" person; the median stays with the cluster. Modes can be multimodal: $[2, 2, 3, 5, 5]$ has modes <b>2</b> and <b>5</b>.</p>
 
 <h2>Measures of spread</h2>
 <ul>
-  <li><b>Range</b>: max − min.</li>
+  <li><b>Range</b>: max − min — simple, but one extreme value can dominate it.</li>
   <li><b>Variance</b> (sample): $s^2 = \frac{1}{n-1}\sum (x_i - \bar{x})^2$</li>
   <li><b>Standard deviation</b>: $s = \sqrt{s^2}$, in the same units as the data.</li>
   <li><b>Interquartile range</b>: $\text{IQR} = Q_3 - Q_1$, the spread of the middle 50%.</li>
 </ul>
+<p>Quick check on $[2, 4, 4, 4, 5, 5, 7, 9]$: mean $= \mathbf{5}$, every squared deviation from 5 sums to <b>32</b>, so sample variance is $32/7 \approx \mathbf{4.57}$ and $s \approx \mathbf{2.14}$.</p>
 <div class="box"><p><b>Why $n-1$?</b> The sample mean is computed from the same data, so deviations from it are slightly too small. Dividing by $n - 1$ (Bessel's correction) makes $s^2$ an unbiased estimate of the population variance.</p></div>
 
 <h2>Measures of position</h2>
@@ -34,10 +37,20 @@ COURSE.modules.push({
   <li><b>Percentiles / quantiles</b>: the $p$-th percentile has $p\%$ of the data below it. $Q_1$ = 25th, median = 50th, $Q_3$ = 75th.</li>
   <li><b>z-score</b>: $z = (x - \bar{x})/s$, how many standard deviations from the mean.</li>
 </ul>
+<p>If mean $= \mathbf{50}$ and $s = \mathbf{5}$, a score of <b>40</b> has $z = (40-50)/5 = \mathbf{-2}$ (about two SDs below the mean).</p>
 
 <h2>Outliers: the 1.5 × IQR rule</h2>
 <p>A value is flagged as an outlier if it is below $Q_1 - 1.5\,\text{IQR}$ or above $Q_3 + 1.5\,\text{IQR}$. This is the rule a box plot uses for its whiskers.</p>
+<p>With $Q_1 = \mathbf{10}$, $Q_3 = \mathbf{18}$: IQR $= 8$, lower fence $= 10 - 12 = \mathbf{-2}$, upper fence $= 18 + 12 = \mathbf{30}$. So <b>31</b> is an outlier; <b>22</b> is not.</p>
 
+<h2>Why it matters</h2>
+<ul>
+  <li>Skewed money or latency data often wants the <b>median</b>, not only the mean.</li>
+  <li>Spread ($s$, IQR) shows whether two groups really differ or just look noisy.</li>
+  <li>z-scores and the IQR fence catch typos and rare events before you model.</li>
+</ul>
+
+<h2>Try it in Python</h2>
 <pre><code>import numpy as np, pandas as pd
 x = pd.Series([30, 32, 35, 38, 400])
 print(x.mean(), x.median())          # 107.0 35.0
@@ -46,6 +59,8 @@ print(np.std(x))                     # population std (ddof=0 by default in nump
 q1, q3 = x.quantile([.25, .75])
 iqr = q3 - q1
 print(x[(x &lt; q1 - 1.5*iqr) | (x &gt; q3 + 1.5*iqr)])   # 400 is an outlier
+z = (x - x.mean()) / x.std()
+print(z.round(2))
 print(x.describe())</code></pre>`,
   quiz: [
     { q: "Which measure of center is least affected by a few extreme values?", options: ["Mean", "Median", "Range", "Variance"], answer: 1, explain: "The median depends only on the middle of the sorted data." },
@@ -118,35 +133,48 @@ print("formula SE:", data.std(ddof=1) / np.sqrt(len(data)))</code></pre>`,
   summary: "A range of plausible values for a parameter, with a stated level of confidence.",
   tags: ["confidence interval", "margin of error", "t distribution"],
   body: R`
-<p>A point estimate ("the average order is 52 USD") hides its uncertainty. A <b>confidence interval</b> gives a range:</p>
+<p>A point estimate ("the average order is <b>52</b> USD") hides its uncertainty. A <b>confidence interval</b> gives a range of plausible values for the unknown parameter:</p>
 $$\text{estimate} \;\pm\; \text{critical value} \times \text{standard error}$$
+<p>The second term is the <b>margin of error</b>. Half the width of a symmetric CI is that margin.</p>
 
 <h2>CI for a mean</h2>
-<p>If $\sigma$ is known (rare): $\;\bar{x} \pm z_{\alpha/2}\,\dfrac{\sigma}{\sqrt{n}}$. For 95%, $z_{0.025} = 1.96$.</p>
+<p>If $\sigma$ is known (rare): $\;\bar{x} \pm z_{\alpha/2}\,\dfrac{\sigma}{\sqrt{n}}$. For 95%, $z_{0.025} = \mathbf{1.96}$.</p>
 <p>Usually $\sigma$ is unknown, so use $s$ and the <b>t-distribution</b> with $n-1$ degrees of freedom:</p>
 $$\bar{x} \pm t_{\alpha/2,\,n-1}\,\frac{s}{\sqrt{n}}$$
-<p><b>Example.</b> $n = 25$ orders, $\bar{x} = 52$, $s = 10$. With $t_{0.025,24} \approx 2.064$:</p>
-$$52 \pm 2.064 \times \frac{10}{5} = 52 \pm 4.13 \;\Rightarrow\; [47.87,\; 56.13]$$
+<p><b>Worked example.</b> $n = \mathbf{25}$ orders, $\bar{x} = \mathbf{52}$, $s = \mathbf{10}$. With $t_{0.025,24} \approx \mathbf{2.064}$:</p>
+$$52 \pm 2.064 \times \frac{10}{5} = 52 \pm 4.13 \;\Rightarrow\; [\mathbf{47.87},\; \mathbf{56.13}]$$
+<p>So the margin of error is about <b>4.13</b>. As degrees of freedom grow, $t$ critical values shrink toward <b>1.96</b>.</p>
 
 <h2>CI for a proportion</h2>
 $$\hat{p} \pm z_{\alpha/2}\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}$$
-<p>A survey of 400 people with 220 "yes": $\hat{p} = 0.55$, margin $= 1.96\sqrt{0.55 \cdot 0.45/400} \approx 0.049$, so 95% CI ≈ [0.50, 0.60].</p>
+<p>A survey of <b>400</b> people with <b>220</b> "yes": $\hat{p} = \mathbf{0.55}$, margin $= 1.96\sqrt{0.55 \cdot 0.45/400} \approx \mathbf{0.049}$, so 95% CI ≈ $[\mathbf{0.50},\; \mathbf{0.60}]$. The product $\hat{p}(1-\hat{p})$ is largest at $\hat{p} = 0.5$, so polls near a toss-up are the widest.</p>
 
 <h2>What "95% confidence" really means</h2>
-<div class="box warn"><p>It does <b>not</b> mean "there is a 95% probability that $\mu$ is in this particular interval". It means: if you repeated the sampling many times, about 95% of the intervals built this way would contain the true $\mu$. The <i>procedure</i> has 95% coverage.</p></div>
+<div class="box warn"><p>It does <b>not</b> mean "there is a 95% probability that $\mu$ is in this particular interval". It means: if you repeated the sampling many times, about <b>95%</b> of the intervals built this way would contain the true $\mu$. The <i>procedure</i> has 95% coverage.</p></div>
 
 <h2>What changes the width</h2>
 <ul>
-  <li>Higher confidence (99% vs 95%) → wider.</li>
-  <li>More data → narrower (by $1/\sqrt{n}$).</li>
-  <li>More variable data → wider.</li>
+  <li>Higher confidence (99% vs 95%) → wider critical value.</li>
+  <li>More data → narrower by $1/\sqrt{n}$ (quadruple $n$ to cut the margin in half).</li>
+  <li>More variable data → larger $s$, wider interval.</li>
 </ul>
 
+<h2>Why it matters</h2>
+<ul>
+  <li>A lone average without a CI looks more precise than it is; product and science reports should show the range.</li>
+  <li>Comparing two CIs that barely overlap is a first hint that a difference may be real (formal tests come next).</li>
+  <li>Planning sample size: decide the margin you can tolerate, then solve for $n$.</li>
+</ul>
+
+<h2>Try it in Python</h2>
 <pre><code>import numpy as np
 from scipy import stats
 x = np.random.default_rng(2).normal(52, 10, size=25)
 ci = stats.t.interval(0.95, df=len(x)-1, loc=x.mean(), scale=stats.sem(x))
-print(ci)</code></pre>`,
+print(ci)
+# proportion-style SE for p̂ = 0.55, n = 400
+se = np.sqrt(0.55 * 0.45 / 400)
+print(0.55 - 1.96*se, 0.55 + 1.96*se)</code></pre>`,
   quiz: [
     { q: "What happens to a confidence interval if you quadruple the sample size (all else equal)?", options: ["It becomes 4× narrower", "It becomes 2× narrower", "It stays the same", "It becomes wider"], answer: 1, explain: R`Width is proportional to $1/\sqrt{n}$; $\sqrt{4} = 2$.` },
     { q: "Which is the correct interpretation of a 95% CI?", options: ["95% of data points are inside it", "μ is inside it with 95% probability", "95% of intervals built this way contain μ", "The sample mean is 95% accurate"], answer: 2, explain: "Confidence refers to the long-run coverage of the method." },
@@ -166,36 +194,47 @@ print(ci)</code></pre>`,
   summary: "Describing the shape of a distribution: asymmetry and tail heaviness.",
   tags: ["skewness", "kurtosis", "shape", "log transform"],
   body: R`
+<p>Mean and variance describe location and spread. <b>Skewness</b> and <b>kurtosis</b> describe <i>shape</i>: which side the long tail sits on, and how often extreme values appear compared with a normal curve.</p>
+
 <h2>Skewness, asymmetry</h2>
 $$\text{skew} = \frac{1}{n}\sum\left(\frac{x_i - \bar{x}}{s}\right)^3$$
 <ul>
   <li><b>≈ 0</b>: symmetric (normal). Mean ≈ median.</li>
-  <li><b>Positive (right-skewed)</b>: long tail to the right. Mean > median. Examples: income, house prices, time on site.</li>
+  <li><b>Positive (right-skewed)</b>: long tail to the right. Mean &gt; median. Examples: income, house prices, time on site.</li>
   <li><b>Negative (left-skewed)</b>: long tail to the left. Mean &lt; median. Example: scores on an easy exam.</li>
 </ul>
+<p><b>Worked check.</b> Mean <b>80</b> and median <b>60</b> points to a right tail: a few large values drag the mean upward. Mean <b>40</b> with median <b>55</b> points the other way. Cubing standardized values keeps the sign of each deviation, so one side can dominate the sum.</p>
 
 <h2>Kurtosis, tails</h2>
 $$\text{kurtosis} = \frac{1}{n}\sum\left(\frac{x_i - \bar{x}}{s}\right)^4$$
-<p>The normal distribution has kurtosis 3. Most software reports <b>excess kurtosis</b> = kurtosis − 3, so normal = 0.</p>
+<p>The normal distribution has kurtosis <b>3</b>. Most software reports <b>excess kurtosis</b> = kurtosis − 3, so normal = <b>0</b>.</p>
 <ul>
-  <li><b>Leptokurtic</b> (excess > 0): heavy tails, more extreme values, e.g. financial returns.</li>
+  <li><b>Leptokurtic</b> (excess &gt; 0): heavy tails, more extreme values, e.g. financial returns.</li>
   <li><b>Mesokurtic</b> (≈ 0): like the normal.</li>
-  <li><b>Platykurtic</b> (excess &lt; 0): light tails, e.g. the uniform distribution (−1.2).</li>
+  <li><b>Platykurtic</b> (excess &lt; 0): light tails, e.g. the uniform distribution (about <b>−1.2</b>).</li>
 </ul>
+<p>Fourth powers punish large $|z|$ hard. A few outliers can push excess kurtosis well above <b>0</b> even when the middle looks calm.</p>
+
+<h2>Transforms for skew</h2>
+<p>Strong right skew on positive data often softens under $\log(1+x)$, a square root, or Box–Cox. After a good transform, skewness moves toward <b>0</b> and mean/median line up again. Never transform blindly: keep a path back to the original units for reporting.</p>
 
 <h2>Why it matters</h2>
 <ul>
-  <li>Many methods (t-tests, linear regression residuals) assume rough normality.</li>
-  <li>Heavy tails mean outliers are common, consider robust statistics.</li>
-  <li>Strong right skew often improves with a <b>log transform</b> ($\log(1 + x)$), a square root, or a Box-Cox transform.</li>
+  <li>Many methods (t-tests, linear regression residuals) assume rough normality; skew and heavy tails break that story.</li>
+  <li>Heavy tails mean outliers are common — prefer medians, robust loss, or models that expect fat tails.</li>
+  <li>Feature engineering in ML often starts with a log on money, counts, or dwell time for exactly this reason.</li>
 </ul>
 
+<h2>Try it in Python</h2>
 <pre><code>import numpy as np
 from scipy import stats
 rng = np.random.default_rng(0)
 income = rng.lognormal(mean=10, sigma=0.8, size=5000)
 print(stats.skew(income), stats.kurtosis(income))        # strongly positive
-print(stats.skew(np.log(income)), stats.kurtosis(np.log(income)))   # ≈ 0, ≈ 0</code></pre>`,
+print(np.mean(income), np.median(income))                # mean &gt; median
+print(stats.skew(np.log(income)), stats.kurtosis(np.log(income)))   # ≈ 0, ≈ 0
+u = rng.uniform(0, 1, size=5000)
+print(stats.kurtosis(u))                                 # platykurtic, near -1.2</code></pre>`,
   quiz: [
     { q: "A distribution has mean 80 and median 60. It is most likely…", options: ["left-skewed", "symmetric", "right-skewed", "uniform"], answer: 2, explain: "A long right tail pulls the mean above the median." },
     { q: "Excess kurtosis of a normal distribution is…", options: ["0", "1", "3", "−1.2"], answer: 0, explain: "Kurtosis is 3, so excess kurtosis is 3 − 3 = 0." },
@@ -215,11 +254,13 @@ print(stats.skew(np.log(income)), stats.kurtosis(np.log(income)))   # ≈ 0, ≈
   summary: "A framework for deciding whether an observed effect could just be chance.",
   tags: ["hypothesis", "null", "p-value", "significance", "type i error", "type ii error", "power", "a/b test"],
   body: R`
+<p>Hypothesis testing is a decision framework: given sample noise, is the observed effect still surprising under a "nothing happened" story? You fix the false-alarm rate up front, then let the data speak.</p>
+
 <h2>The setup</h2>
 <ul>
   <li><b>Null hypothesis $H_0$</b>: no effect / no difference (e.g. the new button does not change conversion).</li>
   <li><b>Alternative $H_1$</b>: there is an effect.</li>
-  <li><b>Significance level $\alpha$</b>: the false-alarm rate you accept, usually 0.05.</li>
+  <li><b>Significance level $\alpha$</b>: the false-alarm rate you accept, usually <b>0.05</b>.</li>
 </ul>
 
 <h2>The steps</h2>
@@ -229,13 +270,14 @@ print(stats.skew(np.log(income)), stats.kurtosis(np.log(income)))   # ≈ 0, ≈
   <li>Compute the <b>p-value</b>.</li>
   <li>If $p \le \alpha$, reject $H_0$; otherwise, fail to reject it.</li>
 </ol>
+<p><b>Worked sketch.</b> An A/B test finds $p = \mathbf{0.03}$ with $\alpha = \mathbf{0.05}$. You reject $H_0$. With $p = \mathbf{0.20}$ you fail to reject — that is lack of evidence against $H_0$, not proof that $H_0$ is true.</p>
 
 <h2>The p-value</h2>
 <p>The p-value is the probability of seeing data <b>at least as extreme</b> as what you observed, <b>assuming $H_0$ is true</b>.</p>
 <div class="box warn"><p>A p-value is <b>not</b> the probability that $H_0$ is true, and it does not measure the size or importance of an effect. With huge samples, tiny useless effects become "significant". Always report the effect size and a confidence interval too.</p></div>
 
 <h2>One-tailed vs two-tailed</h2>
-<p>Two-tailed $H_1$: "different" ($\mu \ne \mu_0$). One-tailed: "greater" or "less". Choose before seeing the data.</p>
+<p>Two-tailed $H_1$: "different" ($\mu \ne \mu_0$). One-tailed: "greater" or "less". Choose before seeing the data; switching after peeking inflates the Type I rate.</p>
 
 <h2>Type I and Type II errors</h2>
 <table>
@@ -247,14 +289,24 @@ print(stats.skew(np.log(income)), stats.kurtosis(np.log(income)))   # ≈ 0, ≈
   <li>Lowering $\alpha$ reduces Type I errors but increases Type II errors.</li>
   <li><b>Power</b> grows with larger samples, larger true effects and less noise. Run a power analysis to choose the sample size before an A/B test.</li>
 </ul>
+<p>Example: to detect Cohen's $d = \mathbf{0.3}$ at $\alpha = 0.05$ with <b>80%</b> power you need about <b>175</b> observations per group.</p>
 
 <h2>Multiple testing</h2>
-<p>Run 20 tests at $\alpha = 0.05$ with no real effects and you expect one false positive. Corrections: Bonferroni (use $\alpha/m$) or the Benjamini–Hochberg false discovery rate.</p>
+<p>Run <b>20</b> tests at $\alpha = 0.05$ with no real effects and you expect about <b>1</b> false positive ($20 \times 0.05$). Corrections: Bonferroni (use $\alpha/m$) or the Benjamini–Hochberg false discovery rate.</p>
 
+<h2>Why it matters</h2>
+<ul>
+  <li>Product A/B tests and clinical trials need a precommitted $\alpha$ so "significant" means a controlled false-positive rate.</li>
+  <li>Power planning stops underpowered studies that waste traffic and cannot detect a real lift.</li>
+  <li>Publishing many metrics without correction is how spurious wins leak into dashboards.</li>
+</ul>
+
+<h2>Try it in Python</h2>
 <pre><code>from statsmodels.stats.power import TTestIndPower
 # sample size per group to detect effect size d=0.3 with 80% power
 n = TTestIndPower().solve_power(effect_size=0.3, alpha=0.05, power=0.8)
-print(round(n))   # about 175</code></pre>`,
+print(round(n))   # about 175
+print(20 * 0.05)  # expected false positives if all 20 nulls are true</code></pre>`,
   quiz: [
     { q: "A test gives p = 0.03 with α = 0.05. What do you conclude?", options: ["H0 is true with probability 3%", "Reject H0", "Accept H0", "The effect is large"], answer: 1, explain: "p ≤ α, so the result is statistically significant, that says nothing about size." },
     { q: "Concluding that a drug works when it actually doesn't is a…", options: ["Type I error", "Type II error", "Correct decision", "Power"], answer: 0, explain: "Rejecting a true null hypothesis = false positive = Type I." },

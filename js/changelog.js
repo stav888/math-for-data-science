@@ -3,6 +3,10 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+  { date: "2026-12-20", title: "Full notes expanded across Math", items: [
+    ["Start Here basics, probability, calculus, linear algebra and statistics: Full notes now cover more of each topic, with worked examples and bold key numbers.", "#/l/arithmetic"],
+    ["TRY panel numbers stay bold even on Interactive pages.", "#/l/factorization"]
+  ] },
   { date: "2026-12-20", title: "Two new Math lessons from the CodeSignal gap map", items: [
     ["Factors, Primes & Divisibility: factor trees, divisibility shortcuts, HCF/LCM, with interactive tools and Guided steps.", "#/l/factorization"],
     ["Rational & Irrational Numbers: terminating vs repeating decimals, placing square roots, and why √2 is not a fraction.", "#/l/irrational-numbers"]

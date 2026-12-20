@@ -30,6 +30,14 @@ $$f'(x) = \frac{df}{dx} = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}$$
 <tr><td>$f/g$ (quotient)</td><td>$(f'g - fg')/g^2$</td></tr>
 </table>
 <p><b>Example:</b> $f(x) = 3x^4 - 2x^2 + 7x - 5 \;\Rightarrow\; f'(x) = 12x^3 - 4x + 7$.</p>
+<p>More quick checks: $f(x)=5x^3-4x+1$ has $f'(x)=\mathbf{15x^2-4}$; $f(x)=e^x$ has $f'(x)=e^x$; a constant has derivative <b>0</b>.</p>
+
+<h2>Reading the sign of $f'$</h2>
+<ul>
+  <li>$f'(x) > 0$: the function is <b>increasing</b>.</li>
+  <li>$f'(x) \lt 0$: the function is <b>decreasing</b>.</li>
+  <li>$f'(x) = 0$: a flat spot — candidate for a min, max or plateau.</li>
+</ul>
 
 <h2>Finding minima and maxima</h2>
 <p>At a smooth minimum or maximum the slope is zero: solve $f'(x) = 0$. The <b>second derivative</b> tells you which one it is:</p>
@@ -38,6 +46,10 @@ $$f'(x) = \frac{df}{dx} = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}$$
   <li>$f''(x) \lt 0$ → curving down → maximum.</li>
 </ul>
 <p><b>Example:</b> mean squared error for a constant prediction $c$: $L(c) = \frac{1}{n}\sum (y_i - c)^2$. Then $L'(c) = -\frac{2}{n}\sum (y_i - c) = 0 \Rightarrow c = \bar{y}$. The mean is the best constant prediction under squared error!</p>
+<p>If $f'(2)=0$ and $f''(2)=6 > 0$, then $x=2$ is a <b>local minimum</b>. If the second derivative were negative, it would be a maximum.</p>
+
+<h2>Why it matters</h2>
+<p>Training a model is almost always "nudge the weights so the loss goes down". The derivative (and later the gradient) tells you which way is down and how steep the path is.</p>
 
 <h2>Derivatives in code</h2>
 <pre><code>import sympy as sp
@@ -75,12 +87,16 @@ $$\frac{\partial f}{\partial x} = \lim_{h \to 0}\frac{f(x + h, y) - f(x, y)}{h}$
 <p>Treat every other variable as a constant and differentiate as usual.</p>
 <p><b>Example:</b> $f(x, y) = x^2y + 3xy^3 - 2y$</p>
 $$\frac{\partial f}{\partial x} = 2xy + 3y^3, \qquad \frac{\partial f}{\partial y} = x^2 + 9xy^2 - 2$$
-<p>At the point $(1, 2)$: $\partial f/\partial x = 4 + 24 = 28$ and $\partial f/\partial y = 1 + 36 - 2 = 35$.</p>
+<p>At the point $(1, 2)$: $\partial f/\partial x = 4 + 24 = \mathbf{28}$ and $\partial f/\partial y = 1 + 36 - 2 = \mathbf{35}$.</p>
+<p>More drills: for $f=x^3+y^2$, $\partial f/\partial x = 3x^2$; for $f=5xy$, $\partial f/\partial y = 5x$; for $f=x^2+2y^2$ at $(3,1)$, $\partial f/\partial y = 4y = \mathbf{4}$.</p>
 
 <h2>Example: linear regression with one feature</h2>
 <p>Loss: $L(w, b) = \frac{1}{n}\sum_{i=1}^{n}(w x_i + b - y_i)^2$.</p>
 $$\frac{\partial L}{\partial w} = \frac{2}{n}\sum (w x_i + b - y_i)\,x_i, \qquad \frac{\partial L}{\partial b} = \frac{2}{n}\sum (w x_i + b - y_i)$$
 <p>Each partial says how the error changes if we adjust just that one parameter. Setting both to zero gives the least-squares solution.</p>
+
+<h2>Why partials matter</h2>
+<p>A model with hundreds of weights needs hundreds of partial derivatives. You never tweak all weights by the same amount; you ask, for each weight separately, "if I move only you, does the loss go up or down?"</p>
 
 <h2>Higher-order partials</h2>
 <p>You can differentiate again: $\frac{\partial^2 f}{\partial x^2}$, $\frac{\partial^2 f}{\partial x\,\partial y}$, … For smooth functions the order of mixed partials does not matter: $f_{xy} = f_{yx}$. These second derivatives make up the Hessian matrix (later lesson).</p>
@@ -124,7 +140,8 @@ $$\nabla f = \begin{bmatrix} \dfrac{\partial f}{\partial x_1} \\ \vdots \\ \dfra
 
 <h2>Example</h2>
 <p>$f(x, y) = x^2 + 3y^2$ (a bowl). $\;\nabla f = [2x,\; 6y]$.</p>
-<p>At $(2, 1)$: $\nabla f = [4, 6]$. Moving in direction $[-4, -6]$ reduces $f$ fastest. At $(0, 0)$ the gradient is zero, the bottom of the bowl.</p>
+<p>At $(2, 1)$: $\nabla f = [4, 6]$. Moving in direction $[-4, -6]$ reduces $f$ fastest. At $(0, 0)$ the gradient is zero, the bottom of the bowl. The magnitude $\|\nabla f\| = \sqrt{4^2+6^2} \approx \mathbf{7.2}$ says how steep that uphill is.</p>
+<p>For $f=x^2+y^2$, $\nabla f=[2x,2y]$. For $f=3x+2y$, $\nabla f=[\mathbf{3},\,\mathbf{2}]$ everywhere.</p>
 
 <h2>Directional derivative</h2>
 <p>The rate of change in a unit direction $\mathbf{u}$ is a dot product:</p>
@@ -135,6 +152,9 @@ $$D_\mathbf{u}f = \nabla f \cdot \mathbf{u} = \|\nabla f\|\cos\theta$$
 <p>For linear regression in matrix form, $L(\mathbf{w}) = \frac{1}{n}\|X\mathbf{w} - \mathbf{y}\|^2$, the gradient is</p>
 $$\nabla_\mathbf{w} L = \frac{2}{n}X^T(X\mathbf{w} - \mathbf{y})$$
 <p>Setting it to zero recovers the normal equations from the linear-systems lesson.</p>
+
+<h2>Why it matters</h2>
+<p>Gradient descent (next lesson) is just: take a step along $-\nabla L$, repeat. Every modern training loop is that idea with better step-size tricks.</p>
 
 <pre><code>import numpy as np
 def f(v): return v[0]**2 + 3*v[1]**2

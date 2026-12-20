@@ -12,39 +12,45 @@ COURSE.modules.push({
   summary: "A vector is an ordered list of numbers, the basic way to store one data point.",
   tags: ["vector", "feature", "numpy"],
   body: R`
-<p>In data science, almost every observation becomes a <b>vector</b>: a list of numbers, one per feature. A house with 3 bedrooms, 120 m² and 15 years old can be written as</p>
+<p>In data science, almost every observation becomes a <b>vector</b>: an ordered list of numbers, one per feature. A house with <b>3</b> bedrooms, <b>120</b> m² and age <b>15</b> can be written as</p>
 $$\mathbf{x} = \begin{bmatrix} 3 \\ 120 \\ 15 \end{bmatrix} \in \mathbb{R}^3$$
-<p>The superscript 3 says the vector lives in 3-dimensional space. A dataset with $n$ features is a cloud of points in $\mathbb{R}^n$.</p>
+<p>The superscript <b>3</b> says the vector lives in 3-dimensional space. A dataset with $n$ features is a cloud of points in $\mathbb{R}^n$. Order matters: swapping bedrooms and age gives a different meaning, even if the numbers look similar.</p>
 
 <h2>Two ways to picture a vector</h2>
 <ul>
-  <li><b>A point</b> in space (the coordinates of a data sample).</li>
-  <li><b>An arrow</b> from the origin, with a direction and a length (a change, a gradient, a direction of variation).</li>
+  <li><b>A point</b> in space — the coordinates of one data sample.</li>
+  <li><b>An arrow</b> from the origin — a direction and a length (a change, a gradient, or a direction of variation).</li>
 </ul>
+<p>Both views are useful. Clustering treats rows as points. Gradient descent treats the update as an arrow that points “downhill” in the loss landscape.</p>
 
 <h2>Basic operations</h2>
-<p><b>Addition</b> is element-wise, and <b>scalar multiplication</b> stretches the vector:</p>
+<p><b>Addition</b> is component-wise, and <b>scalar multiplication</b> stretches (or shrinks) the vector:</p>
 $$\begin{bmatrix} 1 \\ 2 \end{bmatrix} + \begin{bmatrix} 3 \\ -1 \end{bmatrix} = \begin{bmatrix} 4 \\ 1 \end{bmatrix}, \qquad 2.5\begin{bmatrix} 1 \\ 2 \end{bmatrix} = \begin{bmatrix} 2.5 \\ 5 \end{bmatrix}$$
-<p>Geometrically, adding vectors means placing them tip-to-tail. Multiplying by a negative number flips the direction.</p>
+<p>Geometrically, adding vectors means placing them tip-to-tail. Multiplying by a negative number flips the direction and keeps the length when the factor is $-1$. Subtraction $\mathbf{a} - \mathbf{b}$ is the displacement from $\mathbf{b}$ to $\mathbf{a}$.</p>
 <div data-demo="vectors"></div>
 
-<h2>Length (magnitude)</h2>
-<p>The length of a vector comes from the Pythagorean theorem:</p>
-$$\|\mathbf{x}\| = \sqrt{x_1^2 + x_2^2 + \dots + x_n^2}$$
-<p>For $\mathbf{x} = [3, 4]$, $\|\mathbf{x}\| = \sqrt{9 + 16} = 5$. A <b>unit vector</b> has length 1; you get one by dividing a vector by its length ($\mathbf{x}/\|\mathbf{x}\|$), which keeps only the direction.</p>
+<h2>Worked example</h2>
+<p>Take $\mathbf{u} = [2, -1]$ and $\mathbf{v} = [1, 4]$. Then $\mathbf{u} + \mathbf{v} = [3, 3]$, $3\mathbf{u} = [6, -3]$, and $\mathbf{u} - \mathbf{v} = [1, -5]$. The zero vector $[0, 0]$ is the only vector with length <b>0</b>; adding it changes nothing.</p>
 
-<h2>In Python</h2>
+<h2>Length (magnitude)</h2>
+<p>The Euclidean length comes from the Pythagorean theorem:</p>
+$$\|\mathbf{x}\| = \sqrt{x_1^2 + x_2^2 + \dots + x_n^2}$$
+<p>For $\mathbf{x} = [3, 4]$, $\|\mathbf{x}\| = \sqrt{9 + 16} = \mathbf{5}$. A <b>unit vector</b> has length <b>1</b>; you get one by dividing by the length ($\mathbf{x}/\|\mathbf{x}\|$), which keeps only the direction. Here $[3, 4]/5 = [0.6, 0.8]$.</p>
+
+<h2>Why it matters</h2>
+<p>Features, word embeddings, image pixels, model weights and gradients are all vectors. Once a row is a vector, geometry — distance, angle, direction — becomes a tool for analysis, similarity search and optimisation.</p>
+
+<h2>Try it in Python</h2>
 <pre><code>import numpy as np
 
 x = np.array([3, 4])
 y = np.array([1, -2])
 
-print(x + y)              # [4 2]
-print(2 * x)              # [6 8]
-print(np.linalg.norm(x))  # 5.0
-print(x / np.linalg.norm(x))  # unit vector [0.6 0.8]</code></pre>
-
-<div class="box tip"><p><b>Why it matters:</b> features, word embeddings, image pixels, model weights and gradients are all vectors. Once data is a vector, geometry (distance, angle, direction) becomes a tool for analysis.</p></div>`,
+print(x + y)                  # [4 2]
+print(2 * x)                  # [6 8]
+print(x - y)                  # [2 6]
+print(np.linalg.norm(x))      # 5.0
+print(x / np.linalg.norm(x))  # unit vector [0.6 0.8]</code></pre>`,
   quiz: [
     { q: R`What is the length of $\mathbf{v} = [6, 8]$?`, options: ["14", "10", "48", "100"], answer: 1, explain: R`$\sqrt{36 + 64} = \sqrt{100} = 10$.` },
     { q: R`What does multiplying a vector by $-1$ do?`, options: ["Doubles its length", "Makes it a unit vector", "Flips its direction, keeps its length", "Rotates it by 90°"], answer: 2, explain: "Every component changes sign, so the arrow points the opposite way with the same length." },
@@ -66,27 +72,42 @@ print(x / np.linalg.norm(x))  # unit vector [0.6 0.8]</code></pre>
   body: R`
 <p>A <b>linear combination</b> of vectors $\mathbf{v}_1, \dots, \mathbf{v}_k$ is any vector of the form</p>
 $$c_1\mathbf{v}_1 + c_2\mathbf{v}_2 + \dots + c_k\mathbf{v}_k$$
-<p>where the $c_i$ are numbers (scalars). A linear regression prediction $\hat{y} = w_1x_1 + w_2x_2 + \dots$ is exactly a linear combination of the feature columns.</p>
+<p>where the $c_i$ are scalars (ordinary numbers). Scaling and adding are the only allowed moves. A linear regression prediction $\hat{y} = w_1x_1 + w_2x_2 + \dots$ is exactly a linear combination of the feature columns, with the weights as the coefficients.</p>
+
+<h2>Worked example</h2>
+<p>Let $\mathbf{a} = [1, 0]$ and $\mathbf{b} = [0, 1]$. Then $2\mathbf{a} + 3\mathbf{b} = [2, 3]$. With $\mathbf{u} = [1, 2]$ and $\mathbf{v} = [2, 4]$, every combination $c_1\mathbf{u} + c_2\mathbf{v}$ collapses onto the same line, because $\mathbf{v} = 2\mathbf{u}$. You never leave that line no matter which scalars you pick.</p>
 
 <h2>Span</h2>
 <p>The <b>span</b> of a set of vectors is every vector you can build from them using linear combinations.</p>
 <ul>
   <li>The span of $[1,0]$ and $[0,1]$ is the whole plane $\mathbb{R}^2$.</li>
   <li>The span of $[1,2]$ and $[2,4]$ is only a line, because the second is just $2\times$ the first.</li>
+  <li>The span of a single non-zero vector is a line through the origin.</li>
 </ul>
+<p>If your feature columns only span a lower-dimensional subspace, the model cannot “see” directions outside that subspace.</p>
 
 <h2>Linear independence</h2>
-<p>Vectors are <b>linearly independent</b> if none of them can be written as a combination of the others. Formally, the only solution of $c_1\mathbf{v}_1 + \dots + c_k\mathbf{v}_k = \mathbf{0}$ is all $c_i = 0$.</p>
+<p>Vectors are <b>linearly independent</b> if none of them can be written as a combination of the others. Formally, the only solution of $c_1\mathbf{v}_1 + \dots + c_k\mathbf{v}_k = \mathbf{0}$ is all $c_i = 0$. Dependent vectors waste capacity: they repeat information already present in the others.</p>
 <div class="box warn"><p><b>Multicollinearity:</b> if one feature is (almost) a linear combination of others, e.g. <code>total = part_a + part_b</code>, the feature columns are dependent. Linear regression then has no unique solution and its coefficients become unstable.</p></div>
 
-<h2>Basis and dimension</h2>
-<p>A <b>basis</b> is a set of independent vectors that spans the space. Every vector then has exactly one set of coordinates in that basis. The number of basis vectors is the <b>dimension</b>. The <b>rank</b> of a matrix is the dimension of the span of its columns, how many truly independent directions the data contains.</p>
+<h2>Basis, dimension and rank</h2>
+<p>A <b>basis</b> is a set of independent vectors that spans the space. Every vector then has exactly one set of coordinates in that basis. The number of basis vectors is the <b>dimension</b>. The <b>rank</b> of a matrix is the dimension of the span of its columns — how many truly independent directions the data contains. A $3\times3$ matrix with rank <b>2</b> has only two independent columns; one column is redundant.</p>
 
+<h2>Where you use this</h2>
+<ul>
+  <li><b>Feature engineering:</b> dropping or combining dependent columns reduces noise and stabilises fits.</li>
+  <li><b>Embeddings and PCA:</b> you rewrite points in a new basis of important directions.</li>
+  <li><b>Neural nets:</b> each dense layer builds linear combinations of its inputs before a non-linearity.</li>
+</ul>
+
+<h2>Try it in Python</h2>
 <pre><code>import numpy as np
 A = np.array([[1, 2, 3],
               [2, 4, 6],
               [1, 0, 1]])
-print(np.linalg.matrix_rank(A))   # 2  (row 2 = 2 * row 1)</code></pre>`,
+print(np.linalg.matrix_rank(A))   # 2  (row 2 = 2 * row 1)
+a, b = np.array([1, 0]), np.array([0, 1])
+print(2 * a + 3 * b)              # [2 3]</code></pre>`,
   quiz: [
     { q: R`Are $[1, 2]$ and $[-3, -6]$ linearly independent?`, options: ["Yes", "No"], answer: 1, explain: R`$[-3,-6] = -3\cdot[1,2]$, so they lie on the same line and span only that line.` },
     { q: "A dataset has 10 feature columns but its feature matrix has rank 7. What does this tell you?", options: ["There are 7 rows", "3 features are linear combinations of the others", "The data has missing values", "The model will be 70% accurate"], answer: 1, explain: "Only 7 independent directions exist; the remaining 3 columns add no new linear information." },
@@ -108,33 +129,42 @@ print(np.linalg.matrix_rank(A))   # 2  (row 2 = 2 * row 1)</code></pre>`,
   body: R`
 <p>The <b>dot product</b> multiplies matching components and adds them up:</p>
 $$\mathbf{a}\cdot\mathbf{b} = \sum_{i=1}^{n} a_i b_i = a_1b_1 + a_2b_2 + \dots + a_nb_n$$
-<p>Example: $[1, 3, -2]\cdot[4, 0, 5] = 4 + 0 - 10 = -6$.</p>
+<p>Worked example: $[1, 3, -2]\cdot[4, 0, 5] = 1\cdot4 + 3\cdot0 + (-2)\cdot5 = 4 + 0 - 10 = \mathbf{-6}$. Another quick check: $[2, -1]\cdot[3, 4] = 6 - 4 = \mathbf{2}$.</p>
 
 <h2>The geometric meaning</h2>
 $$\mathbf{a}\cdot\mathbf{b} = \|\mathbf{a}\|\,\|\mathbf{b}\|\cos\theta$$
 <ul>
-  <li>Positive → the angle is under 90° (similar direction).</li>
+  <li>Positive → the angle is under <b>90°</b> (similar direction).</li>
   <li>Zero → the vectors are <b>orthogonal</b> (perpendicular).</li>
-  <li>Negative → the angle is over 90° (opposite-ish directions).</li>
+  <li>Negative → the angle is over <b>90°</b> (opposite-ish directions).</li>
 </ul>
+<p>Rearranging gives cosine similarity: $\cos\theta = (\mathbf{a}\cdot\mathbf{b}) / (\|\mathbf{a}\|\|\mathbf{b}\|)$. It ignores length and keeps only alignment — useful when document length should not dominate similarity. A vector dotted with itself is its squared length: $\mathbf{v}\cdot\mathbf{v} = \|\mathbf{v}\|^2$.</p>
 <div data-demo="dot"></div>
 
 <h2>Projection</h2>
-<p>The projection of $\mathbf{b}$ onto $\mathbf{a}$ is the "shadow" of $\mathbf{b}$ along $\mathbf{a}$:</p>
+<p>The projection of $\mathbf{b}$ onto $\mathbf{a}$ is the “shadow” of $\mathbf{b}$ along $\mathbf{a}$:</p>
 $$\text{proj}_{\mathbf{a}}\mathbf{b} = \frac{\mathbf{a}\cdot\mathbf{b}}{\mathbf{a}\cdot\mathbf{a}}\,\mathbf{a}$$
-<p>Projections are at the heart of least-squares regression (the prediction is the projection of $\mathbf{y}$ onto the space spanned by the features) and of PCA (projecting data onto the main directions of variation).</p>
+<p>Example: project $\mathbf{b} = [2, 2]$ onto $\mathbf{a} = [2, 0]$. Then $\mathbf{a}\cdot\mathbf{b} = 4$, $\mathbf{a}\cdot\mathbf{a} = 4$, so the projection is $1\cdot\mathbf{a} = [2, 0]$. The leftover $[0, 2]$ is orthogonal to $\mathbf{a}$.</p>
+<p>Projections sit at the heart of least-squares regression (the prediction is the projection of $\mathbf{y}$ onto the span of the features) and of PCA (projecting data onto the main directions of variation).</p>
 
-<h2>Where you meet it</h2>
+<h2>Where you use this</h2>
 <ul>
   <li><b>Linear models:</b> $\hat{y} = \mathbf{w}\cdot\mathbf{x} + b$.</li>
   <li><b>Neural networks:</b> each neuron computes a dot product, then a non-linearity.</li>
-  <li><b>Similarity search:</b> cosine similarity of embeddings is a normalized dot product.</li>
+  <li><b>Similarity search:</b> cosine similarity of embeddings is a normalised dot product.</li>
 </ul>
+<p>If two feature vectors are nearly orthogonal, changing one weight barely interacts with the other feature in a linear score. If they are nearly parallel, the features are redundant for that linear score — the same idea as multicollinearity, seen through angles.</p>
+
+<h2>Try it in Python</h2>
 <pre><code>import numpy as np
 a, b = np.array([1, 3, -2]), np.array([4, 0, 5])
-print(a @ b)                     # -6
+print(a @ b)                       # -6
 cos = a @ b / (np.linalg.norm(a) * np.linalg.norm(b))
-print(np.degrees(np.arccos(cos)))  # angle in degrees</code></pre>`,
+print(np.degrees(np.arccos(cos)))  # angle in degrees
+print(a @ a)                       # squared length
+# projection of b onto a
+proj = ((a @ b) / (a @ a)) * a
+print(proj)</code></pre>`,
   quiz: [
     { q: R`Compute $[2, -1, 4]\cdot[3, 5, 1]$.`, options: ["5", "9", "11", "15"], answer: 0, explain: R`$6 - 5 + 4 = 5$.` },
     { q: "The dot product of two non-zero vectors is 0. The vectors are…", options: ["parallel", "identical", "orthogonal", "unit vectors"], answer: 2, explain: R`$\cos\theta = 0$ means $\theta = 90°$.` },
@@ -204,10 +234,10 @@ print(np.linalg.inv(A))   # inverse</code></pre>`,
   body: R`
 <p>Multiplying a vector by a matrix, $\mathbf{y} = A\mathbf{x}$, is a function from one space to another. It is <b>linear</b>, meaning</p>
 $$A(\mathbf{x} + \mathbf{z}) = A\mathbf{x} + A\mathbf{z}, \qquad A(c\,\mathbf{x}) = c\,A\mathbf{x}$$
-<p>Grid lines stay straight, parallel and evenly spaced, and the origin stays fixed.</p>
+<p>Grid lines stay straight, parallel and evenly spaced, and the origin stays fixed. That is the geometric signature of linearity.</p>
 
 <h2>Read a matrix by its columns</h2>
-<p>The columns of $A$ tell you where the basis vectors $\mathbf{e}_1 = [1,0]$ and $\mathbf{e}_2 = [0,1]$ land. Everything else follows by linearity.</p>
+<p>The columns of $A$ tell you where the basis vectors $\mathbf{e}_1 = [1,0]$ and $\mathbf{e}_2 = [0,1]$ land. Everything else follows by linearity: if $\mathbf{x} = x_1\mathbf{e}_1 + x_2\mathbf{e}_2$, then $A\mathbf{x}$ is the same combination of the columns.</p>
 <table>
 <tr><th>Transformation</th><th>Matrix</th></tr>
 <tr><td>Scale x by 2</td><td>$\begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix}$</td></tr>
@@ -217,13 +247,26 @@ $$A(\mathbf{x} + \mathbf{z}) = A\mathbf{x} + A\mathbf{z}, \qquad A(c\,\mathbf{x}
 </table>
 <div data-demo="matrix"></div>
 
+<h2>Worked example</h2>
+<p>Let $A = \begin{bmatrix} 2 & 1 \\ 0 & 3 \end{bmatrix}$ and $\mathbf{x} = [1, 2]$. Then $A\mathbf{x} = [2\cdot1 + 1\cdot2,\ 0\cdot1 + 3\cdot2] = [4, 6]$. The first column shows where $[1,0]$ goes ($[2,0]$); the second shows where $[0,1]$ goes ($[1,3]$).</p>
+
 <h2>The determinant, geometrically</h2>
-<p>$|\det A|$ is the factor by which $A$ scales areas (volumes in higher dimensions). A negative determinant means orientation flips (a mirror). $\det A = 0$ means space is squashed into a lower dimension, information is lost, so the transformation cannot be undone.</p>
+<p>$|\det A|$ is the factor by which $A$ scales areas (volumes in higher dimensions). For $A = \begin{bmatrix} 2 & 0 \\ 0 & 3 \end{bmatrix}$, $\det A = \mathbf{6}$, so areas grow by a factor of <b>6</b>. A negative determinant means orientation flips (a mirror). $\det A = 0$ means space is squashed into a lower dimension — information is lost, so the transformation cannot be undone.</p>
 
 <h2>Composition</h2>
-<p>Applying $B$ and then $A$ is the single matrix $AB$ (read right to left). A neural network without activation functions is just a product of matrices, which is why non-linear activations are needed for it to learn anything beyond a linear map.</p>
+<p>Applying $B$ and then $A$ is the single matrix $AB$ (read right to left). Order matters: $AB$ and $BA$ are usually different. A neural network without activation functions is just a product of matrices, which collapses to one linear map — that is why non-linear activations are needed to learn richer functions.</p>
 
-<div class="box tip"><p><b>Data-science view:</b> standardizing features, rotating data onto principal components (PCA), and every dense layer in a neural network are linear transformations.</p></div>`,
+<h2>Why it matters</h2>
+<p>Standardising features, rotating data onto principal components (PCA), and every dense layer in a neural network are linear transformations. Understanding columns, determinants and composition makes those recipes less mysterious.</p>
+
+<h2>Try it in Python</h2>
+<pre><code>import numpy as np
+A = np.array([[2, 1], [0, 3]])
+x = np.array([1, 2])
+print(A @ x)              # [4 6]
+print(np.linalg.det(A))   # 6.0
+R = np.array([[0, -1], [1, 0]])  # 90° rotation
+print(R @ np.array([1, 0]))      # [0 1]</code></pre>`,
   quiz: [
     { q: R`Where does $A = \begin{bmatrix} 3 & 1 \\ 0 & 2 \end{bmatrix}$ send $\mathbf{e}_2 = [0, 1]$?`, options: ["[3, 0]", "[1, 2]", "[0, 2]", "[3, 1]"], answer: 1, explain: R`$A\mathbf{e}_2$ is the second column of $A$: $[1, 2]$.` },
     { q: R`A $2\times2$ matrix has determinant $-3$. What does it do to the area of a shape?`, options: ["Shrinks it to 1/3", "Triples it and flips orientation", "Makes it zero", "Nothing"], answer: 1, explain: R`$|\det| = 3$ scales area by 3; the minus sign means a reflection.` },
@@ -248,21 +291,29 @@ $$\begin{aligned} 2x + y &= 5 \\ x - 3y &= -1 \end{aligned}$$
 <p>can be written as one matrix equation $A\mathbf{x} = \mathbf{b}$:</p>
 $$\begin{bmatrix} 2 & 1 \\ 1 & -3 \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} 5 \\ -1 \end{bmatrix}$$
 
+<h2>Worked solution</h2>
+<p>From the first equation, $y = 5 - 2x$. Substitute into the second: $x - 3(5 - 2x) = -1$ → $x - 15 + 6x = -1$ → $7x = 14$ → $x = \mathbf{2}$, then $y = \mathbf{1}$. Check: $2\cdot2 + 1 = 5$ and $2 - 3\cdot1 = -1$.</p>
+
 <h2>Three possible outcomes</h2>
 <ul>
-  <li><b>One solution</b>, $A$ is square and invertible: $\mathbf{x} = A^{-1}\mathbf{b}$. (Here $x = 2, y = 1$.)</li>
-  <li><b>No solution</b>, the equations contradict each other (parallel lines).</li>
-  <li><b>Infinitely many</b>, some equations are redundant (the same line).</li>
+  <li><b>One solution</b> — $A$ is square and invertible: $\mathbf{x} = A^{-1}\mathbf{b}$.</li>
+  <li><b>No solution</b> — the equations contradict each other (parallel lines that never meet).</li>
+  <li><b>Infinitely many</b> — some equations are redundant (the same line written twice).</li>
 </ul>
+<p>When $\det A = 0$, the square case falls into one of the last two outcomes; there is no unique inverse.</p>
 
 <h2>Gaussian elimination</h2>
-<p>By hand, you eliminate variables: subtract multiples of one equation from another until the system is triangular, then substitute back. Computers use the same idea (LU decomposition), and almost never compute $A^{-1}$ explicitly, because solving directly is faster and more accurate.</p>
+<p>By hand, you eliminate variables: subtract multiples of one equation from another until the system is triangular, then substitute back. Computers use the same idea (LU decomposition) and almost never form $A^{-1}$ explicitly, because solving $A\mathbf{x}=\mathbf{b}$ directly is faster and more numerically stable.</p>
 
 <h2>Least squares: when there is no exact solution</h2>
-<p>In regression you have many more samples than features (a tall matrix $X$), so $X\mathbf{w} = \mathbf{y}$ usually has no exact solution. Instead you find the $\mathbf{w}$ that minimizes the squared error $\|X\mathbf{w} - \mathbf{y}\|^2$. The answer satisfies the <b>normal equations</b>:</p>
+<p>In regression you usually have many more samples than features (a tall matrix $X$), so $X\mathbf{w} = \mathbf{y}$ has no exact solution. Instead you find the $\mathbf{w}$ that minimises the squared error $\|X\mathbf{w} - \mathbf{y}\|^2$. That $\mathbf{w}$ satisfies the <b>normal equations</b>:</p>
 $$X^TX\,\mathbf{w} = X^T\mathbf{y} \quad\Longrightarrow\quad \mathbf{w} = (X^TX)^{-1}X^T\mathbf{y}$$
-<p>This is the closed-form solution of ordinary linear regression.</p>
+<p>Geometrically, $X\mathbf{w}$ is the projection of $\mathbf{y}$ onto the column space of $X$. This is the closed-form solution of ordinary linear regression.</p>
 
+<h2>Why it matters</h2>
+<p>Almost every “fit a linear model” step is either solving a square system or solving a least-squares problem. Knowing when an exact solution exists — and what to do when it does not — is the bridge from algebra to regression.</p>
+
+<h2>Try it in Python</h2>
 <pre><code>import numpy as np
 A = np.array([[2, 1], [1, -3]])
 b = np.array([5, -1])
@@ -347,29 +398,35 @@ X2 = Xc @ vecs[:, order[:2]]              # project to 2 dimensions</code></pre>
   summary: "Any matrix = rotate × stretch × rotate. Used for compression, PCA and recommendations.",
   tags: ["svd", "low rank", "compression", "recommender"],
   body: R`
-<p>Eigen-decomposition only works for some square matrices. The <b>SVD</b> works for <i>every</i> matrix $A$ ($m \times n$):</p>
+<p>Eigen-decomposition only works for some square matrices. The <b>SVD</b> works for <i>every</i> real matrix $A$ ($m \times n$), including tall or wide ones:</p>
 $$A = U\,\Sigma\,V^T$$
 <ul>
-  <li>$U$ ($m\times m$): orthogonal, its columns are the <b>left singular vectors</b>.</li>
+  <li>$U$ ($m\times m$): orthogonal; its columns are the <b>left singular vectors</b>.</li>
   <li>$\Sigma$ ($m\times n$): diagonal, with <b>singular values</b> $\sigma_1 \ge \sigma_2 \ge \dots \ge 0$.</li>
-  <li>$V$ ($n\times n$): orthogonal, its columns are the <b>right singular vectors</b>.</li>
+  <li>$V$ ($n\times n$): orthogonal; its columns are the <b>right singular vectors</b>.</li>
 </ul>
-<p>Geometrically: rotate ($V^T$), stretch along the axes ($\Sigma$), rotate again ($U$).</p>
+<p>Geometrically: rotate with $V^T$, stretch along the axes with $\Sigma$, then rotate again with $U$. The number of non-zero singular values equals the <b>rank</b> of $A$. Singular values are never negative; a gap after the first few often means a natural low-rank structure.</p>
 
 <h2>Connection to eigenvalues</h2>
-<p>The columns of $V$ are eigenvectors of $A^TA$, and $\sigma_i^2$ are its eigenvalues. That is why PCA is usually computed with SVD of the centered data matrix: it is more numerically stable than forming the covariance matrix.</p>
+<p>The columns of $V$ are eigenvectors of $A^TA$, and $\sigma_i^2$ are its eigenvalues. The columns of $U$ relate similarly to $AA^T$. That is why PCA is usually computed with an SVD of the centred data matrix: it is more numerically stable than forming the covariance matrix and then taking eigenvalues.</p>
 
 <h2>Low-rank approximation</h2>
 <p>Keep only the $k$ largest singular values:</p>
 $$A \approx A_k = \sum_{i=1}^{k} \sigma_i\,\mathbf{u}_i\mathbf{v}_i^T$$
-<p>The Eckart–Young theorem says $A_k$ is the best rank-$k$ approximation of $A$. This is used for:</p>
+<p>The Eckart–Young theorem says $A_k$ is the best rank-$k$ approximation of $A$ in the usual matrix norms. If the singular values drop quickly, a small $k$ already captures most of the “energy” $\sum \sigma_i^2$. For a $100\times50$ matrix, keeping $k=\mathbf{10}$ often keeps a large share of that energy while storing far fewer numbers than the full matrix.</p>
+
+<h2>Where you use this</h2>
 <ul>
-  <li><b>Image compression</b>, store $k(m+n+1)$ numbers instead of $mn$.</li>
-  <li><b>Recommender systems</b>, a sparse user × item rating matrix is approximated by a few latent "taste" factors.</li>
-  <li><b>Latent Semantic Analysis</b>, finding topics in a document × word matrix.</li>
-  <li><b>Noise reduction</b>, small singular values often carry mostly noise.</li>
+  <li><b>Image compression</b> — store $k(m+n+1)$ numbers instead of $mn$.</li>
+  <li><b>Recommender systems</b> — approximate a sparse user × item rating matrix by a few latent “taste” factors.</li>
+  <li><b>Latent Semantic Analysis</b> — find topics in a document × word matrix.</li>
+  <li><b>Noise reduction</b> — small singular values often carry mostly noise.</li>
 </ul>
 
+<h2>Why it matters</h2>
+<p>SVD is the workhorse decomposition when matrices are rectangular. Compression, PCA, collaborative filtering and many “find the important directions” tasks reduce to keeping the largest singular values and their vectors.</p>
+
+<h2>Try it in Python</h2>
 <pre><code>import numpy as np
 A = np.random.rand(100, 50)
 U, s, Vt = np.linalg.svd(A, full_matrices=False)
@@ -399,33 +456,43 @@ print("energy kept:", (s[:k]**2).sum() / (s**2).sum())</code></pre>`,
   body: R`
 <p>A <b>norm</b> measures the size of a vector. The general family is the $L_p$ norm:</p>
 $$\|\mathbf{x}\|_p = \left(\sum_i |x_i|^p\right)^{1/p}$$
+<p>Different choices of $p$ emphasise different things: total absolute size, squared energy, or the single largest component.</p>
 
 <table>
 <tr><th>Norm</th><th>Formula</th><th>For [3, −4]</th></tr>
-<tr><td>$L_1$ (Manhattan)</td><td>$\sum |x_i|$</td><td>7</td></tr>
-<tr><td>$L_2$ (Euclidean)</td><td>$\sqrt{\sum x_i^2}$</td><td>5</td></tr>
-<tr><td>$L_\infty$ (max)</td><td>$\max_i |x_i|$</td><td>4</td></tr>
-<tr><td>$L_0$ ("count")</td><td>number of non-zero entries</td><td>2</td></tr>
+<tr><td>$L_1$ (Manhattan)</td><td>$\sum |x_i|$</td><td><b>7</b></td></tr>
+<tr><td>$L_2$ (Euclidean)</td><td>$\sqrt{\sum x_i^2}$</td><td><b>5</b></td></tr>
+<tr><td>$L_\infty$ (max)</td><td>$\max_i |x_i|$</td><td><b>4</b></td></tr>
+<tr><td>$L_0$ ("count")</td><td>number of non-zero entries</td><td><b>2</b></td></tr>
 </table>
-<p>($L_0$ is not a true norm, but it is used to describe sparsity.)</p>
+<p>($L_0$ is not a true mathematical norm, but people use it as a shorthand for sparsity.)</p>
+
+<h2>Worked examples</h2>
+<p>For $\mathbf{x} = [1, -2, 2]$: $\|\mathbf{x}\|_1 = |1| + |-2| + |2| = \mathbf{5}$, $\|\mathbf{x}\|_2 = \sqrt{1+4+4} = \mathbf{3}$, and $\|\mathbf{x}\|_\infty = \mathbf{2}$. Doubling a vector doubles every $L_p$ norm: $\|2\mathbf{x}\|_2 = 2\|\mathbf{x}\|_2$. Only the zero vector has norm <b>0</b>.</p>
 
 <h2>The unit ball</h2>
-<p>The set of vectors with norm 1 looks different for each norm in 2D: a diamond for $L_1$, a circle for $L_2$, a square for $L_\infty$. The corners of the $L_1$ diamond sit on the axes, this is why $L_1$ produces sparse solutions.</p>
+<p>The set of vectors with norm <b>1</b> looks different for each norm in 2D: a diamond for $L_1$, a circle for $L_2$, a square for $L_\infty$. The corners of the $L_1$ diamond sit on the axes — that geometry is why $L_1$ penalties prefer solutions with some coordinates exactly zero. $L_2$ spreads the penalty smoothly across all coordinates.</p>
 
 <h2>Regularization</h2>
 <p>To prevent overfitting, models add a penalty on the size of the weights:</p>
 $$\text{Ridge: } \min_\mathbf{w} \|X\mathbf{w} - \mathbf{y}\|_2^2 + \lambda\|\mathbf{w}\|_2^2 \qquad \text{Lasso: } \min_\mathbf{w} \|X\mathbf{w} - \mathbf{y}\|_2^2 + \lambda\|\mathbf{w}\|_1$$
 <ul>
   <li><b>Ridge ($L_2$)</b> shrinks all weights smoothly toward zero.</li>
-  <li><b>Lasso ($L_1$)</b> pushes many weights to exactly zero, automatic feature selection.</li>
-  <li><b>Elastic Net</b> mixes both.</li>
+  <li><b>Lasso ($L_1$)</b> pushes many weights to exactly zero — automatic feature selection.</li>
+  <li><b>Elastic Net</b> mixes both penalties.</li>
 </ul>
+<p>Larger $\lambda$ means a stronger push toward small weights. The loss term still wants a good fit; the norm term wants a simple model. With $\lambda = 0$ you recover ordinary least squares; as $\lambda$ grows, coefficients shrink and (for Lasso) more of them hit exactly <b>0</b>.</p>
 
+<h2>Why it matters</h2>
+<p>Norms turn “how big is this vector?” into a number you can optimise. They appear in loss functions, gradient clipping, weight decay, and any place you need a well-behaved notion of size in high dimensions.</p>
+
+<h2>Try it in Python</h2>
 <pre><code>import numpy as np
 x = np.array([3, -4])
 print(np.linalg.norm(x, 1))       # 7.0
 print(np.linalg.norm(x))          # 5.0  (L2 is the default)
-print(np.linalg.norm(x, np.inf))  # 4.0</code></pre>`,
+print(np.linalg.norm(x, np.inf))  # 4.0
+print(np.linalg.norm([1, -2, 2])) # 3.0</code></pre>`,
   quiz: [
     { q: R`What is $\|[1, -2, 2]\|_2$?`, options: ["5", "3", "1", "9"], answer: 1, explain: R`$\sqrt{1 + 4 + 4} = 3$.` },
     { q: "Which regularization tends to set some weights to exactly zero?", options: ["L2 (Ridge)", "L1 (Lasso)", "Neither", "Both equally"], answer: 1, explain: "The corners of the L1 ball lie on the axes, so the optimum often lands where some coordinates are 0." },
@@ -445,27 +512,38 @@ print(np.linalg.norm(x, np.inf))  # 4.0</code></pre>`,
   summary: "Euclidean, Manhattan, cosine and more, the core of kNN, clustering and search.",
   tags: ["distance", "euclidean", "manhattan", "cosine", "knn", "clustering", "mahalanobis", "jaccard"],
   body: R`
-<p>Many algorithms, k-nearest neighbours, k-means, hierarchical clustering, recommender and vector search, rely on a notion of how far apart two data points are.</p>
+<p>Many algorithms — k-nearest neighbours, k-means, hierarchical clustering, recommenders and vector search — rely on a notion of how far apart two data points are. Changing the distance changes which points look “close”.</p>
 
 <h2>Common distances</h2>
 <table>
 <tr><th>Name</th><th>Formula</th><th>Good for</th></tr>
 <tr><td>Euclidean</td><td>$\sqrt{\sum (x_i - y_i)^2}$</td><td>Continuous, scaled features</td></tr>
 <tr><td>Manhattan</td><td>$\sum |x_i - y_i|$</td><td>Grid-like data, robust to outliers</td></tr>
-<tr><td>Minkowski</td><td>$\left(\sum |x_i - y_i|^p\right)^{1/p}$</td><td>Generalizes both ($p=1, 2$)</td></tr>
+<tr><td>Minkowski</td><td>$\left(\sum |x_i - y_i|^p\right)^{1/p}$</td><td>Generalises both ($p=1, 2$)</td></tr>
 <tr><td>Chebyshev</td><td>$\max_i |x_i - y_i|$</td><td>Worst single difference</td></tr>
-<tr><td>Cosine distance</td><td>$1 - \dfrac{\mathbf{x}\cdot\mathbf{y}}{\|\mathbf{x}\|\|\mathbf{y}\|}$</td><td>Text, embeddings, direction matters, not size</td></tr>
+<tr><td>Cosine distance</td><td>$1 - \dfrac{\mathbf{x}\cdot\mathbf{y}}{\|\mathbf{x}\|\|\mathbf{y}\|}$</td><td>Text, embeddings — direction, not size</td></tr>
 <tr><td>Hamming</td><td>number of positions that differ</td><td>Binary / categorical strings</td></tr>
 <tr><td>Jaccard</td><td>$1 - \dfrac{|A \cap B|}{|A \cup B|}$</td><td>Sets (e.g. items bought)</td></tr>
 </table>
 
+<h2>Worked examples</h2>
+<p>Between $[0, 0]$ and $[3, 4]$: Euclidean distance is $\sqrt{9+16} = \mathbf{5}$, Manhattan is $3+4 = \mathbf{7}$, and Chebyshev is $\max(3,4) = \mathbf{4}$. Between $[1, 2, 3]$ and $[4, 0, 3]$: Euclidean is about <b>3.61</b>, Manhattan is <b>5</b>. Cosine distance is <b>0</b> when two vectors point the same way, even if one is much longer.</p>
+
 <h2>Mahalanobis distance</h2>
 <p>Euclidean distance ignores correlations and scale. Mahalanobis distance accounts for them using the covariance matrix $\Sigma$:</p>
 $$d_M(\mathbf{x}, \boldsymbol{\mu}) = \sqrt{(\mathbf{x} - \boldsymbol{\mu})^T\Sigma^{-1}(\mathbf{x} - \boldsymbol{\mu})}$$
-<p>It is widely used for outlier detection.</p>
+<p>A point that is far in a low-variance direction scores as more unusual than the same raw gap along a noisy direction. It is widely used for outlier detection.</p>
 
-<div class="box warn"><p><b>Always scale first.</b> If one feature is income (tens of thousands) and another is age (tens), Euclidean distance is dominated by income. Standardize features (mean 0, std 1) before using distance-based methods.</p></div>
+<div class="box warn"><p><b>Always scale first.</b> If one feature is income (tens of thousands) and another is age (tens), Euclidean distance is dominated by income. Standardise features (mean <b>0</b>, std <b>1</b>) before using distance-based methods, unless the distance already accounts for scale (as Mahalanobis does).</p></div>
 
+<h2>Where you use this</h2>
+<ul>
+  <li><b>k-NN and clustering:</b> neighbours and cluster centres are defined by a distance.</li>
+  <li><b>Search and recommenders:</b> retrieve items with small cosine or Euclidean distance in embedding space.</li>
+  <li><b>Anomaly detection:</b> large Mahalanobis distance from the bulk of the data flags outliers.</li>
+</ul>
+
+<h2>Try it in Python</h2>
 <pre><code>from scipy.spatial import distance
 a, b = [1, 2, 3], [4, 0, 3]
 print(distance.euclidean(a, b))   # 3.606

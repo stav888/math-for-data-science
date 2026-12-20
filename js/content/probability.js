@@ -35,7 +35,14 @@ COURSE.modules.push({
 </ol>
 <p>When all outcomes are equally likely:</p>
 $$P(E) = \frac{\text{number of outcomes in } E}{\text{number of outcomes in } S}$$
-<p>So $P(\text{even}) = 3/6 = 0.5$.</p>
+<p>So $P(\text{even}) = 3/6 = \mathbf{0.5}$.</p>
+
+<h2>Building intuition</h2>
+<ul>
+  <li>Two coins: $S = \{\text{HH}, \text{HT}, \text{TH}, \text{TT}\}$, four equally likely outcomes.</li>
+  <li>Two dice: $6 \times 6 = \mathbf{36}$ ordered pairs.</li>
+  <li>Impossible event: empty set, probability <b>0</b>. Certain event: whole $S$, probability <b>1</b>.</li>
+</ul>
 
 <h2>Counting helps</h2>
 <p>For equally likely outcomes you often need to count:</p>
@@ -43,7 +50,10 @@ $$P(E) = \frac{\text{number of outcomes in } E}{\text{number of outcomes in } S}
   <li>Permutations (order matters): $\;n!/(n-k)!$</li>
   <li>Combinations (order does not matter): $\;\binom{n}{k} = \dfrac{n!}{k!\,(n-k)!}$</li>
 </ul>
-<p>Example: the chance of exactly 2 heads in 4 fair flips is $\binom{4}{2}/2^4 = 6/16 = 0.375$.</p>
+<p>Example: the chance of exactly 2 heads in 4 fair flips is $\binom{4}{2}/2^4 = 6/16 = \mathbf{0.375}$.</p>
+
+<h2>Why it matters</h2>
+<p>Every A/B test, churn model and confidence interval starts here: name the outcomes, name the event you care about, then assign a probability. If the sample space is wrong, every later calculation is wrong.</p>
 
 <h2>Frequentist view in code</h2>
 <pre><code>import numpy as np
@@ -68,33 +78,41 @@ print((rolls % 2 == 0).mean())   # close to 0.5, long-run frequency</code></pre>
   summary: "Complementary, mutually exclusive and independent events, easy to confuse.",
   tags: ["independent", "mutually exclusive", "complement", "union", "intersection"],
   body: R`
+<p>Three relationships between events show up constantly. Mixing them up is the most common probability mistake.</p>
+
 <h2>Set operations on events</h2>
 <table>
-<tr><th>Notation</th><th>Meaning</th></tr>
-<tr><td>$A \cup B$</td><td>A <b>or</b> B (or both)</td></tr>
-<tr><td>$A \cap B$</td><td>A <b>and</b> B</td></tr>
-<tr><td>$A^c$ or $\bar{A}$</td><td><b>not</b> A (the complement)</td></tr>
+<tr><th>Notation</th><th>Meaning</th><th>Everyday</th></tr>
+<tr><td>$A \cup B$</td><td>A <b>or</b> B (or both)</td><td>at least one of the two</td></tr>
+<tr><td>$A \cap B$</td><td>A <b>and</b> B</td><td>both happen</td></tr>
+<tr><td>$A^c$ or $\bar{A}$</td><td><b>not</b> A</td><td>the complement</td></tr>
 </table>
 
 <h2>Complementary events</h2>
-<p>$A$ and $A^c$ cover everything and never overlap, so $P(A^c) = 1 - P(A)$. This is often the fastest route: "at least one" = 1 − "none".</p>
+<p>$A$ and $A^c$ cover everything and never overlap, so $P(A^c) = 1 - P(A)$. If $P(A) = 0.7$, then $P(\text{not } A) = \mathbf{0.3}$. This is often the fastest route: "at least one" = 1 − "none".</p>
 
 <h2>Mutually exclusive (disjoint) events</h2>
-<p>$A$ and $B$ cannot happen at the same time: $P(A \cap B) = 0$. Example: one die roll showing 2 and showing 5.</p>
+<p>$A$ and $B$ cannot happen at the same time: $P(A \cap B) = 0$. Example: one die roll showing 2 and showing 5. Then $P(A \cup B) = P(A) + P(B)$ with no overlap to subtract. If $P(A)=0.3$ and $P(B)=0.4$, $P(A\text{ or }B) = \mathbf{0.7}$.</p>
 
 <h2>Independent events</h2>
 <p>Knowing that $A$ happened tells you nothing about $B$:</p>
 $$P(A \cap B) = P(A)\,P(B)$$
-<p>Example: two separate coin flips.</p>
+<p>Example: two separate coin flips. If $P(A)=0.5$ and $P(B)=0.2$ and they are independent, $P(A\text{ and }B) = \mathbf{0.1}$.</p>
 
-<div class="box warn"><p><b>Classic confusion:</b> mutually exclusive events with non-zero probability are <i>never</i> independent. If $A$ happened, you know for sure $B$ did not, that is very informative!</p></div>
+<div class="box warn"><p><b>Classic confusion:</b> mutually exclusive events with non-zero probability are <i>never</i> independent. If $A$ happened, you know for sure $B$ did not — that is very informative!</p></div>
 
 <h2>Exhaustive events</h2>
 <p>A set of events is exhaustive if together they cover the whole sample space. Mutually exclusive <i>and</i> exhaustive events form a <b>partition</b>, like the classes in a classification problem.</p>
 
-<h2>Example</h2>
-<p>A model's server fails on a given day with probability 0.02, independently each day. Probability of at least one failure in 30 days:</p>
-$$1 - (1 - 0.02)^{30} = 1 - 0.98^{30} \approx 0.455$$`,
+<h2>Worked example</h2>
+<p>A model's server fails on a given day with probability <b>0.02</b>, independently each day. Probability of at least one failure in 30 days:</p>
+$$1 - (1 - 0.02)^{30} = 1 - 0.98^{30} \approx \mathbf{0.455}$$
+<p>Directly listing every failure pattern would be painful; the complement ("no failures at all") is one line.</p>
+
+<h2>Try it in Python</h2>
+<pre><code>print(1 - 0.98 ** 30)   # ≈ 0.455
+print(0.5 * 0.2)        # independent "and"
+print(0.3 + 0.4)        # mutually exclusive "or"</code></pre>`,
   quiz: [
     { q: "A and B are mutually exclusive with P(A)=0.3 and P(B)=0.4. What is P(A or B)?", options: ["0.12", "0.58", "0.7", "1"], answer: 2, explain: "No overlap, so just add: 0.3 + 0.4." },
     { q: "A and B are independent with P(A)=0.5 and P(B)=0.2. What is P(A and B)?", options: ["0.7", "0.1", "0.25", "0"], answer: 1, explain: "Multiply: 0.5 × 0.2 = 0.1." },
@@ -117,19 +135,35 @@ $$1 - (1 - 0.02)^{30} = 1 - 0.98^{30} \approx 0.455$$`,
 <h2>Addition rule</h2>
 <p>For any two events:</p>
 $$P(A \cup B) = P(A) + P(B) - P(A \cap B)$$
-<p>We subtract the overlap because it was counted twice. Example: 60% of users use mobile, 50% use desktop, 25% use both. Share using at least one: $0.6 + 0.5 - 0.25 = 0.85$.</p>
+<p>We subtract the overlap because it was counted twice. Example: <b>60%</b> of users use mobile, <b>50%</b> use desktop, <b>25%</b> use both. Share using at least one: $0.6 + 0.5 - 0.25 = \mathbf{0.85}$.</p>
+<p>If the events cannot overlap, drop the last term and just add.</p>
 
 <h2>Multiplication rule</h2>
 $$P(A \cap B) = P(A)\,P(B \mid A)$$
-<p>Example: drawing two cards without replacement, both aces: $\frac{4}{52}\cdot\frac{3}{51} \approx 0.0045$.</p>
+<p>Example: drawing two cards without replacement, both aces: $\frac{4}{52}\cdot\frac{3}{51} \approx \mathbf{0.0045}$. After the first ace leaves, only 3 aces and 51 cards remain — the draws are dependent.</p>
 <p>When $A$ and $B$ are independent, $P(B \mid A) = P(B)$, and the rule simplifies to $P(A)P(B)$.</p>
 
 <h2>Law of total probability</h2>
 <p>If $B_1, \dots, B_k$ partition the sample space:</p>
 $$P(A) = \sum_{i=1}^{k} P(A \mid B_i)\,P(B_i)$$
 <p><b>Example.</b> A factory has three machines producing 50%, 30% and 20% of items, with defect rates 1%, 2% and 3%. Overall defect rate:</p>
-$$0.5(0.01) + 0.3(0.02) + 0.2(0.03) = 0.005 + 0.006 + 0.006 = 0.017$$
+$$0.5(0.01) + 0.3(0.02) + 0.2(0.03) = 0.005 + 0.006 + 0.006 = \mathbf{0.017}$$
 <p>This rule supplies the denominator of Bayes' theorem in the next lessons.</p>
+
+<h2>When to use which</h2>
+<ul>
+  <li><b>Or</b> of overlapping events → addition rule (subtract the and).</li>
+  <li><b>And</b> in sequence → multiplication rule (update after each step).</li>
+  <li><b>Several hidden causes</b> → law of total probability (average over the partition).</li>
+</ul>
+
+<h2>More quick checks</h2>
+<ul>
+  <li>$P(A)=0.5$, $P(B)=0.4$, $P(A\cap B)=0.2$ → $P(A\cup B) = 0.5+0.4-0.2 = \mathbf{0.7}$.</li>
+  <li>Mutually exclusive with $P(A)=0.3$, $P(B)=0.5$ → $P(A\cup B) = \mathbf{0.8}$.</li>
+  <li>Without replacement, 3 red and 2 blue, both red: $(3/5)(2/4) = \mathbf{0.3}$.</li>
+  <li>$P(A)=0.6$ → $P(\text{not }A) = \mathbf{0.4}$.</li>
+</ul>
 
 <h2>Check by simulation</h2>
 <pre><code>import numpy as np
@@ -171,14 +205,18 @@ $$P(A \mid B) = \frac{P(A \cap B)}{P(B)}, \qquad P(B) > 0$$
 <tr><td>Total</td><td>100</td><td>900</td><td>1000</td></tr>
 </table>
 <ul>
-  <li>$P(\text{buy}) = 100/1000 = 0.10$</li>
-  <li>$P(\text{buy} \mid \text{ad}) = 60/300 = 0.20$</li>
-  <li>$P(\text{ad} \mid \text{buy}) = 60/100 = 0.60$</li>
+  <li>$P(\text{buy}) = 100/1000 = \mathbf{0.10}$</li>
+  <li>$P(\text{buy} \mid \text{ad}) = 60/300 = \mathbf{0.20}$ (twice the overall rate)</li>
+  <li>$P(\text{ad} \mid \text{buy}) = 60/100 = \mathbf{0.60}$</li>
+  <li>$P(\text{organic} \mid \text{did not buy}) = 660/900 = \mathbf{0.733}$</li>
 </ul>
 <div class="box warn"><p>$P(A \mid B)$ is usually <b>not</b> equal to $P(B \mid A)$. "Most buyers came from the ad" is a different claim from "most ad visitors buy". Mixing them up is called the <i>confusion of the inverse</i>.</p></div>
 
 <h2>Independence, restated</h2>
-<p>$A$ and $B$ are independent exactly when $P(A \mid B) = P(A)$. Here $P(\text{buy}\mid\text{ad}) = 0.2 \ne 0.1$, so buying and ad source are dependent.</p>
+<p>$A$ and $B$ are independent exactly when $P(A \mid B) = P(A)$. Here $P(\text{buy}\mid\text{ad}) = 0.2 \ne 0.1$, so buying and ad source are dependent. Conditioning changed the probability — that is the whole point of the idea.</p>
+
+<h2>Quick formula check</h2>
+<p>If $P(A \cap B) = 0.12$ and $P(B) = 0.4$, then $P(A\mid B) = 0.12/0.4 = \mathbf{0.3}$.</p>
 
 <h2>Where it shows up</h2>
 <ul>
@@ -220,8 +258,12 @@ $$\underbrace{P(H \mid D)}_{\text{posterior}} = \frac{\overbrace{P(D \mid H)}^{\
 <h2>The medical-test example</h2>
 <p>A disease affects 1% of people. A test detects it 95% of the time, and gives a false positive 5% of the time. You test positive. How likely is it that you are sick?</p>
 $$P(D \mid +) = \frac{0.95 \times 0.01}{0.95 \times 0.01 + 0.05 \times 0.99} = \frac{0.0095}{0.059} \approx 16\%$$
-<p>Only 16%! Because the disease is rare, most positives are false positives. This is the <b>base-rate fallacy</b>.</p>
+<p>Only <b>16%</b>! Because the disease is rare, most positives are false positives. This is the <b>base-rate fallacy</b>.</p>
+<p>If prevalence rose to 30%, the same test would give a posterior near <b>89%</b>. The prior matters as much as the test quality.</p>
 <div data-demo="bayes"></div>
+
+<h2>Count version (same idea)</h2>
+<p>Imagine 10,000 people: about 100 are sick. The test catches 95 of them and also falsely flags about 495 healthy people. Of the roughly 590 positives, only 95 are truly sick — about 16% again.</p>
 
 <h2>Naive Bayes classifier</h2>
 <p>To classify an email as spam given its words $w_1, \dots, w_n$, assume the words are independent given the class:</p>

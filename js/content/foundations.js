@@ -12,29 +12,50 @@ COURSE.modules.push({
   summary: "Which calculation comes first, and how negative numbers behave.",
   tags: ["arithmetic", "order of operations", "negative numbers", "basics"],
   body: R`
-<p>Every formula in data science is built from four operations: <b>+</b>, <b>−</b>, <b>×</b> and <b>÷</b>. The only trick is the <b>order</b> in which you do them.</p>
+<p>Every formula in data science is built from four operations: <b>+</b>, <b>−</b>, <b>×</b> and <b>÷</b>. The only trick is the <b>order</b> in which you do them. One line must have one answer, so everyone climbs the same ladder.</p>
 
 <h2>The order of operations</h2>
 <ol>
-  <li><b>Brackets</b> first: $(2 + 3) \times 4 = 5 \times 4 = 20$.</li>
-  <li>Then <b>powers</b> (like $3^2$).</li>
-  <li>Then <b>× and ÷</b>, left to right.</li>
+  <li><b>Brackets</b> first, innermost first: $(2 + 3) \times 4 = 5 \times 4 = \mathbf{20}$.</li>
+  <li>Then <b>powers</b> (and roots): $3 + 4^2 = 3 + 16 = 19$.</li>
+  <li>A <b>minus sign</b> stuck to a number (unary minus) sits with powers: $-3^2 = -(3^2) = -9$ in ordinary math and in Python.</li>
+  <li>Then <b>× and ÷</b>, left to right. Neither beats the other.</li>
   <li>Last, <b>+ and −</b>, left to right.</li>
 </ol>
-<p>So $2 + 3 \times 4 = 2 + 12 = 14$, not 20. Multiplication goes before addition.</p>
+<p>So $2 + 3 \times 4 = 2 + 12 = \mathbf{14}$, not 20. And $10 - 4 + 2 = 6 + 2 = \mathbf{8}$, not $10 - 6 = 4$: same rung means left to right.</p>
+
+<h2>Why × goes before +</h2>
+<p>The order matches real totals. Three drinks at <b>4</b> dollars each plus a delivery fee of <b>2</b> is $2 + 3 \times 4$, not $(2 + 3) \times 4$. You price the items first, then add the fee.</p>
 
 <h2>Negative numbers</h2>
+<p>Think of a number line: zero in the middle, positives right, negatives left. Adding walks right; subtracting walks left.</p>
 <ul>
-  <li>Adding a negative is subtracting: $5 + (-3) = 2$.</li>
-  <li>Minus times minus is plus: $(-2) \times (-3) = 6$.</li>
-  <li>Minus times plus is minus: $(-2) \times 3 = -6$.</li>
+  <li>Adding a negative is subtracting: $5 + (-3) = \mathbf{2}$.</li>
+  <li>Subtracting a negative walks right: $5 - (-3) = 5 + 3 = \mathbf{8}$.</li>
+  <li>For multiply and divide, work out the size first, then the sign: an <b>even</b> number of minus signs gives plus, an <b>odd</b> number gives minus.</li>
+  <li>Minus times minus is plus: $(-2) \times (-3) = \mathbf{6}$.</li>
+  <li>Minus times plus is minus: $(-2) \times 3 = \mathbf{-6}$.</li>
 </ul>
+<p>Pattern check: $2\times(-2)=-4$, $1\times(-2)=-2$, $0\times(-2)=0$, so $(-1)\times(-2)$ must be $+2$.</p>
+
+<h2>Four traps</h2>
+<ul>
+  <li>$2 + 3 \times 4$: multiply first → <b>14</b>, not 20.</li>
+  <li>$-3^2$: the power binds tighter → <b>−9</b>, while $(-3)^2 = 9$.</li>
+  <li>$8 \div 2 \times 4$: left to right → <b>16</b>, not 1.</li>
+  <li>$10 - 4 + 2$: left to right → <b>8</b>.</li>
+</ul>
+
+<h2>Where you meet this</h2>
+<p>A fraction bar hides brackets: finish the top, finish the bottom, then divide. An average $(4+8+9)\div 3 = 7$ works that way. So does a z-score. On paper the bar groups for you; in code you must type the brackets.</p>
 
 <h2>Try it in Python</h2>
 <p>Python follows the same order. Press ▶ to run, then change the numbers.</p>
 <pre><code>print(2 + 3 * 4)     # 14
 print((2 + 3) * 4)   # 20
-print(-2 * -3)       # 6</code></pre>`,
+print(-2 * -3)       # 6
+print(-3 ** 2)       # -9
+print(10 - 4 + 2)    # 8</code></pre>`,
   quiz: [
     { q: "What is $10 - 2 \\times 3$?", options: ["24", "4", "16", "6"], answer: 1, explain: "Multiply first: 2 × 3 = 6. Then 10 − 6 = 4." },
     { q: "What is $(-4) \\times (-5)$?", options: ["-20", "20", "-9", "9"], answer: 1, explain: "Minus times minus is plus: 20." },
@@ -56,25 +77,44 @@ print(-2 * -3)       # 6</code></pre>`,
   body: R`
 <p>A fraction, a decimal and a percentage can all say the same thing. A quarter of a pizza is:</p>
 <ul>
-  <li>a <b>fraction</b>: $\frac{1}{4}$</li>
-  <li>a <b>decimal</b>: $0.25$ (1 divided by 4)</li>
-  <li>a <b>percentage</b>: $25\%$ (the decimal × 100)</li>
+  <li>a <b>fraction</b>: $\frac{1}{4}$ (parts of a whole)</li>
+  <li>a <b>decimal</b>: $\mathbf{0.25}$ (1 divided by 4)</li>
+  <li>a <b>percentage</b>: $\mathbf{25\%}$ (the decimal × 100)</li>
 </ul>
+<p>Percent literally means "per hundred": $25\%$ is 25 out of every 100.</p>
 
 <h2>Converting</h2>
 <ul>
-  <li>Fraction → decimal: divide the top by the bottom. $\frac{3}{5} = 3 \div 5 = 0.6$.</li>
-  <li>Decimal → percent: multiply by 100. $0.6 = 60\%$.</li>
-  <li>Percent of a number: $20\%$ of 50 is $0.2 \times 50 = 10$.</li>
+  <li><b>Fraction → decimal:</b> divide the top by the bottom. $\frac{3}{5} = 3 \div 5 = \mathbf{0.6}$.</li>
+  <li><b>Decimal → percent:</b> multiply by 100. $0.6 = \mathbf{60\%}$.</li>
+  <li><b>Percent → decimal:</b> divide by 100. $15\% = 0.15$.</li>
+  <li><b>Percent of a number:</b> $20\%$ of 50 is $0.2 \times 50 = \mathbf{10}$.</li>
 </ul>
 
+<h2>Adding and multiplying fractions</h2>
+<ul>
+  <li><b>Same bottom:</b> add the tops. $\frac{1}{4} + \frac{1}{4} = \frac{2}{4} = \frac{1}{2}$.</li>
+  <li><b>Different bottoms:</b> rewrite over a common bottom (the LCM), then add.</li>
+  <li><b>Multiply:</b> tops together, bottoms together. $\frac{2}{3} \times \frac{3}{4} = \frac{6}{12} = \frac{1}{2}$.</li>
+  <li><b>Simplify:</b> divide top and bottom by their HCF.</li>
+</ul>
+
+<h2>Discounts and percentage points</h2>
+<p>A price of <b>80</b> discounted by <b>20%</b>: take off $0.2 \times 80 = 16$, so the new price is $\mathbf{64}$. Going from 10% to 12% is a rise of <b>2 percentage points</b>, which is not the same as a 2% relative increase (that would be $10\% \times 1.02 = 10.2\%$).</p>
+
+<h2>Comparing fractions</h2>
+<p>With the same numerator, the smaller bottom is larger: $\frac{1}{2} > \frac{1}{3} > \frac{1}{4}$. Or convert to decimals: $0.5 > 0.333\ldots > 0.25$.</p>
+<p>Quick checks: $\frac{3}{5} = \mathbf{0.6}$; $0.75 = \mathbf{75\%}$; 25% of 200 = $\mathbf{50}$; 30 out of 50 passed = $\mathbf{60\%}$.</p>
+
 <h2>Why it matters</h2>
-<p>Probabilities are numbers from 0 (impossible) to 1 (certain). "12 of 48 users clicked" is $\frac{12}{48} = 0.25 = 25\%$, the click rate.</p>
+<p>Probabilities are numbers from 0 (impossible) to 1 (certain). "12 of 48 users clicked" is $\frac{12}{48} = 0.25 = \mathbf{25\%}$, the click rate. Rates, accuracy, and conversion metrics are all the same idea.</p>
 
 <h2>Try it in Python</h2>
 <pre><code>print(3 / 5)          # 0.6
 print(0.2 * 50)       # 10.0
-print(12 / 48 * 100)  # 25.0 percent</code></pre>`,
+print(12 / 48 * 100)  # 25.0 percent
+print(80 * (1 - 0.20))  # 64.0 after a 20% discount
+print(30 / 50 * 100)  # 60.0</code></pre>`,
   quiz: [
     { q: "Which equals $\\frac{1}{2}$?", options: ["0.2", "0.5", "2%", "12%"], answer: 1, explain: "1 ÷ 2 = 0.5, which is 50%." },
     { q: "What is 10% of 80?", options: ["8", "0.8", "10", "800"], answer: 0, explain: "0.1 × 80 = 8." },
@@ -94,24 +134,45 @@ print(12 / 48 * 100)  # 25.0 percent</code></pre>`,
   summary: "Repeated multiplication, and how to undo a square.",
   tags: ["powers", "exponents", "square root", "basics"],
   body: R`
-<p>A <b>power</b> is a short way to write repeated multiplication: $2^3 = 2 \times 2 \times 2 = 8$. The small number says how many times.</p>
+<p>A <b>power</b> is a short way to write repeated multiplication: $2^3 = 2 \times 2 \times 2 = \mathbf{8}$. The small number (the <b>exponent</b>) says how many times the base appears.</p>
 <ul>
-  <li>$x^2$ is "x squared": $5^2 = 25$.</li>
-  <li>$10^3 = 1000$. Positive powers of 10 just add zeros.</li>
-  <li>Any non-zero number to the power 0 is 1: $7^0 = 1$.</li>
+  <li>$x^2$ is "x squared": $5^2 = \mathbf{25}$.</li>
+  <li>$x^3$ is "x cubed": $2^3 = 8$.</li>
+  <li>$10^3 = \mathbf{1000}$. Positive powers of 10 just add zeros.</li>
+  <li>Any non-zero number to the power 0 is 1: $7^0 = \mathbf{1}$.</li>
+  <li>A negative exponent is a reciprocal: $2^{-3} = 1 / 2^3 = 1/8$.</li>
 </ul>
 
 <h2>Square roots undo squares</h2>
-<p>$\sqrt{49} = 7$ because $7^2 = 49$. The square root asks: which number, times itself, gives this?</p>
+<p>$\sqrt{49} = \mathbf{7}$ because $7^2 = 49$. The square root asks: which non-negative number, times itself, gives this?</p>
+<ul>
+  <li>Perfect squares: $\sqrt{1}=1$, $\sqrt{4}=2$, $\sqrt{9}=3$, $\sqrt{16}=4$, $\sqrt{25}=5$, $\sqrt{36}=6$, $\sqrt{49}=7$, $\sqrt{64}=8$, $\sqrt{81}=9$, $\sqrt{100}=10$.</li>
+  <li>A root is also a power: $\sqrt{x} = x^{1/2}$.</li>
+  <li>Negative numbers have no real square root: $\sqrt{-9}$ is not a real number.</li>
+</ul>
+
+<h2>Combining powers</h2>
+<ul>
+  <li>Same base, multiply: $2^3 \times 2^4 = 2^{7}$.</li>
+  <li>Same base, divide: $2^5 / 2^2 = 2^{3}$.</li>
+  <li>Power of a power: $(2^3)^2 = 2^{6}$.</li>
+</ul>
+
+<h2>Signs and even powers</h2>
+<p>$(-2)^4 = \mathbf{16}$ (even power). $(-2)^3 = -8$ (odd power). Without brackets, $-3^2 = -9$ because the power binds first.</p>
+<p>Mixed example: $5^2 + 2^3 = 25 + 8 = \mathbf{33}$. And $\sqrt{100} - \sqrt{36} = 10 - 6 = \mathbf{4}$.</p>
 
 <h2>Why it matters</h2>
-<p>Distances use both. The distance from $(0, 0)$ to $(3, 4)$ is $\sqrt{3^2 + 4^2} = \sqrt{25} = 5$. Statistics uses both too: the variance averages squared errors, and the standard deviation is its square root.</p>
+<p>Distances use both. The distance from $(0, 0)$ to $(3, 4)$ is $\sqrt{3^2 + 4^2} = \sqrt{25} = \mathbf{5}$. Statistics uses both too: the variance averages squared errors, and the standard deviation is its square root. Growth rates and compound interest are powers.</p>
 
 <h2>Try it in Python</h2>
 <p>In Python, <code>**</code> means "to the power of".</p>
 <pre><code>print(2 ** 3)          # 8
 print(49 ** 0.5)       # 7.0, a square root
-print((3**2 + 4**2) ** 0.5)   # 5.0</code></pre>`,
+print((3**2 + 4**2) ** 0.5)   # 5.0
+print(2 ** -3)         # 0.125
+print((-2) ** 4)      # 16
+print(5 ** 2 + 2 ** 3) # 33</code></pre>`,
   quiz: [
     { q: "What is $3^3$?", options: ["9", "6", "27", "33"], answer: 2, explain: "3 × 3 × 3 = 27." },
     { q: "What is $\\sqrt{81}$?", options: ["9", "40.5", "8", "18"], answer: 0, explain: "9 × 9 = 81." },
@@ -262,24 +323,47 @@ print(0.1 + 0.2)  # often 0.30000000000000004</code></pre>`,
   summary: "A letter that stands for a number, and how to find it.",
   tags: ["variables", "equations", "algebra", "basics"],
   body: R`
-<p>A <b>variable</b> is a letter that stands for a number: $x$, $y$, a price, a temperature. If $x = 3$, then $2x + 1 = 2 \times 3 + 1 = 7$. ($2x$ means $2 \times x$.)</p>
+<p>A <b>variable</b> is a letter that stands for a number: $x$, $y$, a price, a temperature. If $x = 3$, then $2x + 1 = 2 \times 3 + 1 = \mathbf{7}$. ($2x$ means $2 \times x$.)</p>
+<p>An <b>expression</b> is a recipe with no "equals" sign ($2x + 1$). An <b>equation</b> says two expressions are equal ($2x + 1 = 7$).</p>
 
 <h2>Solving an equation</h2>
-<p>An equation says two things are equal. To find the unknown, do the <b>same thing to both sides</b> until $x$ is alone.</p>
+<p>To find the unknown, do the <b>same thing to both sides</b> until $x$ is alone. The balance stays true.</p>
 <ul>
-  <li>$x + 5 = 12$ → subtract 5 from both sides → $x = 7$.</li>
-  <li>$3x = 21$ → divide both sides by 3 → $x = 7$.</li>
-  <li>$2x + 4 = 10$ → subtract 4: $2x = 6$ → divide by 2: $x = 3$.</li>
+  <li>$x + 5 = 12$ → subtract 5 from both sides → $x = \mathbf{7}$.</li>
+  <li>$3x = 21$ → divide both sides by 3 → $x = \mathbf{7}$.</li>
+  <li>$x / 4 = 3$ → multiply both sides by 4 → $x = \mathbf{12}$.</li>
+  <li>$2x + 4 = 10$ → subtract 4: $2x = 6$ → divide by 2: $x = \mathbf{3}$.</li>
 </ul>
-<p>Check your answer by putting it back: $2 \times 3 + 4 = 10$. ✓</p>
+<p>Undo operations in reverse order: peel off + or − first, then × or ÷. Check by putting the answer back: $2 \times 3 + 4 = 10$. ✓</p>
+
+<h2>Two variables</h2>
+<p>If $a = 3$ and $b = 2$, then $a^2 - b = 9 - 2 = \mathbf{7}$. Plug in every letter before you simplify. More: if $y = 2$, then $y^2 + 1 = \mathbf{5}$; if $x = 4$, then $3x - 2 = \mathbf{10}$.</p>
+
+<h2>Translating words into equations</h2>
+<ul>
+  <li>"A number plus 5 equals 12" → $x + 5 = 12$.</li>
+  <li>"Three times a number is 12" → $3x = 12$.</li>
+  <li>"Twice a number, plus 1, equals 9" → $2x + 1 = 9$.</li>
+</ul>
+<p>Write the equation first, then solve. Skipping straight to a guess makes it hard to check.</p>
+
+<h2>Common mistakes</h2>
+<ul>
+  <li>Doing different things to each side (adds 5 on the left, subtracts on the right).</li>
+  <li>Forgetting to undo the last operation: from $2x = 8$ you must divide, not subtract 2.</li>
+  <li>Mixing up $x/4 = 3$ (multiply by 4 → 12) with $4/x = 3$ (a different equation).</li>
+</ul>
 
 <h2>Why it matters</h2>
-<p>Models are equations with variables. "Price = 3000 × size + 50000" lets you plug in a size and get a price.</p>
+<p>Models are equations with variables. "Price $= 3000 \times \text{size} + 50000$" lets you plug in a size and get a price. Solving for size given a budget is the same skill run backwards. Every formula you rearrange in statistics is this idea.</p>
 
 <h2>Try it in Python</h2>
 <pre><code>size = 80
 price = 3000 * size + 50000
-print(price)   # 290000</code></pre>`,
+print(price)   # 290000
+x = 3
+print(2 * x + 1)  # 7
+print(2 * 3 + 4)  # check: 10</code></pre>`,
   quiz: [
     { q: "If $x = 4$, what is $3x - 2$?", options: ["10", "12", "14", "30"], answer: 0, explain: "3 × 4 − 2 = 12 − 2 = 10." },
     { q: "Solve $x - 6 = 9$.", options: ["3", "15", "-3", "54"], answer: 1, explain: "Add 6 to both sides: x = 15." },
@@ -299,28 +383,43 @@ print(price)   # 290000</code></pre>`,
   summary: "Reading a point on a grid, and measuring how steep a line is.",
   tags: ["graphs", "coordinates", "slope", "line", "basics"],
   body: R`
-<p>A point $(3, 2)$ means: go <b>3 right</b> along the x-axis, then <b>2 up</b> along the y-axis. The first number is always x.</p>
+<p>A point $(3, 2)$ means: go <b>3 right</b> along the x-axis, then <b>2 up</b> along the y-axis. The first number is always <b>x</b>, the second is <b>y</b>. The origin $(0, 0)$ is where the axes cross.</p>
+<ul>
+  <li>Right of the origin: positive x. Left: negative x.</li>
+  <li>Above the origin: positive y. Below: negative y.</li>
+</ul>
 
 <h2>Slope: how steep is a line?</h2>
 <p>Slope = how much y changes when x goes up by 1.</p>
-$$\text{slope} = \frac{\text{change in } y}{\text{change in } x}$$
-<p>From $(0, 1)$ to $(2, 5)$: y changes by 4, x changes by 2, so slope $= 4 / 2 = 2$.</p>
+$$\text{slope} = \frac{\text{change in } y}{\text{change in } x} = \frac{y_2 - y_1}{x_2 - x_1}$$
+<p>From $(0, 1)$ to $(2, 5)$: y changes by 4, x changes by 2, so slope $= 4 / 2 = \mathbf{2}$.</p>
 <ul>
-  <li>Positive slope: the line goes up to the right.</li>
-  <li>Negative slope: it goes down.</li>
-  <li>Slope 0: flat.</li>
+  <li><b>Positive</b> slope: the line goes up to the right.</li>
+  <li><b>Negative</b> slope: it goes down to the right.</li>
+  <li>Slope <b>0</b>: flat (horizontal).</li>
+  <li>A vertical line has no slope (you would divide by zero).</li>
 </ul>
 
 <h2>The equation of a line</h2>
-<p>$y = 2x + 1$: the slope is 2 and the line crosses the y-axis at 1 (the <b>intercept</b>). At $x = 3$, $y = 7$.</p>
-<p>Linear regression, the first model in data science, is finding the best slope and intercept for a cloud of points.</p>
+<p>$y = mx + b$: <b>m</b> is the slope, <b>b</b> is the y-intercept (where the line crosses the y-axis).</p>
+<p>Example: $y = 2x + 1$. Slope 2, intercept 1. At $x = 3$, $y = 2\times 3 + 1 = \mathbf{7}$. The point $(3, 7)$ sits on the line.</p>
+<p>To find the intercept of $y = -3x + 2$, set $x = 0$: $y = \mathbf{2}$. The slope −3 means the line falls as you move right.</p>
+
+<h2>Points on a line</h2>
+<p>A point sits on $y = mx + b$ when plugging its x gives its y. Is $(2, 3)$ on $y = x + 1$? Check: $2 + 1 = 3$, yes. Is $(2, 2)$ on that line? $2 + 1 = 3 \ne 2$, no.</p>
+<p>Slope through $(0,0)$ and $(2,6)$: $(6-0)/(2-0) = \mathbf{3}$. Slope of $y=4x-1$ is simply <b>4</b>.</p>
+
+<h2>Why it matters</h2>
+<p>Linear regression, the first model in data science, finds the best slope and intercept for a cloud of points. Every scatter plot you read uses this coordinate language. Feature axes in a plot are just x and y with nicer names.</p>
 
 <h2>Try it in Python</h2>
 <pre><code>x1, y1 = 0, 1
 x2, y2 = 2, 5
 slope = (y2 - y1) / (x2 - x1)
 print(slope)          # 2.0
-print(2 * 3 + 1)      # y at x = 3</code></pre>`,
+print(2 * 3 + 1)      # y at x = 3 → 7
+print(-3 * 0 + 2)     # y-intercept of y = -3x + 2
+print((6 - 0) / (2 - 0))  # 3.0</code></pre>`,
   quiz: [
     { q: "Which point is 4 right and 1 up?", options: ["(1, 4)", "(4, 1)", "(4, 4)", "(-4, 1)"], answer: 1, explain: "x comes first: (4, 1)." },
     { q: "The line $y = -3x + 2$ goes…", options: ["up to the right", "down to the right", "flat", "straight up"], answer: 1, explain: "The slope is −3, which is negative." },
@@ -340,27 +439,48 @@ print(2 * 3 + 1)      # y at x = 3</code></pre>`,
   summary: "A rule that turns each input into one output.",
   tags: ["functions", "input", "output", "basics"],
   body: R`
-<p>A <b>function</b> is a machine: you put a number in, it follows a rule, and one number comes out. We write $f(x) = x + 3$: "f of x is x plus 3".</p>
+<p>A <b>function</b> is a machine: you put a number in, it follows a rule, and <b>exactly one</b> number comes out. We write $f(x) = x + 3$: "f of x is x plus 3".</p>
 <ul>
-  <li>$f(2) = 2 + 3 = 5$</li>
-  <li>$f(10) = 13$</li>
+  <li>$f(2) = 2 + 3 = \mathbf{5}$</li>
+  <li>$f(10) = \mathbf{13}$</li>
+  <li>$f(0) = 3$</li>
 </ul>
+<p>The letter inside the brackets is the <b>input</b> (or argument). The value that comes out is the <b>output</b>.</p>
 
 <h2>A few common functions</h2>
 <ul>
-  <li>$g(x) = 2x - 1$: double, then subtract 1. $g(5) = 9$.</li>
-  <li>$h(x) = x^2$: square it. $h(-3) = 9$, because $(-3) \times (-3) = 9$.</li>
+  <li>$g(x) = 2x - 1$: double, then subtract 1. $g(5) = 10 - 1 = \mathbf{9}$.</li>
+  <li>$h(x) = x^2$: square it. $h(-3) = \mathbf{9}$, because $(-3) \times (-3) = 9$.</li>
+  <li>$k(x) = 10 - x$: $k(4) = \mathbf{6}$.</li>
+</ul>
+<p>Two different inputs can share an output ($h(3) = h(-3) = 9$), but one input never produces two outputs. That one-output rule is what makes it a function.</p>
+
+<h2>Reading a graph of a function</h2>
+<p>Each x on the horizontal axis meets the curve at most once. The height of that point is $f(x)$. Vertical-line test: if a vertical line hits the graph twice, it is not a function.</p>
+
+<h2>Domain and range (in plain words)</h2>
+<ul>
+  <li><b>Domain:</b> which inputs are allowed. For $f(x)=\sqrt{x}$ you need $x \ge 0$.</li>
+  <li><b>Range:</b> which outputs can appear. For $h(x)=x^2$ the range is $y \ge 0$.</li>
 </ul>
 
+<h2>Composing functions</h2>
+<p>Sometimes one machine feeds another. If $f(x)=x+3$ and $g(x)=2x$, then $g(f(2)) = g(5) = \mathbf{10}$. Order matters: $f(g(2)) = f(4) = 7$.</p>
+
 <h2>Why it matters</h2>
-<p>A trained model is a function: house size in, predicted price out; an email in, "spam" or "not spam" out. Calculus, later on, studies how a function's output changes when the input changes.</p>
+<p>A trained model is a function: house size in, predicted price out; an email in, "spam" or "not spam" out. A neural net is many functions stacked. Calculus studies how a function's output changes when the input changes — that is the derivative.</p>
 
 <h2>Try it in Python</h2>
 <pre><code>def f(x):
     return x + 3
 
 print(f(2))    # 5
-print(f(10))   # 13</code></pre>`,
+print(f(10))   # 13
+
+def h(x):
+    return x ** 2
+print(h(-3))   # 9
+print(h(5))    # 25</code></pre>`,
   quiz: [
     { q: "If $f(x) = 4x$, what is $f(3)$?", options: ["7", "12", "43", "1"], answer: 1, explain: "4 × 3 = 12." },
     { q: "If $h(x) = x^2$, what is $h(-4)$?", options: ["-16", "16", "-8", "8"], answer: 1, explain: "(−4) × (−4) = 16." },
@@ -442,20 +562,43 @@ print((-b - d**0.5) / (2 * a), (-b + d**0.5) / (2 * a))   # -2.0 4.0</code></pre
   tags: ["sum", "sigma", "average", "mean", "basics"],
   body: R`
 <p>The <b>average</b> (or <b>mean</b>) of a list: add everything up, then divide by how many there are.</p>
-<p>Scores 4, 8, 6: sum = 18, count = 3, average = $18 / 3 = 6$.</p>
+<p>Scores <b>4, 8, 6</b>: sum = 18, count = 3, average = $18 / 3 = \mathbf{6}$.</p>
+<p>If every value is the same, the average is that value. The average of 5, 5, 5, 5 is <b>5</b>.</p>
 
 <h2>The Σ symbol</h2>
 <p>Σ (the Greek letter sigma) just means <b>add them all up</b>. If $x_1 = 4$, $x_2 = 8$, $x_3 = 6$:</p>
-$$\sum_{i=1}^{3} x_i = x_1 + x_2 + x_3 = 18$$
-<p>The small $i$ counts from 1 to 3. So the mean formula</p>
+$$\sum_{i=1}^{3} x_i = x_1 + x_2 + x_3 = \mathbf{18}$$
+<p>The small $i$ counts from 1 to 3. Useful variants:</p>
+<ul>
+  <li>$\sum_{i=1}^{3} i = 1 + 2 + 3 = 6$</li>
+  <li>$\sum_{i=1}^{4} 1 = 1+1+1+1 = 4$ (add 1 four times)</li>
+  <li>$\sum_{i=1}^{3} 2i = 2 + 4 + 6 = 12$</li>
+</ul>
+<p>The mean formula</p>
 $$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i$$
-<p>says exactly what you already do: add up the $n$ values and divide by $n$. $\bar{x}$ ("x bar") is the usual name for the mean.</p>
+<p>says exactly what you already do: add up the $n$ values and divide by $n$. $\bar{x}$ ("x bar") is the usual name for the mean. Rearranged: if the average of 3 numbers is 10, their sum is $10 \times 3 = \mathbf{30}$.</p>
+
+<h2>Weighted averages</h2>
+<p>Sometimes some items count more. A course where the exam is 70% and homework 30%: if exam = 80 and homework = 90, the weighted mean is $0.7\times 80 + 0.3\times 90 = \mathbf{83}$.</p>
+
+<h2>Sum vs average</h2>
+<ul>
+  <li>Sum of 3, 5, 7 = <b>15</b>.</li>
+  <li>Average of 2, 4, 9 = <b>5</b>.</li>
+  <li>Average of 10 and 20 = <b>15</b>.</li>
+  <li>$\sum_{i=1}^{3} 2i = 2+4+6 = \mathbf{12}$.</li>
+</ul>
+
+<h2>Why it matters</h2>
+<p>Almost every statistic starts with a sum: means, totals, totals of squared errors. Learning to read Σ once unlocks the formulas that follow in probability and machine learning. Batch losses in training are averages of many per-example losses.</p>
 
 <h2>Try it in Python</h2>
 <pre><code>scores = [4, 8, 6]
 total = sum(scores)
 print(total)                 # 18
-print(total / len(scores))   # 6.0, the average</code></pre>`,
+print(total / len(scores))   # 6.0, the average
+print(sum(range(1, 4)))      # 1+2+3 = 6
+print(0.7 * 80 + 0.3 * 90)   # 83.0 weighted</code></pre>`,
   quiz: [
     { q: "What is the average of 2, 4 and 9?", options: ["5", "15", "4", "3"], answer: 0, explain: "2 + 4 + 9 = 15, and 15 ÷ 3 = 5." },
     { q: "$\\sum_{i=1}^{3} i$ means…", options: ["1 × 2 × 3", "1 + 2 + 3", "3", "i + i + i"], answer: 1, explain: "Add i for i = 1, 2, 3: 1 + 2 + 3 = 6." },

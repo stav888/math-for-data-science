@@ -105,6 +105,7 @@
       }
     };
 
+    if (window.mountLvExercises) box.querySelectorAll(".lv-card").forEach(card => window.mountLvExercises(card, l.id, card.dataset.k));
     box.querySelectorAll(".lv-card").forEach(card => {
       const k = card.dataset.k, T = L[k];
       if (T.steps) {

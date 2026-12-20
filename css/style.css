@@ -2174,6 +2174,33 @@ button.vz-cell { cursor: pointer; }
 .lv-grid th, .lv-grid td { border: 1px solid var(--rule); padding: 6px 12px; text-align: left; }
 .lv-grid th { background: color-mix(in srgb, var(--ink) 6%, transparent); }
 
+/* Step-by-step exercises in the Beginner -> Expert tab */
+.lvx { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--rule); }
+.lvx-title { margin: 0 0 4px; font-size: 1.05rem; font-weight: 600; }
+.lvx-lead { margin: 0 0 14px; color: var(--ink-soft); font-size: .88rem; }
+.lvx-card { border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; margin: 12px 0; background: var(--paper); }
+.lvx-h { margin: 0 0 6px; font-size: .98rem; font-weight: 600; }
+.lvx-no { display: inline-block; margin-right: 8px; padding: 2px 8px; border-radius: 999px; background: var(--accent-tint); color: var(--accent); font: .72rem var(--mono); }
+.lvx-task { margin: 6px 0 10px; line-height: 1.6; }
+.lvx-eq, .lvx-eq * { font-family: var(--mono); }
+.lvx-parts { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 10px; counter-reset: lvx; }
+.lvx-parts > li { counter-increment: lvx; padding: 10px 12px 10px 40px; border: 1px solid var(--rule); border-radius: 8px; position: relative; }
+.lvx-parts > li::before { content: counter(lvx); position: absolute; left: 11px; top: 11px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink-soft); font: .78rem var(--mono); }
+.lvx-parts > li.is-done { border-color: var(--good, #1f9d55); background: color-mix(in srgb, var(--good, #1f9d55) 5%, transparent); }
+.lvx-parts > li.is-done::before { content: "\2713"; background: var(--good, #1f9d55); color: #fff; }
+.lvx-q { margin: 0; line-height: 1.5; }
+.lvx-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.lvx-row .lv-input { flex: 1 1 160px; min-width: 0; font: 1rem var(--mono); padding: 6px 10px; border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--paper); color: var(--ink); }
+.lvx-fb { margin: 8px 0 0; font-size: .88rem; line-height: 1.5; }
+.lvx-fb.good { color: var(--good, #1f9d55); }
+.lvx-fb.bad { color: var(--bad, #d64545); }
+.lvx-fb.shown { color: var(--ink-soft); }
+.lvx-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.lvx-state { margin-left: auto; color: var(--ink-soft); font-size: .84rem; }
+.lvx-table { border-collapse: collapse; margin: 8px 0; }
+.lvx-table th, .lvx-table td { border: 1px solid var(--rule); padding: 5px 10px; text-align: left; }
+.lvx-table th { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+
 /* Interactive widgets in the Beginner -> Expert tab (arithmetic) */
 .lvw { margin: 16px 0 6px; }
 .lvw-h { margin: 18px 0 4px; font-size: 1rem; }

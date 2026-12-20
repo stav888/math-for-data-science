@@ -3,6 +3,10 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+  { date: "2026-12-20", title: "Beginner → Expert steps: real exercises, not just one question", items: [
+    ["Each level now has three short multi-step exercises with fresh numbers, hints, a full solution and a New numbers button.", "#/l/arithmetic"],
+    ["Added to Numbers & Order of Operations, Vectors and Linear Regression.", "#/l/linear-regression"]
+  ] },
   { date: "2026-12-20", title: "Linear Regression: interactive page", items: [
     ["Move a line by hand until the squares are small, predict with it, and click the student it missed the most.", "#/l/linear-regression"],
     ["See where the best line comes from with numbers you can edit, what R² compares, and how one typing error moves the whole line.", "#/l/linear-regression"],

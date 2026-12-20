@@ -131,31 +131,56 @@ print((3**2 + 4**2) ** 0.5)   # 5.0</code></pre>`,
   summary: "Break a number into primes, then read off HCF, LCM and divisibility.",
   tags: ["factors", "primes", "hcf", "lcm", "divisibility", "basics"],
   body: R`
-<p>A <b>factor</b> divides a number exactly. The factors of 12 are 1, 2, 3, 4, 6 and 12. A <b>prime</b> number has only two factors, 1 and itself: 2, 3, 5, 7, 11…</p>
+<p>A <b>factor</b> divides a number exactly, with no remainder. The factors of <b>12</b> are <b>1, 2, 3, 4, 6</b> and <b>12</b>. They come in pairs: $1\times12$, $2\times6$, $3\times4$.</p>
+<p>A <b>multiple</b> of 12 is what you get when you multiply 12 by a whole number: 12, 24, 36, 48…</p>
+<p>A <b>prime</b> number has exactly two factors, 1 and itself: 2, 3, 5, 7, 11, 13… A number with more factors is <b>composite</b>. The number 1 is neither prime nor composite.</p>
 
 <h2>Break a number into primes</h2>
-<p>A factor tree splits a number until only primes are left. For 48: $48 = 2 \times 2 \times 2 \times 2 \times 3 = 2^4 \times 3$. Every whole number above 1 has exactly one such prime factorization.</p>
+<p>A <b>factor tree</b> splits a number into any two factors, then keeps splitting until every leaf is prime. For <b>48</b>:</p>
+<ul>
+  <li>$48 = 6 \times 8$</li>
+  <li>$6 = 2 \times 3$ and $8 = 2 \times 2 \times 2$</li>
+  <li>So $48 = 2 \times 2 \times 2 \times 2 \times 3 = \mathbf{2^4 \times 3}$</li>
+</ul>
+<p>Every whole number above 1 has <b>exactly one</b> prime factorization (apart from order). That is why two different trees for the same number always end at the same primes.</p>
 
 <h2>Divisibility shortcuts</h2>
+<p>You often only need to know whether a number divides another, not the full quotient. These rules save the long division:</p>
 <ul>
-  <li><b>2:</b> the last digit is even.</li>
-  <li><b>3:</b> the digits add to a multiple of 3.</li>
+  <li><b>2:</b> the last digit is even (0, 2, 4, 6 or 8).</li>
+  <li><b>3:</b> the digits add to a multiple of 3. Example: <b>132</b> → $1+3+2 = 6$, so yes.</li>
+  <li><b>4:</b> the last two digits form a number divisible by 4.</li>
   <li><b>5:</b> the last digit is 0 or 5.</li>
+  <li><b>6:</b> divisible by both 2 and 3.</li>
   <li><b>9:</b> the digits add to a multiple of 9.</li>
+  <li><b>10:</b> the last digit is 0.</li>
 </ul>
-<p>132 is divisible by 3 because $1+3+2 = 6$.</p>
+<p>The rule for 3 works because 10 leaves remainder 1 when divided by 3, so a number and the sum of its digits share the same remainder.</p>
 
-<h2>HCF and LCM</h2>
+<h2>HCF and LCM from prime factors</h2>
+<p>Write both numbers as products of primes, then read the answers off:</p>
 <ul>
-  <li>The <b>HCF</b> is the biggest number dividing both: $\mathrm{HCF}(24,36) = 12$.</li>
-  <li>The <b>LCM</b> is the smallest number both divide into: $\mathrm{LCM}(24,36) = 72$.</li>
+  <li>$24 = 2^3 \times 3$</li>
+  <li>$36 = 2^2 \times 3^2$</li>
 </ul>
-<p>HCF simplifies fractions ($\frac{18}{24} = \frac{3}{4}$); LCM gives a common bottom for adding them.</p>
+<ul>
+  <li>The <b>HCF</b> (highest common factor, also called GCD) takes the <b>smaller</b> power of each shared prime: $2^2 \times 3 = \mathbf{12}$.</li>
+  <li>The <b>LCM</b> (lowest common multiple) takes the <b>larger</b> power of each prime that appears: $2^3 \times 3^2 = \mathbf{72}$.</li>
+</ul>
+<p>A useful check: $\mathrm{HCF}(a,b) \times \mathrm{LCM}(a,b) = a \times b$. For 24 and 36: $12 \times 72 = 864$ and $24 \times 36 = 864$.</p>
+
+<h2>Where you use this</h2>
+<ul>
+  <li><b>Simplifying a fraction:</b> divide top and bottom by their HCF. $\frac{18}{24}$: HCF is 6, so it becomes $\frac{3}{4}$.</li>
+  <li><b>Adding fractions:</b> rewrite over the LCM of the bottoms. $\frac{1}{6} + \frac{1}{8}$: LCM of 6 and 8 is 24, so $\frac{4}{24} + \frac{3}{24} = \frac{7}{24}$.</li>
+  <li><b>Equal groups:</b> factors tell you how to split a set of rows or items into equal piles with nothing left over.</li>
+</ul>
 
 <h2>Try it in Python</h2>
 <pre><code>import math
-print(math.gcd(24, 36))   # 12
-print(24 * 36 // math.gcd(24, 36))  # 72, the LCM</code></pre>`,
+print(math.gcd(24, 36))              # 12, the HCF
+print(24 * 36 // math.gcd(24, 36))   # 72, the LCM
+print(math.gcd(18, 24))              # 6, used to simplify 18/24</code></pre>`,
   quiz: [
     { q: "How many factors does 12 have?", options: ["4", "5", "6", "12"], answer: 2, explain: "1, 2, 3, 4, 6 and 12, so six." },
     { q: "Which of these is prime?", options: ["9", "15", "17", "21"], answer: 2, explain: "17 has only the factors 1 and 17." },
@@ -175,21 +200,49 @@ print(24 * 36 // math.gcd(24, 36))  # 72, the LCM</code></pre>`,
   summary: "Decimals that stop or repeat, and numbers that never do.",
   tags: ["rational", "irrational", "decimals", "square roots", "basics"],
   body: R`
-<p>A <b>rational</b> number is a fraction $\frac{a}{b}$ of two whole numbers. Its decimal either <b>stops</b> ($\frac{1}{4} = 0.25$) or <b>repeats</b> ($\frac{2}{3} = 0.666\ldots$).</p>
+<p>A <b>rational</b> number can be written as a fraction $\frac{a}{b}$ of two whole numbers (bottom not zero). The same value can appear as a decimal or a percent: $\frac{1}{2} = 0.5 = 50\%$.</p>
+<p>When you divide the top by the bottom, the decimal either:</p>
+<ul>
+  <li><b>stops</b> (terminates): $\frac{1}{4} = \mathbf{0.25}$, $\frac{3}{8} = \mathbf{0.375}$</li>
+  <li><b>repeats</b> forever in a block: $\frac{1}{3} = \mathbf{0.333\ldots}$, $\frac{2}{7} = 0.285714285714\ldots$</li>
+</ul>
+<p>Both kinds are still rational, because both came from a fraction.</p>
+
+<h2>Which fractions stop?</h2>
+<p>After reducing the fraction, the decimal <b>stops</b> exactly when the bottom has no prime factors except <b>2</b> and <b>5</b> (because we write decimals in base 10). So $\frac{3}{8}$ stops ($8 = 2^3$), but $\frac{1}{6}$ repeats (6 has a factor 3).</p>
 
 <h2>Irrational numbers</h2>
-<p>An <b>irrational</b> number is not a fraction. Its decimal goes on forever with no repeating block. $\sqrt{2} = 1.41421\ldots$ and $\pi = 3.14159\ldots$ are irrational.</p>
+<p>An <b>irrational</b> number cannot be written as a fraction of two whole numbers. Its decimal goes on forever with <b>no repeating block</b>.</p>
+<ul>
+  <li>$\sqrt{2} = 1.41421356\ldots$</li>
+  <li>$\sqrt{3} = 1.7320508\ldots$</li>
+  <li>$\pi = 3.14159265\ldots$</li>
+</ul>
+<p>Famous fact: for a whole number $n$, $\sqrt{n}$ is either a whole number (when $n$ is a perfect square) or irrational. There is no neat fraction in between. So $\sqrt{49} = 7$ is rational, but $\sqrt{20}$ is irrational.</p>
 
-<h2>Square roots of whole numbers</h2>
-<p>For a whole number n, $\sqrt{n}$ is either a whole number (when n is a perfect square) or irrational. $\sqrt{49} = 7$, but $\sqrt{20}$ is irrational. To place $\sqrt{20}$, note $4^2 = 16 < 20 < 25 = 5^2$, so it lies between 4 and 5.</p>
+<h2>Placing a square root</h2>
+<p>To locate $\sqrt{20}$ without a calculator, compare perfect squares:</p>
+<ul>
+  <li>$4^2 = 16$ and $5^2 = 25$</li>
+  <li>$16 < 20 < 25$, so $\sqrt{20}$ lies between <b>4</b> and <b>5</b></li>
+</ul>
+<p>Same idea for $\sqrt{50}$: $7^2 = 49$ and $8^2 = 64$, so it sits just above 7.</p>
 
 <h2>A long decimal is not proof</h2>
-<p>$\frac{1}{17}$ has a long repeating block but is still rational. No finite peek at decimal digits proves irrationality; you must prove no fraction exists.</p>
+<p>Seeing many decimal places with no obvious pattern does <b>not</b> prove a number is irrational. $\frac{1}{17}$ has a repeating block of 16 digits; if you only look at the first 10 you might think there is no pattern. To call a number irrational you must prove no fraction exists, as the classic proof does for $\sqrt{2}$.</p>
+
+<h2>Why it matters in data work</h2>
+<ul>
+  <li>Computers store only finitely many digits, so even a simple rational like <b>0.1</b> is stored approximately in binary. That is why $0.1 + 0.2$ can show as $0.30000000000000004$.</li>
+  <li>Distances and norms often involve square roots. Knowing $\sqrt{2}$ cannot be a tidy decimal explains leftover rounding error.</li>
+  <li>Between any two rationals there is another rational (take their average), and also irrationals filling the gaps. The real line is made of both.</li>
+</ul>
 
 <h2>Try it in Python</h2>
-<pre><code>print(1 / 4)     # 0.25, stops
-print(2 / 3)     # 0.6666666666666666, repeats
-print(20 ** 0.5) # 4.47213595499958, irrational</code></pre>`,
+<pre><code>print(1 / 4)      # 0.25, stops
+print(2 / 3)      # 0.666..., repeats (still rational)
+print(20 ** 0.5)  # ~4.472..., irrational approximation
+print(0.1 + 0.2)  # often 0.30000000000000004</code></pre>`,
   quiz: [
     { q: "Which of these is a rational number?", options: ["$\\sqrt{2}$", "$\\pi$", "$\\frac{3}{7}$", "A decimal that never repeats"], answer: 2, explain: "3/7 is a fraction, so it is rational." },
     { q: "The decimal 0.121212… is…", options: ["irrational", "rational", "a whole number", "not a real number"], answer: 1, explain: "It repeats the block 12, so it is a fraction (4/33)." },

@@ -2464,9 +2464,22 @@ html[data-theme="dark"] .lvp-page { --card: #1c1d22; --sand: #292a31; --hair: #2
   .lvp-page [data-lvw="signs"] > .lvw-read { align-self: start; }
 }
 
-/* The tabs and side panel around an interactive page use the same two weights and the same card */
-main:has(.lvp-page) :is(.tabs button, .lesson-demo > summary, .lesson-demo b, .done-badge, .btn:not(.lvp-page *), h2:not(.lvp-page *), b, strong) { font-weight: 500; }
-main:has(.lvp-page) .lesson-side .lesson-demo input { font-family: var(--sans); font-weight: 400; }
+/* Soften chrome around an interactive page; keep real bold in TRY and Full notes */
+main:has(.lvp-page) :is(.tabs button, .lesson-demo > summary, .done-badge, .btn:not(.lvp-page *), h2:not(.lvp-page *)) { font-weight: 500; }
+main:has(.lvp-page) .lesson-side .lesson-demo input,
+main:has(.lvp-page) .lesson-side .dm-exbody input {
+  font-family: var(--sans); font-weight: 700;
+}
+main:has(.lvp-page) .lesson-side .dm-flow b,
+main:has(.lvp-page) .lesson-side .dm-flow strong,
+main:has(.lvp-page) .lesson-side .lesson-demo b,
+main:has(.lvp-page) .lesson-side .lesson-demo strong {
+  font-weight: 700;
+}
+main:has(.lvp-page) .content b,
+main:has(.lvp-page) .content strong {
+  font-weight: 700;
+}
 main:has(.lvp-page) .lesson-side .lesson-demo {
   background: #f7f6f2; border-color: #dbd9d1; border-radius: 8px; padding: 8px 18px 16px;
   box-shadow: 0 4px 24px rgba(38, 37, 30, .05);

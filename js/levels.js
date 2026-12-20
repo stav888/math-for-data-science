@@ -1,6 +1,6 @@
 // "Beginner → Expert" tab: three explanations per topic.
 // Flat tier: { t, q }. Stepped tier (one screen at a time): { h?, steps: [{ h, t, q }] }.
-// A lesson whose Beginner tier has steps locks Advanced until Beginner is done, and Expert until Advanced is done.
+// All three tiers (Beginner, Advanced, Expert) are always open; steps inside a tier unlock one at a time.
 (function () {
   window.LEVELS = window.LEVELS || {};
   window.LV = function (id, o) { window.LEVELS[id] = o; };
@@ -24,7 +24,7 @@
     const L = window.LEVELS[l.id];
     const mark = (k) => (done[l.id] || {})[k];
     const stepped = !!(L.b && L.b.steps);
-    const locked = (k) => stepped && ((k === "a" && !mark("b")) || (k === "e" && !mark("a")));
+    const locked = () => false; // tabs are always open
     const tiers = TIERS.filter(t => L[t[0]]);
     const first = (tiers.find(t => !mark(t[0]) && !locked(t[0])) || tiers[0])[0];
     const lockNote = (k) => k === "a" ? "Finish Beginner first" : "Finish Advanced first";

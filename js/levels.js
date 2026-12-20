@@ -37,12 +37,7 @@
         return `<article class="lv-card ${cls} lv-stepped" data-k="${k}" role="tabpanel"${k === first ? "" : " hidden"}>
           <header class="lv-head"><span class="lv-badge">${name}</span><span class="lv-sub">${sub}</span>${mark(k) ? `<span class="lv-ok">✓ done</span>` : ""}</header>
           ${T.h ? `<h2 class="lv-title">${T.h}</h2>` : ""}
-          <div class="lv-stepbar">
-            <button type="button" class="btn small ghost lv-prev" disabled>Back</button>
-            <span class="lv-steppos">Step 1 of ${n}</span>
-            <button type="button" class="btn small lv-next" disabled>Next</button>
-          </div>
-          ${T.steps.map((s, i) => `<section class="lv-step" data-i="${i}"${i ? " hidden" : ""}>
+          ${T.steps.map((s, i) => `<section class="lv-step" data-i="${i}">
             <h3 class="lv-step-h">${esc(s.h || "")}</h3>
             <div class="lv-body">${s.t}</div>
             ${qBlock(s.q, 0)}
@@ -113,28 +108,13 @@
     box.querySelectorAll(".lv-card").forEach(card => {
       const k = card.dataset.k, T = L[k];
       if (T.steps) {
+        // Steps are all visible and read in order; the checks are optional.
         const steps = [...card.querySelectorAll(".lv-step")];
-        const pos = card.querySelector(".lv-steppos");
-        const prev = card.querySelector(".lv-prev");
-        const next = card.querySelector(".lv-next");
         const solved = new Set();
-        let i = 0;
-        const paint = () => {
-          steps.forEach((s, n) => { s.hidden = n !== i; });
-          const last = i === steps.length - 1;
-          pos.textContent = `Step ${i + 1} of ${steps.length}` + (last && solved.has(i) ? " · level complete" : "");
-          prev.disabled = i === 0;
-          next.hidden = last;
-          next.disabled = !solved.has(i);
-        };
-        steps.forEach((s, n) => wireQ(s.querySelector(".lv-q"), T.steps[n].q, () => {
+        steps.forEach((st, n) => wireQ(st.querySelector(".lv-q"), T.steps[n].q, () => {
           solved.add(n);
           if (solved.size === steps.length) markDone(k, card);
-          paint();
         }));
-        prev.addEventListener("click", () => { if (i > 0) { i -= 1; paint(); } });
-        next.addEventListener("click", () => { if (solved.has(i) && i < steps.length - 1) { i += 1; paint(); } });
-        paint();
         return;
       }
       const qs = [].concat(T.q || []);

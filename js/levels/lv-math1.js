@@ -84,7 +84,7 @@ LV("arithmetic", {
         <p>Without the brackets, $7 + 3 \times 2 - 4$ is $9$. The brackets moved the addition above the multiply.</p></div>`,
       q: N("What is $(5 + 1) \\times 3 - 2$?", 16, "Bracket: 5 + 1 = 6. Multiply: 6 × 3 = 18. Subtract: 18 − 2 = 16.", "Brackets, then multiply, then subtract.") },
     { h: "Practice that never runs out", t: R`
-      <p>Pick a level and keep going. A wrong answer gives a hint; a second miss shows every step. Green dots are answers right the first time.</p>
+      <p>Pick a level and keep going. A wrong answer gives a hint; a second miss shows every step. Filled dots are answers right the first time.</p>
       <div class="lvw" data-lvw="practice"></div>`,
       q: N("What is $15 - 3 \\times 2 + 1$?", 10, "Multiply first: 3 × 2 = 6. Then 15 − 6 + 1 = 10, left to right.", "Multiply, then go left to right.") }
   ] },

@@ -2387,6 +2387,24 @@ html[data-theme="dark"] .lvp-page { --card: #1c1d22; --sand: #292a31; --hair: #2
   .lvp-page .lvw-two { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 26px; align-items: start; }
 }
 
+/* Linear regression page: sliders, paired plots, working table */
+.lvp-page .lvw-range { display: grid; gap: 4px; margin: 0 0 14px; font-size: .92rem; color: var(--ink-soft); max-width: 360px; }
+.lvp-page .lvw-range b { color: var(--ink); }
+.lvp-page .lvw-range input { width: 100%; margin: 0; }
+.lvp-page .lvw-pair .lvw-svg { max-width: 360px; margin: 0; }
+.lvp-page .lvw-pair p.lvw-eq { font-size: 1.12rem; }
+.lvw-scroll { overflow-x: auto; margin: 0 0 14px; }
+.lvp-page .lvw-calc { width: 100%; margin: 0; }
+.lvp-page .lvw-calc :is(th, td) { padding: 6px 12px 6px 0; text-align: left; white-space: nowrap; }
+.lvp-page .lvw-calc thead th { font: 400 .85rem/1.4 var(--sans); }
+.lvp-page .lvw-calc tfoot :is(th, td) { color: var(--ink); }
+.m-pt { cursor: pointer; }
+@container lvp (min-width: 700px) {
+  .lvp-page .lvp-three { grid-template-columns: repeat(3, 1fr); margin-left: -12px; }
+  .lvp-page .lvp-three li { grid-template-columns: 1fr; gap: 2px; align-content: start; }
+  .lvp-page .lvw-box.lvw-two > .lvw-plane { grid-row: 1; }
+}
+
 /* Wide enough: rules beside the solver, drawing beside its numbers */
 @container lvp (min-width: 700px) {
   .lvp-hero:has(> [data-lvw="solver"]) { display: grid; grid-template-columns: 236px minmax(0, 1fr); column-gap: 22px; align-items: start; }

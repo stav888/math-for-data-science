@@ -278,7 +278,8 @@
     }
   ];
   const LVNAMES = ["Add and subtract", "Scale", "Length", "Mixed"];
-  function vprac(el) {
+  // Shared practice engine: GEN = one generator per level, LVNAMES = the level names
+  function practice(el, GEN, LVNAMES) {
     el.classList.add("lvw-box");
     el.innerHTML = `
       <p class="lvw-label">Pick a level. Miss once and you get a hint; miss twice and the full solution appears.</p>
@@ -313,7 +314,7 @@
         if (tries === 0) { okN++; row++; best = Math.max(best, row); hist.push(1); } else { row = 0; hist.push(0); }
       } else {
         tries++; row = 0; fb.className = "lvw-fb bad";
-        const known = p.wrong.find(w => w[0] === v);
+        const known = p.wrong.find(w => Math.abs(w[0] - v) < 1e-9);
         if (tries === 1) fb.innerHTML = `<b>Not yet.</b> ${known ? esc(known[1]) : "Hint: " + esc(p.hint)}`;
         else {
           fb.innerHTML = `<b>Here is the full solution.</b> The answer is ${num(p.ans)}.`;
@@ -334,6 +335,8 @@
     fresh(); paintStats();
   }
 
+  const vprac = (el) => practice(el, GEN, LVNAMES);
+
   window.LVW = window.LVW || {};
-  Object.assign(window.LVW, { vecplay, veclen, vtraps, vprac, vecguess, vecnear });
+  Object.assign(window.LVW, { vecplay, veclen, vtraps, vprac, vecguess, vecnear, _practice: practice });
 })();

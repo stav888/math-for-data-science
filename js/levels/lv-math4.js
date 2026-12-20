@@ -128,6 +128,69 @@ LV("correlation", {
 });
 
 LV("linear-regression", {
+  page: R`
+    <section class="lvp-sec lvp-hero">
+      <h2>Which line fits best?</h2>
+      <p>Five students wrote down how many hours they studied and what they scored. More hours go with a higher score, and the points almost sit on a line. Regression finds the straight line that comes closest to all of them at once.</p>
+      <ol class="lvp-ladder lvp-three">
+        <li><b>Intercept</b><span>The height where the line starts, at x = 0</span></li>
+        <li><b>Slope</b><span>How much the line climbs for one more hour</span></li>
+        <li><b>Residual</b><span>How far a real score is from the line</span></li>
+      </ol>
+      <p>Move the line until the squares are as small as you can get them. Each square stands on one miss, so a miss twice as long costs four times as much.</p>
+      <div class="lvw" data-lvw="regfit"></div>
+    </section>
+    <section class="lvp-sec">
+      <h2>Use the line to predict</h2>
+      <p>The best line for these students is ŷ = 42.6 + 9.2x. The hat on the y means “predicted”. Choose a number of hours, then push past 5 and see what happens.</p>
+      <div class="lvw" data-lvw="regpred"></div>
+    </section>
+    <section class="lvp-sec">
+      <h2>Your turn: who did the line miss?</h2>
+      <p>A residual is the actual score minus the predicted score. Above the line it is plus, below the line it is minus. Click the student who answers the question.</p>
+      <div class="lvw" data-lvw="regmiss"></div>
+    </section>
+    <section class="lvp-sec">
+      <h2>Where the best line comes from</h2>
+      <p>You do not have to search by hand. For each student, see how far the hours and the score are from their averages, and multiply the two. When both are on the same side of average, the product is plus and pushes the slope up.</p>
+      <div class="lvw" data-lvw="regcalc"></div>
+      <p>Why square the misses? Without squares, a miss of +10 and a miss of −10 would cancel and a bad line would look perfect.</p>
+    </section>
+    <section class="lvp-sec">
+      <h2>R²: how much better than guessing the average?</h2>
+      <p>With no hours to look at, your best guess for every student is the average score. R² compares the squared misses of that guess with those of the line. 0 means the line did not help, 1 means no misses are left.</p>
+      <div class="lvw" data-lvw="regr2"></div>
+    </section>
+    <section class="lvp-sec">
+      <h2>Your turn: read the leftovers</h2>
+      <p>Plot the residuals on their own and look for a shape. If the line did its job, there is none.</p>
+      <div class="lvw" data-lvw="regplot"></div>
+    </section>
+    <section class="lvp-sec">
+      <h2>Where you will meet this: one bad row of data</h2>
+      <p>The 5-hour student scored 88, but someone typed 58. Squares make big misses expensive, so the whole line tilts to please that one point. The dashed line is the true one.</p>
+      <div class="lvw" data-lvw="regpull"></div>
+      <p>So draw the points before you trust a line. If one row moves it a lot, check that row first.</p>
+    </section>
+    <section class="lvp-sec">
+      <h2>Four traps that catch almost everyone</h2>
+      <div class="lvw" data-lvw="regtraps"></div>
+    </section>
+    <section class="lvp-sec">
+      <h2>Practice that never runs out</h2>
+      <p>New numbers every time, from a single prediction to what a slope says. Use paper or a calculator if it helps.</p>
+      <div class="lvw" data-lvw="regprac"></div>
+    </section>
+    <section class="lvp-sec">
+      <h2>Keep these four</h2>
+      <ol class="lvp-recap">
+        <li>Prediction = intercept + slope × x. The slope is the change for one more unit of x.</li>
+        <li>Residual = actual − predicted. The best line has the smallest sum of squared residuals.</li>
+        <li>R² is the share of the squared misses that the line removes, compared with guessing the average.</li>
+        <li>Look at the residual plot, stay inside the range of your data, and say “goes with”, not “causes”.</li>
+      </ol>
+    </section>
+  `,
   b: { h: "Fitting a straight line to data", t: R`
     <p><b>Linear regression</b> finds the line $\hat y=b_0+b_1x$ that best follows the points. $b_1$ is the <b>slope</b>: how much $y$ changes when $x$ increases by 1. $b_0$ is the <b>intercept</b>: the prediction at $x=0$.</p>
     <p>If $\hat y=20+5x$ (price from size), 3 more units add 15 to the prediction.</p>`,

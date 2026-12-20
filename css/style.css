@@ -2281,3 +2281,9 @@ button.vz-cell { cursor: pointer; }
 .lvp-page .lvw-read { font-size: 1.05rem; }
 .lvp-page .lvp-ladder li > span b { font-family: inherit; min-width: 0; display: inline; }
 .lvp-page .lvw p { max-width: none; }
+.lvw-vf { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; }
+.lvw-vf input { width: 3.6em; }
+.lvw-plane { max-width: 440px; margin: 10px 0 4px; }
+.lvw-stagevec { margin: 6px 0; font-size: 1.05rem; }
+.lvp-page .lvw-vq { font: 800 clamp(1.3rem, 3vw, 1.7rem)/1.3 var(--lvp-f); }
+.lvw-vf input[type=number] { width: 3.4em; padding: 5px 6px; }

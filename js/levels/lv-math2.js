@@ -4,6 +4,31 @@ const R = String.raw, C = G.choice;
 const N = (q, answer, explain, hint, tol) => G.num(q, answer, explain, hint, tol);
 
 LV("vectors", {
+  page: R`
+    <section class="lvp-sec lvp-hero">
+      <h2>What is a vector?</h2>
+      <p>A vector is an ordered list of numbers, like <code>(3, 2)</code>. The same thing can be seen three ways, and data science uses all of them.</p>
+      <ol class="lvp-ladder">
+        <li><b>(3, 2)</b><span><b>A list</b> of numbers, in a fixed order</span></li>
+        <li><b>→</b><span><b>An arrow</b> from the origin to that point</span></li>
+        <li><b>▤</b><span><b>One row</b> of a dataset: age, height, weight</span></li>
+      </ol>
+      <p>Change the numbers below and pick an operation. The thick arrow is the answer.</p>
+      <div class="lvw" data-lvw="vecplay"></div>
+    </section>
+    <section class="lvp-sec">
+      <h2>Length and direction</h2>
+      <p>The length of <code>(x, y)</code> is <code>√(x² + y²)</code>. Divide a vector by its length and you get a unit vector: same direction, length 1.</p>
+      <div class="lvw" data-lvw="veclen"></div>
+    </section>
+    <section class="lvp-sec">
+      <h2>Four traps that catch almost everyone</h2>
+      <div class="lvw" data-lvw="vtraps"></div>
+    </section>
+    <section class="lvp-sec">
+      <h2>Practice that never runs out</h2>
+      <div class="lvw" data-lvw="vprac"></div>
+    </section>`,
   b: { h: "A list of numbers with a direction", t: R`
     <p>A <b>vector</b> is an ordered list of numbers, like $\mathbf v=(3,4)$. You can picture it as an arrow from the origin to that point, or as one row of a dataset (age, height, weight).</p>
     <p>Add two vectors by adding matching positions: $(1,2)+(3,4)=(4,6)$. Multiply by a number (a <b>scalar</b>) to stretch it: $2\cdot(1,2)=(2,4)$.</p>`,

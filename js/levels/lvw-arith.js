@@ -324,6 +324,149 @@
     });
   }
 
+
+  // ---- widget: pick the operation that goes first ----------------------------
+  const PICKS = ["2 + 3 × 4", "8 ÷ 2 × 4", "(2 + 3) × 4", "10 − 4 + 2", "20 − 2 × 3^2", "2 × (9 − 2 × 3)", "−4^2 + 20", "18 ÷ (2 + 4) × 3"];
+  const OPWORD = { "+": "+", "-": MINUS, "*": "×", "/": "÷", "^": "the power", u: "the minus sign" };
+  const rankOf = (t) => t.k === "u" ? 2 : t.o === "^" ? 1 : "*/".includes(t.o) ? 3 : 4;
+  function pickop(el) {
+    el.classList.add("lvw-box");
+    el.innerHTML = `
+      <p class="lvw-label"><span class="pk-n"></span> Click the operation that goes first.</p>
+      <div class="lvw-pick" role="group" aria-label="Expression, choose an operation"></div>
+      <p class="lvw-fb" aria-live="polite"></p>
+      <div class="lvw-row"><button type="button" class="btn small pk-next">Another line</button><span class="lvw-cap pk-score"></span></div>`;
+    const q = (s) => el.querySelector(s), line = q(".lvw-pick"), fb = q(".lvw-fb");
+    let at = 0, cur = [], moves = 0, clean = 0, missed = false;
+    // Brackets around a single number need no decision, so drop them silently.
+    const settle = (t) => { for (let s = stepOnce(t); s && s.rung === "Brackets"; s = stepOnce(t)) t = s.tokens; return t; };
+    const target = () => { const s = stepOnce(cur); return !s ? -1 : cur[s.pre[0]].k === "u" ? s.pre[0] : s.pre[0] + 1; };
+    const paint = (focus) => {
+      line.innerHTML = cur.map((t, i) => t.k === "o" || t.k === "u"
+        ? `<button type="button" data-i="${i}" aria-label="${t.k === "u" ? "minus sign" : OPNAME[t.o]}">${t.k === "u" ? MINUS : OPSHOW[t.o]}</button>`
+        : `<span>${t.k === "n" ? (t.v < 0 && i > 0 && cur[i - 1].k !== "(" ? "(" + fmt(t.v) + ")" : fmt(t.v)) : t.k}</span>`).join("");
+      q(".pk-n").textContent = `Line ${at + 1} of ${PICKS.length}.`;
+      q(".pk-score").textContent = moves ? `${clean} of ${moves} moves right on the first click` : "";
+      if (focus) { const b = line.querySelector("button"); (b || q(".pk-next")).focus({ preventScroll: true }); }
+    };
+    const load = () => { cur = settle(tokenize(PICKS[at]).tokens); missed = false; fb.hidden = true; paint(); };
+    const whyNot = (i, j) => {
+      const a = cur[i], b = cur[j], A = OPWORD[a.k === "u" ? "u" : a.o], B = OPWORD[b.k === "u" ? "u" : b.o];
+      const depth = (n) => cur.slice(0, n).reduce((d, t) => d + (t.k === "(" ? 1 : t.k === ")" ? -1 : 0), 0);
+      if (depth(j) > depth(i)) return "There is still work inside the brackets. Finish that first.";
+      if (rankOf(a) === rankOf(b)) return `${A} and ${B} are on the same rung, so go left to right. Which one comes first in the line?`;
+      return `Not yet: ${B} is on a higher rung than ${A}, so ${A} has to wait.`;
+    };
+    line.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      const i = +b.dataset.i, j = target();
+      fb.hidden = false;
+      if (i !== j) { missed = true; fb.textContent = whyNot(i, j); return; }
+      const s = stepOnce(cur);
+      moves++; if (!missed) clean++; missed = false;
+      cur = settle(s.tokens);
+      const done = cur.length === 1;
+      fb.textContent = "Yes. " + s.note.replace(/\.$/, "") + "." + (done ? ` The answer is ${fmt(cur[0].v)}.` : " What is next?");
+      paint(true);
+    });
+    q(".pk-next").addEventListener("click", () => { at = (at + 1) % PICKS.length; load(); });
+    load();
+  }
+
+  // ---- widget: why multiplication goes first (a bill) --------------------------
+  const intIn = (i, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(i.value) || 0)));
+  function bindInts(el, draw) {
+    el.querySelectorAll("input[type=number]").forEach(i => {
+      i.addEventListener("input", draw);
+      i.addEventListener("change", () => { i.value = intIn(i, +i.min, +i.max); draw(); });
+    });
+  }
+  function bill(el) {
+    el.classList.add("lvw-box");
+    el.innerHTML = `
+      <div class="lvw-row lvw-fields">
+        <label>Delivery fee $ <input type="number" class="b-f" min="1" max="6" value="2"></label>
+        <label>Drinks <input type="number" class="b-q" min="1" max="6" value="3"></label>
+        <label>Price each $ <input type="number" class="b-p" min="2" max="6" value="4"></label>
+      </div>
+      <div class="lvw-bill" aria-hidden="true"></div>
+      <div class="lvw-vs" aria-live="polite"></div>`;
+    const q = (s) => el.querySelector(s);
+    const draw = () => {
+      const f = intIn(q(".b-f"), 1, 6), n = intIn(q(".b-q"), 1, 6), p = intIn(q(".b-p"), 2, 6);
+      const grp = (k, t, c) => `<span class="lvw-grp ${c}"><span>${"<i></i>".repeat(k)}</span><small>${t}</small></span>`;
+      q(".lvw-bill").innerHTML = grp(f, "fee", "fee") + Array.from({ length: n }, (_, i) => grp(p, "drink " + (i + 1), "")).join("");
+      q(".lvw-vs").innerHTML = `
+        <div><p class="lvw-eq lvw-good">${f} + ${n} × ${p} = <b>${f + n * p}</b></p><p>× first: ${n === 1 ? "1 drink costs" : n + " drinks cost"} ${n * p}, then add the fee of ${f}. This is the real bill.</p></div>
+        <div><p class="lvw-eq lvw-good lvw-off">(${f} + ${n}) × ${p} = <b>${(f + n) * p}</b></p><p>+ first: the fee turns into ${f} extra drink${f === 1 ? "" : "s"}. You pay ${(f + n) * p - f - n * p} too much.</p></div>`;
+    };
+    bindInts(el, draw); draw();
+  }
+
+  // ---- widget: a fraction bar is a hidden bracket (z-score) ----------------------
+  function zscore(el) {
+    el.classList.add("lvw-box");
+    el.innerHTML = `
+      <div class="lvw-row lvw-fields">
+        <label>Your score <input type="number" class="z-x" min="0" max="100" value="85"></label>
+        <label>Class average <input type="number" class="z-m" min="0" max="100" value="70"></label>
+        <label>Typical distance <input type="number" class="z-s" min="1" max="40" value="10"></label>
+      </div>
+      <div class="lvw-zrow"><span class="lvw-frac"><span></span><span></span></span><span class="lvw-big z-out"></span></div>
+      <p class="lvw-read" aria-live="polite"></p>
+      <div class="lvw-vs"></div>
+      <div class="lvw-row"><button type="button" class="btn small z-go">Step through it in the solver</button></div>`;
+    const q = (s) => el.querySelector(s);
+    const r2 = (v) => fmt(Number(v.toFixed(2)));
+    let expr = "";
+    const draw = () => {
+      const x = intIn(q(".z-x"), 0, 100), m = intIn(q(".z-m"), 0, 100), s = intIn(q(".z-s"), 1, 40), z = (x - m) / s, bad = x - m / s;
+      const eq = (v) => Math.abs(v - Number(v.toFixed(2))) < 1e-9 ? "=" : "≈";
+      const [top, bot] = q(".lvw-frac").children;
+      top.textContent = `${x} ${MINUS} ${m}`; bot.textContent = s;
+      q(".z-out").textContent = `= ${fmt(x - m)} ÷ ${s} ${eq(z)} ${r2(z)}`;
+      q(".lvw-read").textContent = z === 0 ? "Exactly average." : `You are ${r2(Math.abs(z))} typical distances ${z > 0 ? "above" : "below"} the average.`;
+      q(".lvw-vs").innerHTML = `
+        <div><p><code>(${x} - ${m}) / ${s}</code> gives <b>${r2(z).replace(MINUS, "-")}</b></p><p>The top is finished first, as the bar says.</p></div>
+        <div><p><code>${x} - ${m} / ${s}</code> gives <b>${r2(bad).replace(MINUS, "-")}</b></p><p>${bad === z ? "Same number here, by luck." : `Only ${m} is divided. The code runs, but the answer is wrong.`}</p></div>`;
+      expr = `(${x} ${MINUS} ${m}) ÷ ${s}`;
+    };
+    q(".z-go").addEventListener("click", () => loadMain(expr, el));
+    bindInts(el, draw); draw();
+  }
+
+  // ---- practice: recognise the usual wrong answers ------------------------------
+  // Value of an expression when the + − × ÷ rungs are done in a different (wrong) order.
+  function valueAs(src, rungs) {
+    const tk = tokenize(src); if (tk.err) return NaN;
+    let t = tk.tokens;
+    for (let guard = 0; guard < 80 && t.length > 1; guard++) {
+      const s = stepOnce(t); if (!s || s.error) return NaN;
+      if (["Brackets", "Powers", "Minus sign"].includes(s.rung)) { t = s.tokens; continue; }
+      let lo = 0, hi = t.length;
+      const open = t.map(x => x.k).lastIndexOf("(");
+      if (open >= 0) { lo = open + 1; hi = lo; while (t[hi].k !== ")") hi++; }
+      let idx = -1;
+      for (const set of rungs) { for (let i = lo; i < hi && idx < 0; i++) if (t[i].k === "o" && set.includes(t[i].o)) idx = i; if (idx >= 0) break; }
+      const b = binary(t, idx, "x"); if (b.error) return NaN;
+      t = b.tokens;
+    }
+    return t[0].v;
+  }
+  function diagnose(prob, v, ans) {
+    const same = (x) => Number.isFinite(x) && Math.abs(x - v) < 1e-9 && Math.abs(x - ans) > 1e-9;
+    const val = (s) => { const r = trace(s); return r.err ? NaN : r.value; };
+    if (/[(][^)]*[+−×÷] /.test(prob) && same(val(prob.replace(/[()]/g, "")))) return "That is the answer without the brackets. Do the inside of the brackets first.";
+    if (same(val(prob.replace(/^−(\d+)\^2/, "(−$1)^2")))) return "You squared the minus sign too. With no brackets, only the number is squared.";
+    if (same(val(prob.replace(/^\(−(\d+)\)\^2/, "−$1^2")))) return "Here the minus is inside the brackets, so it is squared too.";
+    if (same(valueAs(prob, ["*/+-"]))) return "That is the answer going strictly left to right. × and ÷ go before + and −.";
+    if (same(valueAs(prob, ["+-", "*/"]))) return "You did + or − before × or ÷. It is the other way round.";
+    if (same(valueAs(prob, ["*", "/", "+-"]))) return "× does not beat ÷. They share a rung, so go left to right.";
+    if (same(valueAs(prob, ["*/", "+", "-"]))) return "+ does not beat −. They share a rung, so go left to right.";
+    if (same(-ans)) return "The size is right, the sign is not. Count the minus signs again.";
+    return "";
+  }
+
   // ---- widget: practice that never runs out ---------------------------------
   const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const pick = (arr) => arr[rnd(0, arr.length - 1)];
@@ -331,9 +474,10 @@
     () => pick([() => `${rnd(2, 20)} + ${rnd(2, 9)} \u00d7 ${rnd(2, 9)}`, () => `${rnd(10, 30)} \u2212 ${rnd(2, 6)} \u00d7 ${rnd(2, 6)} + ${rnd(1, 9)}`, () => `${rnd(2, 9)} \u00d7 ${rnd(2, 9)} \u2212 ${rnd(2, 9)}`])(),
     () => pick([() => `(${rnd(2, 12)} + ${rnd(2, 12)}) \u00d7 ${rnd(2, 9)}`, () => `${rnd(2, 9)} \u00d7 (${rnd(10, 20)} \u2212 ${rnd(2, 9)})`, () => { const d = rnd(2, 6); return `(${d * rnd(2, 9)} + ${d * rnd(1, 6)}) \u00f7 ${d} + ${rnd(1, 9)}`; }])(),
     () => pick([() => `\u2212${rnd(2, 9)}^2 + ${rnd(10, 30)}`, () => `(\u2212${rnd(2, 9)}) \u00d7 ${rnd(2, 9)} + ${rnd(10, 30)}`, () => `${rnd(2, 9)} \u2212 (\u2212${rnd(2, 9)}) \u00d7 ${rnd(2, 6)}`, () => `(\u2212${rnd(2, 6)})^2 \u2212 ${rnd(2, 9)}`])(),
-    () => pick([() => `${rnd(2, 9)} + ${rnd(2, 6)} \u00d7 (${rnd(8, 15)} \u2212 ${rnd(2, 7)})^2`.replace(/\^2$/, "^2"), () => { const d = rnd(2, 5); return `${d * rnd(3, 9)} \u00f7 ${d} \u00d7 ${rnd(2, 6)} \u2212 ${rnd(2, 9)}`; }, () => `${rnd(2, 5)} \u00d7 (${rnd(2, 6)} + (${rnd(7, 12)} \u2212 ${rnd(1, 6)})) \u2212 ${rnd(2, 9)}`])()
+    () => pick([() => `${rnd(2, 9)} + ${rnd(2, 6)} \u00d7 (${rnd(8, 15)} \u2212 ${rnd(2, 7)})^2`.replace(/\^2$/, "^2"), () => { const d = rnd(2, 5); return `${d * rnd(3, 9)} \u00f7 ${d} \u00d7 ${rnd(2, 6)} \u2212 ${rnd(2, 9)}`; }, () => `${rnd(2, 5)} \u00d7 (${rnd(2, 6)} + (${rnd(7, 12)} \u2212 ${rnd(1, 6)})) \u2212 ${rnd(2, 9)}`])(),
+    () => pick([() => `(${rnd(6, 40)} + ${rnd(6, 40)}) \u00f7 (${rnd(6, 12)} \u2212 ${rnd(1, 5)})`, () => `(${rnd(40, 99)} \u2212 ${rnd(10, 60)}) \u00f7 ${rnd(2, 9)}`, () => `(${rnd(2, 20)} + ${rnd(2, 20)} + ${rnd(2, 20)}) \u00f7 3`])()
   ];
-  const LVNAMES = ["\u00d7 before +", "Brackets", "Negatives", "Mixed"];
+  const LVNAMES = ["\u00d7 before +", "Brackets", "Negatives", "Mixed", "Averages and fractions"];
   function practice(el) {
     el.classList.add("lvw-box");
     el.innerHTML = `
@@ -349,12 +493,12 @@
       <p class="lvw-label">Each square is one problem. Filled: right the first time. Outlined: needed a hint or the solution.</p>`;
     const q = (s) => el.querySelector(s);
     let lvl = 0, prob = "", ans = 0, tries = 0, okN = 0, row = 0, best = 0, hist = [], solved = false;
-    const fresh = () => {
+    const fresh = (focus) => {
       let r, g = 0;
       do { prob = GEN[lvl](); r = trace(prob); g++; } while ((r.err || !Number.isInteger(r.value) || Math.abs(r.value) > 999) && g < 50);
       ans = r.value; tries = 0; solved = false;
       q(".lvw-prob").innerHTML = `<span class="lvw-big">${esc(prob)} = ?</span>`;
-      q(".lvw-in").value = ""; q(".lvw-fb").hidden = true; q(".lvw-sol").hidden = true; q(".lvw-in").focus();
+      q(".lvw-in").value = ""; q(".lvw-fb").hidden = true; q(".lvw-sol").hidden = true; if (focus) q(".lvw-in").focus();
     };
     const paintStats = () => {
       q(".s-ok").textContent = okN; q(".s-row").textContent = row; q(".s-best").textContent = best;
@@ -379,8 +523,8 @@
       } else {
         tries++; row = 0;
         if (tries === 1) {
-          const r = trace(prob); fb.className = "lvw-fb bad";
-          fb.innerHTML = `<b>Not yet.</b> Hint: the first move is on the rung \u201c${esc(r.steps[0] ? r.steps[0].rung : "")}\u201d.`;
+          const r = trace(prob), why = diagnose(prob, v, ans); fb.className = "lvw-fb bad";
+          fb.innerHTML = why ? `<b>Not yet.</b> ${esc(why)}` : `<b>Not yet.</b> Hint: the first move is on the rung \u201c${esc(r.steps[0] ? r.steps[0].rung : "")}\u201d.`;
         } else {
           fb.className = "lvw-fb bad"; fb.innerHTML = `<b>Here is the full solution.</b> The answer is ${fmt(ans)}.`; showSol();
           if (!solved) { solved = true; hist.push(0); paintStats(); }
@@ -390,10 +534,10 @@
     };
     q(".lvw-chk").addEventListener("click", check);
     q(".lvw-in").addEventListener("keydown", e => { if (e.key === "Enter") check(); });
-    q(".lvw-new").addEventListener("click", fresh);
+    q(".lvw-new").addEventListener("click", () => fresh(true));
     el.querySelectorAll(".lvw-levels .lvw-chip").forEach(b => b.addEventListener("click", () => {
       el.querySelectorAll(".lvw-levels .lvw-chip").forEach(x => x.classList.toggle("on", x === b));
-      lvl = +b.dataset.l; fresh();
+      lvl = +b.dataset.l; fresh(true);
     }));
     fresh(); paintStats();
   }
@@ -411,7 +555,7 @@
     root.querySelectorAll("[data-lvw-expr]").forEach(b => b.addEventListener("click", () => loadMain(b.dataset.lvwExpr, b)));
   }
 
-  window.LVW = { solver, numline, signs, traps, practice, _trace: trace };
+  window.LVW = { solver, numline, signs, traps, practice, pickop, bill, zscore, _diagnose: diagnose, _trace: trace };
   window.mountLvw = function (root) {
     root.querySelectorAll("[data-lvw]").forEach(el => {
       if (el.dataset.lvwDone) return;

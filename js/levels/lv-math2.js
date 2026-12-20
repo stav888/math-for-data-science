@@ -17,9 +17,30 @@ LV("vectors", {
       <div class="lvw" data-lvw="vecplay"></div>
     </section>
     <section class="lvp-sec">
+      <h2>What the three moves mean</h2>
+      <p>Read (3, 2) as an order: 3 coffees and 2 cakes. The numbers keep their places, so coffees never mix with cakes.</p>
+      <table class="lvp-mean">
+        <tr><th scope="row">Add</th><td>(3, 2) + (1, 3) = (4, 5)</td><td>Two orders on one bill: 4 coffees, 5 cakes.</td></tr>
+        <tr><th scope="row">Subtract</th><td>(3, 2) − (1, 3) = (2, −1)</td><td>The change from the second order to the first: 2 more coffees, 1 cake fewer.</td></tr>
+        <tr><th scope="row">Scale</th><td>2 × (3, 2) = (6, 4)</td><td>The same order twice. The mix stays the same.</td></tr>
+      </table>
+    </section>
+    <section class="lvp-sec">
+      <h2>Your turn: where does it land?</h2>
+      <p>Guess before you calculate. Click the point where the answer ends, then check.</p>
+      <div class="lvw" data-lvw="vecguess"></div>
+    </section>
+    <section class="lvp-sec">
       <h2>Length and direction</h2>
-      <p>The length of <code>(x, y)</code> is <code>√(x² + y²)</code>. Divide a vector by its length and you get a unit vector: same direction, length 1.</p>
+      <p>The length of <code>(x, y)</code> is <code>√(x² + y²)</code>. Divide a vector by its length and you get a unit vector: same direction, length 1. The formula is Pythagoras: the two dashed sides and the arrow make a right triangle.</p>
       <div class="lvw" data-lvw="veclen"></div>
+      <p>Longer lists work the same way. For (1, 2, 2) the length is √(1 + 4 + 4) = √9 = 3. You cannot draw 50 numbers, but you can still measure them.</p>
+    </section>
+    <section class="lvp-sec">
+      <h2>Where you will meet this: who is alike?</h2>
+      <p>Each customer is a vector: (visits, orders). Subtract two customers and take the length of the difference. That is the distance between them, and a small distance means they behave alike. Recommendations and grouping methods start from this idea.</p>
+      <div class="lvw" data-lvw="vecnear"></div>
+      <p>Watch the units. If one column runs to thousands and the other to ten, the big one decides every distance. That is why data is usually rescaled first.</p>
     </section>
     <section class="lvp-sec">
       <h2>Four traps that catch almost everyone</h2>
@@ -28,6 +49,15 @@ LV("vectors", {
     <section class="lvp-sec">
       <h2>Practice that never runs out</h2>
       <div class="lvw" data-lvw="vprac"></div>
+    </section>
+    <section class="lvp-sec">
+      <h2>Keep these four</h2>
+      <ol class="lvp-recap">
+        <li>Add and subtract place by place. First with first, second with second.</li>
+        <li>A number in front multiplies every entry. A negative one flips the arrow.</li>
+        <li>Length: square, add, take the root.</li>
+        <li>The distance between two rows of data is the length of their difference.</li>
+      </ol>
     </section>`,
   b: { h: "A list of numbers with a direction", t: R`
     <p>A <b>vector</b> is an ordered list of numbers, like $\mathbf v=(3,4)$. You can picture it as an arrow from the origin to that point, or as one row of a dataset (age, height, weight).</p>

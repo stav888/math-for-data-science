@@ -31,8 +31,18 @@ LV("arithmetic", {
       <div class="lvw" data-lvw="solver"></div>
     </section>
     <section class="lvp-sec">
+      <h2>Your turn: which goes first?</h2>
+      <p>Choosing the first move is the whole skill; the arithmetic after it is small. Click a sign in the line. A wrong click tells you what it is waiting for.</p>
+      <div class="lvw" data-lvw="pickop"></div>
+    </section>
+    <section class="lvp-sec">
+      <h2>Why × goes before +</h2>
+      <p>The order matches how real totals work. You order 3 drinks at 4 dollars each and pay a delivery fee of 2 dollars. The bill is 2 + 3 × 4: each square below is one dollar.</p>
+      <div class="lvw" data-lvw="bill"></div>
+    </section>
+    <section class="lvp-sec">
       <h2>Adding a negative is walking left</h2>
-      <p>Start somewhere on the line, then walk. A positive number walks right, a negative one walks left. Subtracting a negative turns around and walks right.</p>
+      <p>Start somewhere on the line, then walk. A positive number walks right, a negative one walks left. Think of money: adding a debt of 4 leaves you 4 poorer, and cancelling that debt leaves you 4 richer. So subtracting a negative walks right.</p>
       <div class="lvw" data-lvw="numline"></div>
     </section>
     <section class="lvp-sec">
@@ -40,6 +50,9 @@ LV("arithmetic", {
       <p>Work out the size first, then the sign. An even number of minus signs gives plus, an odd number gives minus. Division follows the same rule.</p>
       <div class="lvw" data-lvw="signs"></div>
       <p>Try <button type="button" class="lvw-chip" data-lvw-expr="(−2) × (−3) × (−1)">(−2) × (−3) × (−1)</button> in the solver: three minus signs, so the answer is negative.</p>
+      <h3>Why do two minus signs make a plus?</h3>
+      <p>Follow the pattern. Each line multiplies −2 by one less, and the answer goes up by 2 every time. After 0 it has to keep going up, to +2.</p>
+      <ol class="lvp-pattern"><li>2 × (−2) = −4</li><li>1 × (−2) = −2</li><li>0 × (−2) = 0</li><li class="on">(−1) × (−2) = +2</li><li class="on">(−2) × (−2) = +4</li></ol>
     </section>
     <section class="lvp-sec">
       <h2>Four traps that catch almost everyone</h2>
@@ -47,8 +60,23 @@ LV("arithmetic", {
       <p>Python agrees: <code>-3**2</code> is <code>-9</code>.</p>
     </section>
     <section class="lvp-sec">
+      <h2>Where you will meet this: a fraction bar hides brackets</h2>
+      <p>Formulas in statistics are full of fraction bars. Finish the top, finish the bottom, then divide. An average works this way: (4 + 8 + 9) ÷ 3 = 7. So does the z-score, which says how far a value is from the average, counted in typical distances (the standard deviation).</p>
+      <div class="lvw" data-lvw="zscore"></div>
+      <p>On paper the bar does the grouping. In code you have to type the brackets yourself.</p>
+    </section>
+    <section class="lvp-sec">
       <h2>Practice that never runs out</h2>
       <div class="lvw" data-lvw="practice"></div>
+    </section>
+    <section class="lvp-sec">
+      <h2>Keep these four</h2>
+      <ol class="lvp-recap">
+        <li>Brackets, powers, minus sign, × ÷, then + −.</li>
+        <li>Same rung means left to right. × does not beat ÷, and + does not beat −.</li>
+        <li>An even number of minus signs multiplies to plus, an odd number to minus.</li>
+        <li>A fraction bar hides brackets. Type them in code.</li>
+      </ol>
     </section>`,
   b: { h: "Numbers, signs and the order of work", steps: [
     { h: "The four moves", t: R`

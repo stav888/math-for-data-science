@@ -123,6 +123,109 @@
     draw();
   }
 
+  // ---- widget: guess where the answer lands --------------------------------------
+  const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  function vecguess(el) {
+    const id = "lvwV" + (++uid);
+    el.classList.add("lvw-box", "lvw-two");
+    el.innerHTML = `
+      <svg class="lvw-svg lvw-plane lvw-click" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grid with the arrows a and b. Click a point, or type it."></svg>
+      <div>
+        <p class="lvw-big lvw-vq g-q"></p>
+        <div class="lvw-row lvw-fields"><span class="lvw-vf">( <input type="number" class="g-x" min="-10" max="10" aria-label="first entry"> , <input type="number" class="g-y" min="-10" max="10" aria-label="second entry"> )</span></div>
+        <div class="lvw-row"><button type="button" class="btn small lvw-chk">Check</button><button type="button" class="btn small g-new">New one</button></div>
+        <p class="lvw-fb" aria-live="polite" hidden></p>
+      </div>`;
+    const q = (s) => el.querySelector(s), svg = q("svg"), fb = q(".lvw-fb");
+    let a, b, kind = 0, ans, done;
+    const guess = () => q(".g-x").value === "" || q(".g-y").value === "" ? null : [Number(q(".g-x").value), Number(q(".g-y").value)];
+    const draw = () => {
+      let s = plane(id) + arrow(id, 0, 0, a[0], a[1], { op: 0.6 }) + label(a[0], a[1], "a");
+      if (kind < 2) s += arrow(id, 0, 0, b[0], b[1], { op: 0.6 }) + label(b[0], b[1], "b");
+      const g = guess();
+      if (done) {
+        if (kind === 0) s += arrow(id, a[0], a[1], ans[0], ans[1], { dash: 1, w: 2 });
+        if (kind === 1) s += arrow(id, b[0], b[1], a[0], a[1], { dash: 1, w: 2 });
+        s += arrow(id, 0, 0, ans[0], ans[1], { w: 3, main: 1 });
+      } else if (g) s += `<circle class="lvw-move" cx="${px(g[0])}" cy="${py(g[1])}" r="6" fill="currentColor"/>`;
+      svg.innerHTML = s;
+    };
+    const fresh = () => {
+      do { a = [rint(-4, 4), rint(-4, 4)]; b = [rint(-4, 4), rint(-4, 4)]; }
+      while (!a[0] || !a[1] || !b[0] || !b[1] || (a[0] === b[0] && a[1] === b[1]) || (a[0] === -b[0] && a[1] === -b[1]));
+      ans = kind === 0 ? [a[0] + b[0], a[1] + b[1]] : kind === 1 ? [a[0] - b[0], a[1] - b[1]] : [-2 * a[0], -2 * a[1]];
+      done = false; fb.hidden = true; q(".g-x").value = ""; q(".g-y").value = "";
+      q(".g-q").textContent = `a = ${pair(a[0], a[1])}` + (kind < 2 ? `, b = ${pair(b[0], b[1])}` : "") + `. Where does ${["a + b", "a " + MINUS + " b", MINUS + "2 × a"][kind]} end?`;
+      draw();
+    };
+    const check = () => {
+      if (done) return;
+      const g = guess(), is = (x, y) => g[0] === x && g[1] === y;
+      fb.hidden = false;
+      if (!g) { fb.textContent = "Click a point on the grid, or type both numbers."; return; }
+      if (is(ans[0], ans[1])) {
+        done = true;
+        fb.textContent = "Yes, " + pair(ans[0], ans[1]) + ". " + ["Walk along a, then walk b from there: you end at a + b.", "The dashed arrow from b to a is the same arrow, moved to start at the origin.", "Twice as long, and the minus flips it to the opposite side."][kind];
+      } else if (is(ans[1], ans[0])) fb.textContent = "The two numbers are swapped. First is left and right, second is up and down.";
+      else if (kind === 0 && is(a[0] - b[0], a[1] - b[1])) fb.textContent = "That is a " + MINUS + " b. Here you add.";
+      else if (kind === 1 && is(a[0] + b[0], a[1] + b[1])) fb.textContent = "That is a + b. Here you subtract.";
+      else if (kind === 1 && is(-ans[0], -ans[1])) fb.textContent = "That is b " + MINUS + " a. Start from a and take b away.";
+      else if (kind === 2 && is(2 * a[0], 2 * a[1])) fb.textContent = "Right length, wrong side. The minus flips the arrow.";
+      else if (g[0] === ans[0]) fb.textContent = "The first number is right. Check the second one.";
+      else if (g[1] === ans[1]) fb.textContent = "The second number is right. Check the first one.";
+      else fb.textContent = "Not yet. Work out the first numbers alone, then the second numbers alone.";
+      draw();
+    };
+    svg.addEventListener("click", (e) => {
+      if (done) return;
+      const r = svg.getBoundingClientRect();
+      q(".g-x").value = clamp(((e.clientX - r.left) * W / r.width - CX) / U, 10);
+      q(".g-y").value = clamp((CY - (e.clientY - r.top) * H / r.height) / U, 10);
+      fb.hidden = true; draw();
+    });
+    el.querySelectorAll("input").forEach(i => {
+      i.addEventListener("input", () => { if (!done) draw(); });
+      i.addEventListener("keydown", (e) => { if (e.key === "Enter") check(); });
+    });
+    q(".lvw-chk").addEventListener("click", check);
+    q(".g-new").addEventListener("click", () => { kind = (kind + 1) % 3; fresh(); });
+    fresh();
+  }
+
+  // ---- widget: who is most alike (distance between rows) ----------------------------
+  const PEOPLE = [["Ana", 2, 1], ["Ben", 3, 2], ["Cleo", 7, 6], ["Dan", 1, 6], ["Eli", 6, 5]];
+  function vecnear(el) {
+    el.classList.add("lvw-box", "lvw-two");
+    el.innerHTML = `
+      <svg class="lvw-svg lvw-plane" viewBox="0 0 400 350" role="img" aria-label="Five customers as points: visits across, orders up"></svg>
+      <div>
+        <p class="lvw-label">Find the customer most like</p>
+        <div class="lvw-chips" role="group" aria-label="Customer">${PEOPLE.map((p, i) => `<button type="button" class="lvw-chip" data-i="${i}">${p[0]}</button>`).join("")}</div>
+        <table class="lvw-grid lvw-near"></table>
+        <p class="lvw-read" aria-live="polite"></p>
+      </div>`;
+    const q = (s) => el.querySelector(s), X = (v) => 40 + v * 42, Y = (v) => 310 - v * 42;
+    const draw = (i) => {
+      const me = PEOPLE[i];
+      const rows = PEOPLE.filter(p => p !== me).map(p => { const dx = p[1] - me[1], dy = p[2] - me[2]; return { p, dx, dy, sq: dx * dx + dy * dy }; }).sort((m, n) => m.sq - n.sq);
+      const best = rows[0];
+      let g = "";
+      for (let v = 0; v <= 8; v++) {
+        g += `<line x1="${X(v)}" y1="${Y(7)}" x2="${X(v)}" y2="${Y(0)}" stroke="currentColor" stroke-opacity="${v ? 0.1 : 0.55}"/><text x="${X(v)}" y="327" text-anchor="middle" font-size="11" fill="currentColor">${v}</text>`;
+        if (v < 8) g += `<line x1="${X(0)}" y1="${Y(v)}" x2="${X(8)}" y2="${Y(v)}" stroke="currentColor" stroke-opacity="${v ? 0.1 : 0.55}"/><text x="30" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="currentColor">${v}</text>`;
+      }
+      g += `<text x="${X(8)}" y="344" text-anchor="end" font-size="12" fill="currentColor">visits a month</text><text x="${X(0) + 6}" y="${Y(7) + 12}" font-size="12" fill="currentColor">orders a month</text>`;
+      rows.slice().reverse().forEach(r => { g += `<line x1="${X(me[1])}" y1="${Y(me[2])}" x2="${X(r.p[1])}" y2="${Y(r.p[2])}" stroke="currentColor" ${r === best ? 'class="lvw-move" stroke-width="3"' : 'stroke-width="1.5" stroke-dasharray="4 4" stroke-opacity="0.45"'}/>`; });
+      PEOPLE.forEach(p => { g += `<circle cx="${X(p[1])}" cy="${Y(p[2])}" r="6" fill="currentColor" ${p === me || p === best.p ? 'class="lvw-move"' : ""}/><text x="${X(p[1]) + 10}" y="${Y(p[2]) + 16}" font-size="13" fill="currentColor">${p[0]}</text>`; });
+      q("svg").innerHTML = g;
+      q(".lvw-near").innerHTML = `<tr><th>Customer</th><th>Difference</th><th>Distance</th></tr>` + rows.map(r => `<tr><td>${r.p[0]}</td><td>${pair(r.dx, r.dy)}</td><td>${Number.isInteger(Math.sqrt(r.sq)) ? Math.sqrt(r.sq) : Math.sqrt(r.sq).toFixed(2)}</td></tr>`).join("");
+      q(".lvw-read").textContent = `${best.p[0]} is closest to ${me[0]}: √(${num(best.dx)}² + ${num(best.dy)}²) = √${best.sq} ≈ ${Math.sqrt(best.sq).toFixed(2)}.`.replace(/√\((−?\d+)² \+ (−?\d+)²\)/, (_, m, n) => { const w = (s) => s[0] === MINUS ? "(" + s + ")" : s; return `√(${w(m)}² + ${w(n)}²)`; });
+      el.querySelectorAll(".lvw-chip").forEach((c, k) => { c.classList.toggle("on", k === i); c.setAttribute("aria-pressed", k === i); });
+    };
+    el.querySelectorAll(".lvw-chip").forEach(c => c.addEventListener("click", () => draw(+c.dataset.i)));
+    draw(0);
+  }
+
   // ---- widget: four traps -------------------------------------------------------
   const TRAPS = [
     { h: "Add matching positions", e: "(1, 2) + (3, 4)", bad: "(3, 7)", good: "(4, 6)", why: "First with first, second with second: 1 + 3 and 2 + 4. Never add across one vector." },
@@ -147,12 +250,14 @@
       const a = [rnd(-9, 9), rnd(-9, 9)], b = [rnd(-9, 9), rnd(-9, 9)], sub = Math.random() < 0.5, i = rnd(0, 1);
       const r = a.map((v, j) => sub ? v - b[j] : v + b[j]);
       return { q: `a = ${pair(a[0], a[1])}, b = ${pair(b[0], b[1])}. What is the ${i ? "second" : "first"} entry of a ${sub ? MINUS : "+"} b?`, ans: r[i],
+        wrong: [[sub ? a[i] + b[i] : a[i] - b[i], sub ? "You added. Here you subtract." : "You subtracted. Here you add."], [r[1 - i], `That is the ${i ? "first" : "second"} entry. The question asks for the ${i ? "second" : "first"}.`], [-r[i], "The size is right, the sign is not."]],
         hint: `Work on matching positions only: take the ${i ? "second" : "first"} entry of each vector.`,
         sol: [`${i ? "Second" : "First"} entries: ${num(a[i])} ${sub ? MINUS : "+"} ${b[i] < 0 ? "(" + num(b[i]) + ")" : num(b[i])} = ${num(r[i])}`, `Whole answer: ${pair(r[0], r[1])}`] };
     },
     () => { // scalar
       const k = rnd(2, 5) * (Math.random() < 0.35 ? -1 : 1), a = [rnd(-8, 8), rnd(-8, 8)], i = rnd(0, 1);
       return { q: `${num(k)} \u00d7 ${pair(a[0], a[1])}. What is the ${i ? "second" : "first"} entry?`, ans: k * a[i],
+        wrong: [[k * a[1 - i], `That is the ${i ? "first" : "second"} entry. The question asks for the ${i ? "second" : "first"}.`], [k + a[i], "You added the number. A scalar multiplies."], [-k * a[i], "The size is right, the sign is not."]],
         hint: "Multiply that position by the number. Nothing else moves.",
         sol: [`${num(k)} \u00d7 ${a[i] < 0 ? "(" + num(a[i]) + ")" : num(a[i])} = ${num(k * a[i])}`, `Whole answer: ${pair(k * a[0], k * a[1])}`] };
     },
@@ -160,12 +265,14 @@
       const t = TRIPLES[rnd(0, TRIPLES.length - 1)], x = t[0] * sgn(), y = t[1] * sgn(), sw = Math.random() < 0.5;
       const v = sw ? [y, x] : [x, y];
       return { q: `What is the length of the vector ${pair(v[0], v[1])}?`, ans: t[2],
+        wrong: [[t[0] + t[1], "You added the two sides. Square them first, add, then take the root."], [t[2] * t[2], "That is the length squared. Take the square root."]],
         hint: "Square both entries, add them, then take the square root.",
         sol: [`${num(v[0])}\u00b2 + ${num(v[1])}\u00b2 = ${v[0] * v[0]} + ${v[1] * v[1]} = ${t[0] * t[0] + t[1] * t[1]}`, `\u221a${t[0] * t[0] + t[1] * t[1]} = ${t[2]}`] };
     },
     () => { // mixed: length of a sum
       const t = TRIPLES[rnd(0, 2)], a = [rnd(-4, 4), rnd(-4, 4)], b = [t[0] - a[0], t[1] - a[1]];
       return { q: `a = ${pair(a[0], a[1])}, b = ${pair(b[0], b[1])}. What is the length of a + b?`, ans: t[2],
+        wrong: [[t[0] + t[1], "You added the two entries of a + b. Use square, add, root."], [t[2] * t[2], "That is the length squared. Take the square root."]],
         hint: "First add the vectors position by position, then find the length of the result.",
         sol: [`a + b = ${pair(t[0], t[1])}`, `${t[0]}\u00b2 + ${t[1]}\u00b2 = ${t[0] * t[0] + t[1] * t[1]}`, `\u221a${t[0] * t[0] + t[1] * t[1]} = ${t[2]}`] };
     }
@@ -186,10 +293,10 @@
       <p class="lvw-label">Each square is one problem. Filled: right the first time. Outlined: needed a hint or the solution.</p>`;
     const q = (s) => el.querySelector(s);
     let lvl = 0, p = null, tries = 0, okN = 0, row = 0, best = 0, hist = [], solved = false;
-    const fresh = () => {
+    const fresh = (focus) => {
       p = GEN[lvl](); tries = 0; solved = false;
       q(".lvw-prob").innerHTML = `<span class="lvw-big lvw-vq">${esc(p.q)}</span>`;
-      q(".lvw-in").value = ""; q(".lvw-fb").hidden = true; q(".lvw-sol").hidden = true; q(".lvw-in").focus();
+      q(".lvw-in").value = ""; q(".lvw-fb").hidden = true; q(".lvw-sol").hidden = true; if (focus) q(".lvw-in").focus();
     };
     const paintStats = () => {
       q(".s-ok").textContent = okN; q(".s-row").textContent = row; q(".s-best").textContent = best;
@@ -206,7 +313,8 @@
         if (tries === 0) { okN++; row++; best = Math.max(best, row); hist.push(1); } else { row = 0; hist.push(0); }
       } else {
         tries++; row = 0; fb.className = "lvw-fb bad";
-        if (tries === 1) fb.innerHTML = `<b>Not yet.</b> Hint: ${esc(p.hint)}`;
+        const known = p.wrong.find(w => w[0] === v);
+        if (tries === 1) fb.innerHTML = `<b>Not yet.</b> ${known ? esc(known[1]) : "Hint: " + esc(p.hint)}`;
         else {
           fb.innerHTML = `<b>Here is the full solution.</b> The answer is ${num(p.ans)}.`;
           const sol = q(".lvw-sol"); sol.hidden = false;
@@ -218,14 +326,14 @@
     };
     q(".lvw-chk").addEventListener("click", check);
     q(".lvw-in").addEventListener("keydown", e => { if (e.key === "Enter") check(); });
-    q(".lvw-new").addEventListener("click", fresh);
+    q(".lvw-new").addEventListener("click", () => fresh(true));
     el.querySelectorAll(".lvw-levels .lvw-chip").forEach(b => b.addEventListener("click", () => {
       el.querySelectorAll(".lvw-levels .lvw-chip").forEach(x => x.classList.toggle("on", x === b));
-      lvl = +b.dataset.l; fresh();
+      lvl = +b.dataset.l; fresh(true);
     }));
     fresh(); paintStats();
   }
 
   window.LVW = window.LVW || {};
-  Object.assign(window.LVW, { vecplay, veclen, vtraps, vprac });
+  Object.assign(window.LVW, { vecplay, veclen, vtraps, vprac, vecguess, vecnear });
 })();

@@ -3,6 +3,11 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+  { date: "2026-12-20", title: "Interactive pages: more to do, and the reasons behind the rules", items: [
+    ["Numbers & Order of Operations: click the operation that goes first, see why × goes before + on a real bill, why two minus signs make a plus, and how a fraction bar hides brackets.", "#/l/arithmetic"],
+    ["Vectors: what adding, subtracting and scaling mean, guess where the answer lands, and find the most similar customer by distance.", "#/l/vectors"],
+    "Practice now recognises common wrong answers and tells you what happened."
+  ] },
   { date: "2026-12-20", title: "Numbers & Order of Operations: interactive tools", items: [
     ["Step-by-step solver: type any expression and watch one operation at a time, with the Python version at the end.", "#/l/arithmetic"],
     ["Number line you can move, a sign-rule slider, four classic traps you can step through, and practice problems that never run out (hint after one miss, full solution after two).", "#/l/arithmetic"],

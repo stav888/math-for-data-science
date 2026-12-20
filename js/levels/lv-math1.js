@@ -5,24 +5,87 @@ const N = (q, answer, explain, hint, tol) => G.num(q, answer, explain, hint, tol
 
 LV("arithmetic", {
   b: { h: "Numbers, signs and the order of work", t: R`
-    <p>Arithmetic is four moves: add, subtract, multiply, divide. When one line has several moves, we agree on an order so everyone gets the same answer.</p>
-    <ol><li>Brackets first.</li><li>Then powers and roots.</li><li>Then multiplication and division, left to right.</li><li>Then addition and subtraction, left to right.</li></ol>
-    <p><b>Example.</b> $2 + 3 \times 4$: multiply first ($3\times4=12$), then add: $14$. Not $20$.</p>
-    <p><b>Negative numbers</b> live on the other side of zero on the number line. Subtracting a number moves you left; adding a negative also moves you left. So $5 + (-2) = 3$.</p>`,
-    q: N("What is 2 + 3 × 4?", 14, "Multiply first: 3 × 4 = 12, then 2 + 12 = 14.", "Which operation comes first?") },
+    <h3>Step 1. What the four moves do</h3>
+    <ul>
+      <li><b>Add (+)</b> puts amounts together: $3 + 4 = 7$.</li>
+      <li><b>Subtract (−)</b> takes an amount away, or finds the gap between two numbers: $9 - 4 = 5$.</li>
+      <li><b>Multiply (×)</b> is repeated adding: $3 \times 4$ means "four threes" $= 3+3+3+3 = 12$.</li>
+      <li><b>Divide (÷)</b> shares or groups: $12 \div 4 = 3$ means "12 split into 4 equal groups gives 3 in each".</li>
+    </ul>
+    <h3>Step 2. Negative numbers live on a line</h3>
+    <p>Draw a line with zero in the middle. Numbers to the right are positive and numbers to the left are negative. Adding moves you right; subtracting moves you left.</p>
+    <div class="lv-ex"><b>Try it on the line</b>
+      <ol class="lv-calc"><li>Start at $5$.</li><li>Add $-2$: that is a move of 2 to the left, so you land on $3$. So $5 + (-2) = 3$.</li><li>Start at $2$ and subtract $5$: move 5 to the left, past zero, and land on $-3$. So $2 - 5 = -3$.</li></ol></div>
+    <h3>Step 3. Why one line needs an order</h3>
+    <p>Look at $2 + 3 \times 4$. If you go left to right you get $5 \times 4 = 20$. If you multiply first you get $2 + 12 = 14$. Two answers for one line would be chaos, so everyone agrees on one order:</p>
+    <ol class="lv-ladder"><li><b>Brackets</b> first (whatever is inside them).</li><li><b>Powers and roots</b> next.</li><li><b>Multiply and divide</b>, working left to right.</li><li><b>Add and subtract</b>, working left to right.</li></ol>
+    <p>Think of it as a ladder: always do the highest rung that still has work to do.</p>
+    <h3>Step 4. Worked example without brackets</h3>
+    <div class="lv-ex"><b>Work out $10 - 4 \times 2 + 6 \div 3$</b>
+      <ol class="lv-calc"><li>Highest rung with work: multiply and divide. Do $4 \times 2 = 8$ and $6 \div 3 = 2$.</li><li>The line is now $10 - 8 + 2$.</li><li>Only add and subtract are left, so go left to right: $10 - 8 = 2$, then $2 + 2 = 4$.</li></ol>
+      <p><b>Answer: 4.</b></p></div>
+    <h3>Step 5. Worked example with brackets</h3>
+    <div class="lv-ex"><b>Work out $(7 + 3) \times 2 - 4$</b>
+      <ol class="lv-calc"><li>Brackets first: $7 + 3 = 10$.</li><li>The line is now $10 \times 2 - 4$.</li><li>Multiply: $10 \times 2 = 20$.</li><li>Subtract: $20 - 4 = 16$.</li></ol>
+      <p><b>Answer: 16.</b> Without the brackets, $7 + 3 \times 2 - 4$ would be $9$. The brackets changed the story.</p></div>
+    <h3>Mistakes to avoid</h3>
+    <ul><li>Doing the line strictly left to right. Multiply and divide come before add and subtract.</li><li>Treating "add" as stronger than "subtract". They share a rung, so go left to right.</li><li>Losing a minus sign while rewriting the line. Copy it down each time.</li></ul>`,
+    q: [
+      N("What is 2 + 3 × 4?", 14, "Multiply first: 3 × 4 = 12, then 2 + 12 = 14.", "Which operation comes first?"),
+      N("What is (7 + 3) × 2 − 4?", 16, "Bracket: 7 + 3 = 10. Multiply: 10 × 2 = 20. Subtract: 20 − 4 = 16.", "Brackets, then multiply, then subtract."),
+      N("What is 5 + (−8)?", -3, "Adding −8 moves 8 steps left from 5: 5 → 0 uses 5 steps, 3 more reach −3.", "Move left on the number line.")
+    ] },
   a: { h: "Sign rules, powers and why the order exists", t: R`
-    <p><b>Sign rules.</b> Same signs multiply or divide to a positive; different signs give a negative. A tidy way to remember: each minus sign is a "flip", and two flips cancel.</p>
-    <ul><li>$(-3)\times(-4)=12$</li><li>$(-3)\times 4=-12$</li><li>$-12\div(-3)=4$</li></ul>
-    <p><b>Powers bind tighter than a minus in front.</b> $-3^2$ means $-(3^2)=-9$, while $(-3)^2=9$. Brackets change the meaning, so read them carefully.</p>
-    <p><b>Why the order exists.</b> Multiplication is repeated addition, and a power is repeated multiplication. We do the "stronger" operation first so that $2+3\times4$ reads as "2 plus three fours". Writing a long expression with the order in mind, and brackets only where you need to override it, keeps code and formulas unambiguous.</p>
-    <p><b>Common traps:</b> forgetting that division is left to right ($24\div 4\times 2=12$, not $3$), and dropping brackets around a negative number being squared.</p>`,
-    q: N("What is −3² (the minus sign is not inside brackets)?", -9, "The power happens first: 3² = 9, then the minus sign flips it to −9.", "Square first, sign after.") },
+    <h3>Step 1. The sign rules</h3>
+    <p>Think of every minus sign as a "flip". Two flips cancel each other out.</p>
+    <table class="lv-grid"><tr><th>Operation</th><th>Result sign</th><th>Example</th></tr>
+      <tr><td>(+) × (+) or (−) × (−)</td><td>positive</td><td>$(-3)\times(-4)=12$</td></tr>
+      <tr><td>(+) × (−) or (−) × (+)</td><td>negative</td><td>$(-3)\times 4=-12$</td></tr>
+      <tr><td>divide: same rule as multiply</td><td>same signs → +</td><td>$-12\div(-3)=4$</td></tr></table>
+    <h3>Step 2. A minus in front of a power</h3>
+    <p>A power binds tighter than the minus sign in front of it. So $-3^2$ means $-(3^2)=-9$. With brackets, $(-3)^2=(-3)\times(-3)=9$. The only difference is the brackets, and the answers differ in sign.</p>
+    <h3>Step 3. Equal rungs go left to right</h3>
+    <p>Multiply and divide share a rung. $24 \div 4 \times 2$ is $6 \times 2 = 12$, not $24 \div 8 = 3$. The same is true for $10 - 3 + 2 = 9$, not $5$.</p>
+    <h3>Step 4. Worked example with nested brackets</h3>
+    <div class="lv-ex"><b>Work out $3 + 2 \times (4 + 3^2) - 10 \div 5$</b>
+      <ol class="lv-calc"><li>Inside the bracket, the power first: $3^2 = 9$.</li><li>Still inside the bracket: $4 + 9 = 13$. The line is $3 + 2 \times 13 - 10 \div 5$.</li><li>Multiply and divide, left to right: $2 \times 13 = 26$ and $10 \div 5 = 2$. The line is $3 + 26 - 2$.</li><li>Add and subtract, left to right: $3 + 26 = 29$, then $29 - 2 = 27$.</li></ol>
+      <p><b>Answer: 27.</b></p></div>
+    <h3>Step 5. A worked example with negatives and powers</h3>
+    <div class="lv-ex"><b>Work out $-2^2 + (-2)^2$</b>
+      <ol class="lv-calc"><li>First term: the power comes first, so $-2^2 = -(2^2) = -4$.</li><li>Second term: the base is $-2$, so $(-2)^2 = 4$.</li><li>Add: $-4 + 4 = 0$.</li></ol></div>
+    <h3>Step 6. A fraction bar is a hidden bracket</h3>
+    <p>In $\dfrac{6+2}{4-2}$, the top and the bottom are each worked out first: $\dfrac{8}{2}=4$. When you type this into a calculator or code, write it as <code>(6+2)/(4-2)</code>. Without the brackets, <code>6+2/4-2</code> means something else entirely.</p>
+    <h3>Why the order exists</h3>
+    <p>Multiplication is repeated addition, and a power is repeated multiplication. Doing the "stronger" operation first lets $2+3\times4$ read as "two plus three fours". It also keeps formulas short, because brackets are only needed where you want to override the default.</p>`,
+    q: [
+      N("What is 24 ÷ 4 × 2?", 12, "Same rung, so go left to right: 24 ÷ 4 = 6, then 6 × 2 = 12.", "Do not do 4 × 2 first."),
+      N("What is −3² (the minus sign is not inside brackets)?", -9, "The power happens first: 3² = 9, then the minus sign flips it to −9.", "Square first, sign after."),
+      N("What is 3 + 2 × (4 + 3²) − 10 ÷ 5?", 27, "3² = 9; 4 + 9 = 13; 2 × 13 = 26 and 10 ÷ 5 = 2; then 3 + 26 − 2 = 27.", "Power in the bracket, bracket, then × and ÷, then + and −.")
+    ] },
   e: { h: "Properties, integer division and floating-point reality", t: R`
-    <p><b>Laws behind the rules.</b> Addition and multiplication are <i>commutative</i> ($a+b=b+a$) and <i>associative</i> (regrouping does not matter), and multiplication <i>distributes</i> over addition: $a(b+c)=ab+ac$. Subtraction and division have none of these laws, which is exactly why their order matters. You can rewrite them as adding the opposite and multiplying by the inverse to regain the laws.</p>
-    <p><b>Why negative times negative is positive.</b> Distributivity forces it: $0=(-1)\cdot(1+(-1))=-1+(-1)(-1)$, so $(-1)(-1)=1$. It is a consequence, not a convention.</p>
-    <p><b>Integer division and remainders.</b> $17=5\cdot3+2$. The pair (quotient 3, remainder 2) is what code returns from <code>divmod(17, 5)</code>. For negative numbers languages differ: Python floors ($-17//5=-4$ with remainder $3$), some others truncate toward zero.</p>
-    <p><b>Computers use binary fractions.</b> $0.1$ cannot be stored exactly, so $0.1+0.2$ is $0.30000000000000004$. Compare floats with a tolerance, never with exact equality, and count money in whole cents.</p>`,
-    q: N("In Python, what is 17 // 5 (floor division)?", 3, "5 goes into 17 three whole times (15), with remainder 2.", "How many whole 5s fit in 17?") }
+    <h3>Step 1. The laws behind the rules</h3>
+    <ul><li><b>Commutative:</b> $a+b=b+a$ and $ab=ba$. Order does not matter.</li>
+      <li><b>Associative:</b> $(a+b)+c=a+(b+c)$ and the same for multiplication. Regrouping does not matter.</li>
+      <li><b>Distributive:</b> $a(b+c)=ab+ac$. Multiplication spreads over a sum.</li></ul>
+    <p>Subtraction and division have none of these laws, which is exactly why their order matters. You can regain the laws by rewriting $a-b$ as $a+(-b)$ and $a\div b$ as $a\times\frac1b$.</p>
+    <h3>Step 2. Using the laws for quick mental maths</h3>
+    <div class="lv-ex"><b>Work out $7 \times 98$ in your head</b>
+      <ol class="lv-calc"><li>Write $98 = 100 - 2$.</li><li>Distribute: $7(100-2) = 700 - 14$.</li><li>Subtract: $686$.</li></ol></div>
+    <h3>Step 3. Why negative × negative is positive</h3>
+    <p>It is forced by the distributive law. We know $-1 + 1 = 0$, so $(-1)\times\big(1 + (-1)\big) = (-1)\times 0 = 0$. Distribute the left side: $(-1)(1) + (-1)(-1) = -1 + (-1)(-1)$. For the total to be $0$, the missing piece must be $+1$, so $(-1)(-1) = 1$. It is a consequence, not a convention.</p>
+    <h3>Step 4. Integer division and remainders</h3>
+    <p>Every integer division can be written as $\text{dividend} = \text{divisor}\times\text{quotient} + \text{remainder}$. For example $17 = 5\cdot 3 + 2$, so the quotient is $3$ and the remainder is $2$. In Python, <code>divmod(17, 5)</code> returns <code>(3, 2)</code>.</p>
+    <p><b>Negative numbers.</b> Python <i>floors</i> the quotient: <code>-17 // 5</code> is $-4$, and <code>-17 % 5</code> is $3$, because $-17 = 5\cdot(-4) + 3$. Some other languages truncate toward zero and give $-3$ and $-2$. The same formula holds in both, so always check the language you use.</p>
+    <h3>Step 5. Precedence in code</h3>
+    <ul><li>In Python, <code>**</code> is the power and it is <b>right-associative</b>: <code>2**3**2</code> means <code>2**(3**2)</code> $= 2^9 = 512$, not $64$.</li>
+      <li><code>-3**2</code> is $-9$, the same rule as on paper: the power goes first.</li></ul>
+    <h3>Step 6. Computers use binary fractions</h3>
+    <p>The number $0.1$ has no exact binary form, so <code>0.1 + 0.2</code> gives <code>0.30000000000000004</code>. Practical rules: compare floats with a tolerance (for example <code>abs(a-b) &lt; 1e-9</code>), and count money in whole cents so no rounding error creeps in.</p>`,
+    q: [
+      N("Using 98 = 100 − 2, what is 7 × 98?", 686, "7 × 100 − 7 × 2 = 700 − 14 = 686.", "Distribute 7 over (100 − 2)."),
+      N("In Python, what is 2 ** 3 ** 2?", 512, "** is right-associative: 3 ** 2 = 9 first, then 2 ** 9 = 512.", "Work from the right."),
+      N("In Python, what is -17 // 5 (floor division)?", -4, "Floor division rounds down: −17 ÷ 5 = −3.4, and the floor of that is −4.", "Round toward minus infinity, not toward zero.")
+    ] }
 });
 
 LV("fractions-percent", {

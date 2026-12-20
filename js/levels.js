@@ -16,9 +16,13 @@
   window.renderLevels = function (box, l, typeset, parseNum) {
     const L = window.LEVELS[l.id];
     const mark = (k) => (done[l.id] || {})[k];
-    box.innerHTML = `<div class="lv-wrap">` + TIERS.filter(t => L[t[0]]).map(([k, name, cls, sub]) => {
+    const tiers = TIERS.filter(t => L[t[0]]);
+    const first = (tiers.find(t => !mark(t[0])) || tiers[0])[0];
+    box.innerHTML = `<div class="lv-tabbar" role="tablist" aria-label="Level">` + tiers.map(([k, name, cls]) =>
+      `<button type="button" role="tab" class="lv-tabbtn ${cls}${k === first ? " on" : ""}" data-k="${k}" aria-selected="${k === first}">${name}${mark(k) ? ` <span class="lv-tick">✓</span>` : ""}</button>`).join("") + `</div>` +
+      `<div class="lv-wrap">` + tiers.map(([k, name, cls, sub]) => {
       const T = L[k], qs = [].concat(T.q || []);
-      return `<article class="lv-card ${cls}" data-k="${k}">
+      return `<article class="lv-card ${cls}" data-k="${k}" role="tabpanel"${k === first ? "" : " hidden"}>
         <header class="lv-head"><span class="lv-badge">${name}</span><span class="lv-sub">${sub}</span>${mark(k) ? `<span class="lv-ok">✓ done</span>` : ""}</header>
         ${T.h ? `<h2 class="lv-title">${T.h}</h2>` : ""}
         <div class="lv-body">${T.t}</div>
@@ -30,6 +34,10 @@
       </article>`;
     }).join("") + `</div>`;
     typeset(box);
+    box.querySelectorAll(".lv-tabbtn").forEach(tb => tb.addEventListener("click", () => {
+      box.querySelectorAll(".lv-tabbtn").forEach(x => { const on = x === tb; x.classList.toggle("on", on); x.setAttribute("aria-selected", on); });
+      box.querySelectorAll(".lv-card").forEach(c => { c.hidden = c.dataset.k !== tb.dataset.k; });
+    }));
     box.querySelectorAll(".lv-card").forEach(card => {
       const k = card.dataset.k, qs = [].concat(L[k].q || []);
       const solved = new Set();
@@ -43,6 +51,7 @@
           if (solved.size === qs.length) {
             (done[l.id] = done[l.id] || {})[k] = 1; save();
             const h = card.querySelector(".lv-head"); if (!h.querySelector(".lv-ok")) h.insertAdjacentHTML("beforeend", `<span class="lv-ok">✓ done</span>`);
+            const tb = box.querySelector(`.lv-tabbtn[data-k="${k}"]`); if (tb && !tb.querySelector(".lv-tick")) tb.insertAdjacentHTML("beforeend", ` <span class="lv-tick">✓</span>`);
           }
         }
       };

@@ -57,6 +57,12 @@
     }
     if (depth !== 0) return { err: "A bracket is not closed." };
     if (!prev || prev.k === "o" || prev.k === "u" || prev.k === "(") return { err: "The expression ends too soon." };
+    // "(−5)" typed on its own is already a negative number: no steps needed for it
+    for (let n = 0; n + 3 < out.length + 0; n++) {
+      if (out[n].k === "(" && out[n + 1].k === "u" && out[n + 2].k === "n" && out[n + 3].k === ")" && !(out[n + 4] && out[n + 4].k === "n")) {
+        out.splice(n, 4, { k: "n", v: -out[n + 2].v });
+      }
+    }
     return { tokens: out };
   }
 
@@ -66,7 +72,7 @@
     tokens.forEach((t, i) => {
       let h;
       if (t.k === "n") {
-        const wrap = t.v < 0 && ((i > 0 && tokens[i - 1].k !== "(") || (tokens[i + 1] && tokens[i + 1].k === "o" && tokens[i + 1].o === "^"));
+        const wrap = t.v < 0 && ((i > 0 && tokens[i - 1].k !== "(") || (i === 0 && tokens[1] && tokens[1].k === "o" && "*/".includes(tokens[1].o)) || (tokens[i + 1] && tokens[i + 1].k === "o" && tokens[i + 1].o === "^"));
         h = wrap ? "(" + fmt(t.v) + ")" : fmt(t.v);
       } else if (t.k === "o") h = OPSHOW[t.o];
       else if (t.k === "u") h = MINUS;
@@ -159,7 +165,7 @@
   function pyOf(tokens) {
     let out = "", glue = true;
     tokens.forEach((t, i) => {
-      const h = t.k === "n" ? String(t.v) : t.k === "o" ? ({ "+": "+", "-": "-", "*": "*", "/": "/", "^": "**" })[t.o] : t.k === "u" ? "-" : t.k;
+      const h = t.k === "n" ? (t.v < 0 ? "(" + t.v + ")" : String(t.v)) : t.k === "o" ? ({ "+": "+", "-": "-", "*": "*", "/": "/", "^": "**" })[t.o] : t.k === "u" ? "-" : t.k;
       out += (glue ? "" : " ") + h;
       glue = t.k === "(" || t.k === "u";
       if (tokens[i + 1] && tokens[i + 1].k === ")") glue = true;
@@ -220,6 +226,7 @@
   }
 
   // ---- widget: number line -------------------------------------------------
+  let arrN = 0;
   function numline(el) {
     el.classList.add("lvw-box");
     el.innerHTML = `
@@ -233,6 +240,7 @@
       <p class="lvw-read" aria-live="polite"></p>`;
     const svg = el.querySelector("svg"), read = el.querySelector(".lvw-read");
     const sI = el.querySelector(".lvw-start"), oI = el.querySelector(".lvw-op"), nI = el.querySelector(".lvw-n");
+    const aid = "lvwArr" + (++arrN);
     const X = (n) => 20 + (n + 10) * 21;
     const clamp = (v) => Math.max(-5, Math.min(5, Math.round(Number(v) || 0)));
     const draw = () => {
@@ -243,8 +251,8 @@
       for (let n = -10; n <= 10; n++) ticks += `<line x1="${X(n)}" y1="62" x2="${X(n)}" y2="${n === 0 ? 78 : 72}" stroke="currentColor" stroke-width="${n === 0 ? 2.4 : 1.2}"/>` +
         (n % 2 === 0 ? `<text x="${X(n)}" y="96" text-anchor="middle" font-size="11" fill="currentColor">${n < 0 ? MINUS + Math.abs(n) : n}</text>` : "");
       const mid = (X(a) + X(r)) / 2, w = Math.abs(X(r) - X(a));
-      const arc = dir === 0 ? "" : `<path d="M ${X(a)} 58 Q ${mid} ${58 - Math.min(40, 10 + w / 6)} ${X(r)} 58" fill="none" stroke="currentColor" stroke-width="2.4" marker-end="url(#lvwArr)"/>`;
-      svg.innerHTML = `<defs><marker id="lvwArr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>
+      const arc = dir === 0 ? "" : `<path d="M ${X(a)} 58 Q ${mid} ${58 - Math.min(40, 10 + w / 6)} ${X(r)} 58" fill="none" stroke="currentColor" stroke-width="2.4" marker-end="url(#${aid})"/>`;
+      svg.innerHTML = `<defs><marker id="${aid}" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>
         <line x1="14" y1="67" x2="446" y2="67" stroke="currentColor" stroke-width="2"/>${ticks}${arc}
         <circle cx="${X(a)}" cy="67" r="6" fill="currentColor"/><text x="${X(a)}" y="50" text-anchor="middle" font-size="11" fill="currentColor" font-weight="700">start</text>
         <circle cx="${X(r)}" cy="67" r="6" fill="var(--paper)" stroke="currentColor" stroke-width="2.4"/>`;
@@ -254,6 +262,7 @@
       read.innerHTML = `<b>${fmt(a)} ${op === "+" ? "+" : MINUS} ${bs} = ${fmt(r)}</b> \u00b7 ${words}`;
     };
     [sI, oI, nI].forEach(x => x.addEventListener("input", draw));
+    [sI, nI].forEach(x => x.addEventListener("change", () => { x.value = clamp(x.value); draw(); }));
     draw();
   }
 
@@ -377,9 +386,9 @@
 
   // Load an expression into the page's main solver, scroll to it and show every step.
   function loadMain(expr, from) {
-    const root = (from && from.closest(".lvp-page")) || document;
-    const m = root.querySelector('[data-lvw="solver"]');
-    if (!m || !m._lvwLoad) return false;
+    const root = (from && from.closest(".lvp-page, .lvp-tiers")) || document;
+    const m = [...root.querySelectorAll('[data-lvw="solver"]')].find(x => x._lvwLoad && x.offsetParent !== null);
+    if (!m) return false;
     m._lvwLoad(expr, true);
     m.scrollIntoView({ block: "start" });
     return true;

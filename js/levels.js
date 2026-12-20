@@ -20,7 +20,7 @@
       : `<div class="lv-num"><input class="lv-input" type="text" inputmode="decimal" placeholder="Your answer" aria-label="Your answer"><button type="button" class="btn small lv-check">Check</button></div>`}
     <p class="lv-fb" aria-live="polite" hidden></p></div>`;
 
-  window.renderLevels = function (box, l, typeset, parseNum) {
+  const renderTiers = function (box, l, typeset, parseNum) {
     const L = window.LEVELS[l.id];
     const mark = (k) => (done[l.id] || {})[k];
     const stepped = !!(L.b && L.b.steps);
@@ -147,5 +147,25 @@
         });
       });
     });
+  };
+  // Lessons with an interactive page get a switch: "Interactive page" (default) and "Levels" (the step-by-step tiers).
+  window.renderLevels = function (box, l, typeset, parseNum) {
+    const L = window.LEVELS[l.id];
+    if (!L || !L.page) return renderTiers(box, l, typeset, parseNum);
+    box.innerHTML = `<div class="lvp-switch" role="tablist" aria-label="View">
+        <button type="button" role="tab" class="lvp-sw on" data-v="page" aria-selected="true">Interactive page</button>
+        <button type="button" role="tab" class="lvp-sw" data-v="tiers" aria-selected="false">Beginner → Expert steps</button>
+      </div>
+      <div class="lvp-page">${L.page}</div><div class="lvp-tiers" hidden></div>`;
+    const pg = box.querySelector(".lvp-page"), tr = box.querySelector(".lvp-tiers");
+    typeset(pg);
+    if (window.mountLvw) window.mountLvw(pg);
+    let built = false;
+    box.querySelectorAll(".lvp-sw").forEach(b => b.addEventListener("click", () => {
+      const v = b.dataset.v;
+      box.querySelectorAll(".lvp-sw").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-selected", on); });
+      pg.hidden = v !== "page"; tr.hidden = v !== "tiers";
+      if (v === "tiers" && !built) { built = true; renderTiers(tr, l, typeset, parseNum); }
+    }));
   };
 })();

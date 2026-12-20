@@ -242,11 +242,11 @@
       for (let n = -10; n <= 10; n++) ticks += `<line x1="${X(n)}" y1="62" x2="${X(n)}" y2="${n === 0 ? 78 : 72}" stroke="currentColor" stroke-width="${n === 0 ? 2.4 : 1.2}"/>` +
         (n % 2 === 0 ? `<text x="${X(n)}" y="96" text-anchor="middle" font-size="11" fill="currentColor">${n < 0 ? MINUS + Math.abs(n) : n}</text>` : "");
       const mid = (X(a) + X(r)) / 2, w = Math.abs(X(r) - X(a));
-      const arc = dir === 0 ? "" : `<path d="M ${X(a)} 58 Q ${mid} ${58 - Math.min(40, 10 + w / 6)} ${X(r)} 58" fill="none" stroke="#22b8a6" stroke-width="2.4" marker-end="url(#lvwArr)"/>`;
-      svg.innerHTML = `<defs><marker id="lvwArr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#22b8a6"/></marker></defs>
+      const arc = dir === 0 ? "" : `<path d="M ${X(a)} 58 Q ${mid} ${58 - Math.min(40, 10 + w / 6)} ${X(r)} 58" fill="none" stroke="currentColor" stroke-width="2.4" marker-end="url(#lvwArr)"/>`;
+      svg.innerHTML = `<defs><marker id="lvwArr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>
         <line x1="14" y1="67" x2="446" y2="67" stroke="currentColor" stroke-width="2"/>${ticks}${arc}
-        <circle cx="${X(a)}" cy="67" r="6" fill="#4a90ff"/><text x="${X(a)}" y="50" text-anchor="middle" font-size="11" fill="#4a90ff" font-weight="700">start</text>
-        <circle cx="${X(r)}" cy="67" r="6" fill="#f56565"/>`;
+        <circle cx="${X(a)}" cy="67" r="6" fill="currentColor"/><text x="${X(a)}" y="50" text-anchor="middle" font-size="11" fill="currentColor" font-weight="700">start</text>
+        <circle cx="${X(r)}" cy="67" r="6" fill="var(--paper)" stroke="currentColor" stroke-width="2.4"/>`;
       const bs = b < 0 ? "(" + fmt(b) + ")" : fmt(b);
       let words = dir === 0 ? "No move." : `${Math.abs(dir)} step${Math.abs(dir) === 1 ? "" : "s"} ${dir > 0 ? "right" : "left"}.`;
       if (op === "-" && b < 0) words += " Subtracting a negative turns around and walks right.";

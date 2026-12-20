@@ -17,6 +17,39 @@ const LINE = `<svg class="lv-line" viewBox="0 0 440 86" role="img" aria-label="N
 </svg>`;
 
 LV("arithmetic", {
+  page: R`
+    <section class="lvp-sec">
+      <h2>Which calculation comes first?</h2>
+      <p>Every formula in data science is built from + − × ÷ and powers. The only trick is the order. Type any expression below and walk through it one operation at a time.</p>
+      <ol class="lvp-ladder">
+        <li><b>( )</b> Brackets first, innermost first</li>
+        <li><b>x²</b> Powers, like <code>3^2</code></li>
+        <li><b>−x</b> A minus sign in front of a number</li>
+        <li><b>× ÷</b> Multiply and divide, left to right</li>
+        <li><b>+ −</b> Add and subtract, left to right</li>
+      </ol>
+      <div class="lvw" data-lvw="solver"></div>
+    </section>
+    <section class="lvp-sec">
+      <h2>Adding a negative is walking left</h2>
+      <p>Start somewhere on the line, then walk. A positive number walks right, a negative one walks left. Subtracting a negative turns around and walks right.</p>
+      <div class="lvw" data-lvw="numline"></div>
+    </section>
+    <section class="lvp-sec">
+      <h2>Multiplying: count the minus signs</h2>
+      <p>Work out the size first, then the sign. An even number of minus signs gives plus, an odd number gives minus. Division follows the same rule.</p>
+      <div class="lvw" data-lvw="signs"></div>
+      <p>Try <code>(−2) × (−3) × (−1)</code> in the solver above: three minus signs, so the answer is negative.</p>
+    </section>
+    <section class="lvp-sec">
+      <h2>Four traps that catch almost everyone</h2>
+      <div class="lvw" data-lvw="traps"></div>
+      <p>Python agrees: <code>-3**2</code> is <code>-9</code>.</p>
+    </section>
+    <section class="lvp-sec">
+      <h2>Practice that never runs out</h2>
+      <div class="lvw" data-lvw="practice"></div>
+    </section>`,
   b: { h: "Numbers, signs and the order of work", steps: [
     { h: "The four moves", t: R`
       <ul>

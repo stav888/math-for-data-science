@@ -6,6 +6,7 @@
   { date: "2026-12-20", title: "Numbers & Order of Operations: interactive tools", items: [
     ["Step-by-step solver: type any expression and watch one operation at a time, with the Python version at the end.", "#/l/arithmetic"],
     ["Number line you can move, a sign-rule slider, four classic traps you can step through, and practice problems that never run out (hint after one miss, full solution after two).", "#/l/arithmetic"],
+    "The lesson now opens as one scrolling interactive page (solver, number line, sign slider, traps, practice). The Beginner → Expert steps are one click away.",
     "All three tabs (Beginner, Advanced, Expert) are now open from the start."
   ] },
   { date: "2026-12-20", title: "Numbers & Order of Operations: one step at a time", items: [

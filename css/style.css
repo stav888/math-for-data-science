@@ -2323,3 +2323,19 @@ button.vz-cell { cursor: pointer; }
 .lvp-page .lvw-vf { font-weight: 600; }
 .lvp-page b, .lvp-page strong { font-weight: 600; }
 .lvp-page .lvw-rung, .lvp-page .lvw-step-n, .lvp-page .lvw-sol h5, .lvp-page .lvw-sol .lvw-k { font-size: .85rem; font-weight: 600; color: var(--ink-soft); text-transform: none; letter-spacing: 0; }
+
+/* Weight reset: this page reads as text, not a stack of labels. */
+.lvp-page b, .lvp-page strong, .lvp-page th,
+.lvp-page .btn.small, .lvp-page .lvw-chip,
+.lvp-page .lvp-ladder b, .lvp-page .lvp-ladder li > b,
+.lvp-page .lvw-trap h4, .lvp-page .lvw-eq.lvw-good,
+.lvp-page .lvw-sess, .lvp-page .lvw-vq, .lvp-page .lvw-vf,
+.lvp-page .lvw-grid .pos, .lvp-page .lvw-grid .neg,
+.lvp-page .pos, .lvp-page .neg,
+.lvp-page .lvw-err, .lvp-page .lvw-cnt,
+.lvp-page .s-ok, .lvp-page .s-row, .lvp-page .s-best,
+.lvp-page .lvw-rung, .lvp-page .lvw-step-n,
+.lvp-page .lvw-sol h5, .lvp-page .lvw-sol .lvw-k { font-weight: 500; }
+.lvp-page h2 { font-weight: 400; }
+.lvp-sw { font-weight: 500; }
+.lvp-page svg text { font-weight: 500; }

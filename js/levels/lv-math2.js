@@ -13,7 +13,7 @@ LV("vectors", {
         <li><b>→</b><span><b>An arrow</b> from the origin to that point</span></li>
         <li><b>▤</b><span><b>One row</b> of a dataset: age, height, weight</span></li>
       </ol>
-      <p>Change the numbers below and pick an operation. The thick arrow is the answer.</p>
+      <p>Change the numbers below and pick an operation. The blue arrow is the answer.</p>
       <div class="lvw" data-lvw="vecplay"></div>
     </section>
     <section class="lvp-sec">

@@ -19,12 +19,12 @@
     for (let j = -10; j <= 10; j++) {
       g += `<line x1="0" y1="${py(j)}" x2="${W}" y2="${py(j)}" stroke="currentColor" stroke-opacity="${j === 0 ? 0.55 : 0.1}" stroke-width="${j === 0 ? 1.6 : 1}"/>`;
     }
-    return `<defs><marker id="${id}" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4.5 L0,9 z" fill="currentColor"/></marker></defs>${g}`;
+    return `<defs><marker id="${id}" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4.5 L0,9 z" fill="currentColor"/></marker><marker id="${id}r" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path class="lvw-move" d="M0,0 L9,4.5 L0,9 z" fill="currentColor"/></marker></defs>${g}`;
   }
   function arrow(id, x0, y0, x1, y1, o) {
     o = o || {};
     if (x0 === x1 && y0 === y1) return `<circle cx="${px(x1)}" cy="${py(y1)}" r="4" fill="currentColor"/>`;
-    return `<line x1="${px(x0)}" y1="${py(y0)}" x2="${px(x1)}" y2="${py(y1)}" stroke="currentColor" stroke-width="${o.w || 2.6}" ${o.dash ? 'stroke-dasharray="5 4"' : ""} stroke-opacity="${o.op || 1}" marker-end="url(#${id})"/>`;
+    return `<line x1="${px(x0)}" y1="${py(y0)}" x2="${px(x1)}" y2="${py(y1)}" stroke="currentColor" stroke-width="${o.w || 2.6}" ${o.dash ? 'stroke-dasharray="5 4"' : ""} stroke-opacity="${o.op || 1}" marker-end="url(#${id}${o.main ? "r" : ""})"${o.main ? ' class="lvw-move"' : ""}/>`;
   }
   const label = (x, y, t, dx, dy) => `<text x="${px(x) + (dx || 8)}" y="${py(y) + (dy || -8)}" font-size="13" font-weight="800" fill="currentColor" stroke="var(--paper)" stroke-width="3" paint-order="stroke">${esc(t)}</text>`;
 
@@ -72,7 +72,7 @@
         words = `<b>k \u00d7 a</b> = ${num(k)} \u00d7 ${pair(ax, ay)} = (${num(k)} \u00d7 ${num(ax)}, ${num(k)} \u00d7 ${num(ay)}) = <b>${pair(rx, ry)}</b>. ${k < 0 ? "A negative k flips the arrow." : k === 0 ? "Zero squashes it to a point." : Math.abs(k) > 1 ? "k stretches the arrow." : ""}`;
         py = `${k} * np.array([${ax}, ${ay}])`;
       }
-      body += arrow(id, 0, 0, rx, ry, { w: 3.4 }) + label(rx, ry, op === "scale" ? "k\u00d7a" : "result", 8, -10);
+      body += arrow(id, 0, 0, rx, ry, { w: 3, main: 1 }) + label(rx, ry, op === "scale" ? "k\u00d7a" : "result", 8, -10);
       svg.innerHTML = body;
       q(".lvw-stagevec").innerHTML = words;
       const p = q(".lvw-py"); p.hidden = false;
@@ -105,7 +105,7 @@
       const sq = x * x + y * y, len = Math.sqrt(sq);
       let body = plane(id);
       if (x !== 0 && y !== 0) body += arrow(id, 0, 0, x, 0, { dash: 1, w: 2, op: 0.6 }).replace(/marker-end="[^"]*"/, "") + `<line x1="${px(x)}" y1="${py(0)}" x2="${px(x)}" y2="${py(y)}" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4" stroke-opacity="0.6"/>`;
-      body += arrow(id, 0, 0, x, y, { w: 3.4 }) + label(x, y, "v", 8, -10);
+      body += arrow(id, 0, 0, x, y, { w: 3, main: 1 }) + label(x, y, "v", 8, -10);
       if (len > 0) body += arrow(id, 0, 0, x / len, y / len, { w: 3.4, op: 0.55 }) + label(x / len, y / len, "unit", 8, 16);
       svg.innerHTML = body;
       if (len === 0) {

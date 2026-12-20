@@ -241,7 +241,7 @@
   function numline(el) {
     el.classList.add("lvw-box");
     el.innerHTML = `
-      <p class="lvw-label">Adding a negative is walking left. Pick a start and a move.</p>
+      <p class="lvw-label">Pick a start and a move.</p>
       <div class="lvw-row lvw-fields">
         <label>Start at <input type="number" class="lvw-start" min="-5" max="5" step="1" value="-3"></label>
         <label>Operation <select class="lvw-op"><option value="+">+ add</option><option value="-">\u2212 subtract</option></select></label>
@@ -262,8 +262,8 @@
       for (let n = -10; n <= 10; n++) ticks += `<line x1="${X(n)}" y1="62" x2="${X(n)}" y2="${n === 0 ? 78 : 72}" stroke="currentColor" stroke-width="${n === 0 ? 2.4 : 1.2}"/>` +
         (n % 2 === 0 ? `<text x="${X(n)}" y="96" text-anchor="middle" font-size="11" fill="currentColor">${n < 0 ? MINUS + Math.abs(n) : n}</text>` : "");
       const mid = (X(a) + X(r)) / 2, w = Math.abs(X(r) - X(a));
-      const arc = dir === 0 ? "" : `<path d="M ${X(a)} 58 Q ${mid} ${58 - Math.min(40, 10 + w / 6)} ${X(r)} 58" fill="none" stroke="currentColor" stroke-width="2.4" marker-end="url(#${aid})"/>`;
-      svg.innerHTML = `<defs><marker id="${aid}" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>
+      const arc = dir === 0 ? "" : `<path d="M ${X(a)} 58 Q ${mid} ${58 - Math.min(40, 10 + w / 6)} ${X(r)} 58" class="lvw-move" fill="none" stroke="currentColor" stroke-width="2.4" marker-end="url(#${aid})"/>`;
+      svg.innerHTML = `<defs><marker id="${aid}" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path class="lvw-move" d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>
         <line x1="14" y1="67" x2="446" y2="67" stroke="currentColor" stroke-width="2"/>${ticks}${arc}
         <circle cx="${X(a)}" cy="67" r="6" fill="currentColor"/><text x="${X(a)}" y="50" text-anchor="middle" font-size="11" fill="currentColor" font-weight="700">start</text>
         <circle cx="${X(r)}" cy="67" r="6" fill="var(--paper)" stroke="currentColor" stroke-width="2.4"/>`;
@@ -281,7 +281,7 @@
   function signs(el) {
     el.classList.add("lvw-box");
     el.innerHTML = `
-      <p class="lvw-label">Work out the size first, then the sign. Drag to count the minus signs.</p>
+      <p class="lvw-label">Drag to count the minus signs.</p>
       <table class="lvw-grid"><tr><th>\u00d7</th><th>(+3)</th><th>(${MINUS}3)</th></tr>
         <tr><th>(+2)</th><td class="pos">+6</td><td class="neg">${MINUS}6</td></tr>
         <tr><th>(${MINUS}2)</th><td class="neg">${MINUS}6</td><td class="pos">+6</td></tr></table>

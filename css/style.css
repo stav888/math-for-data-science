@@ -2159,6 +2159,13 @@ button.vz-cell { cursor: pointer; }
 .lv-wrap .lv-card { border-top-left-radius: 0; border-top-right-radius: 0; border-top-width: 1px; }
 .lv-card[hidden] { display: none; }
 .lv-body h3 { margin: 22px 0 6px; font-size: 1.02rem; color: var(--ink); }
+.lv-stepbar { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; }
+.lv-steppos { color: var(--ink-soft); font-size: .86rem; font-weight: 650; }
+.lv-step-h { margin: 0 0 8px; font-size: 1.05rem; }
+.lv-step[hidden] { display: none; }
+.lv-line { width: 100%; max-width: 460px; height: auto; display: block; margin: 8px 0 4px; }
+.lv-tabbtn.is-locked, .lv-tabbtn:disabled { opacity: .45; cursor: not-allowed; }
+.lv-next[hidden] { display: none; }
 .lv-ex { margin: 10px 0 14px; padding: 12px 16px; border-left: 4px solid var(--accent, #4a90ff); background: color-mix(in srgb, var(--accent, #4a90ff) 7%, transparent); border-radius: 0 10px 10px 0; }
 .lv-calc { margin: 8px 0 4px; padding-left: 1.4em; }
 .lv-calc li { margin: 5px 0; }

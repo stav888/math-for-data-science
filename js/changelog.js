@@ -3,6 +3,9 @@
 // An item is a text, or [text, "#/route"] to add a "See it" link to the page it is about.
 (function () {
   const ENTRIES = [
+  { date: "2026-12-20", title: "Numbers & Order of Operations: one step at a time", items: [
+    ["In Beginner, Advanced and Expert, each idea is its own step with a check before Next. Advanced opens after Beginner, and Expert after Advanced.", "#/l/arithmetic"]
+  ] },
   { date: "2026-12-19", title: "New tab: Beginner → Advanced → Expert on every topic", items: [
     ["Every one of the 138 topics (math, Python, SQL, data, algorithms, ML, neural nets, product analytics, RL) now has three levels: simple words first, then the rules and traps, then expert depth. Each level ends with a check question (414 in total).", "#/l/derivatives"],
     ["Open any lesson and press the Beginner → Expert tab. Your answers are remembered in this browser.", "#/l/py-numpy"]

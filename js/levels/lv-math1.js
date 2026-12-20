@@ -39,7 +39,7 @@ LV("arithmetic", {
       <h2>Multiplying: count the minus signs</h2>
       <p>Work out the size first, then the sign. An even number of minus signs gives plus, an odd number gives minus. Division follows the same rule.</p>
       <div class="lvw" data-lvw="signs"></div>
-      <p>Try <code>(−2) × (−3) × (−1)</code> in the solver above: three minus signs, so the answer is negative.</p>
+      <p>Try <button type="button" class="lvw-chip" data-lvw-expr="(−2) × (−3) × (−1)">(−2) × (−3) × (−1)</button> in the solver: three minus signs, so the answer is negative.</p>
     </section>
     <section class="lvp-sec">
       <h2>Four traps that catch almost everyone</h2>

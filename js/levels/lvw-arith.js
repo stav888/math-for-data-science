@@ -214,6 +214,7 @@
     el.querySelector(".lvw-all").addEventListener("click", () => { if (tr) { shown = tr.steps.length; paint(); } });
     el.querySelector(".lvw-reset").addEventListener("click", () => { if (tr) { shown = 0; paint(); } });
     el.querySelectorAll(".lvw-chip").forEach(c => c.addEventListener("click", () => { inp.value = c.textContent; run(); }));
+    el._lvwLoad = (expr, reveal) => { inp.value = expr; run(); if (reveal && tr) { shown = tr.steps.length; paint(); } };
     run();
     if (opts.autoOpen) { shown = 0; paint(); }
   }
@@ -292,6 +293,7 @@
     el.querySelectorAll(".lvw-trap").forEach((c, i) => {
       const slot = c.querySelector(".lvw-slot"), b = c.querySelector(".lvw-go");
       b.addEventListener("click", () => {
+        if (loadMain(TRAPS[i].e, el)) return;
         if (slot.dataset.open) { slot.innerHTML = ""; delete slot.dataset.open; b.textContent = "Step through it"; return; }
         slot.dataset.open = "1"; b.textContent = "Hide";
         const d = document.createElement("div"); slot.appendChild(d);
@@ -373,6 +375,19 @@
     fresh(); paintStats();
   }
 
+  // Load an expression into the page's main solver, scroll to it and show every step.
+  function loadMain(expr, from) {
+    const root = (from && from.closest(".lvp-page")) || document;
+    const m = root.querySelector('[data-lvw="solver"]');
+    if (!m || !m._lvwLoad) return false;
+    m._lvwLoad(expr, true);
+    m.scrollIntoView({ block: "start" });
+    return true;
+  }
+  function exprButtons(root) {
+    root.querySelectorAll("[data-lvw-expr]").forEach(b => b.addEventListener("click", () => loadMain(b.dataset.lvwExpr, b)));
+  }
+
   window.LVW = { solver, numline, signs, traps, practice, _trace: trace };
   window.mountLvw = function (root) {
     root.querySelectorAll("[data-lvw]").forEach(el => {
@@ -381,5 +396,6 @@
       const f = window.LVW[el.dataset.lvw];
       if (f) f(el);
     });
+    exprButtons(root);
   };
 })();

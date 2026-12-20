@@ -16,7 +16,7 @@
   const table = (head, rows) => `<div class="lvw-scroll"><table class="lvx-table"><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${typeof c === "number" ? num(c) : c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   const TRI = [[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [5, 12, 13], [12, 5, 13]];
 
-  const X = window.LVX = {};
+  const X = window.LVX = window.LVX || {};
 
   // ---- Numbers & Order of Operations -------------------------------------------------
   X.arithmetic = {
@@ -251,10 +251,10 @@
       box.innerHTML = `<h4 class="lvx-h"><span class="lvx-no">Exercise ${no}</span> ${ex.h}</h4>
         <div class="lvx-task">${ex.t}</div>
         <ol class="lvx-parts">${ex.parts.map((p, i) => `<li data-i="${i}"><p class="lvx-q" id="">${p.q}</p>
-          ${p.o ? `<div class="lvw-chips" role="group">${p.o.map((o, k) => `<button type="button" class="lvw-chip" data-k="${k}">${o}</button>`).join("")}</div>`
+          ${p.o || typeof p.a === "string" ? `<div class="lvw-chips" role="group">${(p.o || [p.a]).map((o, k) => `<button type="button" class="lvw-chip" data-k="${k}">${o}</button>`).join("")}</div>`
             : `<div class="lvx-row"><input class="lv-input" type="text" inputmode="text" autocomplete="off" aria-label="Exercise ${no}, part ${i + 1}"><button type="button" class="btn small lvx-chk">Check</button></div>`}
           <p class="lvx-fb" aria-live="polite" hidden></p></li>`).join("")}</ol>
-        <div class="lvx-foot"><button type="button" class="btn small ghost lvx-sol">Show solution</button><button type="button" class="btn small ghost lvx-new">New numbers</button><span class="lvx-state" aria-live="polite"></span></div>`;
+        <div class="lvx-foot"><button type="button" class="btn small ghost lvx-sol">Show solution</button>${ex.fixed ? "" : `<button type="button" class="btn small ghost lvx-new">New numbers</button>`}<span class="lvx-state" aria-live="polite"></span></div>`;
       box.querySelectorAll(".lvx-q").forEach(q => q.removeAttribute("id"));
       state(); wire();
       if (focus) { const f = box.querySelector(".lvx-parts input, .lvx-parts button"); if (f) f.focus({ preventScroll: true }); }
@@ -271,9 +271,10 @@
       box.querySelectorAll(".lvx-parts > li").forEach(li => {
         const i = +li.dataset.i, p = ex.parts[i];
         const bad = () => say(li, "bad", `<b>Not yet.</b> Hint: ${p.hint}`);
-        if (p.o) li.querySelectorAll(".lvw-chip").forEach(c => c.addEventListener("click", () => {
+        if (p.o || typeof p.a === "string") li.querySelectorAll(".lvw-chip").forEach(c => c.addEventListener("click", () => {
           li.querySelectorAll(".lvw-chip").forEach(x => x.classList.toggle("on", x === c));
-          if (+c.dataset.k === p.a) solve(li, i); else bad();
+          const k = +c.dataset.k;
+          if (p.o ? k === p.a : String((p.o || [p.a])[k]) === String(p.a)) solve(li, i); else bad();
         }));
         else {
           const inp = li.querySelector("input"), go = () => {
@@ -291,10 +292,10 @@
       });
       box.querySelector(".lvx-sol").addEventListener("click", () => box.querySelectorAll(".lvx-parts > li").forEach(li => {
         const i = +li.dataset.i, p = ex.parts[i]; if (!left.has(i)) return;
-        if (p.o) li.querySelectorAll(".lvw-chip").forEach((c, k) => c.classList.toggle("on", k === p.a)); else li.querySelector("input").value = num(p.a);
+        if (p.o || typeof p.a === "string") li.querySelectorAll(".lvw-chip").forEach((c, k) => c.classList.toggle("on", k === p.a || String(p.o[k]) === String(p.a))); else li.querySelector("input").value = num(p.a);
         solve(li, i, true);
       }));
-      box.querySelector(".lvx-new").addEventListener("click", () => draw(true));
+      const fresh = box.querySelector(".lvx-new"); if (fresh) fresh.addEventListener("click", () => draw(true));
     };
     draw();
   }

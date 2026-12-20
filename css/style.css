@@ -2238,3 +2238,46 @@ button.vz-cell { cursor: pointer; }
 .lv-stepped .lv-step:first-of-type { border-top: 0; }
 
 .lvw-box [hidden], .lvp-page [hidden], .lv-wrap [hidden] { display: none !important; }
+
+/* Artifact design for the Interactive page: big bold type, flat sections, outlined buttons */
+.lvp-page { --lvp-f: "Atkinson Hyperlegible Next", var(--sans); font-family: var(--lvp-f); }
+.lvp-page .lvw, .lvp-page .lvw input, .lvp-page .lvw select, .lvp-page .lvw button { font-family: var(--lvp-f); }
+.lvp-page h2 { font: 800 clamp(1.7rem, 3.4vw, 2.3rem)/1.1 var(--lvp-f); letter-spacing: -.01em; margin: 0 0 12px; }
+.lvp-page .lvp-sec { margin: 0; padding: 34px 0; border-top: 1px solid var(--rule); }
+.lvp-page .lvp-sec:first-child { border-top: 0; padding-top: 14px; }
+.lvp-page .lvp-sec > p { color: var(--ink-soft); max-width: 60ch; }
+.lvp-page .lvp-ladder { margin: 14px 0 22px; gap: 2px; }
+.lvp-page .lvp-ladder li { display: flex; gap: 14px; align-items: baseline; padding: 8px 12px; border: 0; border-radius: 10px; }
+.lvp-page .lvp-ladder li > b { min-width: 2.4em; text-align: center; font-family: var(--lvp-f); font-weight: 800; }
+.lvp-page .lvp-ladder li.on { background: var(--accent-tint); color: var(--accent); }
+.lvp-page .lvw-box { border-radius: 16px; padding: 18px; }
+.lvp-page [data-lvw="numline"].lvw-box, .lvp-page [data-lvw="signs"].lvw-box { border: 0; padding: 0; background: none; }
+.lvp-page .btn.small, .lvp-page .lvw-chip { border: 1.5px solid var(--ink); border-radius: 8px; background: transparent; color: var(--ink); font-weight: 700; padding: 7px 14px; box-shadow: none; }
+.lvp-page .lvw-chip { font-size: .92rem; padding: 5px 11px; }
+.lvp-page .btn.small:hover, .lvp-page .lvw-chip:hover { background: var(--accent-tint); color: var(--ink); border-color: var(--ink); }
+.lvp-page .btn.small:disabled { opacity: .45; cursor: default; }
+.lvp-page .lvw-solve, .lvp-page .lvw-chip.on, .lvp-page .lvw-chk { background: var(--ink); color: var(--paper); }
+.lvp-page .lvw-solve:hover, .lvp-page .lvw-chip.on:hover, .lvp-page .lvw-chk:hover { background: var(--ink); color: var(--paper); opacity: .88; }
+.lvp-page .lvw-in { font: 700 1.1rem var(--lvp-f); border-radius: 10px; padding: 10px 12px; }
+.lvp-page .lvw-stage { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 18px 0 8px; padding-bottom: 10px; border-bottom: 1px dashed var(--rule-strong); }
+.lvp-page .lvw-now { font: 800 clamp(1.9rem, 5vw, 2.7rem)/1.2 var(--lvp-f); word-break: break-word; }
+.lvp-page .lvw-now mark { background: color-mix(in srgb, var(--accent) 32%, transparent); color: var(--ink); padding: 0 8px; border-radius: 6px; }
+.lvp-page .lvw-cap { color: var(--ink-soft); font-size: .85rem; text-align: right; white-space: nowrap; }
+.lvp-page .lvw-left { margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px dashed var(--rule-strong); color: var(--ink-soft); font-size: .9rem; }
+.lvp-page .lvw-trace:empty { display: none; }
+.lvp-page .lvw-line, .lvp-page .lvw-final { font-family: var(--lvp-f); font-weight: 700; }
+.lvp-page .lvw-py code { font: 600 .9rem var(--mono); background: var(--accent-tint); padding: 2px 6px; border-radius: 4px; }
+.lvp-page .lvw-traps { gap: 26px 32px; }
+.lvp-page .lvw-trap { border: 0; background: none; padding: 0; }
+.lvp-page .lvw-trap h4 { font: 800 1.15rem var(--lvp-f); margin: 0 0 8px; }
+.lvp-page .lvw-eq { font: 700 1rem var(--lvp-f); margin: 2px 0; }
+.lvp-page .lvw-eq.lvw-bad { color: var(--ink-faint); }
+.lvp-page .lvw-eq.lvw-good { font-size: 1.35rem; font-weight: 800; color: var(--ink); margin: 8px 0 10px; }
+.lvp-page .lvw-eq.lvw-good b { font-weight: 800; }
+.lvp-page .lvw-big { font: 800 clamp(1.8rem, 4.5vw, 2.5rem)/1.2 var(--lvp-f); }
+.lvp-page .lvw-sess { font: 800 clamp(1.5rem, 3vw, 2rem)/1.1 var(--lvp-f); margin: 22px 0 6px; }
+.lvp-page .lvw-stats { font-size: 1.1rem; color: var(--ink); margin: 0 0 10px; }
+.lvp-page .lvw-stats b { font-weight: 800; font-size: 1.25rem; }
+.lvp-page .lvw-read { font-size: 1.05rem; }
+.lvp-page .lvp-ladder li > span b { font-family: inherit; min-width: 0; display: inline; }
+.lvp-page .lvw p { max-width: none; }

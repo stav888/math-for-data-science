@@ -77,7 +77,9 @@
       } else if (t.k === "o") h = OPSHOW[t.o];
       else if (t.k === "u") h = MINUS;
       else h = t.k;
-      const piece = (hl != null && i === hl) ? "<mark>" + esc(h) + "</mark>" : esc(h);
+      let piece = esc(h);
+      if (Array.isArray(hl)) { if (i === hl[0]) piece = "<mark>" + piece; if (i === hl[1]) piece += "</mark>"; }
+      else if (hl != null && i === hl) piece = "<mark>" + piece + "</mark>";
       out += (glue ? "" : " ") + piece;
       glue = t.k === "(" || t.k === "u";
       if (tokens[i + 1] && tokens[i + 1].k === ")") glue = true;
@@ -96,7 +98,7 @@
       lo = open + 1; hi = j;
       if (hi - lo === 1 && tokens[lo].k === "n") {
         const t = clone(tokens); t.splice(open, 3, tokens[lo]);
-        return { tokens: t, rung: "Brackets", note: "The bracket holds a single number now, so the brackets can go.", hl: open };
+        return { tokens: t, rung: "Brackets", note: "The bracket holds a single number now, so the brackets can go.", hl: open, pre: [open, open + 2] };
       }
     }
     const find = (pred, fromRight) => {
@@ -132,7 +134,7 @@
     const v = tokens[idx + 1].v, r = -v, t = clone(tokens);
     t.splice(idx, 2, { k: "n", v: r });
     const h = autoDrop(t, idx);
-    return { tokens: t, rung, hl: h, note: "Apply the minus sign to " + fmt(v) + ": it becomes " + fmt(r) + "." };
+    return { tokens: t, rung, hl: h, pre: [idx, idx + 1], note: "Apply the minus sign to " + fmt(v) + ": it becomes " + fmt(r) + "." };
   }
   function binary(tokens, idx, rung) {
     const a = tokens[idx - 1].v, b = tokens[idx + 1].v, o = tokens[idx].o;
@@ -144,7 +146,7 @@
     const t = clone(tokens); t.splice(idx - 1, 3, { k: "n", v: r });
     const h = autoDrop(t, idx - 1);
     const A = a < 0 ? "(" + fmt(a) + ")" : fmt(a), B = b < 0 ? "(" + fmt(b) + ")" : fmt(b);
-    return { tokens: t, rung, hl: h, note: OPNAME[o] + ": " + A + " " + OPSHOW[o] + " " + B + " = " + fmt(r) };
+    return { tokens: t, rung, hl: h, pre: [idx - 1, idx + 1], note: OPNAME[o] + ": " + A + " " + OPSHOW[o] + " " + B + " = " + fmt(r) };
   }
 
   function trace(src) {
@@ -156,7 +158,7 @@
       const s = stepOnce(cur);
       if (!s) break;
       if (s.error) return { err: s.error };
-      steps.push({ line: show(s.tokens, s.hl), rung: s.rung, note: s.note });
+      steps.push({ line: show(s.tokens, s.hl), pre: show(cur, s.pre), rung: s.rung, note: s.note });
       cur = s.tokens;
     }
     const value = cur[0] && cur[0].k === "n" ? cur[0].v : NaN;
@@ -181,14 +183,15 @@
     const initial = opts.expr || PRESETS[2];
     el.classList.add("lvw-box");
     el.innerHTML = `
-      ${opts.compact ? "" : `<p class="lvw-label">Type any expression and walk through it one operation at a time.</p>`}
       <div class="lvw-row">
         <input class="lvw-in" type="text" spellcheck="false" autocomplete="off" aria-label="Expression" value="${esc(initial)}">
         <button type="button" class="btn small lvw-solve">Solve</button>
       </div>
       ${opts.compact ? "" : `<div class="lvw-chips">${PRESETS.map(p => `<button type="button" class="lvw-chip">${esc(p)}</button>`).join("")}</div>`}
       <p class="lvw-err" hidden></p>
-      <ol class="lvw-trace" aria-live="polite"></ol>
+      <div class="lvw-stage" hidden aria-live="polite"><div class="lvw-now"></div><div class="lvw-cap"></div></div>
+      <p class="lvw-left" hidden></p>
+      <ol class="lvw-trace"></ol>
       <div class="lvw-row lvw-ctl" hidden>
         <button type="button" class="btn small lvw-next">Next step \u2192</button>
         <button type="button" class="btn small ghost lvw-all">Show all</button>
@@ -196,20 +199,28 @@
       </div>
       <p class="lvw-py" hidden></p>`;
     const inp = el.querySelector(".lvw-in"), err = el.querySelector(".lvw-err"), ol = el.querySelector(".lvw-trace");
+    const stage = el.querySelector(".lvw-stage"), now = el.querySelector(".lvw-now"), cap = el.querySelector(".lvw-cap"), left = el.querySelector(".lvw-left");
+    const ladder = (() => { const pg = opts.compact ? null : el.closest(".lvp-page"); return pg ? pg.querySelector(".lvp-ladder") : null; })();
     const ctl = el.querySelector(".lvw-ctl"), py = el.querySelector(".lvw-py"), nextB = el.querySelector(".lvw-next");
     let tr = null, shown = 0;
     const paint = () => {
-      ol.innerHTML = `<li class="lvw-start"><span class="lvw-line">${esc(tr.start)}</span></li>` +
+      const total = tr.steps.length, doneNow = shown >= total, nxt = doneNow ? null : tr.steps[shown];
+      stage.hidden = false; left.hidden = false;
+      now.innerHTML = doneNow ? esc(total ? fmt(tr.value) : tr.start) : nxt.pre;
+      cap.textContent = doneNow ? "Done" : (shown + 1) + ". " + nxt.rung;
+      left.textContent = doneNow ? "That is the answer." : (total - shown) + " more step" + (total - shown === 1 ? "" : "s") + " to the answer.";
+      if (ladder) { const r = nxt ? nxt.rung : "", k = !nxt ? -1 : r === "Brackets" ? 0 : r === "Powers" ? 1 : r === "Minus sign" ? 2 : r.charAt(0) === "\u00d7" ? 3 : 4; ladder.querySelectorAll("li").forEach((li, i) => li.classList.toggle("on", i === k)); }
+      ol.innerHTML = shown === 0 ? "" : `<li class="lvw-start"><span class="lvw-line">${esc(tr.start)}</span></li>` +
         tr.steps.slice(0, shown).map((s, i) => `<li><span class="lvw-rung">${i + 1}. ${esc(s.rung)}</span><span class="lvw-note">${esc(s.note)}</span><span class="lvw-line">${s.line}</span></li>`).join("");
       const done = shown >= tr.steps.length;
-      if (done) ol.insertAdjacentHTML("beforeend", `<li class="lvw-final">= <b>${fmt(tr.value)}</b> <span class="lvw-doneTag">Done</span></li>`);
+      if (done && shown > 0) ol.insertAdjacentHTML("beforeend", `<li class="lvw-final">= <b>${fmt(tr.value)}</b> <span class="lvw-doneTag">Done</span></li>`);
       nextB.disabled = done;
       py.hidden = !done;
       if (done) py.innerHTML = `In Python: <code>${esc(tr.py)}</code> \u2192 <b>${pyValue(tr.py, tr.value)}</b>`;
     };
     const run = () => {
       const r = trace(inp.value);
-      if (r.err) { err.hidden = false; err.textContent = r.err; ctl.hidden = true; ol.innerHTML = ""; py.hidden = true; tr = null; return; }
+      if (r.err) { err.hidden = false; err.textContent = r.err; ctl.hidden = true; ol.innerHTML = ""; py.hidden = true; stage.hidden = true; left.hidden = true; tr = null; return; }
       err.hidden = true; tr = r; shown = 0; ctl.hidden = false;
       if (!r.steps.length) shown = 0;
       paint();
@@ -296,8 +307,9 @@
   ];
   function traps(el) {
     el.classList.add("lvw-traps");
-    el.innerHTML = TRAPS.map((t, i) => `<div class="lvw-trap"><h4>${i + 1}. ${t.h}</h4>
-      <p class="lvw-eq">${esc(t.e)} = <s class="lvw-bad">${esc(t.bad)}</s> <b class="lvw-good">${esc(t.good)}</b></p>
+    el.innerHTML = TRAPS.map((t, i) => `<div class="lvw-trap"><h4>${t.h}</h4>
+      <p class="lvw-eq lvw-bad"><s>${esc(t.e)} = ${esc(t.bad)}</s></p>
+      <p class="lvw-eq lvw-good">${esc(t.e)} = <b>${esc(t.good)}</b></p>
       <p>${esc(t.why)}</p><button type="button" class="btn small ghost lvw-go">Step through it</button><div class="lvw-slot"></div></div>`).join("");
     el.querySelectorAll(".lvw-trap").forEach((c, i) => {
       const slot = c.querySelector(".lvw-slot"), b = c.querySelector(".lvw-go");
@@ -331,8 +343,10 @@
       <div class="lvw-row"><input class="lvw-in" type="text" inputmode="decimal" placeholder="Your answer" aria-label="Your answer"><button type="button" class="btn small lvw-chk">Check</button><button type="button" class="btn small ghost lvw-new">New problem</button></div>
       <p class="lvw-fb" aria-live="polite" hidden></p>
       <ol class="lvw-trace lvw-sol" hidden></ol>
-      <p class="lvw-stats">Your session: <b class="s-ok">0</b> correct \u00b7 <b class="s-row">0</b> in a row \u00b7 <b class="s-best">0</b> best streak</p>
-      <p class="lvw-hist" aria-label="Recent results"></p>`;
+      <h3 class="lvw-sess">Your session</h3>
+      <p class="lvw-stats"><b class="s-ok">0</b> correct, <b class="s-row">0</b> in a row. Best streak so far: <b class="s-best">0</b>.</p>
+      <p class="lvw-hist" aria-label="Recent results"></p>
+      <p class="lvw-label">Each square is one problem. Filled: right the first time. Outlined: needed a hint or the solution.</p>`;
     const q = (s) => el.querySelector(s);
     let lvl = 0, prob = "", ans = 0, tries = 0, okN = 0, row = 0, best = 0, hist = [], solved = false;
     const fresh = () => {

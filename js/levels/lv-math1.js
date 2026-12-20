@@ -18,15 +18,15 @@ const LINE = `<svg class="lv-line" viewBox="0 0 440 86" role="img" aria-label="N
 
 LV("arithmetic", {
   page: R`
-    <section class="lvp-sec">
+    <section class="lvp-sec lvp-hero">
       <h2>Which calculation comes first?</h2>
-      <p>Every formula in data science is built from + − × ÷ and powers. The only trick is the order. Type any expression below and walk through it one operation at a time.</p>
+      <p>Every formula in data science is built from + − × ÷ and powers. The only trick is the order. Type any expression into the solver and walk through it one operation at a time.</p>
       <ol class="lvp-ladder">
-        <li><b>( )</b> Brackets first, innermost first</li>
-        <li><b>x²</b> Powers, like <code>3^2</code></li>
-        <li><b>−x</b> A minus sign in front of a number</li>
-        <li><b>× ÷</b> Multiply and divide, left to right</li>
-        <li><b>+ −</b> Add and subtract, left to right</li>
+        <li><b>( )</b><span><b>Brackets</b> first, innermost first</span></li>
+        <li><b>x²</b><span><b>Powers</b>, like <code>3^2</code></span></li>
+        <li><b>−x</b><span><b>A minus sign</b> in front of a number</span></li>
+        <li><b>× ÷</b><span><b>Multiply and divide</b>, left to right</span></li>
+        <li><b>+ −</b><span><b>Add and subtract</b>, left to right</span></li>
       </ol>
       <div class="lvw" data-lvw="solver"></div>
     </section>
